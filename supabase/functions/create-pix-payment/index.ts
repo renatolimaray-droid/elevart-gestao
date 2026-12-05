@@ -80,6 +80,18 @@ async function grantAccess(
   if (error) throw new Error("grant_access: " + error.message);
 }
 
+// Monta o payer. Em produção, só o e-mail. Em TESTE, quando o aluno
+// é o usuário de teste do Mercado Pago (e-mail @testuser.com), manda
+// também first_name "APRO": no sandbox do Mercado Pago isso faz a
+// ordem Pix ser aprovada sozinha, para testar a liberação automática
+// sem dinheiro real. Nunca mande "APRO" para um aluno de verdade.
+function sandboxPayer(email: string | undefined) {
+  if (email?.endsWith("@testuser.com")) {
+    return { email, first_name: "APRO" };
+  }
+  return { email };
+}
+
 // Uma ordem Pix está aprovada quando status=processed e accredited.
 function orderApproved(order: Record<string, unknown>): boolean {
   return order.status === "processed" &&
@@ -256,7 +268,7 @@ Deno.serve(async (req: Request) => {
         external_reference: row.id,
         total_amount: amount,
         description: `Elevart - ${course.title}`,
-        payer: { email: user.email },
+        payer: sandboxPayer(user.email),
         processing_mode: "manual",
         // Pix é assíncrono (o aluno paga depois, fora da chamada):
         // capture_mode "automatic" exige resultado final imediato e
