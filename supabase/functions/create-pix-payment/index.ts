@@ -16,9 +16,19 @@
 //   2. O preço vem do banco (tabela online_courses), nunca do navegador.
 //   3. Se já existir um Pix pendente e ainda válido para esse aluno e
 //      curso, devolve o mesmo QR Code (não cria outra ordem).
-//   4. Senão, cria uma ordem no Mercado Pago (POST /v1/orders, Pix,
-//      expiration_time PT30M) e grava a linha em pix_payments, guardando
-//      o id da ordem (ORD...) em mercado_pago_payment_id.
+//   4. Senão, cria uma ordem no Mercado Pago em modo MANUAL
+//      (POST /v1/orders, sem transactions), adiciona a transação Pix
+//      (POST /v1/orders/{id}/transactions, payment_method id "pix"
+//      type "bank_transfer") e processa a ordem
+//      (POST /v1/orders/{id}/process), que devolve o QR Code.
+//      O Pix NÃO pode ir direto no create-order em modo automático:
+//      a validação do create-order rejeita type "bank_transfer" e,
+//      sem o type, reclama que ele é obrigatório — o type só é
+//      aceito no endpoint de adicionar transação. A validade do QR
+//      (30 min) é controlada pelo site pela nossa expires_at; não
+//      enviamos expiration_time ao Mercado Pago.
+//      Grava a linha em pix_payments, guardando o id da ordem (ORD...)
+//      em mercado_pago_payment_id.
 //   5. Quando chamada de novo (o site verifica o pagamento a cada 10
 //      segundos), consulta a ordem no Mercado Pago; se status for
 //      "processed" com status_detail "accredited", libera o acesso ao
@@ -222,37 +232,30 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Validade do QR Code: 30 minutos a partir de agora. Na Orders API a
-    // validade vai em expiration_time, formato de duração ISO 8601 (PT30M).
+    // Validade do QR Code: 30 minutos a partir de agora, controlada
+    // pelo site pela nossa expires_at (não enviamos expiration_time
+    // ao Mercado Pago: o create-order rejeita a string com
+    // "expected null").
     const expires = new Date(Date.now() + PIX_VALID_MINUTES * 60_000);
     const amount = (course.price_cents / 100).toFixed(2);
+    const mpHeaders = {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      "X-Idempotency-Key": row.id,
+    };
 
+    // Passo 1: cria a ordem em modo MANUAL, sem transactions.
     const orderRes = await fetch(MP_ORDERS_API, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-        "X-Idempotency-Key": row.id,
-      },
+      headers: mpHeaders,
       body: JSON.stringify({
         type: "online",
         external_reference: row.id,
         total_amount: amount,
         description: `Elevart - ${course.title}`,
         payer: { email: user.email },
-        processing_mode: "automatic",
+        processing_mode: "manual",
         capture_mode: "automatic",
-        transactions: {
-          payments: [{
-            amount,
-            payment_method: { id: "pix" },
-            // O campo "type" NÃO vai aqui: a Orders API rejeita
-            // "bank_transfer" para Pix (400 property_value) e o tipo
-            // aceito para Pix é só o id "pix" — a documentação de
-            // exemplo do próprio Mercado Pago deixa id/type nulos.
-            expiration_time: "PT30M",
-          }],
-        },
         items: [{
           title: course.title,
           unit_price: amount,
@@ -280,11 +283,68 @@ Deno.serve(async (req: Request) => {
         502,
       );
     }
+    const orderId = String(order.id);
 
-    const payment = orderPayment(order);
+    // Passo 2: adiciona a transação Pix à ordem.
+    const txRes = await fetch(`${MP_ORDERS_API}/${orderId}/transactions`, {
+      method: "POST",
+      headers: mpHeaders,
+      body: JSON.stringify({
+        payments: [{
+          amount,
+          payment_method: { id: "pix", type: "bank_transfer" },
+        }],
+      }),
+    });
+    const tx = await txRes.json() as Record<string, unknown>;
+    if (!txRes.ok) {
+      console.error(
+        "mercadopago add transaction failed",
+        txRes.status,
+        JSON.stringify(tx).slice(0, 500),
+      );
+      await admin.from("pix_payments").update({
+        status: "cancelled",
+        updated_at: new Date().toISOString(),
+      }).eq("id", row.id);
+      return json(
+        {
+          error: "O Mercado Pago recusou o pagamento: " +
+            (tx.message ?? tx.error ?? "erro desconhecido"),
+        },
+        502,
+      );
+    }
+
+    // Passo 3: processa a ordem — é aqui que o QR Code Pix é gerado.
+    const procRes = await fetch(`${MP_ORDERS_API}/${orderId}/process`, {
+      method: "POST",
+      headers: mpHeaders,
+    });
+    const processed = await procRes.json() as Record<string, unknown>;
+    if (!procRes.ok || !processed.id) {
+      console.error(
+        "mercadopago process order failed",
+        procRes.status,
+        JSON.stringify(processed).slice(0, 500),
+      );
+      await admin.from("pix_payments").update({
+        status: "cancelled",
+        updated_at: new Date().toISOString(),
+      }).eq("id", row.id);
+      return json(
+        {
+          error: "O Mercado Pago recusou o pagamento: " +
+            (processed.message ?? processed.error ?? "erro desconhecido"),
+        },
+        502,
+      );
+    }
+
+    const payment = orderPayment(processed);
     const pm = (payment.payment_method ?? {}) as Record<string, unknown>;
     await admin.from("pix_payments").update({
-      mercado_pago_payment_id: String(order.id),
+      mercado_pago_payment_id: orderId,
       status: "pending",
       qr_code: (pm.qr_code as string | null) ?? null,
       qr_code_base64: (pm.qr_code_base64 as string | null) ?? null,
@@ -297,7 +357,7 @@ Deno.serve(async (req: Request) => {
     return json({
       status: "pending",
       pix_payment_id: row.id,
-      mercado_pago_payment_id: String(order.id),
+      mercado_pago_payment_id: orderId,
       qr_code: (pm.qr_code as string | null) ?? null,
       qr_code_base64: (pm.qr_code_base64 as string | null) ?? null,
       ticket_url: (pm.ticket_url as string | null) ?? null,
