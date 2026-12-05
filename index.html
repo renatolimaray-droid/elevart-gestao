@@ -517,9 +517,9 @@ function renderOnlineCourseLessons() {
     html += `<div style="margin:12px 0"><button class="btn" onclick="buyCoursePix('${c.id}')">Comprar com PIX — ${money(Number(c.price_cents) / 100)}</button><p class="muted" style="margin-top:8px">Aula 1 é grátis. As aulas 2 a 10 liberam sozinhas depois do pagamento.</p></div>`;
   }
   if (!lessons.length) {
-    html = '<p class="empty">Nenhuma aula cadastrada neste curso ainda.</p>';
+    html += '<p class="empty">Nenhuma aula cadastrada neste curso ainda.</p>';
   } else {
-    html = lessons.map(l => {
+    html += lessons.map(l => {
       const unlocked = lessonUnlocked(l);
       const watched = (data.lessonProgress || []).some(p => p.lesson_id === l.id && p.watched);
       const tag = watched ? '<span class="tag">Assistida ✓</span>'
