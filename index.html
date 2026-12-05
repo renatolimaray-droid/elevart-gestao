@@ -668,6 +668,7 @@ async function buyCoursePix(courseId) {
     pixCurrent = null;
     await loadVideoaulas();
     renderVideoaulas();
+    renderPixBox();
     alert('Este curso já estava liberado para você!');
     return;
   }
@@ -675,6 +676,7 @@ async function buyCoursePix(courseId) {
     pixCurrent = null;
     await loadVideoaulas();
     renderVideoaulas();
+    renderPixBox();
     alert('Pagamento aprovado! Curso liberado. Bom curso! 🎸');
     return;
   }
@@ -709,6 +711,7 @@ async function checkPixNow() {
     pixCurrent = null;
     await loadVideoaulas();
     renderVideoaulas();
+    renderPixBox();
     alert('Pagamento aprovado! Curso liberado. Bom curso! 🎸');
   } else if (res.status === 'pending' && res.qr_code) {
     pixCurrent = res;
