@@ -201,9 +201,12 @@ Deno.serve(async (req: Request) => {
     }
 
     // Validade do QR Code: 30 minutos a partir de agora (horário de Brasília).
+    // O Mercado Pago exige date_of_expiration no formato
+    // yyyy-MM-dd'T'HH:mm:ss-03:00 (sem milissegundos, hora já em -03:00).
     const expires = new Date(Date.now() + PIX_VALID_MINUTES * 60_000);
-    const dateOfExpiration = expires.toISOString()
-      .replace("Z", ".000-03:00");
+    const brasilia = new Date(expires.getTime() - 3 * 60 * 60 * 1000);
+    const dateOfExpiration = brasilia.toISOString()
+      .replace(/\.\d{3}Z$/, "-03:00");
 
     const mpRes = await fetch(MP_API, {
       method: "POST",
