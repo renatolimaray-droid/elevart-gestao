@@ -263,6 +263,10 @@ Deno.serve(async (req: Request) => {
         // o process devolve 422; "automatic_async" aceita o estado
         // intermediário (QR gerado, aguardando pagamento).
         capture_mode: "automatic_async",
+        // Validade da ordem: 30 minutos (padrão seria 1 dia). Sem
+        // isso o Mercado Pago devolve date_of_expiration de 24h e o
+        // contador do site mostra ~1439:58 em vez de 30:00.
+        expiration_time: "PT30M",
         items: [{
           title: course.title,
           unit_price: amount,
@@ -350,14 +354,15 @@ Deno.serve(async (req: Request) => {
 
     const payment = orderPayment(processed);
     const pm = (payment.payment_method ?? {}) as Record<string, unknown>;
+    // expires_at é sempre a nossa validade de 30 min, nunca a do
+    // Mercado Pago (que pode vir com 24h) — o contador do site usa ela.
     await admin.from("pix_payments").update({
       mercado_pago_payment_id: orderId,
       status: "pending",
       qr_code: (pm.qr_code as string | null) ?? null,
       qr_code_base64: (pm.qr_code_base64 as string | null) ?? null,
       ticket_url: (pm.ticket_url as string | null) ?? null,
-      expires_at: (payment.date_of_expiration as string | undefined) ??
-        expires.toISOString(),
+      expires_at: expires.toISOString(),
       updated_at: new Date().toISOString(),
     }).eq("id", row.id);
 
@@ -368,8 +373,7 @@ Deno.serve(async (req: Request) => {
       qr_code: (pm.qr_code as string | null) ?? null,
       qr_code_base64: (pm.qr_code_base64 as string | null) ?? null,
       ticket_url: (pm.ticket_url as string | null) ?? null,
-      expires_at: (payment.date_of_expiration as string | undefined) ??
-        expires.toISOString(),
+      expires_at: expires.toISOString(),
       amount_cents: course.price_cents,
     });
   } catch (e) {
