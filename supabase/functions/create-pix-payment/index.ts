@@ -258,7 +258,11 @@ Deno.serve(async (req: Request) => {
         description: `Elevart - ${course.title}`,
         payer: { email: user.email },
         processing_mode: "manual",
-        capture_mode: "automatic",
+        // Pix é assíncrono (o aluno paga depois, fora da chamada):
+        // capture_mode "automatic" exige resultado final imediato e
+        // o process devolve 422; "automatic_async" aceita o estado
+        // intermediário (QR gerado, aguardando pagamento).
+        capture_mode: "automatic_async",
         items: [{
           title: course.title,
           unit_price: amount,
