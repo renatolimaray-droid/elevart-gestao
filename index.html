@@ -510,6 +510,12 @@ function renderOnlineCourseLessons() {
   // Se o curso já foi liberado (pagamento aprovado), some com a caixa do PIX.
   if (access && pixCurrent) { stopPixPoll(); pixCurrent = null; const px = $('vaPix'); if (px) px.innerHTML = ''; }
   let html = '';
+  // Botão de compra no nível do curso: as aulas pagas ficam escondidas
+  // do aluno até ele pagar (regra de segurança do banco), então o botão
+  // não pode depender de uma aula travada aparecer na lista.
+  if (!access && !isAdmin) {
+    html += `<div style="margin:12px 0"><button class="btn" onclick="buyCoursePix('${c.id}')">Comprar com PIX — ${money(Number(c.price_cents) / 100)}</button><p class="muted" style="margin-top:8px">Aula 1 é grátis. As aulas 2 a 10 liberam sozinhas depois do pagamento.</p></div>`;
+  }
   if (!lessons.length) {
     html = '<p class="empty">Nenhuma aula cadastrada neste curso ainda.</p>';
   } else {
@@ -533,7 +539,7 @@ function renderOnlineCourseLessons() {
       return `<div class="lesson"><div class="t"><b>Aula ${l.position} — ${esc(l.title)}</b><span>${l.duration_minutes ? l.duration_minutes + ' min' : ''}</span></div>${tag}${btn}${watchBtn}</div>`;
     }).join('');
     if (!access && !isAdmin) {
-      html += '<div class="notice">Aulas 2 a 10 são liberadas após o pagamento de R$ 97 via PIX. Toque em “Comprar com PIX” numa aula travada, pague o QR Code e o curso libera sozinho. Se preferir, pague e mande o comprovante para o professor liberar à mão.</div>';
+      html += '<div class="notice">As aulas 2 a 10 são liberadas após o pagamento de R$ 97 via PIX. Toque em “Comprar com PIX” no botão acima, pague o QR Code e o curso libera sozinho. Se preferir, pague e mande o comprovante para o professor liberar à mão.</div>';
     }
   }
   listEl.innerHTML = html;
