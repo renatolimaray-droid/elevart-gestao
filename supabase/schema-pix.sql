@@ -17,7 +17,7 @@ create table if not exists public.pix_payments (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   course_id uuid not null references public.online_courses (id) on delete cascade,
-  mercado_pago_payment_id bigint,
+  mercado_pago_payment_id text, -- id do pagamento (Payments API: número) ou da ordem (Orders API: "ORD...")
   status text not null default 'pending'
     check (status in ('pending', 'approved', 'rejected', 'cancelled', 'expired')),
   amount_cents integer not null check (amount_cents > 0),
@@ -28,6 +28,13 @@ create table if not exists public.pix_payments (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Migração (rode junto quando atualizar): a coluna guardava o id numérico
+-- do pagamento (Payments API); com a Orders API ela guarda o id da ordem
+-- (texto "ORD..."), então o tipo precisa ser texto.
+alter table if exists public.pix_payments
+  alter column mercado_pago_payment_id type text
+  using mercado_pago_payment_id::text;
 
 -- Só pode existir UM Pix pendente por aluno e curso: se o aluno clicar em
 -- comprar de novo, o sistema reaproveita o QR Code que ainda vale, em vez

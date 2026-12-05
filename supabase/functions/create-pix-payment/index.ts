@@ -3,24 +3,29 @@
 // Cria um pagamento Pix no Mercado Pago para um curso online e devolve o
 // QR Code + o código Pix Copia e Cola para o aluno pagar.
 //
+// IMPORTANTE — API usada: Orders API (POST /v1/orders), NÃO a Payments API
+// (POST /v1/payments). O aplicativo "Elevart Gestão" foi criado como
+// Checkout Transparente com "API de Orders", e a credencial de teste dele
+// começa com APP_USR-. Esse tipo de credencial só funciona na Orders API:
+// na Payments API ela devolve 401 "Unauthorized use of live credentials".
+//
 // Como funciona:
 //   1. O site chama esta função já logado (o supabase-js manda o JWT do
 //      aluno sozinho). A função confirma quem é o aluno pelo token —
 //      nunca confia no e-mail ou no id que vier no corpo da requisição.
 //   2. O preço vem do banco (tabela online_courses), nunca do navegador.
 //   3. Se já existir um Pix pendente e ainda válido para esse aluno e
-//      curso, devolve o mesmo QR Code (não cria outro pagamento).
-//   4. Senão, cria o pagamento no Mercado Pago (POST /v1/payments,
-//      payment_method_id "pix") e grava a linha em pix_payments.
+//      curso, devolve o mesmo QR Code (não cria outra ordem).
+//   4. Senão, cria uma ordem no Mercado Pago (POST /v1/orders, Pix,
+//      expiration_time PT30M) e grava a linha em pix_payments, guardando
+//      o id da ordem (ORD...) em mercado_pago_payment_id.
 //   5. Quando chamada de novo (o site verifica o pagamento a cada 10
-//      segundos), consulta o status real no Mercado Pago; se estiver
-//      aprovado, libera o acesso ao curso na hora — isso cobre o caso
-//      de o webhook atrasar ou falhar.
+//      segundos), consulta a ordem no Mercado Pago; se status for
+//      "processed" com status_detail "accredited", libera o acesso ao
+//      curso na hora — isso cobre o caso de o webhook atrasar ou falhar.
 //
 // Segredos (nunca coloque no código nem no index.html):
 //   MERCADO_PAGO_ACCESS_TOKEN — token de acesso do Mercado Pago.
-//     Comece com o token de TESTE (TEST-...) e troque pelo de produção
-//     (APP_USR-...) quando for vender de verdade.
 //   SUPABASE_URL, SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY já vêm
 //   prontos em toda Edge Function — não precisa configurar.
 //
@@ -35,7 +40,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
-const MP_API = "https://api.mercadopago.com/v1/payments";
+const MP_ORDERS_API = "https://api.mercadopago.com/v1/orders";
 // O QR Code vale 30 minutos. Depois disso o aluno gera outro.
 const PIX_VALID_MINUTES = 30;
 
@@ -63,6 +68,21 @@ async function grantAccess(
     { onConflict: "user_id,course_id" },
   );
   if (error) throw new Error("grant_access: " + error.message);
+}
+
+// Uma ordem Pix está aprovada quando status=processed e accredited.
+function orderApproved(order: Record<string, unknown>): boolean {
+  return order.status === "processed" &&
+    order.status_detail === "accredited";
+}
+
+function orderPayment(
+  order: Record<string, unknown>,
+): Record<string, unknown> {
+  const payments = (order.transactions as
+    | { payments?: Record<string, unknown>[] }
+    | undefined)?.payments ?? [];
+  return payments[0] ?? {};
 }
 
 Deno.serve(async (req: Request) => {
@@ -138,14 +158,14 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     if (pending?.mercado_pago_payment_id) {
-      // Consulta o status real no Mercado Pago (cobre atraso do webhook).
+      // Consulta a ordem real no Mercado Pago (cobre atraso do webhook).
       const live = await fetch(
-        `${MP_API}/${pending.mercado_pago_payment_id}`,
+        `${MP_ORDERS_API}/${pending.mercado_pago_payment_id}`,
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       if (live.ok) {
-        const mp = await live.json();
-        if (mp.status === "approved") {
+        const order = await live.json() as Record<string, unknown>;
+        if (orderApproved(order)) {
           await admin.from("pix_payments").update({
             status: "approved",
             updated_at: new Date().toISOString(),
@@ -153,9 +173,11 @@ Deno.serve(async (req: Request) => {
           await grantAccess(admin, user.id, course_id);
           return json({ status: "approved", pix_payment_id: pending.id });
         }
-        if (["cancelled", "rejected"].includes(mp.status)) {
+        if (["cancelled", "canceled", "expired"].includes(
+          String(order.status ?? ""),
+        )) {
           await admin.from("pix_payments").update({
-            status: mp.status === "cancelled" ? "cancelled" : "rejected",
+            status: order.status === "expired" ? "expired" : "cancelled",
             updated_at: new Date().toISOString(),
           }).eq("id", pending.id);
         } else if (
@@ -182,7 +204,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // --- Cria a linha do pagamento primeiro (o id vira a chave de ---
-    // --- idempotência: se a requisição repetir, não duplica a cobrança). ---
+    // --- idempotência e a referência externa da ordem). ---
     const { data: row, error: rowError } = await admin
       .from("pix_payments")
       .insert({
@@ -200,14 +222,12 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Validade do QR Code: 30 minutos a partir de agora. Não enviamos
-    // date_of_expiration ao Mercado Pago: ele rejeitou todos os formatos
-    // tentados (com milissegundos, com -03:00, sem milissegundos) com
-    // 400 bad_request. O Mercado Pago usa a validade padrão dele; o site
-    // continua controlando os 30 minutos pela nossa expires_at.
+    // Validade do QR Code: 30 minutos a partir de agora. Na Orders API a
+    // validade vai em expiration_time, formato de duração ISO 8601 (PT30M).
     const expires = new Date(Date.now() + PIX_VALID_MINUTES * 60_000);
+    const amount = (course.price_cents / 100).toFixed(2);
 
-    const mpRes = await fetch(MP_API, {
+    const orderRes = await fetch(MP_ORDERS_API, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -215,21 +235,34 @@ Deno.serve(async (req: Request) => {
         "X-Idempotency-Key": row.id,
       },
       body: JSON.stringify({
-        transaction_amount: course.price_cents / 100,
-        description: `Elevart - ${course.title}`,
-        payment_method_id: "pix",
-        payer: { email: user.email },
+        type: "online",
         external_reference: row.id,
-        notification_url:
-          `${Deno.env.get("SUPABASE_URL")}/functions/v1/mercadopago-webhook`,
+        total_amount: amount,
+        description: `Elevart - ${course.title}`,
+        payer: { email: user.email },
+        processing_mode: "automatic",
+        capture_mode: "automatic",
+        transactions: {
+          payments: [{
+            amount,
+            payment_method: { id: "pix", type: "bank_transfer" },
+            expiration_time: "PT30M",
+          }],
+        },
+        items: [{
+          title: course.title,
+          unit_price: amount,
+          quantity: 1,
+          description: `Elevart - ${course.title}`,
+        }],
       }),
     });
-    const mp = await mpRes.json();
-    if (!mpRes.ok || !mp.id) {
+    const order = await orderRes.json() as Record<string, unknown>;
+    if (!orderRes.ok || !order.id) {
       console.error(
-        "mercadopago create payment failed",
-        mpRes.status,
-        JSON.stringify(mp).slice(0, 500),
+        "mercadopago create order failed",
+        orderRes.status,
+        JSON.stringify(order).slice(0, 500),
       );
       await admin.from("pix_payments").update({
         status: "cancelled",
@@ -238,31 +271,34 @@ Deno.serve(async (req: Request) => {
       return json(
         {
           error: "O Mercado Pago recusou o pagamento: " +
-            (mp.message ?? mp.error ?? "erro desconhecido"),
+            (order.message ?? order.error ?? "erro desconhecido"),
         },
         502,
       );
     }
 
-    const tx = mp.point_of_interaction?.transaction_data ?? {};
+    const payment = orderPayment(order);
+    const pm = (payment.payment_method ?? {}) as Record<string, unknown>;
     await admin.from("pix_payments").update({
-      mercado_pago_payment_id: mp.id,
-      status: mp.status ?? "pending",
-      qr_code: tx.qr_code ?? null,
-      qr_code_base64: tx.qr_code_base64 ?? null,
-      ticket_url: tx.ticket_url ?? null,
-      expires_at: mp.date_of_expiration ?? expires.toISOString(),
+      mercado_pago_payment_id: String(order.id),
+      status: "pending",
+      qr_code: (pm.qr_code as string | null) ?? null,
+      qr_code_base64: (pm.qr_code_base64 as string | null) ?? null,
+      ticket_url: (pm.ticket_url as string | null) ?? null,
+      expires_at: (payment.date_of_expiration as string | undefined) ??
+        expires.toISOString(),
       updated_at: new Date().toISOString(),
     }).eq("id", row.id);
 
     return json({
       status: "pending",
       pix_payment_id: row.id,
-      mercado_pago_payment_id: mp.id,
-      qr_code: tx.qr_code ?? null,
-      qr_code_base64: tx.qr_code_base64 ?? null,
-      ticket_url: tx.ticket_url ?? null,
-      expires_at: mp.date_of_expiration ?? expires.toISOString(),
+      mercado_pago_payment_id: String(order.id),
+      qr_code: (pm.qr_code as string | null) ?? null,
+      qr_code_base64: (pm.qr_code_base64 as string | null) ?? null,
+      ticket_url: (pm.ticket_url as string | null) ?? null,
+      expires_at: (payment.date_of_expiration as string | undefined) ??
+        expires.toISOString(),
       amount_cents: course.price_cents,
     });
   } catch (e) {

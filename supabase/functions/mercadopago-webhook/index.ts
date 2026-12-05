@@ -3,21 +3,24 @@
 // Recebe o aviso do Mercado Pago quando um pagamento Pix muda de status
 // e libera o curso automaticamente quando o pagamento é aprovado.
 //
-// Como funciona:
-//   1. O Mercado Pago chama esta função (POST) quando o pagamento é
-//      criado ou muda de status. O corpo só diz "o pagamento X mudou":
-//      { type: "payment", data: { id: "123456789" } }.
-//   2. A função CONFIRMA o status consultando o Mercado Pago direto
-//      (GET /v1/payments/{id}) — nunca confia no corpo da notificação.
-//   3. Se status == "approved", marca o pix_payments como aprovado e
-//      grava course_access com paid = true: o curso aparece para o
-//      aluno na hora, sem ninguém conferir comprovante.
+// API usada: Orders API. O aviso é do tipo "order" e traz o id da ordem
+// (ORD...). A função CONFIRMA o status consultando a ordem direto
+// (GET /v1/orders/{id}) — nunca confia no corpo da notificação.
+// Se status == "processed" e status_detail == "accredited", marca o
+// pix_payments como aprovado e grava course_access com paid = true.
+//
+// Compatibilidade: avisos antigos da Payments API (type "payment",
+// data.id numérico) continuam tratados pelo caminho antigo
+// (GET /v1/payments/{id}), caso algum chegue.
 //
 // Segurança:
 //   - A assinatura do aviso é validada com a chave secreta do webhook
-//     (MERCADO_PAGO_WEBHOOK_SECRET). Sem a chave configurada, a
-//     validação é pulada e um aviso fica no log — configure a chave
-//     antes de vender de verdade (veja supabase/COMO_LIGAR_PIX.md).
+//     (MERCADO_PAGO_WEBHOOK_SECRET), gerada na configuração de Webhooks
+//     do aplicativo no painel do Mercado Pago (evento "Order").
+//     Sem a chave configurada, a validação é pulada e um aviso fica no
+//     log — configure a chave antes de vender de verdade.
+//     Para avisos de ordem, o id usado na assinatura é o data.id da URL
+//     (em minúsculas), como diz a documentação do Mercado Pago.
 //   - O Access Token do Mercado Pago fica como segredo da função
 //     (MERCADO_PAGO_ACCESS_TOKEN), nunca no site nem no código.
 //
@@ -28,15 +31,17 @@
 // ============================================================================
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const MP_API = "https://api.mercadopago.com/v1/payments";
+const MP_ORDERS_API = "https://api.mercadopago.com/v1/orders";
+const MP_PAYMENTS_API = "https://api.mercadopago.com/v1/payments";
 
 // Valida a assinatura do webhook do Mercado Pago.
 // Cabeçalhos: x-signature: "ts=<tempo>,v1=<hash>" e x-request-id.
-// Texto assinado: "id:<id do pagamento>;request-id:<x-request-id>;ts:<ts>;"
+// Texto assinado: "id:<id>;request-id:<x-request-id>;ts:<ts>;"
+// Para avisos de ordem, o id é o data.id da URL, em minúsculas.
 // Assinatura: HMAC-SHA256 com a chave secreta do webhook, em hexadecimal.
 async function validSignature(
   req: Request,
-  body: { data?: { id?: string | number } },
+  dataId: string,
   secret: string,
 ): Promise<boolean> {
   const sigHeader = req.headers.get("x-signature") ?? "";
@@ -45,8 +50,8 @@ async function validSignature(
     ?.split("=")[1]?.trim() ?? "";
   const v1 = sigHeader.split(",").find((p) => p.trim().startsWith("v1="))
     ?.split("=")[1]?.trim() ?? "";
-  if (!ts || !v1 || !body.data?.id) return false;
-  const manifest = `id:${body.data.id};request-id:${requestId};ts:${ts};`;
+  if (!ts || !v1 || !dataId) return false;
+  const manifest = `id:${dataId};request-id:${requestId};ts:${ts};`;
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(secret),
@@ -74,27 +79,37 @@ Deno.serve(async (req: Request) => {
       type?: string;
       action?: string;
       topic?: string;
-      data?: { id?: string | number };
+      data?: {
+        id?: string | number;
+        external_reference?: string;
+        status?: string;
+        status_detail?: string;
+      };
       resource?: string;
       id?: string | number;
     };
 
-    // Acha o id do pagamento em qualquer formato de notificação.
+    const kind = body.type ?? body.action ?? body.topic ?? "";
+    const isOrder = kind === "order" || String(kind).startsWith("order");
+
+    // Id da ordem/pagamento: na URL (?data.id=...) quando houver,
+    // senão no corpo da notificação.
+    const url = new URL(req.url);
+    const urlDataId = url.searchParams.get("data.id") ?? undefined;
+    const orderId = urlDataId ??
+      (body.data?.id ? String(body.data.id) : undefined);
     const paymentId = body.data?.id
       ?? body.resource?.split("/").pop()
       ?? (body.topic === "payment" ? body.id : undefined);
-    if (!paymentId) return new Response("OK", { status: 200 });
-
-    // Só interessa notificação de pagamento.
-    const kind = body.type ?? body.action ?? body.topic ?? "";
-    if (kind && kind !== "payment" && !String(kind).startsWith("payment")) {
-      return new Response("OK", { status: 200 });
-    }
+    if (!orderId && !paymentId) return new Response("OK", { status: 200 });
 
     // Valida a origem, se a chave secreta estiver configurada.
     const webhookSecret = Deno.env.get("MERCADO_PAGO_WEBHOOK_SECRET");
     if (webhookSecret) {
-      if (!await validSignature(req, body as never, webhookSecret)) {
+      const dataId = isOrder
+        ? (orderId ?? "").toLowerCase()
+        : String(paymentId ?? "");
+      if (!await validSignature(req, dataId, webhookSecret)) {
         console.error("webhook: assinatura inválida, ignorado.");
         return new Response("Unauthorized", { status: 401 });
       }
@@ -110,59 +125,117 @@ Deno.serve(async (req: Request) => {
       return new Response("OK", { status: 200 });
     }
 
-    // Consulta o status real no Mercado Pago (não confia no aviso).
-    const mpRes = await fetch(`${MP_API}/${paymentId}`, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-    if (!mpRes.ok) {
-      console.error("webhook: pagamento não encontrado no Mercado Pago:", paymentId);
-      return new Response("OK", { status: 200 });
-    }
-    const mp = await mpRes.json();
-
     const admin = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    // Acha a linha do Pix por id do Mercado Pago (ou pela referência externa).
-    let { data: pix } = await admin
-      .from("pix_payments")
-      .select("id, user_id, course_id, status")
-      .eq("mercado_pago_payment_id", Number(paymentId))
-      .maybeSingle();
-    if (!pix && mp.external_reference) {
-      const r = await admin
-        .from("pix_payments")
-        .select("id, user_id, course_id, status")
-        .eq("id", mp.external_reference)
-        .maybeSingle();
-      pix = r.data;
+    async function grantForPix(
+      pix: { id: string; user_id: string; course_id: string },
+    ) {
+      await admin.from("pix_payments").update({
+        status: "approved",
+        updated_at: new Date().toISOString(),
+      }).eq("id", pix.id);
+      await admin.from("course_access").upsert(
+        {
+          user_id: pix.user_id,
+          course_id: pix.course_id,
+          paid: true,
+          paid_date: new Date().toISOString().slice(0, 10),
+          method: "PIX",
+        },
+        { onConflict: "user_id,course_id" },
+      );
+      console.log(`webhook: curso liberado para ${pix.user_id}.`);
     }
-    if (!pix) {
-      // Pagamento não é do Elevart (ou foi criado fora do site). Ignora.
+
+    async function findPix(
+      orderIdValue?: string,
+      externalRef?: string,
+    ) {
+      if (orderIdValue) {
+        const { data } = await admin
+          .from("pix_payments")
+          .select("id, user_id, course_id, status")
+          .eq("mercado_pago_payment_id", orderIdValue)
+          .maybeSingle();
+        if (data) return data;
+      }
+      if (externalRef) {
+        const { data } = await admin
+          .from("pix_payments")
+          .select("id, user_id, course_id, status")
+          .eq("id", externalRef)
+          .maybeSingle();
+        if (data) return data;
+      }
+      return null;
+    }
+
+    // --- Aviso de ordem (Orders API) ---
+    if (isOrder && orderId) {
+      const orderRes = await fetch(`${MP_ORDERS_API}/${orderId}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!orderRes.ok) {
+        console.error("webhook: ordem não encontrada no Mercado Pago:", orderId);
+        return new Response("OK", { status: 200 });
+      }
+      const order = await orderRes.json() as {
+        id?: string;
+        status?: string;
+        status_detail?: string;
+        external_reference?: string;
+      };
+      const pix = await findPix(order.id ?? orderId, order.external_reference);
+      if (!pix) return new Response("OK", { status: 200 });
+
+      if (
+        order.status === "processed" &&
+        order.status_detail === "accredited"
+      ) {
+        if (pix.status !== "approved") await grantForPix(pix);
+      } else if (
+        ["cancelled", "canceled", "expired"].includes(order.status ?? "")
+      ) {
+        await admin.from("pix_payments").update({
+          status: order.status === "expired" ? "expired" : "cancelled",
+          updated_at: new Date().toISOString(),
+        }).eq("id", pix.id);
+      }
       return new Response("OK", { status: 200 });
     }
 
+    // --- Aviso antigo de pagamento (Payments API, compatibilidade) ---
+    if (!paymentId) return new Response("OK", { status: 200 });
+    if (kind && kind !== "payment" && !String(kind).startsWith("payment")) {
+      return new Response("OK", { status: 200 });
+    }
+    const mpRes = await fetch(`${MP_PAYMENTS_API}/${paymentId}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!mpRes.ok) {
+      console.error(
+        "webhook: pagamento não encontrado no Mercado Pago:",
+        paymentId,
+      );
+      return new Response("OK", { status: 200 });
+    }
+    const mp = await mpRes.json() as {
+      id?: number;
+      status?: string;
+      external_reference?: string;
+    };
+    const pix = await findPix(
+      mp.id ? String(mp.id) : undefined,
+      mp.external_reference,
+    );
+    if (!pix) return new Response("OK", { status: 200 });
+
     if (mp.status === "approved") {
-      if (pix.status !== "approved") {
-        await admin.from("pix_payments").update({
-          status: "approved",
-          updated_at: new Date().toISOString(),
-        }).eq("id", pix.id);
-        await admin.from("course_access").upsert(
-          {
-            user_id: pix.user_id,
-            course_id: pix.course_id,
-            paid: true,
-            paid_date: new Date().toISOString().slice(0, 10),
-            method: "PIX",
-          },
-          { onConflict: "user_id,course_id" },
-        );
-        console.log(`webhook: curso liberado para ${pix.user_id} (pagamento ${paymentId}).`);
-      }
-    } else if (["cancelled", "rejected"].includes(mp.status)) {
+      if (pix.status !== "approved") await grantForPix(pix);
+    } else if (["cancelled", "rejected"].includes(mp.status ?? "")) {
       await admin.from("pix_payments").update({
         status: mp.status === "cancelled" ? "cancelled" : "rejected",
         updated_at: new Date().toISOString(),
