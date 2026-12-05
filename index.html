@@ -76,9 +76,9 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 const CONFIG_OK = SUPABASE_URL && !SUPABASE_URL.includes('COLE_AQUI')
   && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('COLE_AQUI');
-let supabase = null;
+let sb = null;
 if (CONFIG_OK && window.supabase) {
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 }
 
 const $ = id => document.getElementById(id);
@@ -119,7 +119,7 @@ async function doLogin() {
   const password = $('loginPassword').value;
   if (!email || !password) { showLoginError('Informe o e-mail e a senha.'); return; }
   $('loginBtn').textContent = 'Entrando…';
-  const { data: res, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data: res, error } = await sb.auth.signInWithPassword({ email, password });
   $('loginBtn').textContent = 'Entrar';
   if (error) {
     showLoginError('Não consegui entrar: ' + friendlyAuthError(error.message));
@@ -138,7 +138,7 @@ async function doSignup() {
   $('signupBtn').textContent = 'Criando… aguarde';
   $('signupBtn').disabled = true;
   showLoginError('<b>Criando sua conta…</b><br>O servidor demora alguns segundos. Aguarde, sem tocar de novo no botão.');
-  const { data: res, error } = await supabase.auth.signUp({ email, password });
+  const { data: res, error } = await sb.auth.signUp({ email, password });
   $('signupBtn').textContent = 'Criar conta';
   $('signupBtn').disabled = false;
   if (error) { showLoginError('Não consegui criar a conta: ' + friendlyAuthError(error.message)); return; }
@@ -153,13 +153,13 @@ async function doForgot() {
   if (!CONFIG_OK) { showLoginError(configErrorHTML()); return; }
   const email = $('loginEmail').value.trim();
   if (!email) { showLoginError('Digite seu e-mail no campo acima e toque em "Esqueci a senha".'); return; }
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  const { error } = await sb.auth.resetPasswordForEmail(email);
   if (error) { showLoginError('Não consegui enviar o e-mail: ' + friendlyAuthError(error.message)); return; }
   showLoginError('<b>E-mail enviado.</b><br>Veja sua caixa de entrada e siga o link para criar uma nova senha.');
 }
 
 async function doLogout() {
-  await supabase.auth.signOut();
+  await sb.auth.signOut();
   location.reload();
 }
 
@@ -175,12 +175,12 @@ function friendlyAuthError(msg) {
 // Entra no aplicativo depois do login: carrega o perfil e os dados.
 async function enterApp(user) {
   currentUser = user;
-  const { data: profile, error } = await supabase
+  const { data: profile, error } = await sb
     .from('profiles').select('*').eq('id', user.id).maybeSingle();
   if (error) { showLoginError('Não consegui carregar seu perfil: ' + esc(error.message)); return; }
   if (!profile) {
     // O gatilho do banco normalmente já cria o perfil; se faltou, cria aqui.
-    const { data: created, error: insErr } = await supabase
+    const { data: created, error: insErr } = await sb
       .from('profiles').insert({ id: user.id, email: user.email, role: 'student' })
       .select().single();
     if (insErr) { showLoginError('Não consegui criar seu perfil: ' + esc(insErr.message)); return; }
@@ -204,11 +204,11 @@ async function enterApp(user) {
 // Carrega tudo do Supabase (o banco já filtra: aluno só recebe os próprios dados).
 async function loadAll() {
   const [courses, students, enrollments, payments, attendance] = await Promise.all([
-    supabase.from('courses').select('*').eq('active', true).order('name'),
-    supabase.from('students').select('*, courses(name)').order('name'),
-    supabase.from('enrollments').select('*, students(name), courses(name)').order('created_at', { ascending: false }),
-    supabase.from('payments').select('*').order('paid_date', { ascending: false }),
-    supabase.from('attendance').select('*, students(name), courses(name)').order('class_date', { ascending: false }).limit(200),
+    sb.from('courses').select('*').eq('active', true).order('name'),
+    sb.from('students').select('*, courses(name)').order('name'),
+    sb.from('enrollments').select('*, students(name), courses(name)').order('created_at', { ascending: false }),
+    sb.from('payments').select('*').order('paid_date', { ascending: false }),
+    sb.from('attendance').select('*, students(name), courses(name)').order('class_date', { ascending: false }).limit(200),
   ]);
   for (const r of [courses, students, enrollments, payments, attendance]) {
     if (r.error) { alert('Erro ao carregar os dados: ' + r.error.message); return; }
@@ -280,10 +280,10 @@ async function saveStudent() {
   let userId = null;
   const email = $('sEmail').value.trim();
   if (email) {
-    const { data: prof } = await supabase.from('profiles').select('id').eq('email', email).maybeSingle();
+    const { data: prof } = await sb.from('profiles').select('id').eq('email', email).maybeSingle();
     if (prof) userId = prof.id;
   }
-  const { data: inserted, error } = await supabase.from('students').insert({
+  const { data: inserted, error } = await sb.from('students').insert({
     user_id: userId, name, guardian: $('sGuardian').value, phone: $('sPhone').value,
     email: email || null, course_id: courseId, monthly_fee: fee,
     enrollment_date: $('sDate').value || null, due_day: Number($('sDue').value) || 10,
@@ -291,7 +291,7 @@ async function saveStudent() {
   }).select().single();
   if (error) { alert('Não consegui salvar o aluno: ' + error.message); return; }
   if (courseId) {
-    await supabase.from('enrollments').insert({
+    await sb.from('enrollments').insert({
       student_id: inserted.id, course_id: courseId, monthly_fee: fee,
       start_date: $('sDate').value || todayISO(), status: 'Ativa',
     });
@@ -303,7 +303,7 @@ async function saveStudent() {
 
 async function removeStudent(id) {
   if (!confirm('Excluir este aluno? As matrículas dele serão apagadas. O histórico de pagamentos fica guardado com o nome do aluno.')) return;
-  const { error } = await supabase.from('students').delete().eq('id', id);
+  const { error } = await sb.from('students').delete().eq('id', id);
   if (error) { alert('Não consegui excluir o aluno: ' + error.message); return; }
   await loadAll();
 }
@@ -320,7 +320,7 @@ async function savePayment() {
   const amount = Number($('pAmount').value);
   if (!s || amount <= 0) { alert('Cadastre um aluno e informe um valor válido.'); return; }
   const enrollment = (data.enrollments || []).find(e => e.student_id === s.id && e.status === 'Ativa');
-  const { data: inserted, error } = await supabase.from('payments').insert({
+  const { data: inserted, error } = await sb.from('payments').insert({
     student_id: s.id, enrollment_id: enrollment ? enrollment.id : null,
     student_name: s.name, reference: $('pRef').value, amount,
     method: $('pMethod').value, paid_date: $('pDate').value || todayISO(),
@@ -335,7 +335,7 @@ async function savePayment() {
 async function addCourse() {
   const c = prompt('Nome do novo curso:');
   if (!c || !c.trim()) return;
-  const { error } = await supabase.from('courses').insert({ name: c.trim() });
+  const { error } = await sb.from('courses').insert({ name: c.trim() });
   if (error) { alert('Não consegui adicionar o curso: ' + error.message); return; }
   await loadAll();
 }
@@ -351,7 +351,7 @@ async function saveAttendance() {
   const studentId = $('aStudent').value;
   const courseId = courseIdByName($('aCourse').value);
   if (!studentId || !courseId) { alert('Escolha o aluno e o curso.'); return; }
-  const { error } = await supabase.from('attendance').insert({
+  const { error } = await sb.from('attendance').insert({
     student_id: studentId, course_id: courseId, class_date: $('aDate').value || todayISO(),
     present: $('aPresent').value === 'true', created_by: currentUser.id,
   });
@@ -427,7 +427,7 @@ function exportPayments() {
 // Se já houver uma sessão (entrou antes e não saiu), entra direto.
 (async function init() {
   if (!CONFIG_OK) return;
-  const { data: sess } = await supabase.auth.getSession();
+  const { data: sess } = await sb.auth.getSession();
   if (sess && sess.session && sess.session.user) await enterApp(sess.session.user);
 })();
 </script>
