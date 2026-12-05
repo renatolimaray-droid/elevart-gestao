@@ -245,7 +245,11 @@ Deno.serve(async (req: Request) => {
         transactions: {
           payments: [{
             amount,
-            payment_method: { id: "pix", type: "bank_transfer" },
+            payment_method: { id: "pix" },
+            // O campo "type" NÃO vai aqui: a Orders API rejeita
+            // "bank_transfer" para Pix (400 property_value) e o tipo
+            // aceito para Pix é só o id "pix" — a documentação de
+            // exemplo do próprio Mercado Pago deixa id/type nulos.
             expiration_time: "PT30M",
           }],
         },
