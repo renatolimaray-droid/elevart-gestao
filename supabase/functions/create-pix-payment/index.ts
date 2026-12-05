@@ -200,13 +200,12 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Validade do QR Code: 30 minutos a partir de agora (horário de Brasília).
-    // O Mercado Pago exige date_of_expiration no formato
-    // yyyy-MM-dd'T'HH:mm:ss-03:00 (sem milissegundos, hora já em -03:00).
+    // Validade do QR Code: 30 minutos a partir de agora. Não enviamos
+    // date_of_expiration ao Mercado Pago: ele rejeitou todos os formatos
+    // tentados (com milissegundos, com -03:00, sem milissegundos) com
+    // 400 bad_request. O Mercado Pago usa a validade padrão dele; o site
+    // continua controlando os 30 minutos pela nossa expires_at.
     const expires = new Date(Date.now() + PIX_VALID_MINUTES * 60_000);
-    const brasilia = new Date(expires.getTime() - 3 * 60 * 60 * 1000);
-    const dateOfExpiration = brasilia.toISOString()
-      .replace(/\.\d{3}Z$/, "-03:00");
 
     const mpRes = await fetch(MP_API, {
       method: "POST",
@@ -219,7 +218,6 @@ Deno.serve(async (req: Request) => {
         transaction_amount: course.price_cents / 100,
         description: `Elevart - ${course.title}`,
         payment_method_id: "pix",
-        date_of_expiration: dateOfExpiration,
         payer: { email: user.email },
         external_reference: row.id,
         notification_url:
