@@ -121,6 +121,58 @@ senha, e não se perdem quando você troca de celular ou limpa o navegador.
 5. Apague o aluno e o pagamento de teste antes de cadastrar alunos
    reais.
 
+## Videoaulas — cursos online (Guitarra e Teclado)
+
+Depois que o sistema principal já estiver funcionando, ligue as
+videoaulas:
+
+### Passo A — Criar as tabelas das videoaulas
+
+1. No Supabase, abra **SQL Editor > New query**.
+2. Abra o arquivo `supabase/schema-videoaulas.sql` deste repositório,
+   copie **todo o conteúdo** e cole na janela do SQL Editor.
+3. Toque em **Run**. Se aparecer "Success. No rows returned", deu
+   certo. Já vêm criados os 2 cursos — **Guitarra do Zero** e
+   **Teclado do Zero** — cada um com 10 aulas (a aula 1 é grátis).
+   Os links dos vídeos começam vazios; você cola os links depois,
+   no sistema.
+4. Se aparecer algum erro em vermelho, **não rode de novo**. Copie a
+   mensagem de erro e peça ajuda.
+
+> Se o sistema abrir antes de você rodar esse arquivo, não quebra
+> nada: a seção Videoaulas só mostra um aviso pedindo para rodar o
+> arquivo. Rode e recarregue a página.
+
+### Passo B — Colocar os vídeos no YouTube (não listado)
+
+1. Suba cada aula no YouTube.
+2. Na hora de publicar, escolha a visibilidade **Não listado**
+   (Unlisted) — só quem tem o link assiste, não aparece na busca.
+3. Copie o link do vídeo (ex.: `https://youtu.be/...`).
+
+### Passo C — Colar os links das aulas no sistema
+
+1. Entre no sistema como admin e abra **Videoaulas**.
+2. Toque em **+ Nova aula**, escolha o curso, coloque o **mesmo
+   número da aula** (1 a 10), o título e cole o link do YouTube.
+3. Toque em **Salvar aula**. Para trocar o link de uma aula, faça
+   igual, com o mesmo número — ele substitui o link antigo.
+4. Enquanto o link estiver vazio, a aula aparece como
+   "Vídeo em breve".
+
+### Passo D — Vender e liberar o acesso
+
+1. O aluno paga **R$ 97** no PIX (pagamento único, fica com o curso)
+   e te manda o comprovante.
+2. No sistema, em **Videoaulas**, no campo "Liberar acesso após
+   PIX", digite o **e-mail da conta do aluno** (ele precisa ter
+   criado a conta no sistema antes) e escolha o curso.
+3. Toque em **Liberar acesso (PIX confirmado)**. Pronto: o curso
+   inteiro aparece para ele. A lista de acessos liberados fica logo
+   abaixo, na mesma tela.
+4. A aula 1 de cada curso é grátis: qualquer aluno logado pode
+   assistir, mesmo sem pagar — é a prévia para ele provar o curso.
+
 ## O que ainda precisa de decisão (não coloque dados reais antes)
 
 1. **Aviso de privacidade (LGPD):** antes de cadastrar alunos reais,

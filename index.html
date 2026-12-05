@@ -10,6 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px Inter,system-ui,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}
 .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{background:#101016;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px}.brand{padding:8px 10px}.brand b{display:block;font-size:18px;letter-spacing:.08em}.brand span{color:var(--pink);font-size:11px;letter-spacing:.17em}.nav{display:grid;gap:7px}.nav button{background:transparent;color:#c9c4cf;border:0;text-align:left;padding:12px;border-radius:10px}.nav button.active,.nav button:hover{background:#2b1b29;color:white}.nav button.active{border-left:3px solid var(--pink)}.side small{color:var(--muted);margin-top:auto;line-height:1.5}.main{padding:28px;max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px}.eyebrow{color:var(--pink);font-size:11px;letter-spacing:.16em;font-weight:700}.top h1{font-size:25px;margin:5px 0}.top p{margin:0;color:var(--muted)}.pill{border:1px solid #58334b;color:#ffc0df;background:#291827;padding:9px 12px;border-radius:30px;font-size:12px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.metric{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:26px;color:white;margin-top:8px}.metric em{font-style:normal;color:var(--pink);font-size:12px}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}.panel h2{font-size:16px;margin:0 0 14px}.muted{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:10px;background:var(--pink);color:#190b14;font-weight:700;padding:10px 14px}.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:white}.btn.danger{background:#4a2028;color:#ffd7df}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:570px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.status{font-size:11px;border-radius:20px;padding:5px 8px;background:#18372c;color:#8be1b9}.status.pending{background:#3d321d;color:#f5d27b}.status.late{background:#47232a;color:#ff9da8}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field select{background:#0e0e14;color:white;border:1px solid var(--line);border-radius:9px;padding:11px;width:100%}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.hidden{display:none!important}.empty{padding:24px;text-align:center;color:var(--muted)}.notice{background:#241c27;border:1px solid #57324c;padding:13px;border-radius:12px;color:#e9c6d9;font-size:12px;line-height:1.5;margin-top:14px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.mobilehead{display:none}
 .loginwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.loginbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;width:100%;max-width:420px}.loginbox h1{font-size:22px;margin:6px 0 4px}.loginbox p{color:var(--muted);margin:0 0 18px}.errorbox{background:#47232a;border:1px solid #7a3540;color:#ff9da8;padding:13px;border-radius:12px;font-size:13px;line-height:1.5;margin-bottom:14px}.errorbox b{color:#ffd7df}.loginbox .actions{margin-top:16px}.linklike{background:none;border:0;color:var(--pink2);padding:0;text-decoration:underline;font-size:13px}.userinfo{display:flex;align-items:center;gap:10px}.userinfo span{font-size:13px;color:var(--muted)}
+.video{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#000;margin:12px 0}.video iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}.lesson{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.lesson .t{flex:1}.lesson .t b{display:block}.lesson .t span{color:var(--muted);font-size:12px}.tag{font-size:11px;border-radius:20px;padding:5px 8px;background:#18372c;color:#8be1b9;white-space:nowrap}.tag.free{background:#2b1b29;color:#ff8ac5}.tag.locked{background:#3d321d;color:#f5d27b}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.mobilehead{display:flex;justify-content:space-between;padding:13px 17px;border-bottom:1px solid var(--line);background:#101016}.main{padding:18px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.top h1{font-size:21px}}
 @media(max-width:480px){.cards{gap:8px}.card{padding:13px}.metric strong{font-size:22px}.formgrid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
 </style></head>
@@ -33,7 +34,7 @@
 <div class="app hidden" id="appShell">
 <aside class="side"><div class="brand"><b>CENTRO EDUCACIONAL</b><b style="color:var(--pink)">MUSICAL ELEVART</b><span>GESTÃO ESCOLAR</span></div>
 <nav class="nav" id="nav">
-<button class="active" data-page="dashboard">▦ Visão geral</button><button data-page="students" data-admin-only>♙ Alunos e matrículas</button><button data-page="courses" data-admin-only>♫ Cursos</button><button data-page="payments" data-admin-only>R$ Mensalidades e pagamentos</button><button data-page="attendance" data-admin-only>✓ Frequência</button><button data-page="reports" data-admin-only>▤ Relatórios</button><button data-page="student">◎ Portal do aluno</button>
+<button class="active" data-page="dashboard">▦ Visão geral</button><button data-page="students" data-admin-only>♙ Alunos e matrículas</button><button data-page="courses" data-admin-only>♫ Cursos</button><button data-page="payments" data-admin-only>R$ Mensalidades e pagamentos</button><button data-page="attendance" data-admin-only>✓ Frequência</button><button data-page="reports" data-admin-only>▤ Relatórios</button><button data-page="videoaulas">▶ Videoaulas</button><button data-page="student">◎ Portal do aluno</button>
 </nav><small>Desenvolver talento é a nossa identidade.<br>Versão com banco de dados e login.</small></aside>
 <main class="main">
 <header class="top"><div><div class="eyebrow">CENTRO EDUCACIONAL MUSICAL ELEVART</div><h1 id="pageTitle">Visão geral</h1><p id="pageSub">Resumo administrativo da escola</p></div><div class="userinfo"><span id="userInfo"></span><span class="pill" id="envPill">● Banco de dados</span><button class="btn secondary" onclick="doLogout()">Sair</button></div></header>
@@ -60,6 +61,30 @@
 <section id="attendance" class="hidden"><div class="panel"><div class="row"><h2>Frequência</h2><button class="btn" onclick="openAttendanceForm()">+ Registrar presença</button></div><div id="attendanceForm" class="hidden"><div class="formgrid"><div class="field"><label>Data da aula</label><input id="aDate" type="date"></div><div class="field"><label>Aluno</label><select id="aStudent"></select></div><div class="field"><label>Curso</label><select id="aCourse"></select></div><div class="field"><label>Presença</label><select id="aPresent"><option value="true">Presente</option><option value="false">Falta</option></select></div></div><div class="actions"><button class="btn" onclick="saveAttendance()">Salvar presença</button><button class="btn secondary" onclick="document.getElementById('attendanceForm').classList.add('hidden')">Cancelar</button></div><hr style="border-color:var(--line);margin:18px 0"></div>
 <div class="tablewrap"><table><thead><tr><th>Data</th><th>Aluno</th><th>Curso</th><th>Presença</th></tr></thead><tbody id="attendanceTable"></tbody></table></div></div></section>
 <section id="reports" class="hidden"><div class="panel"><h2>Relatórios</h2><p class="muted">Resumo financeiro e cadastro de alunos.</p><div class="actions"><button class="btn" onclick="exportCSV()">Exportar alunos (CSV)</button><button class="btn secondary" onclick="exportPayments()">Exportar pagamentos (CSV)</button></div><div class="notice">Os relatórios usam os dados do banco de dados.</div></div></section>
+<section id="videoaulas" class="hidden">
+<div class="panel" data-admin-only><h2>Como vender (só o admin vê)</h2>
+<p class="muted">1. O aluno paga <b>R$ 97</b> no PIX (pagamento único, fica com o curso).<br>
+2. Ele te manda o comprovante (WhatsApp ou Instagram).<br>
+3. Você libera o acesso dele aqui embaixo, pelo e-mail da conta dele.<br>
+4. Pronto: o curso inteiro aparece para ele. A aula 1 de cada curso é grátis, para ele provar.</p>
+<div class="notice">Os vídeos ficam no YouTube como “não listado” — só quem tem o link assiste. Cole o link de cada aula no formulário abaixo (use o mesmo número da aula para trocar o link).</div></div>
+<div class="panel" data-admin-only><div class="row"><h2>Adicionar / editar aula</h2><button class="btn" onclick="openLessonForm()">+ Nova aula</button></div>
+<div id="lessonForm" class="hidden"><div class="formgrid">
+<div class="field"><label>Curso online *</label><select id="lCourse"></select></div>
+<div class="field"><label>Número da aula *</label><input id="lPos" type="number" min="1" value="1"></div>
+<div class="field"><label>Título da aula *</label><input id="lTitle" placeholder="Ex.: Seus primeiros acordes"></div>
+<div class="field"><label>Duração (minutos)</label><input id="lDur" type="number" min="1" placeholder="8"></div>
+<div class="field"><label>Link do YouTube</label><input id="lUrl" placeholder="https://youtu.be/... ou https://www.youtube.com/watch?v=..."></div>
+<div class="field"><label>Aula grátis?</label><select id="lFree"><option value="false">Não — só para quem pagou</option><option value="true">Sim — aula grátis (prévia)</option></select></div>
+</div><div class="actions"><button class="btn" onclick="saveLesson()">Salvar aula</button><button class="btn secondary" onclick="document.getElementById('lessonForm').classList.add('hidden')">Cancelar</button></div><hr style="border-color:var(--line);margin:18px 0"></div>
+<div class="field"><label>Liberar acesso após PIX — e-mail da conta do aluno *</label><input id="gEmail" type="email" placeholder="aluno@email.com"></div>
+<div class="field"><label>Curso liberado *</label><select id="gCourse"></select></div>
+<div class="actions"><button class="btn" onclick="grantAccess()">Liberar acesso (PIX confirmado)</button></div>
+<div id="accessList" style="margin-top:14px"></div></div>
+<div id="vaMissing" class="panel hidden"><h2>Videoaulas ainda não ligadas</h2><p class="muted">As tabelas de videoaulas ainda não foram criadas no Supabase. Rode o arquivo <b>supabase/schema-videoaulas.sql</b> no SQL Editor (veja o guia, Passo das videoaulas) e recarregue a página.</p></div>
+<div class="panel"><h2>Cursos online</h2><p class="muted">Guitarra do Zero e Teclado do Zero — R$ 97 cada, pagamento único. Aula 1 grátis.</p><div id="vaCourses"></div></div>
+<div class="panel" id="vaCoursePanel" style="margin-top:14px"><h2 id="vaCourseTitle">Escolha um curso acima</h2><div id="vaPlayer"></div><div id="vaLessons"></div></div>
+</section>
 <section id="student" class="hidden"><div class="panel"><h2>Portal do aluno</h2><p class="muted">Sua matrícula, mensalidades e pagamentos.</p><div id="studentPortalContent"><p class="empty">Carregando seus dados…</p></div></div></section>
 </main></div>
 <script>
@@ -91,7 +116,10 @@ let currentUser = null;      // usuário logado (auth.users)
 let currentProfile = null;   // linha em profiles: { role: 'admin' | 'student' }
 let isAdmin = false;
 // Dados vindos do Supabase, no mesmo formato que o painel já usava.
-let data = { students: [], payments: [], courses: [], enrollments: [], attendance: [] };
+let data = { students: [], payments: [], courses: [], enrollments: [], attendance: [],
+  onlineCourses: [], lessons: [], courseAccess: [], lessonProgress: [], profiles: [], vaMissing: false };
+let vaCurrentCourse = null;   // id do curso online aberto em Videoaulas
+let vaPlayingLesson = null;   // id da aula com o vídeo aberto
 
 function showLoginError(html) {
   const box = $('loginError');
@@ -230,7 +258,37 @@ async function loadAll() {
     id: a.id, date: a.class_date, name: a.students ? a.students.name : '',
     course: a.courses ? a.courses.name : '', present: a.present,
   }));
+  await loadVideoaulas();
   render();
+}
+
+// Carrega as videoaulas. Se as tabelas ainda não existirem no banco
+// (schema-videoaulas.sql ainda não rodado), não quebra o resto do app:
+// só mostra o aviso na seção Videoaulas.
+async function loadVideoaulas() {
+  data.vaMissing = false;
+  const [oc, ls, ca, lp, pf] = await Promise.all([
+    sb.from('online_courses').select('*').eq('active', true).order('title'),
+    sb.from('lessons').select('*').eq('active', true).order('course_id').order('position'),
+    sb.from('course_access').select('*').order('created_at', { ascending: false }),
+    sb.from('lesson_progress').select('*'),
+    sb.from('profiles').select('id,email'),
+  ]);
+  for (const r of [oc, ls, ca, lp, pf]) {
+    if (r.error) {
+      // 42P01 = tabela não existe ainda. Qualquer outro erro, mostra.
+      if (r.error.code === '42P01') { data.vaMissing = true; }
+      else { alert('Erro ao carregar as videoaulas: ' + r.error.message); }
+      data.onlineCourses = []; data.lessons = []; data.courseAccess = [];
+      data.lessonProgress = []; data.profiles = [];
+      return;
+    }
+  }
+  data.onlineCourses = oc.data || [];
+  data.lessons = ls.data || [];
+  data.courseAccess = ca.data || [];
+  data.lessonProgress = lp.data || [];
+  data.profiles = pf.data || [];
 }
 
 function courseIdByName(name) {
@@ -240,7 +298,7 @@ function courseIdByName(name) {
 </script>
 <script>
 function showPage(p) {
-  if (!isAdmin && p !== 'dashboard' && p !== 'student') p = 'student';
+  if (!isAdmin && p !== 'dashboard' && p !== 'student' && p !== 'videoaulas') p = 'student';
   document.querySelectorAll('main section').forEach(x => x.classList.add('hidden'));
   $(p).classList.remove('hidden');
   document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === p));
@@ -251,11 +309,13 @@ function showPage(p) {
     payments: ['Mensalidades e pagamentos', 'Registro manual de recebimentos'],
     attendance: ['Frequência', 'Acompanhamento de presença'],
     reports: ['Relatórios', 'Exportação de dados'],
+    videoaulas: ['Videoaulas', 'Cursos online: Guitarra e Teclado'],
     student: ['Portal do aluno', 'Sua matrícula, mensalidades e pagamentos'],
   };
   $('pageTitle').textContent = titles[p][0];
   $('pageSub').textContent = titles[p][1];
   if (p === 'student') renderStudentPortal();
+  if (p === 'videoaulas') renderVideoaulas();
   render();
 }
 document.querySelectorAll('.nav button').forEach(b => b.onclick = () => showPage(b.dataset.page));
@@ -360,6 +420,184 @@ async function saveAttendance() {
   await loadAll();
 }
 
+// ---------------------------------------------------------------------------
+// Videoaulas — cursos online (Guitarra do Zero e Teclado do Zero).
+// Preço único R$ 97 via PIX. Aula 1 grátis. O resto só depois que o admin
+// libera o acesso (course_access com paid = true).
+// ---------------------------------------------------------------------------
+function ytId(url) {
+  const u = String(url || '');
+  let m = u.match(/[?&]v=([A-Za-z0-9_-]{6,})/);
+  if (m) return m[1];
+  m = u.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/);
+  if (m) return m[1];
+  m = u.match(/\/embed\/([A-Za-z0-9_-]{6,})/);
+  if (m) return m[1];
+  m = u.match(/\/shorts\/([A-Za-z0-9_-]{6,})/);
+  if (m) return m[1];
+  return null;
+}
+function hasCourseAccess(courseId) {
+  if (isAdmin) return true;
+  return (data.courseAccess || []).some(a => a.course_id === courseId && a.paid);
+}
+function lessonUnlocked(lesson) {
+  return lesson.is_free || hasCourseAccess(lesson.course_id);
+}
+function profileEmail(userId) {
+  const p = (data.profiles || []).find(x => x.id === userId);
+  return p ? p.email : userId;
+}
+
+function renderVideoaulas() {
+  const miss = $('vaMissing');
+  if (miss) miss.classList.toggle('hidden', !data.vaMissing);
+  const box = $('vaCourses');
+  if (!box) return;
+  if (data.vaMissing) { box.innerHTML = ''; }
+  else if (!data.onlineCourses.length) {
+    box.innerHTML = '<p class="empty">Nenhum curso online cadastrado ainda.</p>';
+  } else {
+    box.innerHTML = data.onlineCourses.map(c => {
+      const n = (data.lessons || []).filter(l => l.course_id === c.id).length;
+      const access = hasCourseAccess(c.id);
+      const countText = (access || isAdmin) ? n + ' aulas' : 'Aula 1 grátis • restante após o pagamento';
+      return `<div class="lesson"><div class="t"><b>${esc(c.title)}</b><span>${esc(c.instrument)} • ${countText} • ${money(Number(c.price_cents) / 100)} (pagamento único)</span><br><span>${esc(c.description || '')}</span></div>
+      <span class="tag ${access ? '' : 'locked'}">${access ? 'Liberado ✓' : 'R$ 97 via PIX'}</span>
+      <button class="btn secondary" onclick="openOnlineCourse('${c.id}')">Ver aulas</button></div>`;
+    }).join('');
+  }
+  // Preenche os selects do admin (cursos nos dois formulários).
+  const opts = data.onlineCourses.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('');
+  if ($('lCourse')) $('lCourse').innerHTML = opts;
+  if ($('gCourse')) $('gCourse').innerHTML = opts;
+  // Lista de acessos liberados (admin).
+  const al = $('accessList');
+  if (al) {
+    al.innerHTML = data.courseAccess.length
+      ? '<h2 style="font-size:15px">Acessos liberados</h2>' + data.courseAccess.map(a => {
+          const c = data.onlineCourses.find(x => x.id === a.course_id);
+          return `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(profileEmail(a.user_id))} — ${esc(c ? c.title : '')}</span><span class="tag">${a.paid ? 'Pago ✓' : 'Pendente'}</span></div>`;
+        }).join('')
+      : '<p class="muted">Nenhum acesso liberado ainda.</p>';
+  }
+  if (vaCurrentCourse) renderOnlineCourseLessons();
+}
+
+function openOnlineCourse(courseId) {
+  vaCurrentCourse = courseId;
+  vaPlayingLesson = null;
+  renderOnlineCourseLessons();
+  const panel = $('vaCoursePanel');
+  if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderOnlineCourseLessons() {
+  const c = data.onlineCourses.find(x => x.id === vaCurrentCourse);
+  const titleEl = $('vaCourseTitle');
+  const listEl = $('vaLessons');
+  const playerEl = $('vaPlayer');
+  if (!c || !titleEl || !listEl) return;
+  titleEl.textContent = c.title + ' — ' + money(Number(c.price_cents) / 100);
+  const lessons = (data.lessons || []).filter(l => l.course_id === c.id).sort((a, b) => a.position - b.position);
+  const access = hasCourseAccess(c.id);
+  let html = '';
+  if (!lessons.length) {
+    html = '<p class="empty">Nenhuma aula cadastrada neste curso ainda.</p>';
+  } else {
+    html = lessons.map(l => {
+      const unlocked = lessonUnlocked(l);
+      const watched = (data.lessonProgress || []).some(p => p.lesson_id === l.id && p.watched);
+      const tag = watched ? '<span class="tag">Assistida ✓</span>'
+        : l.is_free ? '<span class="tag free">Grátis</span>'
+        : unlocked ? '<span class="tag">Liberada</span>'
+        : '<span class="tag locked">🔒 Paga</span>';
+      let btn = '';
+      if (!unlocked) {
+        btn = '<span class="muted" style="font-size:12px">Pague R$ 97 via PIX e mande o comprovante</span>';
+      } else if (!l.youtube_url) {
+        btn = '<span class="muted" style="font-size:12px">Vídeo em breve</span>';
+      } else {
+        btn = `<button class="btn secondary" onclick="playLesson('${l.id}')">Assistir</button>`;
+      }
+      const watchBtn = (unlocked && l.youtube_url && !watched)
+        ? ` <button class="btn secondary" onclick="markWatched('${l.id}')">✓ Marcar como assistida</button>` : '';
+      return `<div class="lesson"><div class="t"><b>Aula ${l.position} — ${esc(l.title)}</b><span>${l.duration_minutes ? l.duration_minutes + ' min' : ''}</span></div>${tag}${btn}${watchBtn}</div>`;
+    }).join('');
+    if (!access && !isAdmin) {
+      html += '<div class="notice">Aulas 2 a 10 são liberadas após o pagamento de R$ 97 via PIX. Pague, mande o comprovante para o professor e ele libera seu acesso aqui no sistema.</div>';
+    }
+  }
+  listEl.innerHTML = html;
+  // Player: mostra o vídeo da aula aberta, se houver.
+  if (playerEl) {
+    if (!vaPlayingLesson) { playerEl.innerHTML = ''; return; }
+    const l = lessons.find(x => x.id === vaPlayingLesson);
+    if (!l || !lessonUnlocked(l)) { playerEl.innerHTML = ''; return; }
+    const id = ytId(l.youtube_url);
+    if (!id) { playerEl.innerHTML = '<p class="empty">Não consegui abrir este vídeo. Confira o link do YouTube.</p>'; return; }
+    playerEl.innerHTML = `<h2 style="font-size:15px">Aula ${l.position} — ${esc(l.title)}</h2><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(l.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+  }
+}
+
+function playLesson(lessonId) {
+  vaPlayingLesson = lessonId;
+  renderOnlineCourseLessons();
+}
+
+async function markWatched(lessonId) {
+  const { error } = await sb.from('lesson_progress').upsert(
+    { user_id: currentUser.id, lesson_id: lessonId, watched: true, watched_at: new Date().toISOString() },
+    { onConflict: 'user_id,lesson_id' });
+  if (error) { alert('Não consegui marcar a aula: ' + error.message); return; }
+  await loadVideoaulas();
+  renderOnlineCourseLessons();
+}
+
+function openLessonForm() {
+  $('lessonForm').classList.remove('hidden');
+  if ($('lCourse')) $('lCourse').innerHTML = data.onlineCourses.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join('');
+}
+
+async function saveLesson() {
+  const courseId = $('lCourse').value;
+  const pos = Number($('lPos').value);
+  const title = $('lTitle').value.trim();
+  const dur = Number($('lDur').value) || null;
+  const url = $('lUrl').value.trim() || null;
+  const isFree = $('lFree').value === 'true';
+  if (!courseId || !pos || !title) { alert('Informe o curso, o número e o título da aula.'); return; }
+  // Mesmo curso + mesmo número = edita a aula que já existe (troca o link).
+  const { error } = await sb.from('lessons').upsert(
+    { course_id: courseId, position: pos, title, duration_minutes: dur, youtube_url: url, is_free: isFree, active: true },
+    { onConflict: 'course_id,position' });
+  if (error) { alert('Não consegui salvar a aula: ' + error.message); return; }
+  $('lessonForm').classList.add('hidden');
+  $('lTitle').value = ''; $('lUrl').value = ''; $('lDur').value = '';
+  await loadVideoaulas();
+  renderVideoaulas();
+}
+
+async function grantAccess() {
+  const email = $('gEmail').value.trim();
+  const courseId = $('gCourse').value;
+  if (!email || !courseId) { alert('Informe o e-mail do aluno e o curso.'); return; }
+  const { data: prof } = await sb.from('profiles').select('id,email').eq('email', email).maybeSingle();
+  if (!prof) { alert('Não achei nenhuma conta com esse e-mail. O aluno precisa criar a conta no sistema primeiro.'); return; }
+  let studentId = null;
+  const { data: st } = await sb.from('students').select('id').eq('email', email).maybeSingle();
+  if (st) studentId = st.id;
+  const { error } = await sb.from('course_access').upsert(
+    { user_id: prof.id, student_id: studentId, course_id: courseId, paid: true,
+      paid_date: todayISO(), method: 'PIX', granted_by: currentUser.id },
+    { onConflict: 'user_id,course_id' });
+  if (error) { alert('Não consegui liberar o acesso: ' + error.message); return; }
+  alert('Acesso liberado para ' + email + '! O aluno já pode assistir ao curso.');
+  $('gEmail').value = '';
+  await loadVideoaulas();
+  renderVideoaulas();
+}
+
 function render() {
   const month = monthISO();
   const paid = data.payments.reduce((a, p) => a + p.amount, 0);
@@ -387,6 +625,7 @@ function render() {
   $('attendanceTable').innerHTML = data.attendance.map(a =>
     `<tr><td>${esc(a.date)}</td><td>${esc(a.name)}</td><td>${esc(a.course)}</td><td>${a.present ? '<span class="status">Presente</span>' : '<span class="status late">Falta</span>'}</td></tr>`).join('')
     || '<tr><td colspan="4" class="empty">Nenhuma presença registrada.</td></tr>';
+  renderVideoaulas();
 }
 
 function renderStudentPortal() {
@@ -403,6 +642,7 @@ function renderStudentPortal() {
       <h2>${esc(s.name)}</h2>
       <p class="muted">Curso: ${esc(s.course)} • Mensalidade: ${money(s.fee)} • Vencimento: dia ${esc(s.due)} • Situação: ${esc(s.status)}</p>
       <p>Mensalidade deste mês: <b>${paidThisMonth ? 'Paga ✓' : 'Em aberto'}</b></p>
+      <div class="actions"><button class="btn secondary" onclick="showPage('videoaulas')">▶ Ver minhas videoaulas</button></div>
       <div class="tablewrap"><table><thead><tr><th>Referência</th><th>Valor</th><th>Forma</th><th>Data</th></tr></thead><tbody>
       ${pays.map(p => `<tr><td>${esc(p.ref)}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.date)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">Nenhum pagamento registrado.</td></tr>'}
       </tbody></table></div></div>`;
