@@ -25,8 +25,8 @@
 //      a validação do create-order rejeita type "bank_transfer" e,
 //      sem o type, reclama que ele é obrigatório — o type só é
 //      aceito no endpoint de adicionar transação. A validade do QR
-//      (30 min) é controlada pelo site pela nossa expires_at; não
-//      enviamos expiration_time ao Mercado Pago.
+//      (30 min) é controlada pela nossa expires_at e pela
+//      expiration_time "PT30M" da ordem.
 //      Grava a linha em pix_payments, guardando o id da ordem (ORD...)
 //      em mercado_pago_payment_id.
 //   5. Quando chamada de novo (o site verifica o pagamento a cada 10
@@ -233,9 +233,9 @@ Deno.serve(async (req: Request) => {
     }
 
     // Validade do QR Code: 30 minutos a partir de agora, controlada
-    // pelo site pela nossa expires_at (não enviamos expiration_time
-    // ao Mercado Pago: o create-order rejeita a string com
-    // "expected null").
+    // pelo site pela nossa expires_at. (O expiration_time do pagamento
+    // não vai: o create-order rejeita a string com "expected null";
+    // a validade vai no expiration_time da ordem, no passo 1.)
     const expires = new Date(Date.now() + PIX_VALID_MINUTES * 60_000);
     const amount = (course.price_cents / 100).toFixed(2);
     // Cada chamada ao Mercado Pago precisa da sua própria chave de
