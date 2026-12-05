@@ -225,6 +225,11 @@ Deno.serve(async (req: Request) => {
     });
     const mp = await mpRes.json();
     if (!mpRes.ok || !mp.id) {
+      console.error(
+        "mercadopago create payment failed",
+        mpRes.status,
+        JSON.stringify(mp).slice(0, 500),
+      );
       await admin.from("pix_payments").update({
         status: "cancelled",
         updated_at: new Date().toISOString(),
