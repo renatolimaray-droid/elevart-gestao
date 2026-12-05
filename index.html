@@ -4,22 +4,39 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#09090d"><link rel="manifest" href="manifest.webmanifest">
 <title>CENTRO EDUCACIONAL MUSICAL ELEVART</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#09090d;--panel:#15151d;--panel2:#1d1d27;--pink:#f05aa6;--pink2:#ff8ac5;--white:#f7f4f8;--muted:#aaa5b1;--line:#30303b;--green:#48c78e;--yellow:#f4c45e;--red:#f07878}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px Inter,system-ui,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}
 .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{background:#101016;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px}.brand{padding:8px 10px}.brand b{display:block;font-size:18px;letter-spacing:.08em}.brand span{color:var(--pink);font-size:11px;letter-spacing:.17em}.nav{display:grid;gap:7px}.nav button{background:transparent;color:#c9c4cf;border:0;text-align:left;padding:12px;border-radius:10px}.nav button.active,.nav button:hover{background:#2b1b29;color:white}.nav button.active{border-left:3px solid var(--pink)}.side small{color:var(--muted);margin-top:auto;line-height:1.5}.main{padding:28px;max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px}.eyebrow{color:var(--pink);font-size:11px;letter-spacing:.16em;font-weight:700}.top h1{font-size:25px;margin:5px 0}.top p{margin:0;color:var(--muted)}.pill{border:1px solid #58334b;color:#ffc0df;background:#291827;padding:9px 12px;border-radius:30px;font-size:12px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.metric{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:26px;color:white;margin-top:8px}.metric em{font-style:normal;color:var(--pink);font-size:12px}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}.panel h2{font-size:16px;margin:0 0 14px}.muted{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:10px;background:var(--pink);color:#190b14;font-weight:700;padding:10px 14px}.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:white}.btn.danger{background:#4a2028;color:#ffd7df}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:570px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.status{font-size:11px;border-radius:20px;padding:5px 8px;background:#18372c;color:#8be1b9}.status.pending{background:#3d321d;color:#f5d27b}.status.late{background:#47232a;color:#ff9da8}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field select{background:#0e0e14;color:white;border:1px solid var(--line);border-radius:9px;padding:11px;width:100%}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.hidden{display:none!important}.empty{padding:24px;text-align:center;color:var(--muted)}.notice{background:#241c27;border:1px solid #57324c;padding:13px;border-radius:12px;color:#e9c6d9;font-size:12px;line-height:1.5;margin-top:14px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.mobilehead{display:none}
+.loginwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.loginbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;width:100%;max-width:420px}.loginbox h1{font-size:22px;margin:6px 0 4px}.loginbox p{color:var(--muted);margin:0 0 18px}.errorbox{background:#47232a;border:1px solid #7a3540;color:#ff9da8;padding:13px;border-radius:12px;font-size:13px;line-height:1.5;margin-bottom:14px}.errorbox b{color:#ffd7df}.loginbox .actions{margin-top:16px}.linklike{background:none;border:0;color:var(--pink2);padding:0;text-decoration:underline;font-size:13px}.userinfo{display:flex;align-items:center;gap:10px}.userinfo span{font-size:13px;color:var(--muted)}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.mobilehead{display:flex;justify-content:space-between;padding:13px 17px;border-bottom:1px solid var(--line);background:#101016}.main{padding:18px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.top h1{font-size:21px}}
 @media(max-width:480px){.cards{gap:8px}.card{padding:13px}.metric strong{font-size:22px}.formgrid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
 </style></head>
 <body>
-<div class="mobilehead"><b>CEM <span style="color:var(--pink)">ELEVART</span></b><button class="btn secondary" onclick="toggleMenu()">☰ Menu</button></div>
-<div class="app">
+<!-- TELA DE LOGIN -->
+<div class="loginwrap" id="loginScreen">
+  <div class="loginbox">
+    <div class="eyebrow">CENTRO EDUCACIONAL MUSICAL ELEVART</div>
+    <h1>Entrar no sistema</h1>
+    <p>Use seu e-mail e senha. Alunos veem só os próprios dados.</p>
+    <div class="errorbox hidden" id="loginError"></div>
+    <div class="field"><label>E-mail</label><input id="loginEmail" type="email" placeholder="voce@email.com" autocomplete="email"></div>
+    <div class="field"><label>Senha</label><input id="loginPassword" type="password" placeholder="Sua senha" autocomplete="current-password"></div>
+    <div class="actions"><button class="btn" id="loginBtn" onclick="doLogin()">Entrar</button><button class="btn secondary" onclick="doSignup()">Criar conta</button></div>
+    <p style="margin-top:16px"><button class="linklike" onclick="doForgot()">Esqueci a senha</button></p>
+    <p class="muted" style="font-size:12px">A primeira conta criada é de aluno. Para virar admin, veja o arquivo supabase/COMO_LIGAR.md, Passo 6.</p>
+  </div>
+</div>
+<!-- APLICATIVO -->
+<div class="mobilehead hidden" id="mobileHead"><b>CEM <span style="color:var(--pink)">ELEVART</span></b><button class="btn secondary" onclick="toggleMenu()">☰ Menu</button></div>
+<div class="app hidden" id="appShell">
 <aside class="side"><div class="brand"><b>CENTRO EDUCACIONAL</b><b style="color:var(--pink)">MUSICAL ELEVART</b><span>GESTÃO ESCOLAR</span></div>
 <nav class="nav" id="nav">
-<button class="active" data-page="dashboard">▦ Visão geral</button><button data-page="students">♙ Alunos e matrículas</button><button data-page="courses">♫ Cursos</button><button data-page="payments">R$ Mensalidades e pagamentos</button><button data-page="attendance">✓ Frequência</button><button data-page="reports">▤ Relatórios</button><button data-page="student">◎ Portal do aluno</button>
-</nav><small>Desenvolver talento é a nossa identidade.<br>Versão inicial de demonstração.</small></aside>
+<button class="active" data-page="dashboard">▦ Visão geral</button><button data-page="students" data-admin-only>♙ Alunos e matrículas</button><button data-page="courses" data-admin-only>♫ Cursos</button><button data-page="payments" data-admin-only>R$ Mensalidades e pagamentos</button><button data-page="attendance" data-admin-only>✓ Frequência</button><button data-page="reports" data-admin-only>▤ Relatórios</button><button data-page="student">◎ Portal do aluno</button>
+</nav><small>Desenvolver talento é a nossa identidade.<br>Versão com banco de dados e login.</small></aside>
 <main class="main">
-<header class="top"><div><div class="eyebrow">CENTRO EDUCACIONAL MUSICAL ELEVART</div><h1 id="pageTitle">Visão geral</h1><p id="pageSub">Resumo administrativo da escola</p></div><div class="pill">● Ambiente de demonstração</div></header>
+<header class="top"><div><div class="eyebrow">CENTRO EDUCACIONAL MUSICAL ELEVART</div><h1 id="pageTitle">Visão geral</h1><p id="pageSub">Resumo administrativo da escola</p></div><div class="userinfo"><span id="userInfo"></span><span class="pill" id="envPill">● Banco de dados</span><button class="btn secondary" onclick="doLogout()">Sair</button></div></header>
 <section id="dashboard">
 <div class="cards">
 <div class="card metric">Alunos ativos<strong id="mStudents">0</strong><em>Cadastros ativos</em></div>
@@ -27,8 +44,8 @@
 <div class="card metric">Em aberto<strong id="mOpen">R$ 0,00</strong><em>Mensalidades pendentes</em></div>
 <div class="card metric">Matrículas<strong id="mEnroll">0</strong><em>Total de alunos cadastrados</em></div>
 </div>
-<div class="grid2"><div class="panel"><div class="row"><h2>Últimos alunos cadastrados</h2><button class="btn" onclick="showPage('students');openStudentForm()">+ Matricular</button></div><div class="tablewrap"><table><thead><tr><th>Aluno</th><th>Curso</th><th>Situação</th></tr></thead><tbody id="recentStudents"></tbody></table></div></div>
-<div class="panel"><h2>Acompanhamento financeiro</h2><p class="muted">Resumo dos lançamentos registrados no sistema.</p><div class="row"><span>Pagamentos confirmados</span><b id="paidCount">0</b></div><hr style="border-color:var(--line)"><div class="row"><span>Mensalidades pendentes</span><b id="pendingCount">0</b></div><div class="notice">Importante: nesta versão inicial, os dados ficam salvos somente neste navegador. Não use dados pessoais reais até configurar autenticação e banco de dados seguros.</div></div></div>
+<div class="grid2"><div class="panel"><div class="row"><h2>Últimos alunos cadastrados</h2><button class="btn" data-admin-only onclick="showPage('students');openStudentForm()">+ Matricular</button></div><div class="tablewrap"><table><thead><tr><th>Aluno</th><th>Curso</th><th>Situação</th></tr></thead><tbody id="recentStudents"></tbody></table></div></div>
+<div class="panel"><h2>Acompanhamento financeiro</h2><p class="muted">Resumo dos lançamentos registrados no sistema.</p><div class="row"><span>Pagamentos confirmados</span><b id="paidCount">0</b></div><hr style="border-color:var(--line)"><div class="row"><span>Mensalidades pendentes</span><b id="pendingCount">0</b></div><div class="notice">Os dados ficam guardados no banco de dados, com login. Só o admin vê todos os alunos; cada aluno vê só os próprios dados.</div></div></div>
 </section>
 <section id="students" class="hidden"><div class="panel"><div class="row"><h2>Alunos e matrículas</h2><button class="btn" onclick="openStudentForm()">+ Nova matrícula</button></div><div id="studentForm" class="hidden"><div class="formgrid">
 <div class="field"><label>Nome completo *</label><input id="sName" placeholder="Nome do aluno"></div><div class="field"><label>Responsável (se menor)</label><input id="sGuardian" placeholder="Nome do responsável"></div>
@@ -40,34 +57,373 @@
 <section id="courses" class="hidden"><div class="panel"><div class="row"><h2>Catálogo de cursos</h2><button class="btn" onclick="addCourse()">+ Adicionar curso</button></div><div id="courseList"></div></div></section>
 <section id="payments" class="hidden"><div class="panel"><div class="row"><h2>Mensalidades e pagamentos</h2><button class="btn" onclick="openPaymentForm()">+ Registrar pagamento</button></div><div id="paymentForm" class="hidden"><div class="formgrid"><div class="field"><label>Aluno</label><select id="pStudent"></select></div><div class="field"><label>Referência (mês/ano)</label><input id="pRef" type="month"></div><div class="field"><label>Valor recebido (R$)</label><input id="pAmount" type="number" min="0" step=".01"></div><div class="field"><label>Forma de pagamento</label><select id="pMethod"><option>PIX</option><option>Dinheiro</option><option>Cartão</option><option>Transferência</option><option>Outro</option></select></div><div class="field"><label>Data do pagamento</label><input id="pDate" type="date"></div><div class="field"><label>Observação / referência</label><input id="pNote" placeholder="Ex.: comprovante ou observação"></div></div><div class="actions"><button class="btn" onclick="savePayment()">Confirmar pagamento</button><button class="btn secondary" onclick="document.getElementById('paymentForm').classList.add('hidden')">Cancelar</button></div><hr style="border-color:var(--line);margin:18px 0"></div>
 <div class="tablewrap"><table><thead><tr><th>Aluno</th><th>Referência</th><th>Valor</th><th>Forma</th><th>Data</th><th>Status</th></tr></thead><tbody id="paymentsTable"></tbody></table></div></div></section>
-<section id="attendance" class="hidden"><div class="panel"><h2>Frequência</h2><p class="muted">O controle de presença será ampliado na próxima etapa, com turmas, horários e chamada por aula.</p><div class="empty">Módulo planejado para a versão seguinte.</div></div></section>
-<section id="reports" class="hidden"><div class="panel"><h2>Relatórios</h2><p class="muted">Resumo financeiro e cadastro de alunos.</p><div class="actions"><button class="btn" onclick="exportCSV()">Exportar alunos (CSV)</button><button class="btn secondary" onclick="exportPayments()">Exportar pagamentos (CSV)</button></div><div class="notice">Os relatórios desta versão usam os dados locais de demonstração.</div></div></section>
-<section id="student" class="hidden"><div class="panel"><h2>Portal do aluno — prévia</h2><p class="muted">A área individual será habilitada depois da implementação de autenticação segura e banco de dados online.</p><div class="notice">Cada aluno terá acesso somente à própria matrícula, mensalidades, pagamentos, horários e comunicados.</div></div></section>
+<section id="attendance" class="hidden"><div class="panel"><div class="row"><h2>Frequência</h2><button class="btn" onclick="openAttendanceForm()">+ Registrar presença</button></div><div id="attendanceForm" class="hidden"><div class="formgrid"><div class="field"><label>Data da aula</label><input id="aDate" type="date"></div><div class="field"><label>Aluno</label><select id="aStudent"></select></div><div class="field"><label>Curso</label><select id="aCourse"></select></div><div class="field"><label>Presença</label><select id="aPresent"><option value="true">Presente</option><option value="false">Falta</option></select></div></div><div class="actions"><button class="btn" onclick="saveAttendance()">Salvar presença</button><button class="btn secondary" onclick="document.getElementById('attendanceForm').classList.add('hidden')">Cancelar</button></div><hr style="border-color:var(--line);margin:18px 0"></div>
+<div class="tablewrap"><table><thead><tr><th>Data</th><th>Aluno</th><th>Curso</th><th>Presença</th></tr></thead><tbody id="attendanceTable"></tbody></table></div></div></section>
+<section id="reports" class="hidden"><div class="panel"><h2>Relatórios</h2><p class="muted">Resumo financeiro e cadastro de alunos.</p><div class="actions"><button class="btn" onclick="exportCSV()">Exportar alunos (CSV)</button><button class="btn secondary" onclick="exportPayments()">Exportar pagamentos (CSV)</button></div><div class="notice">Os relatórios usam os dados do banco de dados.</div></div></section>
+<section id="student" class="hidden"><div class="panel"><h2>Portal do aluno</h2><p class="muted">Sua matrícula, mensalidades e pagamentos.</p><div id="studentPortalContent"><p class="empty">Carregando seus dados…</p></div></div></section>
 </main></div>
 <script>
-const KEY='elevart_demo_v1';
-let data=JSON.parse(localStorage.getItem(KEY)||'null')||{students:[],payments:[],courses:['Violão','Guitarra','Teclado','Bateria','Técnicas vocais']};
-const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
-function showPage(p){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$(p).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));let titles={dashboard:['Visão geral','Resumo administrativo da escola'],students:['Alunos e matrículas','Cadastro e acompanhamento de alunos'],courses:['Cursos','Catálogo de cursos oferecidos'],payments:['Mensalidades e pagamentos','Registro manual de recebimentos'],attendance:['Frequência','Acompanhamento de presença'],reports:['Relatórios','Exportação de dados'],student:['Portal do aluno','Prévia da área individual']};$('pageTitle').textContent=titles[p][0];$('pageSub').textContent=titles[p][1];render()}
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-function toggleMenu(){document.querySelector('.side').style.display=document.querySelector('.side').style.display==='flex'?'none':'flex'}
-function openStudentForm(){$('studentForm').classList.remove('hidden');$('sDate').value=new Date().toISOString().slice(0,10);$('sCourse').innerHTML=data.courses.map(c=>`<option>${esc(c)}</option>`).join('')}
-function closeStudentForm(){$('studentForm').classList.add('hidden')}
-function saveStudent(){let name=$('sName').value.trim(),fee=Number($('sFee').value);if(!name||fee<=0){alert('Informe o nome do aluno e uma mensalidade válida.');return}data.students.push({id:Date.now(),name,guardian:$('sGuardian').value,phone:$('sPhone').value,email:$('sEmail').value,course:$('sCourse').value,fee,date:$('sDate').value,due:$('sDue').value,status:'Ativo'});['sName','sGuardian','sPhone','sEmail','sFee'].forEach(x=>$(x).value='');closeStudentForm();persist()}
-function openPaymentForm(){$('paymentForm').classList.remove('hidden');$('pStudent').innerHTML=data.students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('pDate').value=new Date().toISOString().slice(0,10);$('pRef').value=new Date().toISOString().slice(0,7)}
-function savePayment(){let s=data.students.find(x=>x.id==$('pStudent').value),amount=Number($('pAmount').value);if(!s||amount<=0){alert('Cadastre um aluno e informe um valor válido.');return}data.payments.push({id:Date.now(),studentId:s.id,name:s.name,ref:$('pRef').value,amount,method:$('pMethod').value,date:$('pDate').value,note:$('pNote').value,status:'Pago'});$('paymentForm').classList.add('hidden');$('pAmount').value='';$('pNote').value='';persist()}
-function addCourse(){let c=prompt('Nome do novo curso:');if(c&&c.trim()&&!data.courses.includes(c.trim())){data.courses.push(c.trim());persist()}}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){let paid=data.payments.reduce((a,p)=>a+p.amount,0),open=data.students.reduce((a,s)=>a+s.fee,0)-data.payments.filter(p=>p.ref===new Date().toISOString().slice(0,7)).reduce((a,p)=>a+p.amount,0);$('mStudents').textContent=data.students.length;$('mRevenue').textContent=money(paid);$('mOpen').textContent=money(Math.max(0,open));$('mEnroll').textContent=data.students.length;$('paidCount').textContent=data.payments.length;$('pendingCount').textContent=data.students.filter(s=>!data.payments.some(p=>p.studentId===s.id&&p.ref===new Date().toISOString().slice(0,7))).length;
-$('recentStudents').innerHTML=data.students.slice(-5).reverse().map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.course)}</td><td><span class="status">${s.status}</span></td></tr>`).join('')||'<tr><td colspan="3" class="empty">Nenhum aluno cadastrado.</td></tr>';
-$('studentsTable').innerHTML=data.students.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.course)}</td><td>${money(s.fee)}</td><td>${esc(s.phone)}</td><td><button class="btn danger" onclick="removeStudent(${s.id})">Excluir</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nenhum aluno cadastrado.</td></tr>';
-$('paymentsTable').innerHTML=data.payments.slice().reverse().map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.ref)}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.date)}</td><td><span class="status">${p.status}</span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nenhum pagamento registrado.</td></tr>';
-$('courseList').innerHTML=data.courses.map(c=>`<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line)"><span>♫ ${esc(c)}</span><span class="muted">Curso ativo</span></div>`).join('')}
-function removeStudent(id){if(confirm('Excluir este aluno? O histórico de pagamentos será mantido.')){data.students=data.students.filter(s=>s.id!==id);persist()}}
-function csv(rows,name){let blob=new Blob(['\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
-function exportCSV(){csv([['Nome','Curso','Mensalidade','Telefone','Email','Data matrícula'],...data.students.map(s=>[s.name,s.course,s.fee,s.phone,s.email,s.date])],'elevart-alunos.csv')}
-function exportPayments(){csv([['Aluno','Referência','Valor','Forma','Data'],...data.payments.map(p=>[p.name,p.ref,p.amount,p.method,p.date])],'elevart-pagamentos.csv')}
-render();
-</script><script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));</script>
+/* ==========================================================================
+   LIGAR O BANCO DE DADOS — É SÓ PREENCHER AS DUAS LINHAS ABAIXO.
+   Pegue os valores no Supabase: Settings > API.
+   - SUPABASE_URL: a "Project URL" (começa com https:// e termina com .supabase.co)
+   - SUPABASE_ANON_KEY: a chave "anon public" (texto comprido que começa com eyJ)
+   NUNCA cole aqui a chave "service_role" — ela dá acesso total ao banco.
+   Passo a passo completo: supabase/COMO_LIGAR.md
+   ========================================================================== */
+const SUPABASE_URL = 'https://qpbrzruafinsktztwiax.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwYnJ6cnVhZmluc2t0enR3aWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDY5NzUsImV4cCI6MjExMjAyMjk3NX0.9MMBoKPUdkMnkXjJE5joNbiIs-yE19s4OB5UP0ymmeA';
+
+const CONFIG_OK = SUPABASE_URL && !SUPABASE_URL.includes('COLE_AQUI')
+  && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('COLE_AQUI');
+let supabase = null;
+if (CONFIG_OK && window.supabase) {
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+const $ = id => document.getElementById(id);
+const money = n => (Number(n) || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const monthISO = () => new Date().toISOString().slice(0, 7);
+
+let currentUser = null;      // usuário logado (auth.users)
+let currentProfile = null;   // linha em profiles: { role: 'admin' | 'student' }
+let isAdmin = false;
+// Dados vindos do Supabase, no mesmo formato que o painel já usava.
+let data = { students: [], payments: [], courses: [], enrollments: [], attendance: [] };
+
+function showLoginError(html) {
+  const box = $('loginError');
+  box.innerHTML = html;
+  box.classList.remove('hidden');
+}
+function hideLoginError() { $('loginError').classList.add('hidden'); }
+
+function configErrorHTML() {
+  return '<b>Falta ligar o banco de dados.</b><br>As chaves do Supabase ainda não foram coladas no arquivo index.html. ' +
+    'Abra o arquivo, procure por SUPABASE_URL e SUPABASE_ANON_KEY no começo do código e cole a URL e a chave anon do seu projeto. ' +
+    'O passo a passo está em supabase/COMO_LIGAR.md, Passo 5.';
+}
+
+// Mostra o erro de configuração logo ao abrir, sem deixar tentar entrar.
+if (!CONFIG_OK) showLoginError(configErrorHTML());
+if (CONFIG_OK && !window.supabase) {
+  showLoginError('<b>Não consegui carregar a biblioteca do Supabase.</b><br>Verifique sua conexão com a internet e recarregue a página.');
+}
+
+async function doLogin() {
+  if (!CONFIG_OK) { showLoginError(configErrorHTML()); return; }
+  hideLoginError();
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+  if (!email || !password) { showLoginError('Informe o e-mail e a senha.'); return; }
+  $('loginBtn').textContent = 'Entrando…';
+  const { data: res, error } = await supabase.auth.signInWithPassword({ email, password });
+  $('loginBtn').textContent = 'Entrar';
+  if (error) {
+    showLoginError('Não consegui entrar: ' + friendlyAuthError(error.message));
+    return;
+  }
+  await enterApp(res.user);
+}
+
+async function doSignup() {
+  if (!CONFIG_OK) { showLoginError(configErrorHTML()); return; }
+  hideLoginError();
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+  if (!email || !password) { showLoginError('Informe o e-mail e a senha para criar a conta.'); return; }
+  if (password.length < 6) { showLoginError('A senha precisa ter pelo menos 6 caracteres.'); return; }
+  const { data: res, error } = await supabase.auth.signUp({ email, password });
+  if (error) { showLoginError('Não consegui criar a conta: ' + friendlyAuthError(error.message)); return; }
+  if (!res.session) {
+    showLoginError('<b>Conta criada.</b><br>Confirme seu e-mail (veja a caixa de entrada) e depois entre com e-mail e senha.');
+    return;
+  }
+  await enterApp(res.user);
+}
+
+async function doForgot() {
+  if (!CONFIG_OK) { showLoginError(configErrorHTML()); return; }
+  const email = $('loginEmail').value.trim();
+  if (!email) { showLoginError('Digite seu e-mail no campo acima e toque em "Esqueci a senha".'); return; }
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  if (error) { showLoginError('Não consegui enviar o e-mail: ' + friendlyAuthError(error.message)); return; }
+  showLoginError('<b>E-mail enviado.</b><br>Veja sua caixa de entrada e siga o link para criar uma nova senha.');
+}
+
+async function doLogout() {
+  await supabase.auth.signOut();
+  location.reload();
+}
+
+function friendlyAuthError(msg) {
+  const m = String(msg || '');
+  if (/invalid login/i.test(m)) return 'E-mail ou senha inválidos. Confira os dados ou crie uma conta.';
+  if (/email not confirmed/i.test(m)) return 'E-mail ainda não confirmado. Veja sua caixa de entrada.';
+  if (/user already registered/i.test(m)) return 'Já existe uma conta com esse e-mail. Use "Entrar" ou "Esqueci a senha".';
+  if (/password/i.test(m)) return 'Senha inválida. Ela precisa ter pelo menos 6 caracteres.';
+  return esc(m);
+}
+
+// Entra no aplicativo depois do login: carrega o perfil e os dados.
+async function enterApp(user) {
+  currentUser = user;
+  const { data: profile, error } = await supabase
+    .from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (error) { showLoginError('Não consegui carregar seu perfil: ' + esc(error.message)); return; }
+  if (!profile) {
+    // O gatilho do banco normalmente já cria o perfil; se faltou, cria aqui.
+    const { data: created, error: insErr } = await supabase
+      .from('profiles').insert({ id: user.id, email: user.email, role: 'student' })
+      .select().single();
+    if (insErr) { showLoginError('Não consegui criar seu perfil: ' + esc(insErr.message)); return; }
+    currentProfile = created;
+  } else {
+    currentProfile = profile;
+  }
+  isAdmin = currentProfile.role === 'admin';
+  $('loginScreen').classList.add('hidden');
+  $('appShell').classList.remove('hidden');
+  $('mobileHead').classList.remove('hidden');
+  $('userInfo').textContent = currentProfile.email + ' • ' + (isAdmin ? 'Admin' : 'Aluno');
+  // Aluno não vê os menus de administração.
+  document.querySelectorAll('[data-admin-only]').forEach(el => {
+    el.classList.toggle('hidden', !isAdmin);
+  });
+  await loadAll();
+  showPage(isAdmin ? 'dashboard' : 'student');
+}
+
+// Carrega tudo do Supabase (o banco já filtra: aluno só recebe os próprios dados).
+async function loadAll() {
+  const [courses, students, enrollments, payments, attendance] = await Promise.all([
+    supabase.from('courses').select('*').eq('active', true).order('name'),
+    supabase.from('students').select('*, courses(name)').order('name'),
+    supabase.from('enrollments').select('*, students(name), courses(name)').order('created_at', { ascending: false }),
+    supabase.from('payments').select('*').order('paid_date', { ascending: false }),
+    supabase.from('attendance').select('*, students(name), courses(name)').order('class_date', { ascending: false }).limit(200),
+  ]);
+  for (const r of [courses, students, enrollments, payments, attendance]) {
+    if (r.error) { alert('Erro ao carregar os dados: ' + r.error.message); return; }
+  }
+  data.courses = (courses.data || []).map(c => c.name);
+  data.courseRows = courses.data || [];
+  data.students = (students.data || []).map(s => ({
+    id: s.id, user_id: s.user_id, name: s.name, guardian: s.guardian, phone: s.phone,
+    email: s.email, course: s.courses ? s.courses.name : '', course_id: s.course_id,
+    fee: Number(s.monthly_fee), date: s.enrollment_date, due: s.due_day, status: s.status,
+  }));
+  data.enrollments = enrollments.data || [];
+  data.payments = (payments.data || []).map(p => ({
+    id: p.id, studentId: p.student_id, name: p.student_name, ref: p.reference,
+    amount: Number(p.amount), method: p.method, date: p.paid_date,
+    note: p.note, status: p.status,
+  }));
+  data.attendance = (attendance.data || []).map(a => ({
+    id: a.id, date: a.class_date, name: a.students ? a.students.name : '',
+    course: a.courses ? a.courses.name : '', present: a.present,
+  }));
+  render();
+}
+
+function courseIdByName(name) {
+  const c = (data.courseRows || []).find(x => x.name === name);
+  return c ? c.id : null;
+}
+</script>
+<script>
+function showPage(p) {
+  if (!isAdmin && p !== 'dashboard' && p !== 'student') p = 'student';
+  document.querySelectorAll('main section').forEach(x => x.classList.add('hidden'));
+  $(p).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+  const titles = {
+    dashboard: ['Visão geral', 'Resumo administrativo da escola'],
+    students: ['Alunos e matrículas', 'Cadastro e acompanhamento de alunos'],
+    courses: ['Cursos', 'Catálogo de cursos oferecidos'],
+    payments: ['Mensalidades e pagamentos', 'Registro manual de recebimentos'],
+    attendance: ['Frequência', 'Acompanhamento de presença'],
+    reports: ['Relatórios', 'Exportação de dados'],
+    student: ['Portal do aluno', 'Sua matrícula, mensalidades e pagamentos'],
+  };
+  $('pageTitle').textContent = titles[p][0];
+  $('pageSub').textContent = titles[p][1];
+  if (p === 'student') renderStudentPortal();
+  render();
+}
+document.querySelectorAll('.nav button').forEach(b => b.onclick = () => showPage(b.dataset.page));
+function toggleMenu() {
+  const s = document.querySelector('.side');
+  s.style.display = s.style.display === 'flex' ? 'none' : 'flex';
+}
+
+function openStudentForm() {
+  $('studentForm').classList.remove('hidden');
+  $('sDate').value = todayISO();
+  $('sCourse').innerHTML = data.courses.map(c => `<option>${esc(c)}</option>`).join('');
+}
+function closeStudentForm() { $('studentForm').classList.add('hidden'); }
+
+async function saveStudent() {
+  const name = $('sName').value.trim();
+  const fee = Number($('sFee').value);
+  if (!name || fee <= 0) { alert('Informe o nome do aluno e uma mensalidade válida.'); return; }
+  const courseId = courseIdByName($('sCourse').value);
+  // Se o e-mail do aluno já tem login, liga o cadastro ao login dele.
+  let userId = null;
+  const email = $('sEmail').value.trim();
+  if (email) {
+    const { data: prof } = await supabase.from('profiles').select('id').eq('email', email).maybeSingle();
+    if (prof) userId = prof.id;
+  }
+  const { data: inserted, error } = await supabase.from('students').insert({
+    user_id: userId, name, guardian: $('sGuardian').value, phone: $('sPhone').value,
+    email: email || null, course_id: courseId, monthly_fee: fee,
+    enrollment_date: $('sDate').value || null, due_day: Number($('sDue').value) || 10,
+    status: 'Ativo',
+  }).select().single();
+  if (error) { alert('Não consegui salvar o aluno: ' + error.message); return; }
+  if (courseId) {
+    await supabase.from('enrollments').insert({
+      student_id: inserted.id, course_id: courseId, monthly_fee: fee,
+      start_date: $('sDate').value || todayISO(), status: 'Ativa',
+    });
+  }
+  ['sName', 'sGuardian', 'sPhone', 'sEmail', 'sFee'].forEach(x => $(x).value = '');
+  closeStudentForm();
+  await loadAll();
+}
+
+async function removeStudent(id) {
+  if (!confirm('Excluir este aluno? As matrículas dele serão apagadas. O histórico de pagamentos fica guardado com o nome do aluno.')) return;
+  const { error } = await supabase.from('students').delete().eq('id', id);
+  if (error) { alert('Não consegui excluir o aluno: ' + error.message); return; }
+  await loadAll();
+}
+
+function openPaymentForm() {
+  $('paymentForm').classList.remove('hidden');
+  $('pStudent').innerHTML = data.students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  $('pDate').value = todayISO();
+  $('pRef').value = monthISO();
+}
+
+async function savePayment() {
+  const s = data.students.find(x => x.id === $('pStudent').value);
+  const amount = Number($('pAmount').value);
+  if (!s || amount <= 0) { alert('Cadastre um aluno e informe um valor válido.'); return; }
+  const enrollment = (data.enrollments || []).find(e => e.student_id === s.id && e.status === 'Ativa');
+  const { data: inserted, error } = await supabase.from('payments').insert({
+    student_id: s.id, enrollment_id: enrollment ? enrollment.id : null,
+    student_name: s.name, reference: $('pRef').value, amount,
+    method: $('pMethod').value, paid_date: $('pDate').value || todayISO(),
+    note: $('pNote').value || null, status: 'Pago', created_by: currentUser.id,
+  }).select().single();
+  if (error) { alert('Não consegui registrar o pagamento: ' + error.message); return; }
+  $('paymentForm').classList.add('hidden');
+  $('pAmount').value = ''; $('pNote').value = '';
+  await loadAll();
+}
+
+async function addCourse() {
+  const c = prompt('Nome do novo curso:');
+  if (!c || !c.trim()) return;
+  const { error } = await supabase.from('courses').insert({ name: c.trim() });
+  if (error) { alert('Não consegui adicionar o curso: ' + error.message); return; }
+  await loadAll();
+}
+
+function openAttendanceForm() {
+  $('attendanceForm').classList.remove('hidden');
+  $('aDate').value = todayISO();
+  $('aStudent').innerHTML = data.students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  $('aCourse').innerHTML = data.courses.map(c => `<option>${esc(c)}</option>`).join('');
+}
+
+async function saveAttendance() {
+  const studentId = $('aStudent').value;
+  const courseId = courseIdByName($('aCourse').value);
+  if (!studentId || !courseId) { alert('Escolha o aluno e o curso.'); return; }
+  const { error } = await supabase.from('attendance').insert({
+    student_id: studentId, course_id: courseId, class_date: $('aDate').value || todayISO(),
+    present: $('aPresent').value === 'true', created_by: currentUser.id,
+  });
+  if (error) { alert('Não consegui registrar a presença: ' + error.message); return; }
+  $('attendanceForm').classList.add('hidden');
+  await loadAll();
+}
+
+function render() {
+  const month = monthISO();
+  const paid = data.payments.reduce((a, p) => a + p.amount, 0);
+  const open = Math.max(0, data.students.reduce((a, s) => a + s.fee, 0)
+    - data.payments.filter(p => p.ref === month).reduce((a, p) => a + p.amount, 0));
+  $('mStudents').textContent = data.students.length;
+  $('mRevenue').textContent = money(paid);
+  $('mOpen').textContent = money(open);
+  $('mEnroll').textContent = data.enrollments.length || data.students.length;
+  $('paidCount').textContent = data.payments.length;
+  $('pendingCount').textContent = data.students.filter(s =>
+    !data.payments.some(p => p.studentId === s.id && p.ref === month)).length;
+  $('recentStudents').innerHTML = data.students.slice(-5).reverse().map(s =>
+    `<tr><td>${esc(s.name)}</td><td>${esc(s.course)}</td><td><span class="status">${esc(s.status)}</span></td></tr>`).join('')
+    || '<tr><td colspan="3" class="empty">Nenhum aluno cadastrado.</td></tr>';
+  $('studentsTable').innerHTML = data.students.map(s =>
+    `<tr><td>${esc(s.name)}</td><td>${esc(s.course)}</td><td>${money(s.fee)}</td><td>${esc(s.phone)}</td><td><button class="btn danger" onclick="removeStudent('${s.id}')">Excluir</button></td></tr>`).join('')
+    || '<tr><td colspan="5" class="empty">Nenhum aluno cadastrado.</td></tr>';
+  $('paymentsTable').innerHTML = data.payments.slice().reverse().map(p =>
+    `<tr><td>${esc(p.name)}</td><td>${esc(p.ref)}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.date)}</td><td><span class="status">${esc(p.status)}</span></td></tr>`).join('')
+    || '<tr><td colspan="6" class="empty">Nenhum pagamento registrado.</td></tr>';
+  $('courseList').innerHTML = data.courses.map(c =>
+    `<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line)"><span>♫ ${esc(c)}</span><span class="muted">Curso ativo</span></div>`).join('')
+    || '<p class="empty">Nenhum curso cadastrado.</p>';
+  $('attendanceTable').innerHTML = data.attendance.map(a =>
+    `<tr><td>${esc(a.date)}</td><td>${esc(a.name)}</td><td>${esc(a.course)}</td><td>${a.present ? '<span class="status">Presente</span>' : '<span class="status late">Falta</span>'}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="empty">Nenhuma presença registrada.</td></tr>';
+}
+
+function renderStudentPortal() {
+  const box = $('studentPortalContent');
+  if (!data.students.length) {
+    box.innerHTML = '<p class="empty">Seu cadastro de aluno ainda não foi ligado ao seu login. Peça ao admin para cadastrar você com o mesmo e-mail desta conta.</p>';
+    return;
+  }
+  const month = monthISO();
+  box.innerHTML = data.students.map(s => {
+    const pays = data.payments.filter(p => p.studentId === s.id);
+    const paidThisMonth = pays.some(p => p.ref === month);
+    return `<div class="panel" style="margin-bottom:12px">
+      <h2>${esc(s.name)}</h2>
+      <p class="muted">Curso: ${esc(s.course)} • Mensalidade: ${money(s.fee)} • Vencimento: dia ${esc(s.due)} • Situação: ${esc(s.status)}</p>
+      <p>Mensalidade deste mês: <b>${paidThisMonth ? 'Paga ✓' : 'Em aberto'}</b></p>
+      <div class="tablewrap"><table><thead><tr><th>Referência</th><th>Valor</th><th>Forma</th><th>Data</th></tr></thead><tbody>
+      ${pays.map(p => `<tr><td>${esc(p.ref)}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td><td>${esc(p.date)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">Nenhum pagamento registrado.</td></tr>'}
+      </tbody></table></div></div>`;
+  }).join('');
+}
+
+function csv(rows, name) {
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  URL.revokeObjectURL(a.href);
+}
+function exportCSV() {
+  csv([['Nome', 'Curso', 'Mensalidade', 'Telefone', 'Email', 'Data matrícula'],
+    ...data.students.map(s => [s.name, s.course, s.fee, s.phone, s.email, s.date])], 'elevart-alunos.csv');
+}
+function exportPayments() {
+  csv([['Aluno', 'Referência', 'Valor', 'Forma', 'Data'],
+    ...data.payments.map(p => [p.name, p.ref, p.amount, p.method, p.date])], 'elevart-pagamentos.csv');
+}
+
+// Se já houver uma sessão (entrou antes e não saiu), entra direto.
+(async function init() {
+  if (!CONFIG_OK) return;
+  const { data: sess } = await supabase.auth.getSession();
+  if (sess && sess.session && sess.session.user) await enterApp(sess.session.user);
+})();
+</script>
 </body></html>
