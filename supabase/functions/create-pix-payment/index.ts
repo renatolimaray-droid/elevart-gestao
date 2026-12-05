@@ -238,16 +238,19 @@ Deno.serve(async (req: Request) => {
     // "expected null").
     const expires = new Date(Date.now() + PIX_VALID_MINUTES * 60_000);
     const amount = (course.price_cents / 100).toFixed(2);
-    const mpHeaders = {
+    // Cada chamada ao Mercado Pago precisa da sua própria chave de
+    // idempotência: reutilizar a mesma chave nas 3 chamadas dá 409
+    // "idempotency_key_already_used" no passo 2.
+    const mpHeaders = (suffix: string) => ({
       Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
-      "X-Idempotency-Key": row.id,
-    };
+      "X-Idempotency-Key": `${row.id}${suffix}`,
+    });
 
     // Passo 1: cria a ordem em modo MANUAL, sem transactions.
     const orderRes = await fetch(MP_ORDERS_API, {
       method: "POST",
-      headers: mpHeaders,
+      headers: mpHeaders(""),
       body: JSON.stringify({
         type: "online",
         external_reference: row.id,
@@ -288,7 +291,7 @@ Deno.serve(async (req: Request) => {
     // Passo 2: adiciona a transação Pix à ordem.
     const txRes = await fetch(`${MP_ORDERS_API}/${orderId}/transactions`, {
       method: "POST",
-      headers: mpHeaders,
+      headers: mpHeaders("-tx"),
       body: JSON.stringify({
         payments: [{
           amount,
@@ -319,7 +322,7 @@ Deno.serve(async (req: Request) => {
     // Passo 3: processa a ordem — é aqui que o QR Code Pix é gerado.
     const procRes = await fetch(`${MP_ORDERS_API}/${orderId}/process`, {
       method: "POST",
-      headers: mpHeaders,
+      headers: mpHeaders("-process"),
     });
     const processed = await procRes.json() as Record<string, unknown>;
     if (!procRes.ok || !processed.id) {
