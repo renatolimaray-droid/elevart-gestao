@@ -23,7 +23,7 @@
     <div class="errorbox hidden" id="loginError"></div>
     <div class="field"><label>E-mail</label><input id="loginEmail" type="email" placeholder="voce@email.com" autocomplete="email"></div>
     <div class="field"><label>Senha</label><input id="loginPassword" type="password" placeholder="Sua senha" autocomplete="current-password"></div>
-    <div class="actions"><button class="btn" id="loginBtn" onclick="doLogin()">Entrar</button><button class="btn secondary" onclick="doSignup()">Criar conta</button></div>
+    <div class="actions"><button class="btn" id="loginBtn" onclick="doLogin()">Entrar</button><button class="btn secondary" id="signupBtn" onclick="doSignup()">Criar conta</button></div>
     <p style="margin-top:16px"><button class="linklike" onclick="doForgot()">Esqueci a senha</button></p>
     <p class="muted" style="font-size:12px">A primeira conta criada é de aluno. Para virar admin, veja o arquivo supabase/COMO_LIGAR.md, Passo 6.</p>
   </div>
@@ -135,7 +135,12 @@ async function doSignup() {
   const password = $('loginPassword').value;
   if (!email || !password) { showLoginError('Informe o e-mail e a senha para criar a conta.'); return; }
   if (password.length < 6) { showLoginError('A senha precisa ter pelo menos 6 caracteres.'); return; }
+  $('signupBtn').textContent = 'Criando… aguarde';
+  $('signupBtn').disabled = true;
+  showLoginError('<b>Criando sua conta…</b><br>O servidor demora alguns segundos. Aguarde, sem tocar de novo no botão.');
   const { data: res, error } = await supabase.auth.signUp({ email, password });
+  $('signupBtn').textContent = 'Criar conta';
+  $('signupBtn').disabled = false;
   if (error) { showLoginError('Não consegui criar a conta: ' + friendlyAuthError(error.message)); return; }
   if (!res.session) {
     showLoginError('<b>Conta criada.</b><br>Confirme seu e-mail (veja a caixa de entrada) e depois entre com e-mail e senha.');
