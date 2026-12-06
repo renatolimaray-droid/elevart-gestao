@@ -22,8 +22,16 @@
 //     do aplicativo no painel do Mercado Pago (evento "Order").
 //     Sem a chave configurada, a validação é pulada e um aviso fica no
 //     log — configure a chave antes de vender de verdade.
-//     Para avisos de ordem, o id usado na assinatura é o data.id da URL
-//     (em minúsculas), como diz a documentação do Mercado Pago.
+//     Regra da documentação do Mercado Pago ("Validate the origin of
+//     the notification", doc de notificações da Orders API):
+//     manifesto "id:[data.id_url];request-id:[x-request-id];ts:[ts];"
+//       - data.id é o da QUERY da URL (?data.id=...), em minúsculas;
+//       - SE algum valor (data.id ou x-request-id) não vier no aviso,
+//         essa parte SAI do manifesto inteira, com o ";" — o manifesto
+//         é montado só com as partes presentes.
+//     (Versão anterior montava sempre as 3 partes, com "request-id:;"
+//     vazio quando o cabeçalho não vinha — e o Mercado Pago recusava
+//     a assinatura com "assinatura inválida". Corrigido em 2026-12-06.)
 //   - O Access Token do Mercado Pago fica como segredo da função
 //     (MERCADO_PAGO_ACCESS_TOKEN), nunca no site nem no código.
 //
@@ -37,24 +45,8 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const MP_ORDERS_API = "https://api.mercadopago.com/v1/orders";
 const MP_PAYMENTS_API = "https://api.mercadopago.com/v1/payments";
 
-// Valida a assinatura do webhook do Mercado Pago.
-// Cabeçalhos: x-signature: "ts=<tempo>,v1=<hash>" e x-request-id.
-// Texto assinado: "id:<id>;request-id:<x-request-id>;ts:<ts>;"
-// Para avisos de ordem, o id é o data.id da URL, em minúsculas.
-// Assinatura: HMAC-SHA256 com a chave secreta do webhook, em hexadecimal.
-async function validSignature(
-  req: Request,
-  dataId: string,
-  secret: string,
-): Promise<boolean> {
-  const sigHeader = req.headers.get("x-signature") ?? "";
-  const requestId = req.headers.get("x-request-id") ?? "";
-  const ts = sigHeader.split(",").find((p) => p.trim().startsWith("ts="))
-    ?.split("=")[1]?.trim() ?? "";
-  const v1 = sigHeader.split(",").find((p) => p.trim().startsWith("v1="))
-    ?.split("=")[1]?.trim() ?? "";
-  if (!ts || !v1 || !dataId) return false;
-  const manifest = `id:${dataId};request-id:${requestId};ts:${ts};`;
+// HMAC-SHA256 em hexadecimal, com a chave secreta do webhook.
+async function hmacHex(secret: string, message: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(secret),
@@ -65,12 +57,59 @@ async function validSignature(
   const sig = await crypto.subtle.sign(
     "HMAC",
     key,
-    new TextEncoder().encode(manifest),
+    new TextEncoder().encode(message),
   );
-  const hex = [...new Uint8Array(sig)]
+  return [...new Uint8Array(sig)]
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
-  return hex === v1.toLowerCase();
+}
+
+// Valida a assinatura do webhook do Mercado Pago.
+// Cabeçalhos: x-signature: "ts=<tempo>,v1=<hash>" e x-request-id.
+// Texto assinado: "id:[data.id_url];request-id:[x-request-id];ts:[ts];"
+// montado SÓ com as partes presentes (regra da documentação):
+//   - data.id: o da QUERY da URL (?data.id=...), em minúsculas.
+//     Se não vier na URL, a parte "id:" sai do manifesto.
+//   - x-request-id: se o cabeçalho não vier, a parte sai do manifesto.
+//   - ts: vem do x-signature (obrigatório).
+// Reserva: se o data.id não veio na URL, tenta também a variante com
+// o id do corpo — cobre o caso do Mercado Pago assinar com ele.
+async function validSignature(
+  req: Request,
+  urlDataId: string | undefined,
+  bodyDataId: string | undefined,
+  secret: string,
+): Promise<boolean> {
+  const sigHeader = req.headers.get("x-signature") ?? "";
+  const requestId = req.headers.get("x-request-id") ?? "";
+  const ts = sigHeader.split(",").find((p) => p.trim().startsWith("ts="))
+    ?.split("=")[1]?.trim() ?? "";
+  const v1 = sigHeader.split(",").find((p) => p.trim().startsWith("v1="))
+    ?.split("=")[1]?.trim() ?? "";
+  if (!ts || !v1) return false;
+  const parts: string[] = [];
+  if (urlDataId) parts.push(`id:${urlDataId.toLowerCase()}`);
+  if (requestId) parts.push(`request-id:${requestId}`);
+  parts.push(`ts:${ts}`);
+  const manifest = parts.join(";") + ";";
+  if (await hmacHex(secret, manifest) === v1.toLowerCase()) return true;
+  if (!urlDataId && bodyDataId) {
+    const altParts: string[] = [`id:${bodyDataId.toLowerCase()}`];
+    if (requestId) altParts.push(`request-id:${requestId}`);
+    altParts.push(`ts:${ts}`);
+    if (await hmacHex(secret, altParts.join(";") + ";") === v1.toLowerCase()) {
+      return true;
+    }
+  }
+  console.error(
+    "webhook: assinatura inválida",
+    JSON.stringify({
+      hasUrlDataId: !!urlDataId,
+      hasRequestId: !!requestId,
+      hasTs: !!ts,
+    }),
+  );
+  return false;
 }
 
 Deno.serve(async (req: Request) => {
@@ -107,12 +146,12 @@ Deno.serve(async (req: Request) => {
     if (!orderId && !paymentId) return new Response("OK", { status: 200 });
 
     // Valida a origem, se a chave secreta estiver configurada.
+    // O data.id da assinatura é o da QUERY da URL; o do corpo só entra
+    // como variante de reserva dentro de validSignature.
     const webhookSecret = Deno.env.get("MERCADO_PAGO_WEBHOOK_SECRET");
     if (webhookSecret) {
-      const dataId = isOrder
-        ? (orderId ?? "").toLowerCase()
-        : String(paymentId ?? "");
-      if (!await validSignature(req, dataId, webhookSecret)) {
+      const bodyDataId = body.data?.id ? String(body.data.id) : undefined;
+      if (!await validSignature(req, urlDataId, bodyDataId, webhookSecret)) {
         console.error("webhook: assinatura inválida, ignorado.");
         return new Response("Unauthorized", { status: 401 });
       }
