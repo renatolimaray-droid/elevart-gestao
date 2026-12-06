@@ -969,8 +969,9 @@ async function checkStorePixNow() {
     storePixCurrent = null;
     await loadStore();
     renderStore();
-    renderStorePixBox();
-    alert('Pedido confirmado! 🎉 O Renato vai falar com você no WhatsApp para combinar a entrega.');
+    // Confirmação FIXA na tela (não só alert): o alert pode ser
+    // fechado sozinho pelo navegador e o cliente não veria nada.
+    renderStorePixBox('<b>Pedido confirmado! 🎉</b><br>O Renato vai falar com você no WhatsApp para combinar a entrega.');
   } else if (res.status === 'pending' && res.qr_code) {
     storePixCurrent = res;
     renderStorePixBox();
