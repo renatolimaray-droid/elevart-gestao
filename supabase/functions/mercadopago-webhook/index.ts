@@ -2,12 +2,15 @@
 // Elevart Gestão — mercadopago-webhook (Supabase Edge Function, Deno)
 // Recebe o aviso do Mercado Pago quando um pagamento Pix muda de status
 // e libera o curso automaticamente quando o pagamento é aprovado.
+// Também confirma os pedidos da Loja (store_orders): quando a ordem é
+// de um produto, marca o pedido como aprovado e baixa o estoque.
 //
 // API usada: Orders API. O aviso é do tipo "order" e traz o id da ordem
 // (ORD...). A função CONFIRMA o status consultando a ordem direto
 // (GET /v1/orders/{id}) — nunca confia no corpo da notificação.
 // Se status == "processed" e status_detail == "accredited", marca o
-// pix_payments como aprovado e grava course_access com paid = true.
+// pix_payments como aprovado e grava course_access com paid = true,
+// ou marca o store_orders como aprovado e baixa o estoque do produto.
 //
 // Compatibilidade: avisos antigos da Payments API (type "payment",
 // data.id numérico) continuam tratados pelo caminho antigo
@@ -173,6 +176,57 @@ Deno.serve(async (req: Request) => {
       return null;
     }
 
+    // --- Pedido da Loja: procura em store_orders pelo id da ordem ---
+    // --- ou pela referência externa (o id do pedido). ---
+    async function findStoreOrder(
+      orderIdValue?: string,
+      externalRef?: string,
+    ) {
+      if (orderIdValue) {
+        const { data } = await admin
+          .from("store_orders")
+          .select("id, product_id, quantity, status")
+          .eq("mercado_pago_order_id", orderIdValue)
+          .maybeSingle();
+        if (data) return data;
+      }
+      if (externalRef) {
+        const { data } = await admin
+          .from("store_orders")
+          .select("id, product_id, quantity, status")
+          .eq("id", externalRef)
+          .maybeSingle();
+        if (data) return data;
+      }
+      return null;
+    }
+
+    // Marca o pedido da loja como aprovado e baixa o estoque. Só baixa
+    // o estoque quando aprova de verdade (quem chama já conferiu que o
+    // pedido ainda não estava aprovado), para não baixar 2 vezes se o
+    // webhook e o polling aprovarem o mesmo pedido. Produto por
+    // encomenda (made_to_order) não tem estoque para baixar.
+    // NÃO libera curso.
+    async function approveStoreOrder(
+      store: { id: string; product_id: string; quantity: number },
+    ) {
+      await admin.from("store_orders").update({
+        status: "approved",
+        paid_at: new Date().toISOString(),
+      }).eq("id", store.id);
+      const { data: product } = await admin
+        .from("products")
+        .select("stock, made_to_order")
+        .eq("id", store.product_id)
+        .maybeSingle();
+      if (product && !product.made_to_order) {
+        await admin.from("products").update({
+          stock: Math.max(0, (product.stock ?? 0) - store.quantity),
+        }).eq("id", store.product_id);
+      }
+      console.log(`webhook: pedido da loja aprovado: ${store.id}.`);
+    }
+
     // --- Aviso de ordem (Orders API) ---
     if (isOrder && orderId) {
       const orderRes = await fetch(`${MP_ORDERS_API}/${orderId}`, {
@@ -189,20 +243,41 @@ Deno.serve(async (req: Request) => {
         external_reference?: string;
       };
       const pix = await findPix(order.id ?? orderId, order.external_reference);
-      if (!pix) return new Response("OK", { status: 200 });
+      if (pix) {
+        if (
+          order.status === "processed" &&
+          order.status_detail === "accredited"
+        ) {
+          if (pix.status !== "approved") await grantForPix(pix);
+        } else if (
+          ["cancelled", "canceled", "expired"].includes(order.status ?? "")
+        ) {
+          await admin.from("pix_payments").update({
+            status: order.status === "expired" ? "expired" : "cancelled",
+            updated_at: new Date().toISOString(),
+          }).eq("id", pix.id);
+        }
+        return new Response("OK", { status: 200 });
+      }
+
+      // Não é pagamento de curso: pode ser um pedido da Loja.
+      const store = await findStoreOrder(
+        order.id ?? orderId,
+        order.external_reference,
+      );
+      if (!store) return new Response("OK", { status: 200 });
 
       if (
         order.status === "processed" &&
         order.status_detail === "accredited"
       ) {
-        if (pix.status !== "approved") await grantForPix(pix);
+        if (store.status !== "approved") await approveStoreOrder(store);
       } else if (
         ["cancelled", "canceled", "expired"].includes(order.status ?? "")
       ) {
-        await admin.from("pix_payments").update({
+        await admin.from("store_orders").update({
           status: order.status === "expired" ? "expired" : "cancelled",
-          updated_at: new Date().toISOString(),
-        }).eq("id", pix.id);
+        }).eq("id", store.id);
       }
       return new Response("OK", { status: 200 });
     }
