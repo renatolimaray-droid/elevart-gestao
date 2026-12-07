@@ -36,6 +36,14 @@
   .app-info h2 { font-size: 18px; font-weight: 800; }
   .app-info p { font-size: 14px; color: #aaa; margin-top: 3px; line-height: 1.4; }
   .app-info .open { font-size: 14px; color: #e6007e; font-weight: 800; margin-top: 6px; }
+  .app-card.featured {
+    border: 2px solid #e6007e; background: #1c0a14;
+  }
+  .app-card.featured .open { color: #fff; }
+  .app-card.featured .badge {
+    display: inline-block; background: #e6007e; color: #fff; font-size: 11px; font-weight: 800;
+    letter-spacing: 1px; text-transform: uppercase; border-radius: 999px; padding: 3px 9px; margin-bottom: 5px;
+  }
   .hint { width: min(430px, 100%); font-size: 13px; color: #888; line-height: 1.6; text-align: center; margin-top: 20px; }
   footer { margin-top: 24px; font-size: 12px; color: #555; letter-spacing: 1px; text-transform: uppercase; }
 </style>
@@ -45,6 +53,16 @@
   <h1>Meus aplicativos</h1>
 
   <div class="grid">
+    <a class="app-card featured" href="app.html">
+      <div class="app-icon"><img src="images/icon-elevart.svg" alt="App Elevart"></div>
+      <div class="app-info">
+        <span class="badge">★ Tudo em um só lugar</span>
+        <h2>App Elevart</h2>
+        <p>Gestão, Afinador, Pelada, Matemática e Escola num único aplicativo. Instale uma vez e use tudo.</p>
+        <div class="open">Abrir o app único →</div>
+      </div>
+    </a>
+
     <a class="app-card" href="index.html">
       <div class="app-icon letter">E</div>
       <div class="app-info">
@@ -82,7 +100,7 @@
     </a>
   </div>
 
-  <div class="hint">Para instalar um aplicativo no celular: abre ele, toca nos três pontinhos ⋮ do Chrome e em "Adicionar à tela inicial".</div>
+  <div class="hint">Dica: instala o <b style="color:#e6007e">App Elevart</b> (primeiro card) e usa tudo num lugar só — abre ele, toca nos três pontinhos ⋮ do Chrome e em "Instalar app" ou "Adicionar à tela inicial".</div>
 
   <footer>Elevart · Manoel Renato Lima da Silva</footer>
 </body>
