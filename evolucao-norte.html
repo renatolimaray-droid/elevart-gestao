@@ -94,6 +94,18 @@
   .team.b h3 { color: #111; }
   .team ol { padding-left: 20px; font-size: 15px; line-height: 1.8; font-weight: 700; }
   .hint { font-size: 13px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+  .tabs { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+  .tab {
+    flex: 1; min-width: 80px; padding: 10px 4px; border-radius: 10px; border: 2px solid #2a2a2a;
+    background: #1c1c1c; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; text-align: center;
+  }
+  .tab.active { border-color: var(--red); color: #fff; background: #3a0d0d; }
+  .video-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 12px 2px; border-bottom: 1px solid #2a2a2a; font-size: 15px; font-weight: 700;
+  }
+  .video-item:last-child { border-bottom: none; }
+  .video-item a { color: var(--red); text-decoration: none; font-weight: 900; white-space: nowrap; }
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
 </style>
 </head>
@@ -187,6 +199,19 @@
     </div>
     <button class="big-btn" id="saveResultBtn">Registrar resultado</button>
     <div id="rankingArea"></div>
+  </div>
+
+  <!-- ============ TREINOS EM VÍDEO ============ -->
+  <div class="card">
+    <h2>🎬 Treinos em vídeo</h2>
+    <div class="hint" style="margin-top:0;">As videoaulas do @renatolimafutsal — fintas, leitura de jogo e fundamentos. Toca em "Assistir" e abre o vídeo no Instagram.</div>
+    <div class="tabs">
+      <button class="tab active" data-cat="todos">Todos</button>
+      <button class="tab" data-cat="ep">Série EP.</button>
+      <button class="tab" data-cat="leitura">Leitura</button>
+      <button class="tab" data-cat="fintas">Fintas</button>
+    </div>
+    <div id="trainingList"></div>
   </div>
 
   <footer>Evolução Norte · Pelada</footer>
@@ -504,6 +529,65 @@ $("saveResultBtn").onclick = () => {
   };
   save(); renderBolao();
 };
+
+// ==================== TREINOS EM VÍDEO ====================
+const TRAINING_VIDEOS = [
+  // Série EP. — 1 ideia por dia (do mais novo ao mais antigo)
+  { cat: "ep", t: "EP. 19 — O equilíbrio do defensor", u: "https://www.instagram.com/reel/De7lpXSiFBR/" },
+  { cat: "ep", t: "EP. 18 — O melhor momento para fintar", u: "https://www.instagram.com/reel/De1gZH5xDrA/" },
+  { cat: "ep", t: "EP. 17 — Não fique previsível", u: "https://www.instagram.com/reel/Dey96CeRmZj/" },
+  { cat: "ep", t: "EP. 16 — O defensor também tem medo", u: "https://www.instagram.com/reel/DewX5UyReQz/" },
+  { cat: "ep", t: "EP. 15 — Faça o adversário acreditar", u: "https://www.instagram.com/reel/Deq8N_Mx5YJ/" },
+  { cat: "ep", t: "EP. 14 — Velocidade também é decisão", u: "https://www.instagram.com/reel/Deo6C__xM8s/" },
+  { cat: "ep", t: "EP. 13 — Jogue antes de receber", u: "https://www.instagram.com/reel/DenB10LigR-/" },
+  { cat: "ep", t: "EP. 12 — Finta não é enfeite", u: "https://www.instagram.com/reel/DemQdn-Rtvb/" },
+  { cat: "ep", t: "EP. 11 — A segunda ação decide", u: "https://www.instagram.com/reel/Dek5_swM1LJ/" },
+  { cat: "ep", t: "EP. 10 — O corpo também dribla", u: "https://www.instagram.com/reel/DejsThtxo35/" },
+  { cat: "ep", t: "EP. 09 — Menos movimentos, mais inteligência", u: "https://www.instagram.com/reel/DeiA_H2i5Wa/" },
+  { cat: "ep", t: "EP. 08 — Faça o defensor reagir", u: "https://www.instagram.com/reel/DefdjdoipjH/" },
+  { cat: "ep", t: "EP. 07 — A pausa é uma arma", u: "https://www.instagram.com/reel/DeevHQvRlPF/" },
+  { cat: "ep", t: "EP. 06 — Seus olhos também fintam", u: "https://www.instagram.com/reel/DedWjNZMTSA/" },
+  { cat: "ep", t: "EP. 05 — A mudança de ritmo", u: "https://www.instagram.com/reel/DebsVXbxpij/" },
+  { cat: "ep", t: "EP. 04 — Faça o defensor escolher errado", u: "https://www.instagram.com/reel/DeaJZYniBOi/" },
+  { cat: "ep", t: "EP. 03 — O poder do primeiro passo", u: "https://www.instagram.com/reel/DeUg2nKRiJt/" },
+  { cat: "ep", t: "EP. 02 — Ataque o espaço, não o jogador", u: "https://www.instagram.com/reel/DeCIFzpRTAI/" },
+  { cat: "ep", t: "EP. 01 — A finta começa antes do movimento", u: "https://www.instagram.com/reel/Dd9AOJSR-OO/" },
+  // Leitura de jogo
+  { cat: "leitura", t: "O adversário marca seus pés", u: "https://www.instagram.com/reel/Dgib1hxiL8r/" },
+  { cat: "leitura", t: "Quem pensa mais rápido joga um tempo à frente", u: "https://www.instagram.com/reel/DggBkcqCskf/" },
+  { cat: "leitura", t: "O atleta inteligente observa antes de receber", u: "https://www.instagram.com/reel/DgfTS47idrU/" },
+  // Fintas e fundamentos
+  { cat: "fintas", t: "Aprimore sua finta treinando percepção visual", u: "https://www.instagram.com/reel/Dgctwv_R1it/" },
+  { cat: "fintas", t: "Seu cérebro também treina para driblar", u: "https://www.instagram.com/reel/DgbRPhwN8dP/" },
+  { cat: "fintas", t: "Fintas e fundamentos: a arte de enganar", u: "https://www.instagram.com/reel/DgSIU9hiV5S/" },
+  { cat: "fintas", t: "A finta começa quando você convence o adversário", u: "https://www.instagram.com/reel/DfxH4TuCDEe/" },
+];
+function renderTrainings(cat) {
+  const list = $("trainingList");
+  list.innerHTML = "";
+  TRAINING_VIDEOS.filter(v => cat === "todos" || v.cat === cat).forEach(v => {
+    const div = document.createElement("div");
+    div.className = "video-item";
+    const name = document.createElement("span");
+    name.textContent = v.t;
+    const a = document.createElement("a");
+    a.href = v.u;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "Assistir ▶";
+    div.appendChild(name);
+    div.appendChild(a);
+    list.appendChild(div);
+  });
+}
+document.querySelectorAll(".tab[data-cat]").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".tab[data-cat]").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    renderTrainings(t.dataset.cat);
+  };
+});
+renderTrainings("todos");
 
 // ==================== OFFLINE ====================
 if ("serviceWorker" in navigator) {
