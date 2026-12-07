@@ -1,11 +1,11 @@
 // ============================================================================
 // Escola Matemática Brutal — create-escola-pix-payment (Supabase Edge Function)
-// Cria um pagamento Pix de R$ 149,00 no Mercado Pago para comprar 30 dias
+// Cria um pagamento Pix de R$ 89,90 no Mercado Pago para comprar 30 dias
 // de acesso ao sistema Escola Matemática Brutal e devolve o QR Code +
 // o código Pix Copia e Cola para a escola pagar.
 //
 // É o mesmo fluxo da loja (create-store-pix-payment), adaptado:
-//   - Preço fixo: R$ 149,00/mês (30 dias por pagamento). O preço NUNCA
+//   - Preço fixo: R$ 89,90/mês (30 dias por pagamento). O preço NUNCA
 //     vem do navegador — está fixo aqui.
 //   - O comprador NÃO precisa ter login: a página de venda é pública.
 //     A função USA verificação de JWT (o navegador manda a chave anon,
@@ -41,7 +41,7 @@ const corsHeaders = {
 };
 
 const MP_ORDERS_API = "https://api.mercadopago.com/v1/orders";
-const PRICE_CENTS = 14900; // R$ 149,00 por mês — preço fixo, nunca vem do navegador.
+const PRICE_CENTS = 8990; // R$ 89,90 por mês — preço fixo, nunca vem do navegador.
 const PIX_VALID_MINUTES = 30; // O QR Code vale 30 minutos.
 
 function json(body: unknown, status = 200) {

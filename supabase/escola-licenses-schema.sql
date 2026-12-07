@@ -5,7 +5,7 @@
 -- DEPOIS do supabase/schema.sql. Pode rodar de novo sem duplicar nada
 -- (IF NOT EXISTS / ON CONFLICT).
 --
--- Para que serve: quando uma escola compra o sistema (R$ 149/mês), ela
+-- Para que serve: quando uma escola compra o sistema (R$ 89,90/mês), ela
 -- paga o Pix na página de venda e recebe um código de acesso
 -- (ESCOLA-XXXX-XXXX) válido por 30 dias. A renovação é um novo
 -- pagamento, que gera um novo código. O sistema só abre com um código
@@ -14,7 +14,7 @@
 -- Segurança: RLS ativado nas duas tabelas e NENHUMA política de leitura
 -- para anon/autenticado. Os códigos NUNCA podem vazar: só as Edge
 -- Functions (com service_role) leem e escrevem aqui.
---   create-escola-pix-payment  — cria o pedido Pix (R$ 149,00)
+--   create-escola-pix-payment  — cria o pedido Pix (R$ 89,90)
 --   check-escola-payment       — confere o pagamento e cria a licença
 --   validate-escola-license    — valida o código na abertura do sistema
 -- ============================================================================
@@ -25,7 +25,7 @@ create table if not exists public.escola_orders (
   buyer_name text not null,
   buyer_whatsapp text not null,
   buyer_email text,
-  amount_cents integer not null default 14900 check (amount_cents > 0),
+  amount_cents integer not null default 8990 check (amount_cents > 0),
   status text not null default 'pending'
     check (status in ('pending', 'approved', 'cancelled', 'expired')),
   mercado_pago_order_id text, -- id da ordem Pix (começa com "ORD...")

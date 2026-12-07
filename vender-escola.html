@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Escola Matemática Brutal — Comprar acesso (R$ 149/mês)</title>
+<title>Escola Matemática Brutal — Comprar acesso (R$ 89,90/mês)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #14082B; color: #fff; font-family: system-ui, -apple-system, Arial, sans-serif; min-height: 100vh; }
@@ -66,7 +66,7 @@
   </div>
 
   <div class="card price">
-    <div><span class="valor">R$ 149</span><span class="mes"> / mês</span></div>
+    <div><span class="valor">R$ 89,90</span><span class="mes"> / mês</span></div>
     <p>Cada pagamento vale <b>30 dias de acesso</b>. Para renovar, é só pagar de novo — você recebe um código novo na hora. Sem fidelidade, sem taxa de instalação.</p>
   </div>
 
@@ -79,14 +79,14 @@
     <input id="buyerWhatsapp" type="tel" placeholder="Ex.: (92) 99999-9999" autocomplete="tel">
     <label for="buyerEmail">E-mail</label>
     <input id="buyerEmail" type="email" placeholder="Ex.: escola@email.com" autocomplete="email">
-    <button id="btnBuy">Comprar acesso — R$ 149/mês</button>
+    <button id="btnBuy">Comprar acesso — R$ 89,90/mês</button>
     <div id="formErr" class="err hidden"></div>
     <p class="status">Pagamento via Pix. O código de acesso aparece aqui mesmo assim que o pagamento confirmar.</p>
   </div>
 
   <!-- PASSO 2: QR Code Pix -->
   <div class="card hidden" id="step-pix">
-    <h2>Pague com Pix — R$ 149,00</h2>
+    <h2>Pague com Pix — R$ 89,90</h2>
     <div class="qr">
       <img id="qrImg" alt="QR Code Pix">
       <div class="timer" id="timer">QR válido por 30:00</div>
@@ -119,7 +119,7 @@
 
 <script>
 // ============================================================================
-// Página de venda — Escola Matemática Brutal (R$ 149/mês, Pix automático)
+// Página de venda — Escola Matemática Brutal (R$ 89,90/mês, Pix automático)
 // Fluxo: formulário -> create-escola-pix-payment (gera o QR) ->
 // polling 10 em 10 s com check-escola-payment -> aprovado: mostra o código.
 // A chave anon é pública por desenho (igual ao index.html do Elevart).
@@ -230,7 +230,7 @@ $('btnBuy').addEventListener('click', async () => {
   } catch (e) {
     showErr('formErr', e.message || 'Não consegui gerar o Pix. Tente de novo.');
   } finally {
-    btn.disabled = false; btn.textContent = 'Comprar acesso — R$ 149/mês';
+    btn.disabled = false; btn.textContent = 'Comprar acesso — R$ 89,90/mês';
   }
 });
 
@@ -246,7 +246,7 @@ $('btnCopyPix').addEventListener('click', async () => {
 
 $('btnNewPix').addEventListener('click', () => {
   hide('step-pix'); show('step-form'); orderId = null;
-  $('btnBuy').textContent = 'Comprar acesso — R$ 149/mês';
+  $('btnBuy').textContent = 'Comprar acesso — R$ 89,90/mês';
 });
 
 $('btnCopyCode').addEventListener('click', async () => {

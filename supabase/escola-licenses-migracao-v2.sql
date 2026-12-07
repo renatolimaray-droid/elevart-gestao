@@ -1,4 +1,11 @@
 -- ============================================================================
+-- NOTA (2026-12-07): o preço do sistema mudou de R$ 149,00 para R$ 89,90/mês.
+-- Esta migração JÁ FOI EXECUTADA — o SQL abaixo NÃO foi alterado.
+-- Para atualizar o default no banco ao vivo, rode a migração v3
+-- (supabase/escola-licenses-migracao-v3-preco-8990.sql) no SQL Editor.
+-- Na prática o default não afeta vendas novas: a função
+-- create-escola-pix-payment grava amount_cents explicitamente (PRICE_CENTS).
+--
 -- ESCOLA MATEMÁTICA BRUTAL — Migração v2 (alinhamento banco x funções)
 -- Rode no SQL Editor do Supabase (projeto qpbrzruafinsktztwiax).
 -- NÃO apaga dados. Pode rodar 2 vezes (ou mais) sem erro.

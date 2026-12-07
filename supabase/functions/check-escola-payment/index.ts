@@ -1,6 +1,6 @@
 // ============================================================================
 // Escola Matemática Brutal — check-escola-payment (Supabase Edge Function)
-// Confere se o Pix de R$ 149,00 foi pago e, se foi, cria a licença de
+// Confere se o Pix de R$ 89,90 foi pago e, se foi, cria a licença de
 // acesso (código ESCOLA-XXXX-XXXX, válido por 30 dias) e devolve o código.
 //
 // É a função que a página de venda chama a cada 10 segundos (polling)
