@@ -115,6 +115,43 @@
   .stat-box { flex: 1; background: #241344; border-radius: 14px; padding: 12px 6px; text-align: center; }
   .stat-box b { font-size: 24px; display: block; color: var(--yellow); }
   .stat-box span { font-size: 12px; color: var(--muted); }
+
+  /* curso videoaulas */
+  .course-intro { font-size: 14px; color: var(--muted); line-height: 1.55; margin: 2px 0 12px; }
+  .course-overall { margin-bottom: 14px; }
+  .course-overall .co-label { font-size: 13px; font-weight: 800; color: var(--text); display: flex; justify-content: space-between; }
+  .course-overall .co-label span:last-child { color: var(--yellow); }
+  .sec { border: 1px solid #2d1a55; border-radius: 14px; margin-bottom: 10px; overflow: hidden; background: #1e0f3d; }
+  .sec-head { width: 100%; display: block; text-align: left; background: #241344; border: none; color: var(--text); padding: 13px 12px; cursor: pointer; }
+  .sec-head .sec-title { font-size: 15px; font-weight: 900; }
+  .sec-head .sec-title .chev { float: right; color: var(--yellow); }
+  .sec-head .sec-meta { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; }
+  .sec-head .sec-meta b { color: var(--yellow); }
+  .sec-body { display: none; padding: 4px 12px 8px; }
+  .sec.open .sec-body { display: block; }
+  .lesson { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-bottom: 1px solid #2d1a55; }
+  .lesson:last-child { border-bottom: none; }
+  .lesson .num { font-size: 13px; font-weight: 900; color: var(--muted); min-width: 22px; padding-top: 2px; }
+  .lesson .check {
+    width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid #2d1a55;
+    background: transparent; color: transparent; font-size: 15px; font-weight: 900;
+    cursor: pointer; line-height: 1; padding: 0;
+  }
+  .lesson.done .check { border-color: var(--green); background: var(--green); color: #0a2a16; }
+  .lesson .l-body { flex: 1; min-width: 0; }
+  .lesson .l-title { font-size: 15px; font-weight: 800; line-height: 1.3; }
+  .lesson.done .l-title { color: var(--green); }
+  .lesson .l-sub { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .year-badge {
+    display: inline-block; background: #2d1a55; color: var(--yellow);
+    font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 12px; white-space: nowrap;
+  }
+  .lesson .l-watch { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; flex: none; }
+  .lesson .l-watch a { color: var(--yellow); text-decoration: none; font-weight: 900; font-size: 14px; white-space: nowrap; }
+  .lesson.soon { opacity: 0.55; }
+  .lesson.soon .l-title { color: var(--muted); }
+  .soon-tag { font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .soon-tag b { color: var(--yellow); }
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
 </style>
 </head>
@@ -147,11 +184,16 @@
     <div id="reportArea"></div>
   </div>
 
-  <!-- ============ VIDEOAULAS (PRÊMIO) ============ -->
+  <!-- ============ VIDEOAULAS — CURSO (PRÊMIO) ============ -->
   <div class="card">
     <h2>🎥 Videoaulas <span class="badge-premium">PRÊMIO</span></h2>
-    <div class="hint" style="margin-top:0;">As aulas narradas do @logicainteressante, organizadas por assunto. Toca em "Assistir" e abre o vídeo.</div>
-    <div id="videoList" style="margin-top:8px;"></div>
+    <p class="course-intro">O curso completo de matemática, do básico ao avançado, seguindo a BNCC — uma aula por assunto, na ordem certa. As aulas com vídeo já estão prontas; as marcadas “Em breve” o Renato ainda vai gravar.</p>
+    <div class="course-overall">
+      <div class="co-label"><span>Teu progresso no curso</span><span id="coursePct">0%</span></div>
+      <div class="bar"><div id="courseBar" style="width:0%"></div></div>
+      <div class="progress" id="courseCount" style="margin-top:6px;margin-bottom:0;"></div>
+    </div>
+    <div id="videoList"></div>
   </div>
 
   <!-- ============ SOLUCIONADOR ============ -->
@@ -542,46 +584,229 @@ function renderReport() {
 }
 renderReport();
 
-// ==================== VIDEOAULAS (PRÊMIO) ====================
-const VIDEOS = [
-  { t: "Pitágoras", d: "55s", u: "https://www.instagram.com/reel/DgnReGDC7AJ/" },
-  { t: "Equação do 2º Grau", d: "60s", u: "https://www.instagram.com/reel/DgnUOhEidvp/" },
-  { t: "Bhaskara", d: "85s", u: "https://www.instagram.com/reel/DgnVln9ijMc/" },
-  { t: "Questões do 6º ano", d: "88s", u: "https://www.instagram.com/reel/DgnYnD8iHGi/" },
-  { t: "Círculo Trigonométrico", d: "166s", u: "https://www.instagram.com/reel/Dgndi6nu0eD/" },
-  { t: "Progressão Aritmética", d: "119s", u: "https://www.instagram.com/reel/DgnnFe5OXZu/" },
-  { t: "Potências", d: "101s", u: "https://www.instagram.com/reel/DgnoiD0ucuX/" },
-  { t: "Fatoração", d: "117s", u: "https://www.instagram.com/reel/DgnpvRAOd59/" },
-  { t: "Regra de Três", d: "99s", u: "https://www.instagram.com/reel/DgnqJ_SuEVc/" },
-  { t: "Polígonos", d: "114s", u: "https://www.instagram.com/reel/DgnrkuxuNHv/" },
-  { t: "Ângulos na Circunferência", d: "87s", u: "https://www.instagram.com/reel/Dgnr0LVuSaw/" },
-  { t: "Triângulo Retângulo", d: "106s", u: "https://www.instagram.com/reel/DgntaJgOP9e/" },
-  { t: "Lei dos Senos e dos Cossenos", d: "117s", u: "https://www.instagram.com/reel/Dgntl-ROYiN/" },
-  { t: "Áreas — Herão, Seno e Círculo", d: "117s", u: "https://www.instagram.com/reel/DgntsRvOVlk/" },
-  { t: "Frações", d: "109s", u: "https://www.instagram.com/reel/Dgnxrt6uuHS/" },
+// ==================== VIDEOAULAS — CURSO (PRÊMIO) ====================
+// Só vídeos do próprio Renato (@logicainteressante). Aulas sem vídeo ainda
+// são "Em breve" e NÃO têm link — nada de vídeo de terceiros aqui.
+const COURSE = [
+  { sec: "Seção 1 — Números e Operações", lessons: [
+    { id: "s1l1", t: "Divisão com Vírgula — Parte I", y: "6º ano" },
+    { id: "s1l2", t: "Divisão com Vírgula — Parte II", y: "6º ano" },
+    { id: "s1l3", t: "Regras de Divisibilidade", y: "6º ano" },
+    { id: "s1l4", t: "Números Primos", y: "6º ano" },
+    { id: "s1l5", t: "Decomposição em Fatores Primos", y: "6º ano" },
+    { id: "s1l6", t: "As Quatro Operações", y: "6º ano" },
+    { id: "s1l7", t: "MMC", y: "6º ano" },
+    { id: "s1l8", t: "MDC", y: "6º ano" },
+    { id: "s1l9", t: "Questões do 6º ano (prática)", y: "6º ano", d: "1:17", u: "https://www.instagram.com/reel/DgnYnD8iHGi/" },
+  ]},
+  { sec: "Seção 2 — Aritmética", lessons: [
+    { id: "s2l1", t: "Frações — Parte 1", y: "6º ano", d: "1:49", u: "https://www.instagram.com/reel/Dgnxrt6uuHS/" },
+    { id: "s2l2", t: "Frações — Parte 2", y: "6º ano" },
+    { id: "s2l3", t: "Potenciação", y: "8º ano", d: "1:41", u: "https://www.instagram.com/reel/DgnoiD0ucuX/" },
+    { id: "s2l4", t: "Radicais — Parte 1", y: "9º ano" },
+    { id: "s2l5", t: "Radicais — Parte 2", y: "9º ano" },
+    { id: "s2l6", t: "Radicais — Parte 3", y: "9º ano" },
+    { id: "s2l7", t: "Radicais — Parte 4", y: "9º ano" },
+    { id: "s2l8", t: "Expressões Numéricas", y: "6º ano" },
+    { id: "s2l9", t: "Razão", y: "7º ano" },
+    { id: "s2l10", t: "Proporcionalidade", y: "7º ano" },
+    { id: "s2l11", t: "Números Diretamente Proporcionais", y: "8º ano" },
+    { id: "s2l12", t: "Números Inversamente Proporcionais", y: "8º ano" },
+    { id: "s2l13", t: "Regra de Três Simples", y: "7º ano", d: "1:39", u: "https://www.instagram.com/reel/DgnqJ_SuEVc/" },
+    { id: "s2l14", t: "Regra de Três Composta", y: "8º ano" },
+    { id: "s2l15", t: "Porcentagem", y: "6º ano" },
+    { id: "s2l16", t: "Juros Simples", y: "7º ano" },
+    { id: "s2l17", t: "Média Aritmética", y: "7º ano" },
+    { id: "s2l18", t: "Média Ponderada", y: "9º ano" },
+  ]},
+  { sec: "Seção 3 — Álgebra", lessons: [
+    { id: "s3l1", t: "Monômios e Polinômios", y: "8º ano" },
+    { id: "s3l2", t: "Fatoração de Polinômios", y: "9º ano", d: "1:57", u: "https://www.instagram.com/reel/DgnpvRAOd59/" },
+    { id: "s3l3", t: "Expressões Algébricas", y: "8º ano" },
+    { id: "s3l4", t: "Produtos Notáveis", y: "9º ano" },
+    { id: "s3l5", t: "Equação do 1º Grau", y: "7º ano" },
+    { id: "s3l6", t: "Inequação do 1º Grau", y: "7º ano" },
+    { id: "s3l7", t: "Sistemas de Equações do 1º Grau", y: "8º ano" },
+    { id: "s3l8", t: "Equação do 2º Grau", y: "9º ano", d: "1:00", u: "https://www.instagram.com/reel/DgnUOhEidvp/",
+      u2: { t: "Bhaskara", d: "1:25", u: "https://www.instagram.com/reel/DgnVln9ijMc/" } },
+    { id: "s3l9", t: "Equação Biquadrada", y: "E.M." },
+    { id: "s3l10", t: "Progressão Aritmética", y: "E.M.", d: "1:59", u: "https://www.instagram.com/reel/DgnnFe5OXZu/" },
+  ]},
+  { sec: "Seção 4 — Geometria", lessons: [
+    { id: "s4l1", t: "Polígonos", y: "8º ano", d: "1:54", u: "https://www.instagram.com/reel/DgnrkuxuNHv/" },
+    { id: "s4l2", t: "Ângulos na Circunferência", y: "9º ano", d: "1:27", u: "https://www.instagram.com/reel/Dgnr0LVuSaw/" },
+    { id: "s4l3", t: "Triângulo Retângulo", y: "9º ano", d: "1:46", u: "https://www.instagram.com/reel/DgntaJgOP9e/" },
+    { id: "s4l4", t: "Pitágoras", y: "9º ano", d: "0:55", u: "https://www.instagram.com/reel/DgnReGDC7AJ/" },
+    { id: "s4l5", t: "Áreas — Herão, Seno e Círculo", y: "9º ano", d: "1:57", u: "https://www.instagram.com/reel/DgntsRvOVlk/" },
+  ]},
+  { sec: "Seção 5 — Trigonometria", lessons: [
+    { id: "s5l1", t: "Círculo Trigonométrico", y: "E.M.", d: "2:46", u: "https://www.instagram.com/reel/Dgndi6nu0eD/" },
+    { id: "s5l2", t: "Lei dos Senos e dos Cossenos", y: "E.M.", d: "1:57", u: "https://www.instagram.com/reel/Dgntl-ROYiN/" },
+  ]},
 ];
-(function renderVideos() {
-  const list = $("videoList");
-  VIDEOS.forEach(v => {
-    const div = document.createElement("div");
-    div.className = "video-item";
-    const name = document.createElement("span");
-    name.textContent = v.t;
-    const right = document.createElement("span");
-    const dur = document.createElement("small");
-    dur.textContent = v.d + " · ";
-    const a = document.createElement("a");
-    a.href = v.u;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.textContent = "Assistir ▶";
-    right.appendChild(dur);
-    right.appendChild(a);
-    div.appendChild(name);
-    div.appendChild(right);
-    list.appendChild(div);
+const COURSE_KEY = "mb_course_watched";
+function loadWatched() {
+  try { return JSON.parse(localStorage.getItem(COURSE_KEY) || "[]"); } catch (e) { return []; }
+}
+function saveWatched(list) {
+  try { localStorage.setItem(COURSE_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function courseTotals() {
+  let total = 0, done = 0;
+  const watched = loadWatched();
+  COURSE.forEach(s => s.lessons.forEach(l => { total++; if (watched.indexOf(l.id) !== -1) done++; }));
+  return { total, done };
+}
+function updateCourseProgress() {
+  const { total, done } = courseTotals();
+  const pct = total ? Math.round(done / total * 100) : 0;
+  $("courseBar").style.width = pct + "%";
+  $("coursePct").textContent = pct + "%";
+  $("courseCount").textContent = done + " de " + total + " aulas assistidas";
+  COURSE.forEach((s, si) => {
+    const watched = loadWatched();
+    const d = s.lessons.filter(l => watched.indexOf(l.id) !== -1).length;
+    const bar = $("secBar" + si);
+    const meta = $("secMeta" + si);
+    if (bar) bar.style.width = (s.lessons.length ? Math.round(d / s.lessons.length * 100) : 0) + "%";
+    if (meta) meta.innerHTML = d + " de " + s.lessons.length + " assistidas";
   });
-})();
+}
+function markLesson(id, done) {
+  let w = loadWatched();
+  if (done && w.indexOf(id) === -1) w.push(id);
+  if (!done) w = w.filter(x => x !== id);
+  saveWatched(w);
+  updateCourseProgress();
+}
+function renderCourse() {
+  const list = $("videoList");
+  const watched = loadWatched();
+  COURSE.forEach((s, si) => {
+    const sec = document.createElement("div");
+    sec.className = "sec" + (si === 0 ? " open" : "");
+    const head = document.createElement("button");
+    head.className = "sec-head";
+    head.type = "button";
+    const titleSpan = document.createElement("span");
+    titleSpan.className = "sec-title";
+    titleSpan.textContent = s.sec + " ";
+    const chev = document.createElement("span");
+    chev.className = "chev";
+    chev.textContent = "▾";
+    titleSpan.appendChild(chev);
+    const metaSpan = document.createElement("span");
+    metaSpan.className = "sec-meta";
+    const nSpan = document.createElement("span");
+    nSpan.textContent = s.lessons.length + " aulas";
+    const doneSpan = document.createElement("span");
+    doneSpan.id = "secMeta" + si;
+    metaSpan.appendChild(nSpan);
+    metaSpan.appendChild(doneSpan);
+    const barWrap = document.createElement("span");
+    barWrap.className = "bar";
+    barWrap.style.display = "block";
+    const barFill = document.createElement("span");
+    barFill.id = "secBar" + si;
+    barFill.style.cssText = "display:block;height:100%;background:var(--green);border-radius:6px;width:0%";
+    barWrap.appendChild(barFill);
+    head.appendChild(titleSpan);
+    head.appendChild(metaSpan);
+    head.appendChild(barWrap);
+    head.onclick = () => {
+      sec.classList.toggle("open");
+      chev.textContent = sec.classList.contains("open") ? "▾" : "▸";
+    };
+    sec.appendChild(head);
+    const body = document.createElement("div");
+    body.className = "sec-body";
+    s.lessons.forEach((l, li) => {
+      const row = document.createElement("div");
+      const isDone = watched.indexOf(l.id) !== -1;
+      row.className = "lesson" + (isDone ? " done" : "") + (l.u ? "" : " soon");
+      row.id = "lesson-" + l.id;
+      const num = document.createElement("span");
+      num.className = "num";
+      num.textContent = (li + 1) + ".";
+      const check = document.createElement("button");
+      check.className = "check";
+      check.type = "button";
+      check.textContent = "✓";
+      check.setAttribute("aria-label", "Marcar aula como assistida");
+      check.onclick = () => {
+        const nowDone = !row.classList.contains("done");
+        row.classList.toggle("done", nowDone);
+        markLesson(l.id, nowDone);
+      };
+      const lb = document.createElement("div");
+      lb.className = "l-body";
+      const title = document.createElement("div");
+      title.className = "l-title";
+      title.textContent = l.t;
+      const sub = document.createElement("div");
+      sub.className = "l-sub";
+      const badge = document.createElement("span");
+      badge.className = "year-badge";
+      badge.textContent = l.y;
+      sub.appendChild(badge);
+      if (l.d) {
+        const dur = document.createElement("span");
+        dur.textContent = "⏱ " + l.d;
+        sub.appendChild(dur);
+      }
+      lb.appendChild(title);
+      lb.appendChild(sub);
+      const act = document.createElement("div");
+      act.className = "l-watch";
+      if (l.u) {
+        const a = document.createElement("a");
+        a.href = l.u;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = "Assistir ▶";
+        a.onclick = () => {
+          if (!row.classList.contains("done")) {
+            row.classList.add("done");
+            markLesson(l.id, true);
+          }
+        };
+        act.appendChild(a);
+        if (l.u2) {
+          const a2 = document.createElement("a");
+          a2.href = l.u2.u;
+          a2.target = "_blank";
+          a2.rel = "noopener";
+          a2.textContent = l.u2.t + " ▶";
+          a2.onclick = () => {
+            if (!row.classList.contains("done")) {
+              row.classList.add("done");
+              markLesson(l.id, true);
+            }
+          };
+          const d2 = document.createElement("span");
+          d2.style.cssText = "font-size:12px;color:var(--muted)";
+          d2.textContent = "⏱ " + l.u2.d;
+          act.appendChild(a2);
+          act.appendChild(d2);
+        }
+      } else {
+        const tag = document.createElement("span");
+        tag.className = "soon-tag";
+        tag.innerHTML = "Em breve · <b>gravar</b>";
+        act.appendChild(tag);
+      }
+      row.appendChild(num);
+      row.appendChild(check);
+      row.appendChild(lb);
+      row.appendChild(act);
+      body.appendChild(row);
+    });
+    sec.appendChild(body);
+    list.appendChild(sec);
+  });
+  updateCourseProgress();
+}
+renderCourse();
 
 // ==================== SOLUCIONADOR ====================
 document.querySelectorAll(".tab").forEach(t => {
