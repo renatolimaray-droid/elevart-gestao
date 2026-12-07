@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Aventura do Explorador — Jogo de fases</title>
+<meta name="description" content="Jogo de plataforma: o Explorador Mirim da selva pula, coleta moedas e abre baús do tesouro em 3 fases.">
+<meta name="theme-color" content="#2E7D32">
+<link rel="manifest" href="manifest-jogo.json">
+<link rel="icon" href="images/icon-elevart-192.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: #12351f;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #1b3a24;
+    touch-action: none;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #79c25f; }
+  canvas { display: block; width: 100%; height: 100%; }
+  /* ---------- HUD ---------- */
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: none; justify-content: space-between; align-items: center;
+    padding: 6px 10px; pointer-events: none;
+    font-weight: 800; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.55);
+    font-size: 15px;
+  }
+  #hud .chip { background: rgba(0,0,0,.35); border-radius: 999px; padding: 4px 10px; }
+  #hud .hearts { color: #ff5b5b; letter-spacing: 1px; }
+  #btnPause, #btnSound {
+    pointer-events: auto; border: none; cursor: pointer;
+    background: rgba(0,0,0,.35); color: #fff; font-size: 16px; font-weight: 800;
+    width: 34px; height: 34px; border-radius: 50%;
+  }
+  /* ---------- Touch controls ---------- */
+  #touch {
+    display: none;
+    justify-content: space-between; align-items: flex-end;
+    padding: 10px 14px 14px;
+  }
+  #touch .group { display: flex; gap: 12px; }
+  .tbtn {
+    width: 64px; height: 64px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.7);
+    background: rgba(46,125,50,.75); color: #fff;
+    font-size: 26px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    touch-action: none;
+  }
+  .tbtn.jump { background: rgba(255,179,0,.85); color: #4a2c00; width: 76px; height: 76px; font-size: 15px; }
+  .tbtn:active { filter: brightness(1.25); transform: scale(.95); }
+  /* ---------- Overlay screens ---------- */
+  .screen {
+    position: absolute; inset: 0; z-index: 5;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(10, 40, 18, .72);
+    padding: 14px;
+  }
+  .screen.show { display: flex; }
+  .card {
+    background: #fff8e1; border-radius: 18px; padding: 20px 22px;
+    max-width: 520px; width: 100%; text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    border: 4px solid #2E7D32;
+    max-height: 100%; overflow-y: auto;
+  }
+  .card h1 { font-size: 30px; line-height: 1.1; color: #2E7D32; margin-bottom: 4px; }
+  .card h2 { font-size: 24px; color: #2E7D32; margin-bottom: 8px; }
+  .card p { font-size: 15px; line-height: 1.45; margin: 8px 0; }
+  .card .big { font-size: 44px; }
+  .btn {
+    display: inline-block; margin: 6px 4px 0; padding: 12px 22px;
+    font-size: 17px; font-weight: 800; color: #fff;
+    background: #2E7D32; border: none; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 4px 0 #1b5e20;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: none; }
+  .btn.amber { background: #FFB300; color: #4a2c00; box-shadow: 0 4px 0 #c68400; }
+  .btn.ghost { background: #8d9b8e; box-shadow: 0 4px 0 #5f6f60; }
+  .btn.small { font-size: 14px; padding: 9px 16px; }
+  .trophy { font-size: 22px; }
+  /* level select */
+  .lvl {
+    display: flex; align-items: center; gap: 12px; text-align: left;
+    background: #fff; border: 3px solid #2E7D32; border-radius: 14px;
+    padding: 10px 14px; margin: 8px 0; cursor: pointer; width: 100%;
+  }
+  .lvl.locked { opacity: .55; cursor: not-allowed; border-color: #9aa79b; }
+  .lvl .num {
+    width: 44px; height: 44px; border-radius: 50%; flex: none;
+    background: #2E7D32; color: #fff; font-size: 20px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lvl.locked .num { background: #9aa79b; }
+  .lvl .info { flex: 1; }
+  .lvl .info b { font-size: 16px; display: block; }
+  .lvl .info span { font-size: 13px; color: #555; }
+  .kbd {
+    display: inline-block; background: #e8e0c8; border: 1px solid #b9ac7d;
+    border-radius: 6px; padding: 1px 8px; font-weight: 800; font-size: 13px;
+  }
+  .stats { display: flex; justify-content: center; gap: 18px; margin: 10px 0; font-size: 17px; font-weight: 800; }
+  .stats span { background: #fff; border-radius: 999px; padding: 6px 12px; }
+  #rotateHint { display: none; text-align: center; color: #cfe8c9; font-size: 13px; padding: 6px; }
+  @media (max-width: 520px) and (orientation: portrait) {
+    #rotateHint { display: block; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="rotateHint">📱 Dica: vire o celular na horizontal para jogar com a tela maior!</div>
+  <div id="stage">
+    <canvas id="game" width="960" height="540"></canvas>
+    <div id="hud">
+      <span class="chip" id="hudLevel">Fase 1</span>
+      <span class="chip">🪙 <span id="hudCoins">0</span></span>
+      <span class="chip">⭐ <span id="hudScore">0</span></span>
+      <span class="chip hearts" id="hudLives">♥♥♥</span>
+      <span class="chip">⏱ <span id="hudTime">0:00</span></span>
+      <button id="btnSound" title="Som">🔊</button>
+      <button id="btnPause" title="Pausar">II</button>
+    </div>
+
+    <!-- Menu -->
+    <div class="screen show" id="scrMenu">
+      <div class="card">
+        <div class="big">🧭🌿</div>
+        <h1>AVENTURA DO<br>EXPLORADOR</h1>
+        <p>Guie o <b>Explorador Mirim</b> pela selva: pule plataformas, desvie das cobras, colete moedas e abra o baú do tesouro no fim de cada fase!</p>
+        <p>🏆 Ganhe troféus de bronze, prata e ouro em cada fase.</p>
+        <button class="btn amber" id="btnPlay">▶ Jogar</button><br>
+        <button class="btn" id="btnLevels">🗺 Fases</button>
+        <button class="btn ghost" id="btnHow">❓ Como jogar</button>
+      </div>
+    </div>
+
+    <!-- Level select -->
+    <div class="screen" id="scrLevels">
+      <div class="card">
+        <h2>🗺 Escolha a fase</h2>
+        <div id="levelList"></div>
+        <button class="btn ghost" id="btnLevelsBack">⬅ Voltar</button>
+      </div>
+    </div>
+
+    <!-- How to play -->
+    <div class="screen" id="scrHow">
+      <div class="card">
+        <h2>❓ Como jogar</h2>
+        <p><b>Objetivo:</b> chegue até o baú do tesouro 🏆 no fim da fase coletando o máximo de moedas 🪙.</p>
+        <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">P</span> pausa.</p>
+        <p><b>No celular:</b> use os botões ◀ ▶ na tela e o botão PULAR.</p>
+        <p>🐍 Pule em cima das cobras e aranhas para derrotá-las. Se encostar nelas, nos espinhos ou cair no buraco, você perde 1 vida. Com 3 vidas, tente de novo!</p>
+        <button class="btn" id="btnHowBack">Entendi, vamos jogar!</button>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div class="screen" id="scrPause">
+      <div class="card">
+        <h2>⏸ Pausado</h2>
+        <p>Respire, explorador. A selva espera por você!</p>
+        <button class="btn amber" id="btnResume">▶ Continuar</button><br>
+        <button class="btn" id="btnRestart">↻ Recomeçar fase</button>
+        <button class="btn ghost" id="btnQuit">🏠 Menu</button>
+      </div>
+    </div>
+
+    <!-- Level complete -->
+    <div class="screen" id="scrComplete">
+      <div class="card">
+        <div class="big">🏆</div>
+        <h2 id="completeTitle">Fase completa!</h2>
+        <p id="completeText">Você abriu o baú do tesouro!</p>
+        <div class="stats">
+          <span>🪙 <span id="cCoins">0</span></span>
+          <span>⭐ <span id="cScore">0</span></span>
+          <span>⏱ <span id="cTime">0:00</span></span>
+        </div>
+        <p>Troféu da fase: <span class="trophy" id="cTrophy">🥉</span></p>
+        <button class="btn amber" id="btnNext">➡ Próxima fase</button><br>
+        <button class="btn" id="btnReplay">↻ Jogar de novo</button>
+        <button class="btn ghost" id="btnCompleteMenu">🗺 Fases</button>
+      </div>
+    </div>
+
+    <!-- Game over -->
+    <div class="screen" id="scrOver">
+      <div class="card">
+        <div class="big">😢</div>
+        <h2>Fim de jogo!</h2>
+        <p>O explorador ficou sem vidas... mas todo grande aventureiro tenta de novo!</p>
+        <button class="btn amber" id="btnRetry">↻ Tentar de novo</button><br>
+        <button class="btn ghost" id="btnOverMenu">🏠 Menu</button>
+      </div>
+    </div>
+
+    <!-- Victory -->
+    <div class="screen" id="scrWin">
+      <div class="card">
+        <div class="big">🎉🏆🎉</div>
+        <h2>Você venceu a aventura!</h2>
+        <p>O Explorador Mirim encontrou todos os tesouros da selva. Você é um verdadeiro aventureiro!</p>
+        <p id="winTrophies"></p>
+        <button class="btn amber" id="btnWinLevels">🗺 Ver fases e troféus</button><br>
+        <button class="btn ghost" id="btnWinMenu">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch">
+    <div class="group">
+      <button class="tbtn" id="tLeft" aria-label="Esquerda">◀</button>
+      <button class="tbtn" id="tRight" aria-label="Direita">▶</button>
+    </div>
+    <div class="group">
+      <button class="tbtn jump" id="tJump">PULAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   AVENTURA DO EXPLORADOR — jogo de plataforma original (HTML5 canvas)
+   Personagem e mundo 100% originais, desenhados em código.
+   ===================================================================== */
+
+/* ---------------- utilidades ---------------- */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const fmtTime = (frames) => {
+  const s = Math.floor(frames / 60);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+};
+
+/* ---------------- sons (WebAudio, sem arquivos) ---------------- */
+const Sound = {
+  ctx: null, enabled: true,
+  init() {
+    if (!this.ctx && typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)) {
+      try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.ctx = null; }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  tone(freq, dur, type, vol, delay, slideTo) {
+    if (!this.enabled || !this.ctx) return;
+    try {
+      const t0 = this.ctx.currentTime + (delay || 0);
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(vol || 0.15, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) { /* sem som, sem problema */ }
+  },
+  coin()  { this.tone(880, 0.09, 'sine', 0.16); this.tone(1318, 0.14, 'sine', 0.16, 0.08); },
+  jump()  { this.tone(280, 0.16, 'square', 0.08, 0, 620); },
+  stomp() { this.tone(220, 0.14, 'square', 0.14, 0, 70); },
+  hurt()  { this.tone(320, 0.28, 'sawtooth', 0.12, 0, 90); },
+  chest() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.18, 'sine', 0.16, i * 0.1)); },
+  click() { this.tone(600, 0.05, 'sine', 0.1); }
+};
+
+/* ---------------- progresso salvo ---------------- */
+const SAVE_KEY = 'aventura-explorador-v1';
+function defaultSave() {
+  return { unlocked: 1, trophies: {}, best: {}, totalCoins: 0, sound: true };
+}
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return defaultSave();
+    const s = JSON.parse(raw);
+    return Object.assign(defaultSave(), s);
+  } catch (e) { return defaultSave(); }
+}
+let save = loadSave();
+function persist() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* sem armazenamento */ }
+}
+Sound.enabled = save.sound !== false;
+
+/* ---------------- fases ----------------
+   Mundo: altura 540. Chão em y=480. Plataformas, moedas, inimigos,
+   espinhos, plataformas móveis e o baú do tesouro no fim. */
+const LEVELS = [
+  {
+    name: 'Fase 1 — Clareira Verde',
+    sub: 'Aprenda a andar, pular e coletar moedas.',
+    width: 3200, par: 75,
+    start: { x: 60, y: 400 },
+    ground: [
+      { x: 0, y: 480, w: 700, h: 60 },
+      { x: 820, y: 480, w: 680, h: 60 },
+      { x: 1620, y: 480, w: 780, h: 60 },
+      { x: 2520, y: 480, w: 680, h: 60 }
+    ],
+    platforms: [
+      { x: 300, y: 380, w: 140, h: 20 }, { x: 900, y: 360, w: 140, h: 20 },
+      { x: 1200, y: 280, w: 140, h: 20 }, { x: 1700, y: 360, w: 140, h: 20 },
+      { x: 2100, y: 300, w: 140, h: 20 }, { x: 2600, y: 380, w: 140, h: 20 }
+    ],
+    coins: [
+      { x: 330, y: 340 }, { x: 370, y: 340 }, { x: 930, y: 320 }, { x: 970, y: 320 },
+      { x: 1230, y: 240 }, { x: 1270, y: 240 }, { x: 760, y: 440 }, { x: 1100, y: 440 },
+      { x: 1500, y: 440 }, { x: 1730, y: 320 }, { x: 2130, y: 260 }, { x: 2400, y: 440 },
+      { x: 2630, y: 340 }, { x: 2900, y: 440 }
+    ],
+    enemies: [
+      { kind: 'snake', x: 520, y: 440, w: 44, h: 40, minX: 460, maxX: 660, speed: 1.1 },
+      { kind: 'snake', x: 1300, y: 440, w: 44, h: 40, minX: 1240, maxX: 1440, speed: 1.3 }
+    ],
+    spikes: [],
+    movers: [],
+    goal: { x: 3050, y: 420, w: 64, h: 60 }
+  },
+  {
+    name: 'Fase 2 — Rio das Pedras',
+    sub: 'Cuidado com o rio! Use as pedras e a plataforma móvel.',
+    width: 3600, par: 95,
+    start: { x: 60, y: 400 },
+    ground: [
+      { x: 0, y: 480, w: 600, h: 60 },
+      { x: 720, y: 480, w: 580, h: 60 },
+      { x: 1450, y: 480, w: 650, h: 60 },
+      { x: 2250, y: 480, w: 650, h: 60 },
+      { x: 3050, y: 480, w: 550, h: 60 }
+    ],
+    platforms: [
+      { x: 320, y: 380, w: 130, h: 20 }, { x: 800, y: 350, w: 130, h: 20 },
+      { x: 1100, y: 280, w: 130, h: 20 }, { x: 1600, y: 360, w: 130, h: 20 },
+      { x: 1900, y: 280, w: 130, h: 20 }, { x: 2400, y: 360, w: 130, h: 20 },
+      { x: 2700, y: 280, w: 130, h: 20 }, { x: 3150, y: 380, w: 130, h: 20 }
+    ],
+    coins: [
+      { x: 350, y: 340 }, { x: 830, y: 310 }, { x: 1130, y: 240 }, { x: 1380, y: 330 },
+      { x: 1630, y: 320 }, { x: 1930, y: 240 }, { x: 2200, y: 440 }, { x: 2430, y: 320 },
+      { x: 2730, y: 240 }, { x: 3000, y: 440 }, { x: 3180, y: 340 }, { x: 650, y: 440 },
+      { x: 1050, y: 440 }, { x: 1750, y: 440 }, { x: 2600, y: 440 }, { x: 3350, y: 440 }
+    ],
+    enemies: [
+      { kind: 'snake', x: 900, y: 440, w: 44, h: 40, minX: 820, maxX: 1150, speed: 1.4 },
+      { kind: 'spider', x: 1750, y: 440, w: 40, h: 36, minX: 1680, maxX: 1980, speed: 1.8 },
+      { kind: 'snake', x: 2500, y: 440, w: 44, h: 40, minX: 2420, maxX: 2720, speed: 1.6 }
+    ],
+    spikes: [
+      { x: 1000, y: 452, w: 60, h: 28 }, { x: 2350, y: 452, w: 60, h: 28 }
+    ],
+    movers: [
+      { x: 1330, y: 380, w: 120, h: 18, minX: 1300, maxX: 1420, speed: 1.2, dir: 1 }
+    ],
+    goal: { x: 3450, y: 420, w: 64, h: 60 }
+  },
+  {
+    name: 'Fase 3 — Templo Perdido',
+    sub: 'A fase mais difícil. Desvie de tudo e ache o grande tesouro!',
+    width: 4000, par: 120,
+    start: { x: 60, y: 400 },
+    ground: [
+      { x: 0, y: 480, w: 560, h: 60 },
+      { x: 700, y: 480, w: 520, h: 60 },
+      { x: 1380, y: 480, w: 560, h: 60 },
+      { x: 2100, y: 480, w: 560, h: 60 },
+      { x: 2820, y: 480, w: 560, h: 60 },
+      { x: 3520, y: 480, w: 480, h: 60 }
+    ],
+    platforms: [
+      { x: 300, y: 370, w: 120, h: 20 }, { x: 760, y: 340, w: 120, h: 20 },
+      { x: 1050, y: 270, w: 120, h: 20 }, { x: 1500, y: 350, w: 120, h: 20 },
+      { x: 1800, y: 270, w: 120, h: 20 }, { x: 2250, y: 350, w: 120, h: 20 },
+      { x: 2550, y: 270, w: 120, h: 20 }, { x: 2950, y: 350, w: 120, h: 20 },
+      { x: 3250, y: 270, w: 120, h: 20 }, { x: 3600, y: 370, w: 120, h: 20 }
+    ],
+    coins: [
+      { x: 330, y: 330 }, { x: 790, y: 300 }, { x: 1080, y: 230 }, { x: 1300, y: 440 },
+      { x: 1530, y: 310 }, { x: 1830, y: 230 }, { x: 2050, y: 440 }, { x: 2280, y: 310 },
+      { x: 2580, y: 230 }, { x: 2980, y: 310 }, { x: 3280, y: 230 }, { x: 3630, y: 330 },
+      { x: 650, y: 440 }, { x: 1150, y: 440 }, { x: 1700, y: 440 }, { x: 2400, y: 440 },
+      { x: 2750, y: 440 }, { x: 3150, y: 440 }, { x: 3450, y: 440 }, { x: 3850, y: 440 }
+    ],
+    enemies: [
+      { kind: 'snake', x: 850, y: 440, w: 44, h: 40, minX: 780, maxX: 1080, speed: 1.7 },
+      { kind: 'spider', x: 1600, y: 440, w: 40, h: 36, minX: 1520, maxX: 1820, speed: 2.0 },
+      { kind: 'snake', x: 2350, y: 440, w: 44, h: 40, minX: 2280, maxX: 2560, speed: 1.8 },
+      { kind: 'spider', x: 3050, y: 440, w: 40, h: 36, minX: 2980, maxX: 3280, speed: 2.1 }
+    ],
+    spikes: [
+      { x: 950, y: 452, w: 60, h: 28 }, { x: 2150, y: 452, w: 60, h: 28 },
+      { x: 2900, y: 452, w: 60, h: 28 }
+    ],
+    movers: [
+      { x: 1250, y: 380, w: 110, h: 18, minX: 1220, maxX: 1360, speed: 1.4, dir: 1 },
+      { x: 2680, y: 380, w: 110, h: 18, minX: 2660, maxX: 2800, speed: 1.4, dir: -1 }
+    ],
+    goal: { x: 3850, y: 420, w: 64, h: 60 }
+  }
+];
+
+/* ---------------- estado do jogo ---------------- */
+const cv = $('game');
+const ctx = cv.getContext('2d');
+const VW = 960, VH = 540;
+const GRAV = 0.6, SPEED = 3.4, JUMP_V = -13.5, MAX_FALL = 14;
+
+let state = 'menu';           // menu | levels | howto | playing | paused | complete | gameover | victory
+let levelIndex = 0;
+let level = null;             // cópia ativa da fase (com estado dos inimigos/moedas)
+let player = null;
+let camX = 0;
+let keys = { left: false, right: false, jump: false };
+let jumpBuffer = 0, coyote = 0;
+let coinsGot = 0, score = 0, lives = 3, timeFrames = 0, stomps = 0;
+let invincible = 0, walkCycle = 0, chestOpen = false;
+const TROPHY_ORDER = { '🥉': 1, '🥈': 2, '🥇': 3 };
+
+function newPlayer(x, y) {
+  return { x, y, w: 36, h: 54, vx: 0, vy: 0, dir: 1, onGround: false, standingOn: null };
+}
+
+function loadLevel(i) {
+  levelIndex = i;
+  const def = LEVELS[i];
+  level = JSON.parse(JSON.stringify(def));
+  level.enemies.forEach((e) => { e.alive = true; e.dir = 1; e.x0 = e.x; });
+  level.coins.forEach((c) => { c.got = false; });
+  level.movers.forEach((m) => { m.dx = 0; });
+  player = newPlayer(def.start.x, def.start.y);
+  camX = 0;
+  coinsGot = 0; score = 0; lives = 3; timeFrames = 0; stomps = 0;
+  invincible = 0; chestOpen = false;
+  updateHUD();
+}
+
+function trophyFor(coins, total, seconds, par) {
+  if (coins >= total - 1 && seconds <= par) return '🥇';
+  if (coins >= Math.ceil(total * 0.6)) return '🥈';
+  return '🥉';
+}
+
+/* ---------------- entrada ---------------- */
+function pressJump() {
+  if (state === 'playing') jumpBuffer = 7;
+}
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; e.preventDefault(); }
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; e.preventDefault(); }
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { pressJump(); e.preventDefault(); }
+  if (e.code === 'KeyP') { togglePause(); }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+});
+function bindHold(id, on, off) {
+  const el = $(id);
+  const start = (e) => { e.preventDefault(); Sound.init(); on(); };
+  const end = (e) => { e.preventDefault(); off(); };
+  el.addEventListener('pointerdown', start);
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointerleave', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+bindHold('tLeft', () => { keys.left = true; }, () => { keys.left = false; });
+bindHold('tRight', () => { keys.right = true; }, () => { keys.right = false; });
+bindHold('tJump', () => { pressJump(); }, () => {});
+
+/* ---------------- física e regras ---------------- */
+function solids() {
+  const list = level.ground.concat(level.platforms);
+  level.movers.forEach((m) => list.push(m));
+  return list;
+}
+
+function loseLife() {
+  if (invincible > 0 || state !== 'playing') return;
+  lives -= 1;
+  Sound.hurt();
+  updateHUD();
+  if (lives <= 0) {
+    state = 'gameover';
+    showScreen('scrOver');
+    return;
+  }
+  invincible = 90;
+  player.vy = -8;
+  player.vx = player.dir >= 0 ? -4 : 4;
+}
+
+function respawn() {
+  player.x = level.start.x;
+  player.y = level.start.y;
+  player.vx = 0; player.vy = 0;
+  invincible = 90;
+  camX = 0;
+}
+
+function step() {
+  if (state !== 'playing') return;
+  timeFrames += 1;
+  if (invincible > 0) invincible -= 1;
+  if (jumpBuffer > 0) jumpBuffer -= 1;
+  if (coyote > 0) coyote -= 1;
+
+  // plataformas móveis
+  level.movers.forEach((m) => {
+    const oldX = m.x;
+    m.x += m.dir * m.speed;
+    if (m.x <= m.minX) { m.x = m.minX; m.dir = 1; }
+    if (m.x + m.w >= m.maxX + m.w) { m.x = m.maxX; m.dir = -1; }
+    m.dx = m.x - oldX;
+  });
+
+  // movimento horizontal
+  let move = 0;
+  if (keys.left) move -= 1;
+  if (keys.right) move += 1;
+  player.vx = move * SPEED;
+  if (move !== 0) { player.dir = move; walkCycle += 1; }
+  player.x += player.vx;
+  if (player.standingOn) player.x += player.standingOn.dx;
+  player.x = clamp(player.x, 0, level.width - player.w);
+  for (const s of solids()) {
+    if (overlap(player, s)) {
+      if (player.vx > 0) player.x = s.x - player.w;
+      else if (player.vx < 0) player.x = s.x + s.w;
+      else { // empurrado pela plataforma móvel
+        if (player.x + player.w / 2 < s.x + s.w / 2) player.x = s.x - player.w;
+        else player.x = s.x + s.w;
+      }
+    }
+  }
+
+  // pulo
+  if (jumpBuffer > 0 && (player.onGround || coyote > 0)) {
+    player.vy = JUMP_V;
+    player.onGround = false; coyote = 0; jumpBuffer = 0;
+    Sound.jump();
+  }
+  player.vy = Math.min(player.vy + GRAV, MAX_FALL);
+  const wasGround = player.onGround;
+  player.onGround = false;
+  const prevStanding = player.standingOn;
+  player.standingOn = null;
+  player.y += player.vy;
+  for (const s of solids()) {
+    if (overlap(player, s)) {
+      if (player.vy > 0) {
+        player.y = s.y - player.h;
+        player.vy = 0;
+        player.onGround = true;
+        if (level.movers.indexOf(s) >= 0) player.standingOn = s;
+      } else if (player.vy < 0) {
+        player.y = s.y + s.h;
+        player.vy = 0;
+      }
+    }
+  }
+  if (wasGround && !player.onGround && player.vy >= 0) coyote = 6;
+
+  // câmera
+  const target = clamp(player.x + player.w / 2 - VW / 2, 0, level.width - VW);
+  camX += (target - camX) * 0.15;
+
+  // inimigos
+  level.enemies.forEach((e) => {
+    if (!e.alive) return;
+    e.x += e.dir * e.speed;
+    if (e.x <= e.minX) { e.x = e.minX; e.dir = 1; }
+    if (e.x + e.w >= e.maxX + e.w) { e.x = e.maxX; e.dir = -1; }
+    if (overlap(player, e)) {
+      const stomp = player.vy > 0 && (player.y + player.h) - e.y < 22;
+      if (stomp) {
+        e.alive = false;
+        stomps += 1;
+        score += 100;
+        player.vy = -9;
+        Sound.stomp();
+        updateHUD();
+      } else {
+        loseLife();
+      }
+    }
+  });
+
+  // moedas
+  level.coins.forEach((c) => {
+    if (c.got) return;
+    const dx = (player.x + player.w / 2) - c.x;
+    const dy = (player.y + player.h / 2) - c.y;
+    if (dx * dx + dy * dy < 32 * 32) {
+      c.got = true;
+      coinsGot += 1;
+      score += 10;
+      save.totalCoins += 1;
+      Sound.coin();
+      updateHUD();
+    }
+  });
+
+  // espinhos
+  level.spikes.forEach((s) => {
+    const box = { x: s.x + 4, y: s.y + 10, w: s.w - 8, h: s.h - 10 };
+    if (overlap(player, box)) loseLife();
+  });
+
+  // caiu no buraco / rio
+  if (player.y > VH + 40) {
+    lives -= 1;
+    Sound.hurt();
+    updateHUD();
+    if (lives <= 0) {
+      state = 'gameover';
+      showScreen('scrOver');
+    } else {
+      respawn();
+    }
+    return;
+  }
+
+  // chegou ao baú
+  if (!chestOpen && overlap(player, level.goal)) {
+    chestOpen = true;
+    const seconds = Math.floor(timeFrames / 60);
+    const timeBonus = Math.max(0, 120 - seconds) * 2;
+    score += 50 + timeBonus;
+    Sound.chest();
+    persist();
+    const trophy = trophyFor(coinsGot, level.coins.length, seconds, level.par);
+    const prev = save.trophies[levelIndex];
+    if (!prev || TROPHY_ORDER[trophy] > TROPHY_ORDER[prev]) save.trophies[levelIndex] = trophy;
+    const best = save.best[levelIndex];
+    if (!best || seconds < best.time || coinsGot > best.coins) {
+      save.best[levelIndex] = { time: seconds, coins: coinsGot, score };
+    }
+    if (save.unlocked < LEVELS.length && levelIndex + 1 >= save.unlocked) {
+      save.unlocked = levelIndex + 2;
+    }
+    persist();
+    updateHUD();
+    if (levelIndex === LEVELS.length - 1) {
+      state = 'victory';
+      $('winTrophies').textContent = 'Troféus: ' +
+        LEVELS.map((l, i) => (save.trophies[i] || '—')).join('  ');
+      showScreen('scrWin');
+    } else {
+      state = 'complete';
+      $('completeTitle').textContent = 'Fase completa!';
+      $('completeText').textContent = 'Você abriu o baú do tesouro da ' + level.name + '!';
+      $('cCoins').textContent = coinsGot + ' / ' + level.coins.length;
+      $('cScore').textContent = score;
+      $('cTime').textContent = fmtTime(timeFrames);
+      $('cTrophy').textContent = trophy;
+      $('btnNext').style.display = '';
+      showScreen('scrComplete');
+    }
+  }
+}
+
+/* ---------------- desenho ---------------- */
+function drawBackground() {
+  const sky = ctx.createLinearGradient(0, 0, 0, VH);
+  sky.addColorStop(0, '#7ec8f7');
+  sky.addColorStop(0.6, '#bfe8a8');
+  sky.addColorStop(1, '#dff3c0');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, VW, VH);
+  // sol
+  ctx.fillStyle = '#ffdf4d';
+  ctx.beginPath(); ctx.arc(830, 70, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,223,77,.35)';
+  ctx.beginPath(); ctx.arc(830, 70, 48, 0, Math.PI * 2); ctx.fill();
+  // nuvens (parallax 0.1)
+  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  for (let i = 0; i < 5; i++) {
+    const nx = ((i * 340 - camX * 0.1) % 1200 + 1200) % 1200 - 120;
+    const ny = 50 + (i % 3) * 46;
+    ctx.beginPath();
+    ctx.ellipse(nx, ny, 52, 18, 0, 0, Math.PI * 2);
+    ctx.ellipse(nx + 34, ny + 6, 36, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // árvores ao fundo (parallax 0.3)
+  for (let i = 0; i < 14; i++) {
+    const tx = ((i * 260 - camX * 0.3) % 1300 + 1300) % 1300 - 140;
+    const th = 120 + (i % 3) * 30;
+    ctx.fillStyle = '#3f8f4f';
+    ctx.beginPath();
+    ctx.moveTo(tx, 480); ctx.lineTo(tx + 40, 480 - th); ctx.lineTo(tx + 80, 480);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#57a866';
+    ctx.beginPath(); ctx.arc(tx + 40, 480 - th - 8, 30, 0, Math.PI * 2); ctx.fill();
+  }
+  // arbustos (parallax 0.6)
+  ctx.fillStyle = '#2f7d3d';
+  for (let i = 0; i < 10; i++) {
+    const bx = ((i * 300 - camX * 0.6) % 1200 + 1200) % 1200 - 100;
+    ctx.beginPath(); ctx.arc(bx, 486, 46, Math.PI, 0); ctx.fill();
+  }
+}
+
+function drawGround(g) {
+  const x = g.x - camX, y = g.y, w = g.w, h = g.h;
+  if (x + w < 0 || x > VW) return;
+  ctx.fillStyle = '#8a5a2b';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#6e451f';
+  ctx.fillRect(x, y + 26, w, 6);
+  ctx.fillStyle = '#3fae4e';
+  ctx.fillRect(x, y, w, 18);
+  ctx.fillStyle = '#2f8f3e';
+  for (let gx = x + 8; gx < x + w; gx += 26) {
+    ctx.beginPath();
+    ctx.moveTo(gx, y + 18); ctx.lineTo(gx + 6, y + 4); ctx.lineTo(gx + 12, y + 18);
+    ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawPlatform(p) {
+  const x = p.x - camX;
+  if (x + p.w < 0 || x > VW) return;
+  ctx.fillStyle = '#a9743c';
+  ctx.fillRect(x, p.y, p.w, p.h);
+  ctx.fillStyle = '#3fae4e';
+  ctx.fillRect(x, p.y, p.w, 9);
+  ctx.fillStyle = '#7d4f22';
+  ctx.fillRect(x, p.y + p.h - 5, p.w, 5);
+}
+
+function drawCoin(c, frame) {
+  if (c.got) return;
+  const x = c.x - camX;
+  if (x < -30 || x > VW + 30) return;
+  const squish = Math.abs(Math.cos(frame / 18));
+  ctx.save();
+  ctx.translate(x, c.y + Math.sin(frame / 22 + c.x) * 3);
+  ctx.scale(0.4 + 0.6 * squish, 1);
+  ctx.fillStyle = '#ffb300';
+  ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffdf4d';
+  ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#c68400';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('★', 0, 1);
+  ctx.restore();
+}
+
+function drawSnake(e, frame) {
+  const x = e.x - camX;
+  if (x + e.w < -20 || x > VW + 20) return;
+  const wiggle = Math.sin(frame / 8 + e.x0) * 4;
+  ctx.fillStyle = '#2fae4e';
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(x + 10 + i * 13, e.y + 26 + Math.sin(frame / 8 + i) * 3, 11, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#57c96b';
+  ctx.beginPath(); ctx.arc(x + 38, e.y + 20 + wiggle, 12, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(x + 42, e.y + 16 + wiggle, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#111';
+  ctx.beginPath(); ctx.arc(x + 43, e.y + 16 + wiggle, 2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#e33';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 50, e.y + 22 + wiggle);
+  ctx.lineTo(x + 58, e.y + 22 + wiggle);
+  ctx.stroke();
+}
+
+function drawSpider(e, frame) {
+  const x = e.x - camX;
+  if (x + e.w < -20 || x > VW + 20) return;
+  const bob = Math.sin(frame / 6 + e.x0) * 2;
+  ctx.strokeStyle = '#222';
+  ctx.lineWidth = 2;
+  for (let l = 0; l < 4; l++) {
+    ctx.beginPath();
+    ctx.moveTo(x + 8 + l * 8, e.y + 16 + bob);
+    ctx.lineTo(x + l * 10 - 4, e.y + 34);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 8 + l * 8, e.y + 16 + bob);
+    ctx.lineTo(x + l * 10 - 4, e.y - 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#4a2c6d';
+  ctx.beginPath(); ctx.arc(x + 20, e.y + 18 + bob, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ff3b30';
+  ctx.beginPath(); ctx.arc(x + 15, e.y + 14 + bob, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 25, e.y + 14 + bob, 3, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawSpikes(s) {
+  const x = s.x - camX;
+  if (x + s.w < 0 || x > VW) return;
+  ctx.fillStyle = '#cfd8dc';
+  for (let i = 0; i < 3; i++) {
+    const sx = x + i * 20;
+    ctx.beginPath();
+    ctx.moveTo(sx, s.y + s.h); ctx.lineTo(sx + 10, s.y); ctx.lineTo(sx + 20, s.y + s.h);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#90a4ae';
+  ctx.fillRect(x, s.y + s.h - 4, s.w, 4);
+}
+
+function drawGoal(g, frame) {
+  const x = g.x - camX;
+  if (x + g.w < -20 || x > VW + 20) return;
+  const glow = 0.5 + 0.5 * Math.sin(frame / 20);
+  ctx.fillStyle = 'rgba(255,215,0,' + (0.25 + glow * 0.25) + ')';
+  ctx.beginPath(); ctx.arc(x + g.w / 2, g.y + 10, 44 + glow * 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#7a4a21';
+  ctx.fillRect(x, g.y + 22, g.w, 38);
+  ctx.fillStyle = '#9c6229';
+  ctx.fillRect(x, g.y + 22, g.w, 10);
+  ctx.fillStyle = '#ffd700';
+  ctx.fillRect(x + g.w / 2 - 6, g.y + 22, 12, 38);
+  ctx.fillStyle = '#ffd700';
+  ctx.fillRect(x + g.w / 2 - 10, g.y + 34, 20, 12);
+  if (chestOpen) {
+    ctx.fillStyle = '#ffe082';
+    ctx.beginPath();
+    ctx.moveTo(x + 4, g.y + 22); ctx.lineTo(x + g.w / 2, g.y - 16); ctx.lineTo(x + g.w - 4, g.y + 22);
+    ctx.closePath(); ctx.fill();
+  } else {
+    ctx.fillStyle = '#5d3413';
+    ctx.beginPath();
+    ctx.ellipse(x + g.w / 2, g.y + 22, g.w / 2, 12, 0, Math.PI, 0);
+    ctx.fill();
+  }
+}
+
+function drawPlayer(frame) {
+  const p = player;
+  if (invincible > 0 && Math.floor(frame / 4) % 2 === 0) return; // pisca
+  const x = p.x - camX + p.w / 2;
+  const y = p.y + p.h;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(p.dir, 1);
+  const run = p.onGround && (keys.left || keys.right);
+  const legSwing = run ? Math.sin(walkCycle * 0.45) * 7 : 0;
+  // pernas
+  ctx.fillStyle = '#5b4636';
+  ctx.fillRect(-11, -16 + Math.max(0, legSwing), 8, 16 - Math.max(0, legSwing));
+  ctx.fillRect(3, -16 + Math.max(0, -legSwing), 8, 16 - Math.max(0, -legSwing));
+  // botas
+  ctx.fillStyle = '#3e2723';
+  ctx.fillRect(-12, -4 + Math.max(0, legSwing), 10, 5);
+  ctx.fillRect(2, -4 + Math.max(0, -legSwing), 10, 5);
+  // corpo (camisa verde)
+  ctx.fillStyle = '#2e7d32';
+  ctx.fillRect(-13, -38, 26, 24);
+  // mochila
+  ctx.fillStyle = '#8d6e63';
+  ctx.fillRect(-20, -36, 9, 18);
+  ctx.fillStyle = '#ffd54f';
+  ctx.fillRect(-20, -30, 9, 4);
+  // braços
+  ctx.fillStyle = '#f0c08a';
+  const armSwing = run ? Math.sin(walkCycle * 0.45) * 5 : 0;
+  ctx.fillRect(11, -36 + armSwing, 6, 16);
+  ctx.fillRect(-17, -36 - armSwing, 6, 16);
+  // cabeça
+  ctx.fillStyle = '#f0c08a';
+  ctx.beginPath(); ctx.arc(0, -46, 11, 0, Math.PI * 2); ctx.fill();
+  // olho
+  ctx.fillStyle = '#222';
+  ctx.beginPath(); ctx.arc(5, -47, 2, 0, Math.PI * 2); ctx.fill();
+  // sorriso
+  ctx.strokeStyle = '#7a4a21'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(4, -42, 4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  // chapéu caqui
+  ctx.fillStyle = '#c8a24a';
+  ctx.beginPath(); ctx.ellipse(0, -53, 16, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -55, 9, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#8d6e63';
+  ctx.fillRect(-9, -56, 18, 3);
+  ctx.restore();
+}
+
+let frameCount = 0;
+function draw() {
+  frameCount += 1;
+  ctx.clearRect(0, 0, VW, VH);
+  if (!level) return;
+  drawBackground();
+  // rio nas lacunas da fase 2 (água azul no fundo dos buracos)
+  if (levelIndex === 1) {
+    ctx.fillStyle = '#2b8fd9';
+    ctx.fillRect(600 - camX, 505, 120, 35);
+    ctx.fillRect(1300 - camX, 505, 150, 35);
+    ctx.fillRect(2100 - camX, 505, 150, 35);
+    ctx.fillRect(2900 - camX, 505, 150, 35);
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    for (let i = 0; i < 4; i++) {
+      const wx = [620, 1340, 2140, 2940][i] - camX + Math.sin(frameCount / 20 + i) * 6;
+      ctx.fillRect(wx, 512, 40, 3);
+    }
+  }
+  level.ground.forEach(drawGround);
+  level.platforms.forEach(drawPlatform);
+  level.movers.forEach((m) => {
+    drawPlatform(m);
+    ctx.fillStyle = '#ffd54f';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('▲', m.x - camX + m.w / 2, m.y + 13);
+  });
+  level.spikes.forEach(drawSpikes);
+  level.coins.forEach((c) => drawCoin(c, frameCount));
+  level.enemies.forEach((e) => {
+    if (e.alive) (e.kind === 'snake' ? drawSnake : drawSpider)(e, frameCount);
+  });
+  drawGoal(level.goal, frameCount);
+  drawPlayer(frameCount);
+  // vinheta leve nas bordas
+  ctx.fillStyle = 'rgba(0,0,0,.08)';
+  ctx.fillRect(0, 0, VW, 6);
+}
+
+/* ---------------- telas e HUD ---------------- */
+const SCREENS = ['scrMenu', 'scrLevels', 'scrHow', 'scrPause', 'scrComplete', 'scrOver', 'scrWin'];
+function showScreen(id) {
+  SCREENS.forEach((s) => $(s).classList.toggle('show', s === id));
+  $('hud').style.display = (state === 'playing' || state === 'paused') ? 'flex' : 'none';
+  $('touch').style.display = (state === 'playing') ? 'flex' : 'none';
+}
+function updateHUD() {
+  $('hudLevel').textContent = level ? level.name : '';
+  $('hudCoins').textContent = coinsGot + '/' + (level ? level.coins.length : 0);
+  $('hudScore').textContent = score;
+  $('hudLives').textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, 3 - lives));
+  $('hudTime').textContent = fmtTime(timeFrames);
+}
+function togglePause() {
+  if (state === 'playing') {
+    state = 'paused';
+    showScreen('scrPause');
+  } else if (state === 'paused') {
+    state = 'playing';
+    showScreen(null);
+  }
+}
+function startLevel(i) {
+  if (i >= save.unlocked) return;
+  Sound.init(); Sound.click();
+  loadLevel(i);
+  state = 'playing';
+  showScreen(null);
+}
+function goMenu() {
+  Sound.click();
+  state = 'menu';
+  showScreen('scrMenu');
+}
+function renderLevels() {
+  const list = $('levelList');
+  list.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const locked = i >= save.unlocked;
+    const best = save.best[i];
+    const div = document.createElement('div');
+    div.className = 'lvl' + (locked ? ' locked' : '');
+    div.innerHTML =
+      '<div class="num">' + (locked ? '🔒' : (i + 1)) + '</div>' +
+      '<div class="info"><b>' + lv.name + '</b><span>' + lv.sub + '</span></div>' +
+      '<div class="trophy">' + (save.trophies[i] || (locked ? '' : '—')) + '</div>';
+    div.title = best ? ('Melhor tempo: ' + fmtTime(best.time * 60) + ' • Moedas: ' + best.coins) : '';
+    div.addEventListener('click', () => {
+      if (!locked) startLevel(i);
+    });
+    list.appendChild(div);
+  });
+}
+function updateSoundBtn() {
+  $('btnSound').textContent = Sound.enabled ? '🔊' : '🔇';
+}
+
+/* botões */
+$('btnPlay').addEventListener('click', () => {
+  const next = Math.min(save.unlocked - 1, LEVELS.length - 1);
+  startLevel(next);
+});
+$('btnLevels').addEventListener('click', () => { Sound.click(); state = 'levels'; renderLevels(); showScreen('scrLevels'); });
+$('btnLevelsBack').addEventListener('click', () => { state = 'menu'; showScreen('scrMenu'); });
+$('btnHow').addEventListener('click', () => { Sound.click(); state = 'howto'; showScreen('scrHow'); });
+$('btnHowBack').addEventListener('click', () => { state = 'menu'; showScreen('scrMenu'); });
+$('btnPause').addEventListener('click', () => togglePause());
+$('btnResume').addEventListener('click', () => togglePause());
+$('btnRestart').addEventListener('click', () => { startLevel(levelIndex); });
+$('btnQuit').addEventListener('click', () => goMenu());
+$('btnNext').addEventListener('click', () => startLevel(Math.min(levelIndex + 1, LEVELS.length - 1)));
+$('btnReplay').addEventListener('click', () => startLevel(levelIndex));
+$('btnCompleteMenu').addEventListener('click', () => { state = 'levels'; renderLevels(); showScreen('scrLevels'); });
+$('btnRetry').addEventListener('click', () => startLevel(levelIndex));
+$('btnOverMenu').addEventListener('click', () => goMenu());
+$('btnWinLevels').addEventListener('click', () => { state = 'levels'; renderLevels(); showScreen('scrLevels'); });
+$('btnWinMenu').addEventListener('click', () => goMenu());
+$('btnSound').addEventListener('click', () => {
+  Sound.init();
+  Sound.enabled = !Sound.enabled;
+  save.sound = Sound.enabled;
+  persist();
+  updateSoundBtn();
+  if (Sound.enabled) Sound.click();
+});
+
+/* ---------------- loop principal ---------------- */
+let lastT = 0;
+function loop(t) {
+  requestAnimationFrame(loop);
+  if (!t) t = 0;
+  if (t - lastT < 16) return; // ~60 fps
+  lastT = t;
+  step();
+  draw();
+  if (state === 'playing') updateHUD();
+}
+
+/* ---------------- início ---------------- */
+updateSoundBtn();
+loadLevel(0);
+state = 'menu';
+showScreen('scrMenu');
+requestAnimationFrame(loop);
+
+/* expõe estado para testes automatizados */
+window.__game = {
+  get state() { return state; },
+  get levelIndex() { return levelIndex; },
+  get coinsGot() { return coinsGot; },
+  get lives() { return lives; },
+  get score() { return score; },
+  get player() { return player; },
+  get level() { return level; },
+  keys, loadLevel,
+  start(i) { startLevel(i); },
+  step, setState(s) { state = s; },
+  draw
+};
+</script>
+</body>
+</html>
