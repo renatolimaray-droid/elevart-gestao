@@ -131,7 +131,38 @@
     body.printing #printArea h2 { color: #000; text-align: center; font-size: 18px; }
     body.printing #printArea .sub { text-align: center; font-size: 13px; margin-bottom: 10px; }
     body.printing #printArea .sit { font-size: 16px; font-weight: 900; text-align: center; margin: 12px 0; }
+    body.printing #printArea .exam-paper { padding: 0; }
+    body.printing #printArea .exam-head { border: 2px solid #000; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; line-height: 2; }
+    body.printing #printArea .exam-title { text-align: center; font-size: 18px; font-weight: 900; margin: 14px 0; }
+    body.printing #printArea .exam-q { margin: 14px 0; }
+    body.printing #printArea .exam-qnum { font-weight: 900; }
+    body.printing #printArea p { margin: 6px 0; }
+    body.printing #printArea img { max-width: 100%; display: block; margin: 8px auto; }
+    body.printing #printArea table.exam-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+    body.printing #printArea table.exam-table td { border: 1px solid #000; padding: 6px 8px; vertical-align: top; }
   }
+
+  .exam-year { font-size: 16px; font-weight: 900; margin: 16px 0 8px; color: var(--yellow); }
+  .exam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .exam-card { background: #241344; border: 2px solid #2d1a55; border-radius: 14px; padding: 14px 12px; cursor: pointer; text-align: left; color: var(--text); font-family: inherit; }
+  .exam-card:active { border-color: var(--yellow); }
+  .exam-card b { font-size: 15px; display: block; }
+  .exam-card span { font-size: 13px; color: var(--muted); }
+  .exam-card .dup { color: var(--red); font-weight: 800; font-size: 12px; display: block; margin-top: 4px; }
+  .exam-paper { background: #fff; color: #111; border-radius: 14px; padding: 18px 16px; width: 100%; line-height: 1.55; }
+  .exam-paper p { margin: 6px 0; font-size: 15px; }
+  .exam-head { border: 2px solid #111; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; line-height: 2; }
+  .exam-title { text-align: center; font-size: 18px; font-weight: 900; margin: 14px 0; letter-spacing: 0.5px; }
+  .exam-q { margin: 16px 0; }
+  .exam-qnum { font-weight: 900; font-size: 15px; margin-bottom: 4px; }
+  .exam-paper img { max-width: 100%; height: auto; display: block; margin: 10px auto; border-radius: 6px; }
+  table.exam-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+  table.exam-table td { border: 1px solid #999; padding: 6px 8px; vertical-align: top; }
+  table.exam-table td p { margin: 2px 0; }
+  .teacher-box { background: #2a1a05; border: 1px solid var(--yellow); border-radius: 14px; padding: 14px; margin-top: 12px; width: 100%; }
+  .teacher-box h3 { color: var(--yellow); font-size: 15px; margin-bottom: 8px; }
+  .teacher-box p { font-size: 14px; color: var(--text); margin: 6px 0; line-height: 1.55; }
+  .teacher-box table.exam-table td { border-color: #2d1a55; color: var(--text); }
 </style>
 </head>
 <body>
@@ -156,6 +187,7 @@
   <button class="tab" data-tab="mensalidades">💰 Mensalidades</button>
   <button class="tab" data-tab="relatorios">📈 Relatórios</button>
   <button class="tab" data-tab="vendas">🛒 Vendas</button>
+  <button class="tab" data-tab="avaliacoes">📝 Avaliações</button>
   <button class="tab" data-tab="config">⚙️ Config</button>
 </nav>
 
@@ -398,6 +430,35 @@
 </section>
 
 <!-- ============ CONFIGURAÇÕES ============ -->
+
+<!-- ============ AVALIAÇÕES ============ -->
+<section class="tabpage" id="tab-avaliacoes">
+  <div class="card" id="examListCard">
+    <h2>📝 Avaliações — provas de matemática</h2>
+    <div class="hint" style="margin-top:0">20 provas prontas: do 1º ao 5º ano, 4 bimestres cada, 15 questões cada. Toque numa prova para ver, imprimir ou mandar no WhatsApp.</div>
+    <div class="filters" id="avalFilters" style="margin-top:12px">
+      <button class="chip on-yellow" data-year="0">Todos</button>
+      <button class="chip" data-year="1">1º ano</button>
+      <button class="chip" data-year="2">2º ano</button>
+      <button class="chip" data-year="3">3º ano</button>
+      <button class="chip" data-year="4">4º ano</button>
+      <button class="chip" data-year="5">5º ano</button>
+    </div>
+    <div id="examGridWrap" style="width:100%"></div>
+  </div>
+  <div class="card" id="examViewCard" style="display:none">
+    <button class="big-btn ghost" id="avalBackBtn" style="margin-top:0">← Voltar para a lista</button>
+    <div id="avalDupWarn" class="alert-box" style="display:none;margin-top:12px">⚠️ Atenção: esta prova tem o <b>mesmo conteúdo</b> da prova do 4º ano, 1º bimestre (o arquivo enviado veio assim). Confira antes de aplicar.</div>
+    <div class="row" style="margin-top:12px">
+      <div><button class="big-btn" id="avalPrintBtn">🖨️ Imprimir prova</button></div>
+      <div><button class="big-btn green" id="avalShareBtn">💬 Mandar no WhatsApp</button></div>
+    </div>
+    <div id="examPaper" style="margin-top:14px"></div>
+    <button class="big-btn ghost" id="avalTeacherBtn" style="margin-top:12px">👩‍🏫 Ver gabarito e orientações do professor</button>
+    <div id="avalTeacherWrap" style="width:100%"></div>
+  </div>
+</section>
+
 <section class="tabpage" id="tab-config">
   <div class="card">
     <h2>⚙️ Configurações da escola</h2>
@@ -426,7 +487,8 @@
       3. Gere o <b>boletim</b> de cada aluno e envie no WhatsApp do responsável.<br>
       4. Controle as <b>mensalidades</b> do mês e cobre quem está devendo pelo WhatsApp.<br>
       5. Use os <b>relatórios</b> para ver como está cada turma e o dinheiro do mês.<br>
-      6. Na aba <b>Vendas</b>, venda livros e material didático: monte o carrinho e finalize o pedido no WhatsApp.
+      6. Na aba <b>Vendas</b>, venda livros e material didático: monte o carrinho e finalize o pedido no WhatsApp.<br>
+      7. Na aba <b>Avaliações</b>, abra as provas por ano e bimestre, imprima ou mande no WhatsApp — o gabarito fica no botão do professor.
     </div>
   </div>
 </section>
@@ -434,6 +496,10 @@
 <div id="printArea"></div>
 <footer>Matemática Brutal · Escola · Gestão Escolar</footer>
 
+<script>
+"use strict";
+const AVAL_INDEX = [{"id": "1-1", "ano": 1, "bim": 1, "title": "MATEMÁTICA - 1º ANO - 1º BIMESTRE", "nq": 15, "dup": null}, {"id": "1-2", "ano": 1, "bim": 2, "title": "MATEMÁTICA - 1º ANO - 2º BIMESTRE", "nq": 15, "dup": null}, {"id": "1-3", "ano": 1, "bim": 3, "title": "MATEMÁTICA - 1º ANO - 3º BIMESTRE", "nq": 15, "dup": null}, {"id": "1-4", "ano": 1, "bim": 4, "title": "MATEMÁTICA - 1º ANO - 4º BIMESTRE", "nq": 15, "dup": null}, {"id": "2-1", "ano": 2, "bim": 1, "title": "MATEMÁTICA - 2º ANO - 1º BIMESTRE", "nq": 15, "dup": null}, {"id": "2-2", "ano": 2, "bim": 2, "title": "MATEMÁTICA - 2º ANO - 2º BIMESTRE", "nq": 15, "dup": null}, {"id": "2-3", "ano": 2, "bim": 3, "title": "MATEMÁTICA - 2º ANO - 3º BIMESTRE", "nq": 15, "dup": null}, {"id": "2-4", "ano": 2, "bim": 4, "title": "MATEMÁTICA - 2º ANO - 4º BIMESTRE", "nq": 15, "dup": null}, {"id": "3-1", "ano": 3, "bim": 1, "title": "MATEMÁTICA - 3º ANO - 1º BIMESTRE", "nq": 15, "dup": null}, {"id": "3-2", "ano": 3, "bim": 2, "title": "MATEMÁTICA - 3º ANO - 2º BIMESTRE", "nq": 15, "dup": null}, {"id": "3-3", "ano": 3, "bim": 3, "title": "MATEMÁTICA - 3º ANO - 3º BIMESTRE", "nq": 15, "dup": null}, {"id": "3-4", "ano": 3, "bim": 4, "title": "MATEMÁTICA - 3º ANO - 4º BIMESTRE", "nq": 15, "dup": null}, {"id": "4-1", "ano": 4, "bim": 1, "title": "MATEMÁTICA - 4º ANO - 1º BIMESTRE", "nq": 15, "dup": null}, {"id": "4-2", "ano": 4, "bim": 2, "title": "MATEMÁTICA - 4º ANO - 2º BIMESTRE", "nq": 15, "dup": null}, {"id": "4-3", "ano": 4, "bim": 3, "title": "MATEMÁTICA - 4º ANO - 3º BIMESTRE", "nq": 15, "dup": null}, {"id": "4-4", "ano": 4, "bim": 4, "title": "MATEMÁTICA - 4º ANO - 1º BIMESTRE", "nq": 15, "dup": "4-1"}, {"id": "5-1", "ano": 5, "bim": 1, "title": "MATEMÁTICA - 5º ANO - 1º BIMESTRE", "nq": 15, "dup": null}, {"id": "5-2", "ano": 5, "bim": 2, "title": "MATEMÁTICA - 5º ANO - 2º BIMESTRE", "nq": 15, "dup": null}, {"id": "5-3", "ano": 5, "bim": 3, "title": "MATEMÁTICA - 5º ANO - 3º BIMESTRE", "nq": 15, "dup": null}, {"id": "5-4", "ano": 5, "bim": 4, "title": "MATEMÁTICA - 5º ANO - 4º BIMESTRE", "nq": 15, "dup": null}];
+</script>
 <script>
 "use strict";
 // ==================== DADOS (salvos no celular) ====================
@@ -634,6 +700,7 @@ function showTab(name) {
   if (name === "mensalidades") renderPayments();
   if (name === "relatorios") fillReportControls();
   if (name === "vendas") renderSales();
+  if (name === "avaliacoes") renderExams();
   if (name === "config") fillConfig();
 }
 if (typeof document !== "undefined") {
@@ -1724,6 +1791,154 @@ if (typeof document !== "undefined") {
     state = { seeded: false, config: cfg, classes: [], students: [], grades: [], attendance: [], payments: [], products: [], orders: [] };
     save(); renderDashboard(); showTab("painel");
   };
+
+// ==================== AVALIAÇÕES ====================
+let avalYearFilter = 0;
+let avalOpenId = null;
+let AVAL_CACHE = {};
+let AVAL_IMG = {};
+async function avalLoadYear(ano) {
+  if (AVAL_CACHE[ano]) return AVAL_CACHE[ano];
+  const res = await fetch("avaliacoes-" + ano + "ano.json");
+  if (!res.ok) throw new Error("Falha ao carregar as provas do " + ano + "º ano");
+  const data = await res.json();
+  AVAL_CACHE[ano] = data;
+  return data;
+}
+function avalOpenExam() {
+  if (!avalOpenId) return null;
+  const meta = AVAL_INDEX.find(function(e) { return e.id === avalOpenId; });
+  if (!meta || !AVAL_CACHE[meta.ano]) return null;
+  return AVAL_CACHE[meta.ano].exams.find(function(e) { return e.id === avalOpenId; }) || null;
+}
+function escHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function avalImgTag(key) {
+  const im = AVAL_IMG[key];
+  if (!im) return "";
+  return '<img src="data:image/jpeg;base64,' + im.b64 + '" alt="Figura da questão">';
+}
+function avalBlockHtml(b) {
+  if (b.t === "p") return "<p>" + escHtml(b.x) + "</p>";
+  if (b.t === "i") return avalImgTag(b.x);
+  if (b.t === "tb") {
+    let h = '<table class="exam-table"><tbody>';
+    b.x.forEach(function(row) {
+      h += "<tr>";
+      row.forEach(function(cell) {
+        h += "<td>";
+        cell.forEach(function(it) { h += avalBlockHtml(it); });
+        h += "</td>";
+      });
+      h += "</tr>";
+    });
+    return h + "</tbody></table>";
+  }
+  return "";
+}
+function renderExams() {
+  $("examViewCard").style.display = "none";
+  $("examListCard").style.display = "";
+  avalOpenId = null;
+  const wrap = $("examGridWrap");
+  wrap.innerHTML = "";
+  const list = AVAL_INDEX.filter(function(e) { return avalYearFilter === 0 || e.ano === avalYearFilter; });
+  let lastYear = 0;
+  let grid = null;
+  list.forEach(function(ex) {
+    if (ex.ano !== lastYear) {
+      lastYear = ex.ano;
+      const h = document.createElement("div");
+      h.className = "exam-year";
+      h.textContent = ex.ano + "º ano";
+      wrap.appendChild(h);
+      grid = document.createElement("div");
+      grid.className = "exam-grid";
+      wrap.appendChild(grid);
+    }
+    const card = document.createElement("button");
+    card.className = "exam-card";
+    card.type = "button";
+    let inner = "<b>" + ex.bim + "º bimestre</b><span>" + ex.nq + " questões</span>";
+    if (ex.dup) inner += '<span class="dup">⚠️ conteúdo igual ao 1º bim</span>';
+    card.innerHTML = inner;
+    card.onclick = function() { openExam(ex.id); };
+    grid.appendChild(card);
+  });
+}
+function avalPaperHtml(ex) {
+  let h = '<div class="exam-paper"><div class="exam-head">';
+  ex.header.forEach(function(l) { h += "<div>" + escHtml(l) + "</div>"; });
+  h += '</div><div class="exam-title">' + escHtml(ex.title) + "</div>";
+  ex.questions.forEach(function(q) {
+    h += '<div class="exam-q"><div class="exam-qnum">QUESTÃO ' + q.n + "</div>";
+    q.blocks.forEach(function(b) { h += avalBlockHtml(b); });
+    h += "</div>";
+  });
+  return h + "</div>";
+}
+function avalTeacherHtml(ex) {
+  let h = '<div class="teacher-box"><h3>👩‍🏫 Para o professor — gabarito e orientações</h3>';
+  ex.teacher.forEach(function(b) { h += avalBlockHtml(b); });
+  return h + "</div>";
+}
+async function openExam(id) {
+  const meta = AVAL_INDEX.find(function(e) { return e.id === id; });
+  if (!meta) return;
+  try {
+    const data = await avalLoadYear(meta.ano);
+    const ex = data.exams.find(function(e) { return e.id === id; });
+    if (!ex) return;
+    AVAL_IMG = data.images;
+    avalOpenId = id;
+    $("examListCard").style.display = "none";
+    $("examViewCard").style.display = "";
+    $("avalDupWarn").style.display = ex.duplicataDe ? "" : "none";
+    $("examPaper").innerHTML = avalPaperHtml(ex);
+    $("avalTeacherWrap").innerHTML = "";
+    $("avalTeacherBtn").textContent = "👩‍🏫 Ver gabarito e orientações do professor";
+    window.scrollTo(0, 0);
+  } catch (err) {
+    alert("Não consegui carregar esta prova. Verifique a internet e tente de novo.");
+  }
+}
+$("avalBackBtn").onclick = function() { renderExams(); };
+$("avalPrintBtn").onclick = function() {
+  const ex = avalOpenExam();
+  if (!ex) return;
+  const area = $("printArea");
+  area.innerHTML = avalPaperHtml(ex);
+  document.body.classList.add("printing");
+  window.print();
+  setTimeout(function() { document.body.classList.remove("printing"); }, 500);
+};
+$("avalShareBtn").onclick = function() {
+  const ex = avalOpenExam();
+  if (!ex) return;
+  const text = "📝 Avaliação de Matemática — " + ex.ano + "º ano, " + ex.bim + "º bimestre — " + ex.questions.length + " questões.\nEscola Matemática Brutal: https://renatolimaray-droid.github.io/elevart-gestao/escola-matematica.html";
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+};
+$("avalTeacherBtn").onclick = function() {
+  const ex = avalOpenExam();
+  if (!ex) return;
+  const wrap = $("avalTeacherWrap");
+  if (wrap.innerHTML) {
+    wrap.innerHTML = "";
+    $("avalTeacherBtn").textContent = "👩‍🏫 Ver gabarito e orientações do professor";
+  } else {
+    wrap.innerHTML = avalTeacherHtml(ex);
+    $("avalTeacherBtn").textContent = "🙈 Esconder gabarito e orientações";
+  }
+};
+document.querySelectorAll("#avalFilters .chip").forEach(function(c) {
+  c.onclick = function() {
+    avalYearFilter = parseInt(c.dataset.year, 10);
+    document.querySelectorAll("#avalFilters .chip").forEach(function(x) { x.classList.toggle("on-yellow", x === c); });
+    renderExams();
+  };
+});
+
   // ==================== INICIALIZAÇÃO ====================
   fillConfig();
   renderDashboard();

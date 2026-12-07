@@ -1,6 +1,6 @@
 // Service worker da Escola Matemática Brutal — funciona sem internet depois da primeira visita.
-const CACHE = "escola-matematica-v2";
-const FILES = ["escola-matematica.html", "manifest-escola.json", "images/icon-matematica.svg"];
+const CACHE = "escola-matematica-v3";
+const FILES = ["escola-matematica.html", "manifest-escola.json", "images/icon-matematica.svg", "avaliacoes-1ano.json", "avaliacoes-2ano.json", "avaliacoes-3ano.json", "avaliacoes-4ano.json", "avaliacoes-5ano.json"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
