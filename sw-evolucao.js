@@ -1,5 +1,5 @@
 // Service worker da Pelada Evolução Norte — funciona sem internet depois da primeira visita.
-const CACHE = "evolucao-norte-v1";
+const CACHE = "evolucao-norte-v2";
 const FILES = ["evolucao-norte.html", "manifest-evolucao.json", "images/icon-evolucao.svg"];
 
 self.addEventListener("install", (e) => {
