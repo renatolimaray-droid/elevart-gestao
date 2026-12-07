@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Meus Apps — Elevart</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #000000; color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 20px 16px 32px;
+  }
+  .logo { width: min(280px, 80vw); margin: 8px 0 4px; }
+  .logo img { width: 100%; display: block; }
+  h1 { font-size: 15px; letter-spacing: 4px; color: #e6007e; text-transform: uppercase; margin: 10px 0 20px; text-align: center; }
+  .grid { width: min(430px, 100%); display: flex; flex-direction: column; gap: 14px; }
+  .app-card {
+    display: flex; align-items: center; gap: 16px;
+    background: #141414; border: 1px solid #2a2a2a; border-radius: 20px;
+    padding: 16px; text-decoration: none; color: #fff;
+  }
+  .app-card:active { border-color: #e6007e; }
+  .app-icon { width: 72px; height: 72px; flex-shrink: 0; border-radius: 18px; overflow: hidden; }
+  .app-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .app-icon.letter {
+    background: #e6007e; display: flex; align-items: center; justify-content: center;
+    font-size: 42px; font-weight: 900; color: #fff;
+  }
+  .app-info { flex: 1; min-width: 0; }
+  .app-info h2 { font-size: 18px; font-weight: 800; }
+  .app-info p { font-size: 14px; color: #aaa; margin-top: 3px; line-height: 1.4; }
+  .app-info .open { font-size: 14px; color: #e6007e; font-weight: 800; margin-top: 6px; }
+  .hint { width: min(430px, 100%); font-size: 13px; color: #888; line-height: 1.6; text-align: center; margin-top: 20px; }
+  footer { margin-top: 24px; font-size: 12px; color: #555; letter-spacing: 1px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <div class="logo"><img src="logo-elevart.png" alt="Instituto Musical Elevart"></div>
+  <h1>Meus aplicativos</h1>
+
+  <div class="grid">
+    <a class="app-card" href="index.html">
+      <div class="app-icon letter">E</div>
+      <div class="app-info">
+        <h2>Elevart Gestão</h2>
+        <p>Cursos, alunos, pagamentos e a loja online.</p>
+        <div class="open">Abrir →</div>
+      </div>
+    </a>
+
+    <a class="app-card" href="afinador.html">
+      <div class="app-icon"><img src="images/icon-afinador.svg" alt="Afinador Elevart"></div>
+      <div class="app-info">
+        <h2>Afinador Elevart</h2>
+        <p>Afina violão, guitarra, baixo, ukulele e mais. Com metrônomo e jogo de ouvido.</p>
+        <div class="open">Abrir →</div>
+      </div>
+    </a>
+
+    <a class="app-card" href="evolucao-norte.html">
+      <div class="app-icon"><img src="images/icon-evolucao.svg" alt="Pelada Evolução Norte"></div>
+      <div class="app-info">
+        <h2>Pelada Evolução Norte</h2>
+        <p>Sorteio de times, dinheiro da pelada e bolão de palpites.</p>
+        <div class="open">Abrir →</div>
+      </div>
+    </a>
+
+    <a class="app-card" href="matematica-brutal.html">
+      <div class="app-icon"><img src="images/icon-matematica.svg" alt="Matemática Brutal"></div>
+      <div class="app-info">
+        <h2>Matemática Brutal</h2>
+        <p>Desafio do dia, simulado, relatório e solucionador passo a passo.</p>
+        <div class="open">Abrir →</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="hint">Para instalar um aplicativo no celular: abre ele, toca nos três pontinhos ⋮ do Chrome e em "Adicionar à tela inicial".</div>
+
+  <footer>Elevart · Manoel Renato Lima da Silva</footer>
+</body>
+</html>
