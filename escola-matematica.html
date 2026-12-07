@@ -54,6 +54,7 @@
   .tab.active { border-color: var(--yellow); color: var(--yellow); background: #2a1a05; }
   .tabpage { display: none; width: 100%; flex-direction: column; align-items: center; }
   .tabpage.active { display: flex; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 5px; }
   input, select, textarea {
     width: 100%; padding: 13px; border-radius: 12px; border: 2px solid #2d1a55;
@@ -142,7 +143,7 @@
 </header>
 
 <div class="demo-banner" id="demoBanner" style="display:none">
-  👀 <b>Dados de demonstração:</b> o sistema já vem com 2 turmas e 4 alunos de exemplo para você ver como funciona. Quando quiser começar de verdade, apague tudo em <b>Configurações</b>.
+  👀 <b>Dados de demonstração:</b> o sistema já vem com 2 turmas, 4 alunos e uma lojinha de exemplo para você ver como funciona. Quando quiser começar de verdade, apague tudo em <b>Configurações</b>.
 </div>
 
 <nav class="tabs" id="mainTabs">
@@ -154,6 +155,7 @@
   <button class="tab" data-tab="boletins">📋 Boletins</button>
   <button class="tab" data-tab="mensalidades">💰 Mensalidades</button>
   <button class="tab" data-tab="relatorios">📈 Relatórios</button>
+  <button class="tab" data-tab="vendas">🛒 Vendas</button>
   <button class="tab" data-tab="config">⚙️ Config</button>
 </nav>
 
@@ -341,6 +343,60 @@
   </div>
 </section>
 
+<!-- ============ VENDAS ============ -->
+<section class="tabpage" id="tab-vendas">
+  <div class="card">
+    <h2>🛒 Vendas — produtos educacionais</h2>
+    <div class="hint" style="margin-top:0">Venda livros de matemática e material didático direto pelo sistema. Os preços e produtos abaixo são <b>iniciais</b> — você pode mudar tudo aqui mesmo, sem precisar de ninguém.</div>
+    <label>WhatsApp da escola (recebe os pedidos)</label>
+    <input id="saleSchoolPhone" placeholder="Ex.: (92) 99999-0000" inputmode="tel" autocomplete="off">
+    <div class="hint">Quando o cliente finaliza o pedido, o resumo vai para este WhatsApp.</div>
+  </div>
+  <div class="card">
+    <h2>🔍 Catálogo</h2>
+    <div class="filters" id="saleFilters"></div>
+    <div id="productList" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2 id="prodFormTitle">➕ Novo produto</h2>
+    <label>Nome do produto</label>
+    <input id="prodName" placeholder="Ex.: Livro de Tabuada — 3º Ano" autocomplete="off">
+    <label>Categoria</label>
+    <select id="prodCat"></select>
+    <label>Descrição curta</label>
+    <input id="prodDesc" placeholder="Ex.: Tabuada do 2 ao 10 com jogos." autocomplete="off">
+    <div class="row">
+      <div><label>Preço (R$)</label><input id="prodPrice" type="number" min="0" step="0.01" placeholder="34.90"></div>
+      <div><label>Estoque (unidades)</label><input id="prodStock" type="number" min="0" step="1" placeholder="10"></div>
+    </div>
+    <input type="hidden" id="prodId">
+    <button class="big-btn" id="prodSaveBtn">Salvar produto</button>
+    <button class="big-btn ghost" id="prodCancelBtn" style="display:none">Cancelar edição</button>
+  </div>
+  <div class="card">
+    <h2>🧺 Carrinho</h2>
+    <label>Cliente</label>
+    <input id="cartClient" placeholder="Nome do cliente" autocomplete="off">
+    <label>WhatsApp do cliente</label>
+    <input id="cartPhone" placeholder="Ex.: (92) 99999-0000" inputmode="tel" autocomplete="off">
+    <div id="cartList" style="margin-top:8px"></div>
+    <div class="money-row" style="margin-top:10px"><span>Total do pedido</span><b id="cartTotal">R$ 0,00</b></div>
+    <button class="big-btn green" id="cartCheckoutBtn">✅ Finalizar pedido no WhatsApp</button>
+    <button class="big-btn ghost" id="cartClearBtn">Limpar carrinho</button>
+  </div>
+  <div class="card">
+    <h2>💰 Dinheiro das vendas — <span id="saleMonthLabel"></span></h2>
+    <div class="money-row"><span>Total vendido</span><b id="saleExpected">R$ 0</b></div>
+    <div class="money-row"><span>Recebido</span><b class="green" id="saleReceived">R$ 0</b></div>
+    <div class="money-row"><span>A receber</span><b class="red" id="saleMissing">R$ 0</b></div>
+    <div class="bar"><div id="saleBar" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <h2>📦 Pedidos</h2>
+    <div id="orderList"></div>
+  </div>
+</section>
+
 <!-- ============ CONFIGURAÇÕES ============ -->
 <section class="tabpage" id="tab-config">
   <div class="card">
@@ -369,7 +425,8 @@
       2. Lance as <b>notas</b> por avaliação e faça a <b>chamada</b> em cada aula.<br>
       3. Gere o <b>boletim</b> de cada aluno e envie no WhatsApp do responsável.<br>
       4. Controle as <b>mensalidades</b> do mês e cobre quem está devendo pelo WhatsApp.<br>
-      5. Use os <b>relatórios</b> para ver como está cada turma e o dinheiro do mês.
+      5. Use os <b>relatórios</b> para ver como está cada turma e o dinheiro do mês.<br>
+      6. Na aba <b>Vendas</b>, venda livros e material didático: monte o carrinho e finalize o pedido no WhatsApp.
     </div>
   </div>
 </section>
@@ -383,12 +440,40 @@
 const KEY = "escola-matematica-v1";
 const PERIODS = ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"];
 const EVALS = ["Prova 1", "Prova 2", "Trabalho", "Simulado"];
+const CATS = ["Fundamental I", "Fundamental II", "Material Didático"];
+function seedProducts() {
+  const mk = (name, cat, desc, price, stock) => ({ id: uid() + Math.floor(Math.random() * 1e6).toString(36), name, cat, desc, price, stock });
+  return [
+    // Livros — Fundamental I (1º ao 5º ano)
+    mk("Matemática Divertida — 1º Ano", "Fundamental I", "Livro ilustrado com jogos e desafios para começar a contar.", 39.90, 10),
+    mk("Aprendendo a Contar — 2º Ano", "Fundamental I", "Números até 100, adição e subtração com desenhos.", 39.90, 10),
+    mk("Tabuada em Ação — 3º Ano", "Fundamental I", "Tabuada do 2 ao 10 com jogos e desafios.", 34.90, 12),
+    mk("Frações sem Medo — 4º Ano", "Fundamental I", "Frações com figuras, jogos e exemplos do dia a dia.", 44.90, 8),
+    mk("Desafios de Matemática — 5º Ano", "Fundamental I", "Problemas e desafios para treinar o raciocínio.", 49.90, 8),
+    // Livros — Fundamental II (6º ao 9º ano)
+    mk("Álgebra Passo a Passo — 6º Ano", "Fundamental II", "Expressões e equações explicadas passo a passo.", 59.90, 8),
+    mk("Geometria na Prática — 7º Ano", "Fundamental II", "Ângulos, áreas e figuras com atividades práticas.", 59.90, 8),
+    mk("Equações Descomplicadas — 8º Ano", "Fundamental II", "Equações do 1º e 2º grau sem complicação.", 64.90, 6),
+    mk("Matemática para o 9º Ano — Revisão Total", "Fundamental II", "Revisão completa para provas e vestibulares.", 79.90, 6),
+    // Material didático
+    mk("Kit Régua, Compasso e Transferidor", "Material Didático", "Kit completo para as aulas de geometria.", 29.90, 15),
+    mk("Caderno de Exercícios de Matemática", "Material Didático", "100 páginas de exercícios do 1º ao 9º ano.", 24.90, 20),
+    mk("Jogo da Tabuada (cartas)", "Material Didático", "Jogo de cartas para decorar a tabuada brincando.", 19.90, 15),
+    mk("Kit Material Dourado", "Material Didático", "Peças para aprender unidades, dezenas e centenas.", 89.90, 5),
+    mk("Jogo de Frações", "Material Didático", "Jogo para entender frações na prática.", 39.90, 10)
+  ];
+}
 let state = load();
 
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (!Array.isArray(data.products)) data.products = seedProducts();
+      if (!Array.isArray(data.orders)) data.orders = [];
+      return data;
+    }
   } catch (e) {}
   return seed();
 }
@@ -530,7 +615,9 @@ function seed() {
     payments: [
       { id: uid() + "p1", studentId: s1, month: cm },
       { id: uid() + "p2", studentId: s3, month: cm }
-    ]
+    ],
+    products: seedProducts(),
+    orders: []
   };
 }
 
@@ -546,6 +633,7 @@ function showTab(name) {
   if (name === "boletins") fillReportSelects();
   if (name === "mensalidades") renderPayments();
   if (name === "relatorios") fillReportControls();
+  if (name === "vendas") renderSales();
   if (name === "config") fillConfig();
 }
 if (typeof document !== "undefined") {
@@ -1312,6 +1400,296 @@ if (typeof document !== "undefined") {
   };
 }
 
+// ==================== VENDAS ====================
+let salesFilter = "Todas";
+let cart = {}; // productId -> quantidade no carrinho (só nesta visita)
+function productOf(id) { return (state.products || []).find(p => p.id === id) || null; }
+function cartItems() {
+  return Object.keys(cart).map(id => ({ product: productOf(id), qty: cart[id] })).filter(x => x.product);
+}
+function cartTotal(items, products) {
+  let total = 0;
+  (items || []).forEach(it => {
+    const p = it.product || (products || []).find(x => x.id === it.productId);
+    if (p) total += (Number(p.price) || 0) * (it.qty || 0);
+  });
+  return total;
+}
+function salesMonthMoney(st, ym) {
+  const orders = (st.orders || []).filter(o => o.month === ym);
+  let expected = 0, received = 0;
+  orders.forEach(o => {
+    expected += Number(o.total) || 0;
+    if (o.status === "Pago" || o.status === "Entregue") received += Number(o.total) || 0;
+  });
+  return { expected, received, missing: expected - received };
+}
+function orderText(o) {
+  const lines = [];
+  lines.push("🛒 *NOVO PEDIDO — " + (state.config.schoolName || "Escola de Matemática") + "*");
+  lines.push("Cliente: " + o.client);
+  if (o.phone) lines.push("WhatsApp do cliente: " + o.phone);
+  lines.push("Data: " + fmtDate(o.date));
+  lines.push("");
+  (o.items || []).forEach(it => {
+    lines.push("• " + it.name + " — " + it.qty + "x " + money(it.price) + " = " + money(it.price * it.qty));
+  });
+  lines.push("");
+  lines.push("Total: *" + money(o.total) + "*");
+  lines.push("Situação: " + o.status);
+  return lines.join("\n");
+}
+function fillProdCat() {
+  const sel = $("prodCat");
+  sel.innerHTML = "";
+  CATS.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+}
+function renderSaleFilters() {
+  const box = $("saleFilters");
+  box.innerHTML = "";
+  ["Todas"].concat(CATS).forEach(c => {
+    const chip = document.createElement("button");
+    chip.className = "chip" + (salesFilter === c ? " on-yellow" : "");
+    chip.textContent = c;
+    chip.onclick = () => { salesFilter = c; renderProducts(); renderSaleFilters(); };
+    box.appendChild(chip);
+  });
+}
+function renderProducts() {
+  const list = $("productList");
+  list.innerHTML = "";
+  const products = (state.products || []).filter(p => salesFilter === "Todas" || p.cat === salesFilter);
+  if (!products.length) {
+    list.innerHTML = '<div class="empty">Nenhum produto nesta categoria. Cadastre o primeiro aí embaixo 👇</div>';
+    return;
+  }
+  products.forEach(p => {
+    const inCart = cart[p.id] || 0;
+    const left = Math.max(0, (Number(p.stock) || 0) - inCart);
+    const row = document.createElement("div");
+    row.className = "item";
+    const name = document.createElement("div");
+    const b = document.createElement("div");
+    b.className = "name"; b.textContent = p.name;
+    const sm = document.createElement("small");
+    sm.textContent = p.cat + (p.desc ? " · " + p.desc : "") + " · Estoque: " + left + (inCart ? " (" + inCart + " no carrinho)" : "");
+    name.appendChild(b); name.appendChild(sm);
+    const price = document.createElement("div");
+    price.style.textAlign = "right";
+    const pv = document.createElement("div");
+    pv.style.fontSize = "18px"; pv.style.fontWeight = "900"; pv.style.color = "var(--yellow)";
+    pv.textContent = money(p.price);
+    price.appendChild(pv);
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const add = document.createElement("button");
+    if (left <= 0) {
+      add.className = "chip"; add.textContent = "Esgotado"; add.disabled = true;
+    } else {
+      add.className = "chip on-green"; add.textContent = "＋ Carrinho";
+      add.onclick = () => {
+        cart[p.id] = (cart[p.id] || 0) + 1;
+        renderProducts(); renderCart();
+      };
+    }
+    const edit = document.createElement("button");
+    edit.className = "chip on-yellow"; edit.textContent = "Editar";
+    edit.onclick = () => {
+      $("prodId").value = p.id;
+      $("prodName").value = p.name;
+      $("prodCat").value = p.cat;
+      $("prodDesc").value = p.desc || "";
+      $("prodPrice").value = p.price;
+      $("prodStock").value = p.stock;
+      $("prodFormTitle").textContent = "✏️ Editar produto";
+      $("prodCancelBtn").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    const del = document.createElement("button");
+    del.className = "del"; del.textContent = "×";
+    del.onclick = () => {
+      if (!confirm("Excluir o produto " + p.name + "?")) return;
+      state.products = (state.products || []).filter(x => x.id !== p.id);
+      delete cart[p.id];
+      save(); renderSales();
+    };
+    actions.appendChild(add); actions.appendChild(edit); actions.appendChild(del);
+    row.appendChild(name); row.appendChild(price); row.appendChild(actions);
+    list.appendChild(row);
+  });
+}
+function renderCart() {
+  const list = $("cartList");
+  list.innerHTML = "";
+  const items = cartItems();
+  if (!items.length) {
+    list.innerHTML = '<div class="empty">Carrinho vazio. Toque em <b>＋ Carrinho</b> em um produto para adicionar.</div>';
+  }
+  items.forEach(it => {
+    const p = it.product;
+    const row = document.createElement("div");
+    row.className = "item";
+    const name = document.createElement("div");
+    const b = document.createElement("div");
+    b.className = "name"; b.textContent = p.name;
+    const sm = document.createElement("small");
+    sm.textContent = money(p.price) + " cada · subtotal " + money(p.price * it.qty);
+    name.appendChild(b); name.appendChild(sm);
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const minus = document.createElement("button");
+    minus.className = "chip"; minus.textContent = "−";
+    minus.onclick = () => {
+      cart[p.id]--;
+      if (cart[p.id] <= 0) delete cart[p.id];
+      renderProducts(); renderCart();
+    };
+    const qty = document.createElement("span");
+    qty.style.fontWeight = "900"; qty.style.fontSize = "16px"; qty.style.alignSelf = "center";
+    qty.textContent = it.qty + "x";
+    const plus = document.createElement("button");
+    plus.className = "chip"; plus.textContent = "+";
+    plus.onclick = () => {
+      const left = Math.max(0, (Number(p.stock) || 0) - (cart[p.id] || 0));
+      if (left <= 0) { alert("Só tem " + (Number(p.stock) || 0) + " em estoque."); return; }
+      cart[p.id]++;
+      renderProducts(); renderCart();
+    };
+    const del = document.createElement("button");
+    del.className = "del"; del.textContent = "×";
+    del.onclick = () => { delete cart[p.id]; renderProducts(); renderCart(); };
+    actions.appendChild(minus); actions.appendChild(qty); actions.appendChild(plus); actions.appendChild(del);
+    row.appendChild(name); row.appendChild(actions);
+    list.appendChild(row);
+  });
+  $("cartTotal").textContent = money(cartTotal(items, state.products));
+}
+function renderOrders() {
+  const ym = currentMonth();
+  $("saleMonthLabel").textContent = monthLabel(ym);
+  const m = salesMonthMoney(state, ym);
+  $("saleExpected").textContent = money(m.expected);
+  $("saleReceived").textContent = money(m.received);
+  $("saleMissing").textContent = money(m.missing);
+  $("saleBar").style.width = m.expected > 0 ? Math.round((m.received / m.expected) * 100) + "%" : "0%";
+  const list = $("orderList");
+  list.innerHTML = "";
+  const orders = (state.orders || []);
+  if (!orders.length) {
+    list.innerHTML = '<div class="empty">Nenhum pedido ainda. Monte um carrinho e finalize o primeiro pedido 👆</div>';
+    return;
+  }
+  orders.forEach(o => {
+    const row = document.createElement("div");
+    row.className = "item";
+    const name = document.createElement("div");
+    const b = document.createElement("div");
+    b.className = "name"; b.textContent = o.client + " — " + money(o.total);
+    const sm = document.createElement("small");
+    sm.textContent = fmtDate(o.date) + " · " + (o.items || []).map(it => it.qty + "x " + it.name).join(", ");
+    name.appendChild(b); name.appendChild(sm);
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const st = document.createElement("button");
+    if (o.status === "Pago") { st.className = "chip on-green"; st.textContent = "✓ Pago"; }
+    else if (o.status === "Entregue") { st.className = "chip on-yellow"; st.textContent = "📦 Entregue"; }
+    else { st.className = "chip"; st.textContent = "Pendente"; }
+    st.title = "Toque para mudar a situação";
+    st.onclick = () => {
+      o.status = o.status === "Pendente" ? "Pago" : o.status === "Pago" ? "Entregue" : "Pendente";
+      save(); renderOrders();
+    };
+    const wa = document.createElement("button");
+    wa.className = "chip on-green"; wa.textContent = "WhatsApp";
+    wa.onclick = () => window.open(waLink(state.config.schoolPhone, orderText(o)), "_blank");
+    const del = document.createElement("button");
+    del.className = "del"; del.textContent = "×";
+    del.onclick = () => {
+      if (!confirm("Excluir o pedido de " + o.client + "? O estoque volta para os produtos.")) return;
+      (o.items || []).forEach(it => {
+        const p = productOf(it.productId);
+        if (p) p.stock = (Number(p.stock) || 0) + (it.qty || 0);
+      });
+      state.orders = (state.orders || []).filter(x => x.id !== o.id);
+      save(); renderSales();
+    };
+    actions.appendChild(st); actions.appendChild(wa); actions.appendChild(del);
+    row.appendChild(name); row.appendChild(actions);
+    list.appendChild(row);
+  });
+}
+function renderSales() {
+  const sp = $("saleSchoolPhone");
+  if (sp && !sp.value) sp.value = state.config.schoolPhone || "";
+  fillProdCat();
+  renderSaleFilters();
+  renderProducts();
+  renderCart();
+  renderOrders();
+}
+if (typeof document !== "undefined") {
+  $("saleSchoolPhone").addEventListener("change", () => {
+    state.config.schoolPhone = $("saleSchoolPhone").value.trim();
+    save();
+  });
+  $("prodSaveBtn").onclick = () => {
+    const name = $("prodName").value.trim();
+    if (!name) { alert("Digite o nome do produto."); return; }
+    const price = Math.max(0, parseFloat($("prodPrice").value) || 0);
+    const stock = Math.max(0, parseInt($("prodStock").value, 10) || 0);
+    const id = $("prodId").value;
+    const data = { name, cat: $("prodCat").value, desc: $("prodDesc").value.trim(), price, stock };
+    if (id) {
+      const p = productOf(id);
+      if (p) Object.assign(p, data);
+    } else {
+      state.products = state.products || [];
+      state.products.push(Object.assign({ id: uid() }, data));
+    }
+    ["prodId", "prodName", "prodDesc", "prodPrice", "prodStock"].forEach(i => { $(i).value = ""; });
+    $("prodFormTitle").textContent = "➕ Novo produto";
+    $("prodCancelBtn").style.display = "none";
+    save(); renderSales();
+  };
+  $("prodCancelBtn").onclick = () => {
+    ["prodId", "prodName", "prodDesc", "prodPrice", "prodStock"].forEach(i => { $(i).value = ""; });
+    $("prodFormTitle").textContent = "➕ Novo produto";
+    $("prodCancelBtn").style.display = "none";
+  };
+  $("cartClearBtn").onclick = () => {
+    cart = {};
+    renderProducts(); renderCart();
+  };
+  $("cartCheckoutBtn").onclick = () => {
+    const items = cartItems();
+    if (!items.length) { alert("O carrinho está vazio. Adicione um produto primeiro."); return; }
+    const client = $("cartClient").value.trim();
+    if (!client) { alert("Digite o nome do cliente."); return; }
+    const phone = $("cartPhone").value.trim();
+    const total = cartTotal(items, state.products);
+    const order = {
+      id: uid(), date: todayStr(), month: currentMonth(),
+      client, phone,
+      items: items.map(it => ({ productId: it.product.id, name: it.product.name, price: it.product.price, qty: it.qty })),
+      total, status: "Pendente"
+    };
+    items.forEach(it => {
+      it.product.stock = Math.max(0, (Number(it.product.stock) || 0) - it.qty);
+    });
+    state.orders = state.orders || [];
+    state.orders.unshift(order);
+    cart = {};
+    $("cartClient").value = ""; $("cartPhone").value = "";
+    save(); renderSales();
+    window.open(waLink(state.config.schoolPhone, orderText(order)), "_blank");
+    alert("Pedido registrado! ✅ O resumo foi enviado para o WhatsApp da escola.");
+  };
+}
+
 // ==================== CONFIGURAÇÕES ====================
 function fillConfig() {
   $("cfgSchool").value = state.config.schoolName || "";
@@ -1336,14 +1714,14 @@ if (typeof document !== "undefined") {
     if (!state.seeded) { alert("Não há dados de demonstração — os dados atuais já são seus."); return; }
     if (!confirm("Apagar os dados de demonstração e começar do zero?")) return;
     const cfg = state.config;
-    state = { seeded: false, config: cfg, classes: [], students: [], grades: [], attendance: [], payments: [] };
+    state = { seeded: false, config: cfg, classes: [], students: [], grades: [], attendance: [], payments: [], products: [], orders: [] };
     save(); renderDashboard(); showTab("painel");
     alert("Pronto! Agora é só cadastrar suas turmas e alunos. ✅");
   };
   $("wipeBtn").onclick = () => {
     if (!confirm("Apagar TODOS os dados? Alunos, turmas, notas, frequência e mensalidades serão apagados. Não tem como desfazer!")) return;
     const cfg = state.config;
-    state = { seeded: false, config: cfg, classes: [], students: [], grades: [], attendance: [], payments: [] };
+    state = { seeded: false, config: cfg, classes: [], students: [], grades: [], attendance: [], payments: [], products: [], orders: [] };
     save(); renderDashboard(); showTab("painel");
   };
   // ==================== INICIALIZAÇÃO ====================
