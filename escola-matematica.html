@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#14082B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest-escola.json">
+<title>Escola Matemática Brutal — Gestão Escolar</title>
+<style>
+  :root {
+    --purple: #14082B;
+    --purple-card: #1e0f3d;
+    --yellow: #FFD60A;
+    --bg: #0d0518;
+    --card: #1a0b33;
+    --text: #ffffff;
+    --muted: #c9b8e8;
+    --green: #2EE66B;
+    --red: #ff5a5a;
+    --pink: #FF2E9A;
+    --blue: #2E9BFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 16px 16px 32px;
+  }
+  .logo { width: min(110px, 34vw); margin: 6px 0 2px; }
+  .logo img { width: 100%; display: block; border-radius: 50%; border: 3px solid var(--yellow); }
+  h1 { font-size: 22px; font-weight: 900; letter-spacing: 1px; margin-top: 8px; text-align: center; }
+  h1 span { color: var(--yellow); }
+  .subtitle { font-size: 13px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; font-weight: 700; margin: 4px 0 4px; text-align: center; }
+  .school-name { font-size: 15px; font-weight: 800; color: var(--yellow); text-align: center; margin-bottom: 16px; }
+  .card {
+    width: min(480px, 100%); background: var(--card); border: 1px solid #2d1a55;
+    border-radius: 20px; padding: 20px 16px 22px; margin-bottom: 14px;
+  }
+  h2 { font-size: 14px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 12px; }
+  h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+  .pill {
+    display: inline-block; background: var(--yellow); color: #14082B;
+    font-size: 12px; font-weight: 900; letter-spacing: 1px; padding: 5px 10px; border-radius: 20px;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; width: min(480px, 100%); }
+  .tab {
+    flex: 1; min-width: 100px; padding: 10px 4px; border-radius: 10px; border: 2px solid #2d1a55;
+    background: #241344; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; text-align: center;
+  }
+  .tab.active { border-color: var(--yellow); color: var(--yellow); background: #2a1a05; }
+  .tabpage { display: none; width: 100%; flex-direction: column; align-items: center; }
+  .tabpage.active { display: flex; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 5px; }
+  input, select, textarea {
+    width: 100%; padding: 13px; border-radius: 12px; border: 2px solid #2d1a55;
+    background: #241344; color: var(--text); font-size: 16px;
+  }
+  input[type="date"], input[type="month"] { color-scheme: dark; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; min-width: 0; }
+  .big-btn {
+    width: 100%; padding: 15px; font-size: 17px; font-weight: 800;
+    color: #14082B; background: var(--yellow); border: none; border-radius: 14px; cursor: pointer; margin-top: 10px;
+  }
+  .big-btn:active { opacity: 0.85; }
+  .big-btn.ghost { background: transparent; border: 2px solid var(--yellow); color: var(--yellow); }
+  .big-btn.green { background: var(--green); color: #06210f; }
+  .big-btn.red { background: transparent; border: 2px solid var(--red); color: var(--red); }
+  .big-btn:disabled { opacity: 0.4; }
+  .stat-grid { display: flex; gap: 10px; margin: 10px 0 14px; width: min(480px, 100%); flex-wrap: wrap; }
+  .stat-box { flex: 1; min-width: 100px; background: #241344; border-radius: 14px; padding: 12px 6px; text-align: center; }
+  .stat-box b { font-size: 24px; display: block; color: var(--yellow); }
+  .stat-box span { font-size: 12px; color: var(--muted); }
+  .stat-box b.red { color: var(--red); }
+  .stat-box b.green { color: var(--green); }
+  .bar { height: 12px; background: #241344; border-radius: 6px; margin-top: 8px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--green); border-radius: 6px; }
+  .money-row { display: flex; justify-content: space-between; font-size: 15px; padding: 6px 0; }
+  .money-row b { color: var(--yellow); }
+  .money-row b.green { color: var(--green); }
+  .money-row b.red { color: var(--red); }
+  .item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 12px 4px; border-bottom: 1px solid #2d1a55; font-size: 15px;
+  }
+  .item:last-child { border-bottom: none; }
+  .item .name { font-weight: 800; }
+  .item small { color: var(--muted); font-weight: 600; display: block; margin-top: 2px; line-height: 1.5; }
+  .item .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .chip {
+    padding: 8px 10px; border-radius: 20px; border: 2px solid #2d1a55;
+    background: #241344; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .chip.on-green { border-color: var(--green); color: var(--green); background: #0a2a16; }
+  .chip.on-red { border-color: var(--red); color: var(--red); background: #2a0a0a; }
+  .chip.on-yellow { border-color: var(--yellow); color: var(--yellow); background: #2a1a05; }
+  .del { background: none; border: none; color: var(--red); font-size: 24px; cursor: pointer; padding: 4px 8px; line-height: 1; }
+  .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 14px 4px; line-height: 1.6; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 900; padding: 4px 9px; border-radius: 20px; letter-spacing: 0.5px; }
+  .badge.green { background: #0a2a16; color: var(--green); border: 1px solid var(--green); }
+  .badge.red { background: #2a0a0a; color: var(--red); border: 1px solid var(--red); }
+  .badge.yellow { background: #2a1a05; color: var(--yellow); border: 1px solid var(--yellow); }
+  .badge.blue { background: #0a1e2a; color: var(--blue); border: 1px solid var(--blue); }
+  .grade-low { color: var(--red); font-weight: 900; }
+  .grade-ok { color: var(--green); font-weight: 900; }
+  .alert-box { background: #2a0a0a; border: 1px solid var(--red); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
+  .alert-box.warn { background: #2a1a05; border-color: var(--yellow); }
+  .alert-box.ok { background: #0a2a16; border-color: var(--green); }
+  .demo-banner { background: #2a1a05; border: 1px solid var(--yellow); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin-bottom: 12px; width: min(480px, 100%); }
+  table.report { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  table.report th, table.report td { border: 1px solid #2d1a55; padding: 8px 6px; text-align: left; }
+  table.report th { background: #241344; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  .boletim-head { text-align: center; margin-bottom: 10px; }
+  .boletim-head b { font-size: 18px; }
+  .boletim-head div { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .big-grade { font-size: 40px; font-weight: 900; text-align: center; }
+  footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; text-align: center; }
+  #printArea { display: none; }
+  @media print {
+    body.printing { background: #fff; color: #000; padding: 0; }
+    body.printing > header, body.printing > nav, body.printing > section, body.printing > footer, body.printing > .demo-banner { display: none !important; }
+    body.printing #printArea { display: block !important; color: #000; width: 100%; }
+    body.printing #printArea table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+    body.printing #printArea th, body.printing #printArea td { border: 1px solid #000; padding: 8px; text-align: left; }
+    body.printing #printArea h2 { color: #000; text-align: center; font-size: 18px; }
+    body.printing #printArea .sub { text-align: center; font-size: 13px; margin-bottom: 10px; }
+    body.printing #printArea .sit { font-size: 16px; font-weight: 900; text-align: center; margin: 12px 0; }
+  }
+</style>
+</head>
+<body>
+<header style="display:flex;flex-direction:column;align-items:center;width:100%">
+  <div class="logo"><img src="images/icon-matematica.svg" alt="Matemática Brutal"></div>
+  <h1>MATEMÁTICA <span>BRUTAL</span></h1>
+  <div class="subtitle">Escola · Gestão Escolar</div>
+  <div class="school-name" id="schoolNameTitle">Escola de Matemática</div>
+</header>
+
+<div class="demo-banner" id="demoBanner" style="display:none">
+  👀 <b>Dados de demonstração:</b> o sistema já vem com 2 turmas e 4 alunos de exemplo para você ver como funciona. Quando quiser começar de verdade, apague tudo em <b>Configurações</b>.
+</div>
+
+<nav class="tabs" id="mainTabs">
+  <button class="tab active" data-tab="painel">📊 Painel</button>
+  <button class="tab" data-tab="alunos">👩‍🎓 Alunos</button>
+  <button class="tab" data-tab="turmas">🏫 Turmas</button>
+  <button class="tab" data-tab="notas">📝 Notas</button>
+  <button class="tab" data-tab="frequencia">✅ Frequência</button>
+  <button class="tab" data-tab="boletins">📋 Boletins</button>
+  <button class="tab" data-tab="mensalidades">💰 Mensalidades</button>
+  <button class="tab" data-tab="relatorios">📈 Relatórios</button>
+  <button class="tab" data-tab="config">⚙️ Config</button>
+</nav>
+
+<!-- ============ PAINEL ============ -->
+<section class="tabpage active" id="tab-painel">
+  <div class="stat-grid">
+    <div class="stat-box"><b id="stStudents">0</b><span>Alunos</span></div>
+    <div class="stat-box"><b id="stClasses">0</b><span>Turmas</span></div>
+    <div class="stat-box"><b id="stAttendance">—</b><span>Presença no mês</span></div>
+    <div class="stat-box"><b id="stLate">0</b><span>Mensalidades atrasadas</span></div>
+  </div>
+  <div class="card">
+    <h2>💰 Dinheiro do mês — <span id="moneyMonthLabel"></span></h2>
+    <div class="money-row"><span>A receber</span><b id="moneyExpected">R$ 0</b></div>
+    <div class="money-row"><span>Recebido</span><b class="green" id="moneyReceived">R$ 0</b></div>
+    <div class="money-row"><span>Falta receber</span><b class="red" id="moneyMissing">R$ 0</b></div>
+    <div class="bar"><div id="moneyBar" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <h2>📅 Próximos vencimentos</h2>
+    <div id="dueList"></div>
+  </div>
+  <div class="card">
+    <h2>⚠️ Alertas</h2>
+    <div id="alertList"></div>
+  </div>
+  <div class="card">
+    <h2>💳 Plano do sistema</h2>
+    <div class="money-row"><span>Valor mensal do sistema</span><b id="planValueLabel">R$ 149</b></div>
+    <div class="hint">Este é o valor que a escola paga por mês para usar o sistema (entre R$ 99 e R$ 249). Você muda o valor em Configurações.</div>
+  </div>
+</section>
+
+<!-- ============ ALUNOS ============ -->
+<section class="tabpage" id="tab-alunos">
+  <div class="card">
+    <h2 id="stuFormTitle">➕ Novo aluno</h2>
+    <label>Nome completo</label>
+    <input id="stuName" placeholder="Ex.: Ana Souza" autocomplete="off">
+    <div class="row">
+      <div><label>Data de nascimento</label><input id="stuBirth" type="date"></div>
+      <div><label>Mensalidade (R$)</label><input id="stuFee" type="number" min="0" step="0.01" placeholder="120"></div>
+    </div>
+    <label>Turma</label>
+    <select id="stuClass"></select>
+    <label>Responsável</label>
+    <input id="stuGuardian" placeholder="Ex.: Maria Souza (mãe)" autocomplete="off">
+    <label>WhatsApp do responsável</label>
+    <input id="stuPhone" placeholder="Ex.: (92) 99999-1111" inputmode="tel" autocomplete="off">
+    <input type="hidden" id="stuId">
+    <button class="big-btn" id="stuSaveBtn">Salvar aluno</button>
+    <button class="big-btn ghost" id="stuCancelBtn" style="display:none">Cancelar edição</button>
+  </div>
+  <div class="card">
+    <h2>🔍 Buscar aluno</h2>
+    <input id="stuSearch" placeholder="Digite o nome do aluno..." autocomplete="off">
+    <div id="studentList" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ============ TURMAS ============ -->
+<section class="tabpage" id="tab-turmas">
+  <div class="card">
+    <h2>➕ Nova turma</h2>
+    <label>Nome da turma</label>
+    <input id="clsName" placeholder="Ex.: 7º Ano A" autocomplete="off">
+    <div class="row">
+      <div><label>Série / nível</label><input id="clsLevel" placeholder="Ex.: 7º ano" autocomplete="off"></div>
+      <div><label>Horário</label><input id="clsTime" placeholder="Ex.: 14:00" autocomplete="off"></div>
+    </div>
+    <label>Dias da semana</label>
+    <input id="clsDays" placeholder="Ex.: Seg e Qua" autocomplete="off">
+    <label>Professor(a)</label>
+    <input id="clsTeacher" placeholder="Ex.: Prof. Renato Lima" autocomplete="off">
+    <button class="big-btn" id="clsSaveBtn">Salvar turma</button>
+  </div>
+  <div class="card">
+    <h2>🏫 Turmas cadastradas</h2>
+    <div id="classList"></div>
+  </div>
+</section>
+
+<!-- ============ NOTAS ============ -->
+<section class="tabpage" id="tab-notas">
+  <div class="card">
+    <h2>📝 Lançar nota</h2>
+    <label>Turma</label>
+    <select id="grdClass"></select>
+    <label>Aluno</label>
+    <select id="grdStudent"></select>
+    <div class="row">
+      <div><label>Período</label><select id="grdPeriod"></select></div>
+      <div><label>Avaliação</label><select id="grdEval"></select></div>
+    </div>
+    <label>Nota (0 a 10)</label>
+    <input id="grdValue" type="number" min="0" max="10" step="0.1" placeholder="Ex.: 8.5">
+    <button class="big-btn" id="grdSaveBtn">Salvar nota</button>
+    <div class="hint">Se lançar a mesma avaliação duas vezes para o mesmo aluno no mesmo período, a nota antiga é substituída. Notas abaixo da média de aprovação aparecem em vermelho.</div>
+  </div>
+  <div class="card">
+    <h2>📊 Médias por turma</h2>
+    <div id="classAvg"></div>
+  </div>
+  <div class="card">
+    <h2>📋 Notas lançadas</h2>
+    <label>Período</label>
+    <select id="grdListPeriod"></select>
+    <div id="gradeList" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ============ FREQUÊNCIA ============ -->
+<section class="tabpage" id="tab-frequencia">
+  <div class="card">
+    <h2>✅ Chamada</h2>
+    <label>Turma</label>
+    <select id="attClass"></select>
+    <label>Data da aula</label>
+    <input id="attDate" type="date">
+    <div id="attList" style="margin-top:10px"></div>
+    <button class="big-btn" id="attSaveBtn">Salvar chamada</button>
+    <div class="hint">Toque em <b>Presente</b> ou <b>Falta</b> para cada aluno e depois em Salvar chamada. Se já existir uma chamada nessa data, ela é atualizada.</div>
+  </div>
+  <div class="card">
+    <h2>📊 Frequência por aluno</h2>
+    <label>Turma</label>
+    <select id="attStatsClass"></select>
+    <div id="attStats" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ============ BOLETINS ============ -->
+<section class="tabpage" id="tab-boletins">
+  <div class="card">
+    <h2>📋 Gerar boletim</h2>
+    <label>Aluno</label>
+    <select id="repStudent"></select>
+    <label>Período</label>
+    <select id="repPeriod"></select>
+    <button class="big-btn" id="repGenBtn">Gerar boletim</button>
+  </div>
+  <div class="card" id="repCard" style="display:none">
+    <div id="reportCard"></div>
+    <button class="big-btn green" id="repWaBtn">Enviar boletim no WhatsApp do responsável</button>
+    <button class="big-btn ghost" id="repPrintBtn">🖨️ Imprimir boletim</button>
+  </div>
+</section>
+
+<!-- ============ MENSALIDADES ============ -->
+<section class="tabpage" id="tab-mensalidades">
+  <div class="card">
+    <h2>💰 Mensalidades do mês</h2>
+    <label>Mês de referência</label>
+    <input id="payMonth" type="month">
+    <div class="money-row" style="margin-top:10px"><span>A receber</span><b id="payExpected">R$ 0</b></div>
+    <div class="money-row"><span>Recebido</span><b class="green" id="payReceived">R$ 0</b></div>
+    <div class="money-row"><span>Falta receber</span><b class="red" id="payMissing">R$ 0</b></div>
+    <div class="bar"><div id="payBar" style="width:0%"></div></div>
+    <button class="big-btn ghost" id="payCopyBtn">📋 Copiar lista de quem está devendo</button>
+    <div class="hint">Vencimento no dia <b id="payDueDay">10</b> de cada mês. Quem não pagou depois do vencimento fica como <b>Atrasado</b>.</div>
+  </div>
+  <div class="card">
+    <h2>👩‍🎓 Alunos e pagamentos</h2>
+    <div id="payList"></div>
+  </div>
+</section>
+
+<!-- ============ RELATÓRIOS ============ -->
+<section class="tabpage" id="tab-relatorios">
+  <div class="card">
+    <h2>📈 Gerar relatório</h2>
+    <label>Tipo de relatório</label>
+    <select id="rptType">
+      <option value="class">Por turma (média, presença, recuperação)</option>
+      <option value="money">Financeiro do mês (previsto x recebido)</option>
+      <option value="student">Por aluno (notas, frequência e pagamentos)</option>
+    </select>
+    <div id="rptControls"></div>
+    <button class="big-btn" id="rptGenBtn">Gerar relatório</button>
+  </div>
+  <div class="card" id="rptCard" style="display:none">
+    <div id="reportOut"></div>
+    <button class="big-btn green" id="rptWaBtn">Enviar relatório no WhatsApp</button>
+    <button class="big-btn ghost" id="rptPrintBtn">🖨️ Imprimir relatório</button>
+  </div>
+</section>
+
+<!-- ============ CONFIGURAÇÕES ============ -->
+<section class="tabpage" id="tab-config">
+  <div class="card">
+    <h2>⚙️ Configurações da escola</h2>
+    <label>Nome da escola</label>
+    <input id="cfgSchool" autocomplete="off">
+    <div class="row">
+      <div><label>Média de aprovação</label><input id="cfgPass" type="number" min="0" max="10" step="0.5"></div>
+      <div><label>Dia do vencimento</label><input id="cfgDue" type="number" min="1" max="28" step="1"></div>
+    </div>
+    <label>Valor do plano do sistema (R$ por mês)</label>
+    <input id="cfgPlan" type="number" min="0" step="1">
+    <div class="hint">O valor que a escola paga pelo sistema fica entre R$ 99 e R$ 249 por mês.</div>
+    <button class="big-btn" id="cfgSaveBtn">Salvar configurações</button>
+  </div>
+  <div class="card">
+    <h2>🗑️ Dados</h2>
+    <button class="big-btn ghost" id="clearDemoBtn">Apagar dados de demonstração</button>
+    <button class="big-btn red" id="wipeBtn">Apagar TODOS os dados</button>
+    <div class="hint">Os dados ficam salvos neste celular/navegador. Apagar tudo remove alunos, turmas, notas, frequência e mensalidades. Não tem como desfazer.</div>
+  </div>
+  <div class="card">
+    <h2>ℹ️ Como funciona</h2>
+    <div class="hint" style="margin-top:0">
+      1. Cadastre as <b>turmas</b> e depois os <b>alunos</b> de cada turma.<br>
+      2. Lance as <b>notas</b> por avaliação e faça a <b>chamada</b> em cada aula.<br>
+      3. Gere o <b>boletim</b> de cada aluno e envie no WhatsApp do responsável.<br>
+      4. Controle as <b>mensalidades</b> do mês e cobre quem está devendo pelo WhatsApp.<br>
+      5. Use os <b>relatórios</b> para ver como está cada turma e o dinheiro do mês.
+    </div>
+  </div>
+</section>
+
+<div id="printArea"></div>
+<footer>Matemática Brutal · Escola · Gestão Escolar</footer>
+
+<script>
+"use strict";
+// ==================== DADOS (salvos no celular) ====================
+const KEY = "escola-matematica-v1";
+const PERIODS = ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"];
+const EVALS = ["Prova 1", "Prova 2", "Trabalho", "Simulado"];
+let state = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return seed();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+function uid() { return Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+
+// ==================== HELPERS PUROS (testáveis) ====================
+const $ = (id) => document.getElementById(id);
+const money = (v) => "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+const fmtGrade = (v) => v === null || v === undefined ? "—" : Number(v).toFixed(1).replace(".", ",");
+const fmtDate = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso + "T12:00:00");
+  return isNaN(d) ? iso : d.toLocaleDateString("pt-BR");
+};
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function currentMonth() { return todayStr().slice(0, 7); }
+function monthLabel(ym) {
+  if (!ym) return "";
+  const d = new Date(ym + "-01T12:00:00");
+  return d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+}
+function daysAgo(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function waLink(phone, text) {
+  let digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length === 11 || digits.length === 10) digits = "55" + digits;
+  if (!digits) return "https://wa.me/?text=" + encodeURIComponent(text);
+  return "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
+}
+function classOf(id) { return state.classes.find(c => c.id === id) || null; }
+function studentOf(id) { return state.students.find(s => s.id === id) || null; }
+function gradesOf(st, studentId, period) {
+  return st.grades.filter(g => g.studentId === studentId && (!period || g.period === period));
+}
+function studentAverage(st, studentId, period) {
+  return avg(gradesOf(st, studentId, period).map(g => g.value));
+}
+function classAverage(st, classId, period) {
+  const ids = st.students.filter(s => s.classId === classId).map(s => s.id);
+  const vals = st.grades.filter(g => ids.includes(g.studentId) && (!period || g.period === period)).map(g => g.value);
+  return avg(vals);
+}
+function attendancePct(st, studentId) {
+  const s = st.students.find(x => x.id === studentId);
+  if (!s) return null;
+  const sessions = st.attendance.filter(a => a.classId === s.classId);
+  if (!sessions.length) return null;
+  let total = 0, present = 0;
+  sessions.forEach(a => {
+    if (a.present && Object.prototype.hasOwnProperty.call(a.present, studentId)) {
+      total++;
+      if (a.present[studentId]) present++;
+    }
+  });
+  return total ? (present / total) * 100 : null;
+}
+function classAttendancePct(st, classId) {
+  const ids = st.students.filter(s => s.classId === classId).map(s => s.id);
+  const pcts = ids.map(id => attendancePct(st, id)).filter(v => v !== null);
+  return avg(pcts);
+}
+function paymentStatus(st, studentId, ym, todayDay) {
+  const paid = st.payments.some(p => p.studentId === studentId && p.month === ym);
+  if (paid) return "pago";
+  const dueDay = (st.config && st.config.dueDay) || 10;
+  const cur = currentMonth();
+  if (ym < cur) return "atrasado";
+  if (ym === cur && todayDay > dueDay) return "atrasado";
+  return "pendente";
+}
+function monthMoney(st, ym, todayDay) {
+  let expected = 0, received = 0;
+  st.students.forEach(s => {
+    const fee = Number(s.fee) || 0;
+    expected += fee;
+    if (paymentStatus(st, s.id, ym, todayDay) === "pago") received += fee;
+  });
+  return { expected, received, missing: expected - received };
+}
+function studentSituation(st, studentId, period) {
+  const media = studentAverage(st, studentId, period);
+  if (media === null) return { label: "Sem notas", cls: "blue" };
+  const freq = attendancePct(st, studentId);
+  const pass = (st.config && st.config.passGrade) || 6;
+  if (media >= pass && (freq === null || freq >= 75)) return { label: "Aprovado", cls: "green" };
+  if (media >= 4) return { label: "Recuperação", cls: "yellow" };
+  return { label: "Reprovado", cls: "red" };
+}
+
+// ==================== DADOS DE DEMONSTRAÇÃO ====================
+function seed() {
+  const c1 = uid() + "a", c2 = uid() + "b";
+  const s1 = uid() + "1", s2 = uid() + "2", s3 = uid() + "3", s4 = uid() + "4";
+  const cm = currentMonth();
+  return {
+    seeded: true,
+    config: { schoolName: "Escola de Matemática — Prof. Renato Lima", passGrade: 6, dueDay: 10, planValue: 149 },
+    classes: [
+      { id: c1, name: "7º Ano A", level: "7º ano", days: "Seg e Qua", time: "14:00", teacher: "Prof. Renato Lima" },
+      { id: c2, name: "9º Ano B", level: "9º ano", days: "Ter e Qui", time: "15:30", teacher: "Prof. Renato Lima" }
+    ],
+    students: [
+      { id: s1, name: "Ana Souza", birth: "2014-03-12", classId: c1, guardian: "Maria Souza (mãe)", phone: "(92) 99999-1111", fee: 120 },
+      { id: s2, name: "Bruno Lima", birth: "2014-07-25", classId: c1, guardian: "José Lima (pai)", phone: "(92) 99999-2222", fee: 120 },
+      { id: s3, name: "Carla Mendes", birth: "2012-01-30", classId: c2, guardian: "Paula Mendes (mãe)", phone: "(92) 99999-3333", fee: 150 },
+      { id: s4, name: "Diego Rocha", birth: "2012-11-08", classId: c2, guardian: "Ana Rocha (mãe)", phone: "(92) 99999-4444", fee: 150 }
+    ],
+    grades: [
+      { id: uid() + "g1", studentId: s1, period: "1º Bimestre", eval: "Prova 1", value: 8.5 },
+      { id: uid() + "g2", studentId: s1, period: "1º Bimestre", eval: "Prova 2", value: 7 },
+      { id: uid() + "g3", studentId: s1, period: "1º Bimestre", eval: "Trabalho", value: 9 },
+      { id: uid() + "g4", studentId: s2, period: "1º Bimestre", eval: "Prova 1", value: 5 },
+      { id: uid() + "g5", studentId: s2, period: "1º Bimestre", eval: "Prova 2", value: 4.5 },
+      { id: uid() + "g6", studentId: s2, period: "1º Bimestre", eval: "Trabalho", value: 6 },
+      { id: uid() + "g7", studentId: s3, period: "1º Bimestre", eval: "Prova 1", value: 9.5 },
+      { id: uid() + "g8", studentId: s3, period: "1º Bimestre", eval: "Prova 2", value: 9 },
+      { id: uid() + "g9", studentId: s3, period: "1º Bimestre", eval: "Trabalho", value: 10 },
+      { id: uid() + "g10", studentId: s4, period: "1º Bimestre", eval: "Prova 1", value: 6 },
+      { id: uid() + "g11", studentId: s4, period: "1º Bimestre", eval: "Prova 2", value: 5.5 },
+      { id: uid() + "g12", studentId: s4, period: "1º Bimestre", eval: "Trabalho", value: 7 }
+    ],
+    attendance: [
+      { id: uid() + "a1", classId: c1, date: daysAgo(2), present: { [s1]: true, [s2]: true } },
+      { id: uid() + "a2", classId: c1, date: daysAgo(5), present: { [s1]: true, [s2]: false } },
+      { id: uid() + "a3", classId: c1, date: daysAgo(9), present: { [s1]: true, [s2]: true } },
+      { id: uid() + "a4", classId: c2, date: daysAgo(2), present: { [s3]: true, [s4]: true } },
+      { id: uid() + "a5", classId: c2, date: daysAgo(6), present: { [s3]: true, [s4]: false } }
+    ],
+    payments: [
+      { id: uid() + "p1", studentId: s1, month: cm },
+      { id: uid() + "p2", studentId: s3, month: cm }
+    ]
+  };
+}
+
+// ==================== NAVEGAÇÃO ====================
+function showTab(name) {
+  document.querySelectorAll("#mainTabs .tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tabpage").forEach(s => s.classList.toggle("active", s.id === "tab-" + name));
+  if (name === "painel") renderDashboard();
+  if (name === "alunos") { fillClassSelects(); renderStudents(); }
+  if (name === "turmas") renderClasses();
+  if (name === "notas") { fillGradeSelects(); renderGradeList(); renderClassAvg(); }
+  if (name === "frequencia") { fillAttSelects(); renderAttForm(); renderAttStats(); }
+  if (name === "boletins") fillReportSelects();
+  if (name === "mensalidades") renderPayments();
+  if (name === "relatorios") fillReportControls();
+  if (name === "config") fillConfig();
+}
+if (typeof document !== "undefined") {
+  document.querySelectorAll("#mainTabs .tab").forEach(b => {
+    b.addEventListener("click", () => showTab(b.dataset.tab));
+  });
+}
+
+// ==================== PAINEL ====================
+function renderDashboard() {
+  const cm = currentMonth();
+  const todayDay = new Date().getDate();
+  $("schoolNameTitle").textContent = state.config.schoolName || "Escola de Matemática";
+  $("demoBanner").style.display = state.seeded ? "block" : "none";
+  $("stStudents").textContent = state.students.length;
+  $("stClasses").textContent = state.classes.length;
+  const att = avg(state.students.map(s => attendancePct(state, s.id)).filter(v => v !== null));
+  $("stAttendance").textContent = att === null ? "—" : Math.round(att) + "%";
+  const late = state.students.filter(s => paymentStatus(state, s.id, cm, todayDay) === "atrasado").length;
+  $("stLate").textContent = late;
+  const m = monthMoney(state, cm, todayDay);
+  $("moneyMonthLabel").textContent = monthLabel(cm);
+  $("moneyExpected").textContent = money(m.expected);
+  $("moneyReceived").textContent = money(m.received);
+  $("moneyMissing").textContent = money(m.missing);
+  $("moneyBar").style.width = m.expected > 0 ? Math.round((m.received / m.expected) * 100) + "%" : "0%";
+  $("planValueLabel").textContent = money(state.config.planValue || 0);
+  // próximos vencimentos
+  const dueList = $("dueList");
+  dueList.innerHTML = "";
+  const pending = state.students.filter(s => paymentStatus(state, s.id, cm, todayDay) !== "pago");
+  if (!pending.length) {
+    dueList.innerHTML = '<div class="empty">✅ Todo mundo pagou neste mês!</div>';
+  } else {
+    pending.forEach(s => {
+      const st = paymentStatus(state, s.id, cm, todayDay);
+      const row = document.createElement("div");
+      row.className = "item";
+      const name = document.createElement("div");
+      name.innerHTML = "";
+      const b = document.createElement("div");
+      b.className = "name"; b.textContent = s.name;
+      const sm = document.createElement("small");
+      sm.textContent = "Vence dia " + (state.config.dueDay || 10) + " · " + money(s.fee) + " · " + (classOf(s.classId) ? classOf(s.classId).name : "sem turma");
+      name.appendChild(b); name.appendChild(sm);
+      const badge = document.createElement("span");
+      badge.className = "badge " + (st === "atrasado" ? "red" : "yellow");
+      badge.textContent = st === "atrasado" ? "ATRASADO" : "PENDENTE";
+      row.appendChild(name); row.appendChild(badge);
+      dueList.appendChild(row);
+    });
+  }
+  // alertas
+  const alertList = $("alertList");
+  alertList.innerHTML = "";
+  const lowGrades = state.students.filter(s => {
+    const a = studentAverage(state, s.id, null);
+    return a !== null && a < (state.config.passGrade || 6);
+  });
+  const lowFreq = state.students.filter(s => {
+    const p = attendancePct(state, s.id);
+    return p !== null && p < 75;
+  });
+  if (!lowGrades.length && !lowFreq.length && !late) {
+    const ok = document.createElement("div");
+    ok.className = "alert-box ok";
+    ok.textContent = "✅ Tudo em dia! Nenhum aluno abaixo da média e nenhuma mensalidade atrasada.";
+    alertList.appendChild(ok);
+  }
+  lowGrades.forEach(s => {
+    const a = studentAverage(state, s.id, null);
+    const d = document.createElement("div");
+    d.className = "alert-box";
+    d.textContent = "📉 " + s.name + " está com média " + fmtGrade(a) + " (abaixo de " + fmtGrade(state.config.passGrade || 6) + ").";
+    alertList.appendChild(d);
+  });
+  lowFreq.forEach(s => {
+    const p = attendancePct(state, s.id);
+    const d = document.createElement("div");
+    d.className = "alert-box warn";
+    d.textContent = "🕐 " + s.name + " está com frequência de " + Math.round(p) + "% (abaixo de 75%).";
+    alertList.appendChild(d);
+  });
+  if (late) {
+    const d = document.createElement("div");
+    d.className = "alert-box";
+    d.textContent = "💰 " + late + (late === 1 ? " mensalidade atrasada" : " mensalidades atrasadas") + " neste mês.";
+    alertList.appendChild(d);
+  }
+}
+
+// ==================== TURMAS ====================
+function fillClassSelects() {
+  const sel = $("stuClass");
+  sel.innerHTML = "";
+  if (!state.classes.length) {
+    const o = document.createElement("option");
+    o.value = ""; o.textContent = "Crie uma turma primeiro";
+    sel.appendChild(o);
+  }
+  state.classes.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c.id; o.textContent = c.name + (c.level ? " · " + c.level : "");
+    sel.appendChild(o);
+  });
+}
+function renderClasses() {
+  const list = $("classList");
+  list.innerHTML = "";
+  if (!state.classes.length) {
+    list.innerHTML = '<div class="empty">Nenhuma turma ainda. Crie a primeira aí em cima 👆</div>';
+    return;
+  }
+  state.classes.forEach(c => {
+    const n = state.students.filter(s => s.classId === c.id).length;
+    const row = document.createElement("div");
+    row.className = "item";
+    const name = document.createElement("div");
+    const b = document.createElement("div");
+    b.className = "name"; b.textContent = c.name;
+    const sm = document.createElement("small");
+    sm.textContent = [c.level, c.days, c.time ? "às " + c.time : "", c.teacher].filter(Boolean).join(" · ") + " — " + n + (n === 1 ? " aluno" : " alunos");
+    name.appendChild(b); name.appendChild(sm);
+    const del = document.createElement("button");
+    del.className = "del"; del.textContent = "×";
+    del.onclick = () => {
+      if (n > 0) { alert("Esta turma ainda tem " + n + " aluno(s). Transfira ou remova os alunos antes de excluir."); return; }
+      if (!confirm("Excluir a turma " + c.name + "?")) return;
+      state.classes = state.classes.filter(x => x.id !== c.id);
+      state.attendance = state.attendance.filter(a => a.classId !== c.id);
+      save(); renderClasses();
+    };
+    row.appendChild(name); row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+if (typeof document !== "undefined") {
+  $("clsSaveBtn").onclick = () => {
+    const name = $("clsName").value.trim();
+    if (!name) { alert("Digite o nome da turma."); return; }
+    state.classes.push({
+      id: uid(), name,
+      level: $("clsLevel").value.trim(),
+      days: $("clsDays").value.trim(),
+      time: $("clsTime").value.trim(),
+      teacher: $("clsTeacher").value.trim()
+    });
+    ["clsName", "clsLevel", "clsDays", "clsTime", "clsTeacher"].forEach(id => { $(id).value = ""; });
+    save(); renderClasses();
+  };
+}
+
+// ==================== ALUNOS ====================
+function renderStudents() {
+  const q = ($("stuSearch").value || "").toLowerCase();
+  const list = $("studentList");
+  list.innerHTML = "";
+  const filtered = state.students.filter(s => s.name.toLowerCase().includes(q));
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">' + (state.students.length ? "Nenhum aluno com esse nome." : "Nenhum aluno ainda. Cadastre o primeiro aí em cima 👆") + "</div>";
+    return;
+  }
+  filtered.forEach(s => {
+    const c = classOf(s.classId);
+    const media = studentAverage(state, s.id, null);
+    const freq = attendancePct(state, s.id);
+    const row = document.createElement("div");
+    row.className = "item";
+    const name = document.createElement("div");
+    const b = document.createElement("div");
+    b.className = "name"; b.textContent = s.name;
+    const sm = document.createElement("small");
+    sm.textContent = (c ? c.name : "Sem turma") + " · " + money(s.fee) + "/mês · Média " + fmtGrade(media) + " · Frequência " + (freq === null ? "—" : Math.round(freq) + "%") + " · Resp.: " + (s.guardian || "—") + (s.phone ? " · " + s.phone : "");
+    name.appendChild(b); name.appendChild(sm);
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const wa = document.createElement("button");
+    wa.className = "chip on-green"; wa.textContent = "WhatsApp";
+    wa.onclick = () => {
+      const text = "Olá, " + (s.guardian || "responsável") + "! Aqui é da " + (state.config.schoolName || "escola") + ". Passando para falar sobre " + s.name + ".";
+      window.open(waLink(s.phone, text), "_blank");
+    };
+    const edit = document.createElement("button");
+    edit.className = "chip on-yellow"; edit.textContent = "Editar";
+    edit.onclick = () => {
+      $("stuId").value = s.id;
+      $("stuName").value = s.name;
+      $("stuBirth").value = s.birth || "";
+      $("stuFee").value = s.fee;
+      $("stuGuardian").value = s.guardian || "";
+      $("stuPhone").value = s.phone || "";
+      $("stuClass").value = s.classId || "";
+      $("stuFormTitle").textContent = "✏️ Editar aluno";
+      $("stuCancelBtn").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    const del = document.createElement("button");
+    del.className = "del"; del.textContent = "×";
+    del.onclick = () => {
+      if (!confirm("Excluir " + s.name + "? As notas, a frequência e os pagamentos dele também serão apagados.")) return;
+      state.students = state.students.filter(x => x.id !== s.id);
+      state.grades = state.grades.filter(g => g.studentId !== s.id);
+      state.payments = state.payments.filter(p => p.studentId !== s.id);
+      state.attendance.forEach(a => { if (a.present) delete a.present[s.id]; });
+      save(); renderStudents();
+    };
+    actions.appendChild(wa); actions.appendChild(edit); actions.appendChild(del);
+    row.appendChild(name); row.appendChild(actions);
+    list.appendChild(row);
+  });
+}
+if (typeof document !== "undefined") {
+  $("stuSearch").addEventListener("input", renderStudents);
+  $("stuSaveBtn").onclick = () => {
+    const name = $("stuName").value.trim();
+    if (!name) { alert("Digite o nome do aluno."); return; }
+    const classId = $("stuClass").value;
+    if (!classId) { alert("Crie uma turma antes de cadastrar o aluno."); return; }
+    const fee = Math.max(0, parseFloat($("stuFee").value) || 0);
+    const id = $("stuId").value;
+    const data = {
+      name,
+      birth: $("stuBirth").value || "",
+      classId,
+      guardian: $("stuGuardian").value.trim(),
+      phone: $("stuPhone").value.trim(),
+      fee
+    };
+    if (id) {
+      const s = studentOf(id);
+      if (s) Object.assign(s, data);
+    } else {
+      state.students.push(Object.assign({ id: uid() }, data));
+    }
+    ["stuId", "stuName", "stuBirth", "stuFee", "stuGuardian", "stuPhone"].forEach(i => { $(i).value = ""; });
+    $("stuFormTitle").textContent = "➕ Novo aluno";
+    $("stuCancelBtn").style.display = "none";
+    save(); renderStudents();
+  };
+  $("stuCancelBtn").onclick = () => {
+    ["stuId", "stuName", "stuBirth", "stuFee", "stuGuardian", "stuPhone"].forEach(i => { $(i).value = ""; });
+    $("stuFormTitle").textContent = "➕ Novo aluno";
+    $("stuCancelBtn").style.display = "none";
+  };
+}
+
+// ==================== NOTAS ====================
+function fillPeriodSelect(sel) {
+  sel.innerHTML = "";
+  PERIODS.forEach(p => {
+    const o = document.createElement("option");
+    o.value = p; o.textContent = p;
+    sel.appendChild(o);
+  });
+}
+function fillEvalSelect(sel) {
+  sel.innerHTML = "";
+  EVALS.forEach(e => {
+    const o = document.createElement("option");
+    o.value = e; o.textContent = e;
+    sel.appendChild(o);
+  });
+}
+function fillGradeSelects() {
+  const cls = $("grdClass");
+  cls.innerHTML = "";
+  state.classes.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c.id; o.textContent = c.name;
+    cls.appendChild(o);
+  });
+  fillPeriodSelect($("grdPeriod"));
+  fillEvalSelect($("grdEval"));
+  fillPeriodSelect($("grdListPeriod"));
+  fillGradeStudents();
+}
+function fillGradeStudents() {
+  const sel = $("grdStudent");
+  sel.innerHTML = "";
+  const classId = $("grdClass").value;
+  const list = state.students.filter(s => !classId || s.classId === classId);
+  if (!list.length) {
+    const o = document.createElement("option");
+    o.value = ""; o.textContent = "Sem alunos nesta turma";
+    sel.appendChild(o);
+  }
+  list.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s.id; o.textContent = s.name;
+    sel.appendChild(o);
+  });
+}
+function renderClassAvg() {
+  const box = $("classAvg");
+  box.innerHTML = "";
+  if (!state.classes.length) {
+    box.innerHTML = '<div class="empty">Nenhuma turma ainda.</div>';
+    return;
+  }
+  state.classes.forEach(c => {
+    const a = classAverage(state, c.id, null);
+    const row = document.createElement("div");
+    row.className = "money-row";
+    const span = document.createElement("span");
+    span.textContent = c.name;
+    const b = document.createElement("b");
+    b.textContent = a === null ? "sem notas" : fmtGrade(a);
+    b.className = a !== null && a < (state.config.passGrade || 6) ? "red" : "green";
+    row.appendChild(span); row.appendChild(b);
+    box.appendChild(row);
+  });
+}
+function renderGradeList() {
+  const period = $("grdListPeriod").value || PERIODS[0];
+  const list = $("gradeList");
+  list.innerHTML = "";
+  const pass = state.config.passGrade || 6;
+  const grouped = {};
+  state.grades.filter(g => g.period === period).forEach(g => {
+    (grouped[g.studentId] = grouped[g.studentId] || []).push(g);
+  });
+  const ids = Object.keys(grouped);
+  if (!ids.length) {
+    list.innerHTML = '<div class="empty">Nenhuma nota lançada neste período.</div>';
+    return;
+  }
+  ids.forEach(id => {
+    const s = studentOf(id);
+    if (!s) return;
+    const gs = grouped[id].sort((a, b) => EVALS.indexOf(a.eval) - EVALS.indexOf(b.eval));
+    const media = avg(gs.map(g => g.value));
+    const row = document.createElement("div");
+    row.className = "item";
+    const name = document.createElement("div");
+    const b = document.createElement("div");
+    b.className = "name"; b.textContent = s.name;
+    const sm = document.createElement("small");
+    sm.textContent = gs.map(g => g.eval + ": " + fmtGrade(g.value)).join(" · ");
+    name.appendChild(b); name.appendChild(sm);
+    const med = document.createElement("div");
+    med.style.textAlign = "right";
+    const mv = document.createElement("div");
+    mv.className = media < pass ? "grade-low" : "grade-ok";
+    mv.style.fontSize = "20px";
+    mv.textContent = fmtGrade(media);
+    const ml = document.createElement("small");
+    ml.textContent = "média";
+    med.appendChild(mv); med.appendChild(ml);
+    row.appendChild(name); row.appendChild(med);
+    list.appendChild(row);
+  });
+}
+if (typeof document !== "undefined") {
+  $("grdClass").addEventListener("change", fillGradeStudents);
+  $("grdListPeriod").addEventListener("change", renderGradeList);
+  $("grdSaveBtn").onclick = () => {
+    const studentId = $("grdStudent").value;
+    if (!studentId) { alert("Escolha um aluno."); return; }
+    const value = parseFloat($("grdValue").value);
+    if (isNaN(value) || value < 0 || value > 10) { alert("Digite uma nota de 0 a 10."); return; }
+    const period = $("grdPeriod").value;
+    const evalName = $("grdEval").value;
+    const existing = state.grades.find(g => g.studentId === studentId && g.period === period && g.eval === evalName);
+    if (existing) existing.value = value;
+    else state.grades.push({ id: uid(), studentId, period, eval: evalName, value });
+    $("grdValue").value = "";
+    save(); renderGradeList(); renderClassAvg();
+  };
+}
+
+// ==================== FREQUÊNCIA ====================
+let attDraft = {};
+function fillAttSelects() {
+  const cls = $("attClass");
+  cls.innerHTML = "";
+  state.classes.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c.id; o.textContent = c.name;
+    cls.appendChild(o);
+  });
+  const stats = $("attStatsClass");
+  stats.innerHTML = "";
+  state.classes.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c.id; o.textContent = c.name;
+    stats.appendChild(o);
+  });
+  if (!$("attDate").value) $("attDate").value = todayStr();
+}
+function renderAttForm() {
+  const classId = $("attClass").value;
+  const date = $("attDate").value;
+  const list = $("attList");
+  list.innerHTML = "";
+  if (!classId) {
+    list.innerHTML = '<div class="empty">Crie uma turma primeiro.</div>';
+    return;
+  }
+  const students = state.students.filter(s => s.classId === classId);
+  if (!students.length) {
+    list.innerHTML = '<div class="empty">Nenhum aluno nesta turma.</div>';
+    return;
+  }
+  const existing = state.attendance.find(a => a.classId === classId && a.date === date);
+  attDraft = {};
+  students.forEach(s => {
+    attDraft[s.id] = existing && existing.present && Object.prototype.hasOwnProperty.call(existing.present, s.id)
+      ? existing.present[s.id] : true;
+  });
+  students.forEach(s => {
+    const row = document.createElement("div");
+    row.className = "item";
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = s.name;
+    const pBtn = document.createElement("button");
+    pBtn.className = "chip" + (attDraft[s.id] ? " on-green" : "");
+    pBtn.textContent = attDraft[s.id] ? "✓ Presente" : "Presente";
+    const fBtn = document.createElement("button");
+    fBtn.className = "chip" + (!attDraft[s.id] ? " on-red" : "");
+    fBtn.textContent = !attDraft[s.id] ? "✗ Falta" : "Falta";
+    const sync = () => {
+      pBtn.className = "chip" + (attDraft[s.id] ? " on-green" : "");
+      pBtn.textContent = attDraft[s.id] ? "✓ Presente" : "Presente";
+      fBtn.className = "chip" + (!attDraft[s.id] ? " on-red" : "");
+      fBtn.textContent = !attDraft[s.id] ? "✗ Falta" : "Falta";
+    };
+    pBtn.onclick = () => { attDraft[s.id] = true; sync(); };
+    fBtn.onclick = () => { attDraft[s.id] = false; sync(); };
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    actions.appendChild(pBtn); actions.appendChild(fBtn);
+    row.appendChild(name); row.appendChild(actions);
+    list.appendChild(row);
+  });
+}
+function renderAttStats() {
+  const classId = $("attStatsClass").value;
+  const box = $("attStats");
+  box.innerHTML = "";
+  if (!classId) {
+    box.innerHTML = '<div class="empty">Crie uma turma primeiro.</div>';
+    return;
+  }
+  const students = state.students.filter(s => s.classId === classId);
+  if (!students.length) {
+    box.innerHTML = '<div class="empty">Nenhum aluno nesta turma.</div>';
+    return;
+  }
+  students.forEach(s => {
+    const p = attendancePct(state, s.id);
+    const row = document.createElement("div");
+    row.className = "money-row";
+    const span = document.createElement("span");
+    span.textContent = s.name;
+    const b = document.createElement("b");
+    b.textContent = p === null ? "sem chamadas" : Math.round(p) + "%";
+    b.className = p !== null && p < 75 ? "red" : "green";
+    row.appendChild(span); row.appendChild(b);
+    box.appendChild(row);
+  });
+  const cp = classAttendancePct(state, classId);
+  const tot = document.createElement("div");
+  tot.className = "money-row";
+  const span = document.createElement("span");
+  span.textContent = "Média da turma";
+  const b = document.createElement("b");
+  b.textContent = cp === null ? "—" : Math.round(cp) + "%";
+  tot.appendChild(span); tot.appendChild(b);
+  box.appendChild(tot);
+}
+if (typeof document !== "undefined") {
+  $("attClass").addEventListener("change", renderAttForm);
+  $("attDate").addEventListener("change", renderAttForm);
+  $("attStatsClass").addEventListener("change", renderAttStats);
+  $("attSaveBtn").onclick = () => {
+    const classId = $("attClass").value;
+    const date = $("attDate").value;
+    if (!classId || !date) { alert("Escolha a turma e a data."); return; }
+    const existing = state.attendance.find(a => a.classId === classId && a.date === date);
+    if (existing) existing.present = Object.assign({}, attDraft);
+    else state.attendance.push({ id: uid(), classId, date, present: Object.assign({}, attDraft) });
+    save(); renderAttStats();
+    alert("Chamada salva! ✅");
+  };
+}
+
+// ==================== BOLETINS ====================
+let lastBoletim = null;
+function fillReportSelects() {
+  const sel = $("repStudent");
+  sel.innerHTML = "";
+  state.students.forEach(s => {
+    const o = document.createElement("option");
+    o.value = s.id; o.textContent = s.name + " · " + (classOf(s.classId) ? classOf(s.classId).name : "sem turma");
+    sel.appendChild(o);
+  });
+  fillPeriodSelect($("repPeriod"));
+}
+function boletimText(s, period, media, freq, sit) {
+  const lines = [];
+  lines.push("📋 *BOLETIM — " + (state.config.schoolName || "Escola de Matemática") + "*");
+  lines.push("Aluno: " + s.name);
+  lines.push("Turma: " + (classOf(s.classId) ? classOf(s.classId).name : "—"));
+  lines.push("Período: " + period);
+  lines.push("");
+  gradesOf(state, s.id, period).sort((a, b) => EVALS.indexOf(a.eval) - EVALS.indexOf(b.eval)).forEach(g => {
+    lines.push("• " + g.eval + ": " + fmtGrade(g.value));
+  });
+  lines.push("Média: " + fmtGrade(media));
+  lines.push("Frequência: " + (freq === null ? "—" : Math.round(freq) + "%"));
+  lines.push("Situação: *" + sit.label + "*");
+  return lines.join("\n");
+}
+function renderBoletim() {
+  const s = studentOf($("repStudent").value);
+  const card = $("reportCard");
+  const box = $("repCard");
+  if (!s) { box.style.display = "none"; return; }
+  const period = $("repPeriod").value;
+  const gs = gradesOf(state, s.id, period).sort((a, b) => EVALS.indexOf(a.eval) - EVALS.indexOf(b.eval));
+  const media = avg(gs.map(g => g.value));
+  const freq = attendancePct(state, s.id);
+  const sit = studentSituation(state, s.id, period);
+  lastBoletim = { s, period, media, freq, sit };
+  let html = '<div class="boletim-head"><b>' + (state.config.schoolName || "Escola de Matemática") + '</b><div>BOLETIM — ' + period + '</div></div>';
+  html += '<div class="money-row"><span>Aluno</span><b>' + s.name + '</b></div>';
+  html += '<div class="money-row"><span>Turma</span><b>' + (classOf(s.classId) ? classOf(s.classId).name : "—") + '</b></div>';
+  html += '<table class="report"><tr><th>Avaliação</th><th>Nota</th></tr>';
+  if (!gs.length) html += '<tr><td colspan="2">Nenhuma nota neste período.</td></tr>';
+  gs.forEach(g => {
+    const low = g.value < (state.config.passGrade || 6);
+    html += '<tr><td>' + g.eval + '</td><td class="' + (low ? "grade-low" : "grade-ok") + '">' + fmtGrade(g.value) + '</td></tr>';
+  });
+  html += '</table>';
+  html += '<div class="money-row"><span>Média</span><b class="' + (media !== null && media < (state.config.passGrade || 6) ? "red" : "green") + '">' + fmtGrade(media) + '</b></div>';
+  html += '<div class="money-row"><span>Frequência</span><b>' + (freq === null ? "—" : Math.round(freq) + "%") + '</b></div>';
+  html += '<div style="text-align:center;margin-top:10px"><span class="badge ' + sit.cls + '">' + sit.label.toUpperCase() + '</span></div>';
+  card.innerHTML = html;
+  box.style.display = "block";
+}
+function printHTML(title, sub, bodyHTML) {
+  const area = $("printArea");
+  area.innerHTML = "<h2>" + title + "</h2><div class='sub'>" + sub + "</div>" + bodyHTML;
+  document.body.classList.add("printing");
+  window.print();
+  setTimeout(() => document.body.classList.remove("printing"), 500);
+}
+if (typeof document !== "undefined") {
+  $("repGenBtn").onclick = renderBoletim;
+  $("repWaBtn").onclick = () => {
+    if (!lastBoletim) return;
+    const { s, period, media, freq, sit } = lastBoletim;
+    window.open(waLink(s.phone, boletimText(s, period, media, freq, sit)), "_blank");
+  };
+  $("repPrintBtn").onclick = () => {
+    if (!lastBoletim) return;
+    const { s, period, media, freq, sit } = lastBoletim;
+    let body = "<p><b>Aluno:</b> " + s.name + "<br><b>Turma:</b> " + (classOf(s.classId) ? classOf(s.classId).name : "—") + "</p>";
+    body += "<table><tr><th>Avaliação</th><th>Nota</th></tr>";
+    const gs = gradesOf(state, s.id, period);
+    if (!gs.length) body += "<tr><td colspan='2'>Nenhuma nota neste período.</td></tr>";
+    gs.forEach(g => { body += "<tr><td>" + g.eval + "</td><td>" + fmtGrade(g.value) + "</td></tr>"; });
+    body += "</table>";
+    body += "<p><b>Média:</b> " + fmtGrade(media) + "<br><b>Frequência:</b> " + (freq === null ? "—" : Math.round(freq) + "%") + "</p>";
+    body += "<p class='sit'>Situação: " + sit.label + "</p>";
+    body += "<p><br>Assinatura do responsável: ________________________________</p>";
+    printHTML(state.config.schoolName || "Escola de Matemática", "BOLETIM — " + period, body);
+  };
+}
+
+// ==================== MENSALIDADES ====================
+function renderPayments() {
+  const ym = $("payMonth").value || currentMonth();
+  $("payMonth").value = ym;
+  const todayDay = new Date().getDate();
+  const m = monthMoney(state, ym, todayDay);
+  $("payExpected").textContent = money(m.expected);
+  $("payReceived").textContent = money(m.received);
+  $("payMissing").textContent = money(m.missing);
+  $("payBar").style.width = m.expected > 0 ? Math.round((m.received / m.expected) * 100) + "%" : "0%";
+  $("payDueDay").textContent = state.config.dueDay || 10;
+  const list = $("payList");
+  list.innerHTML = "";
+  if (!state.students.length) {
+    list.innerHTML = '<div class="empty">Nenhum aluno ainda.</div>';
+    return;
+  }
+  state.students.forEach(s => {
+    const st = paymentStatus(state, s.id, ym, todayDay);
+    const row = document.createElement("div");
+    row.className = "item";
+    const name = document.createElement("div");
+    const b = document.createElement("div");
+    b.className = "name"; b.textContent = s.name;
+    const sm = document.createElement("small");
+    sm.textContent = money(s.fee) + " · vence dia " + (state.config.dueDay || 10) + " · " + (classOf(s.classId) ? classOf(s.classId).name : "sem turma");
+    name.appendChild(b); name.appendChild(sm);
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const toggle = document.createElement("button");
+    if (st === "pago") {
+      toggle.className = "chip on-green"; toggle.textContent = "✓ Pago";
+    } else if (st === "atrasado") {
+      toggle.className = "chip on-red"; toggle.textContent = "Atrasado — marcar pago";
+    } else {
+      toggle.className = "chip"; toggle.textContent = "Marcar pago";
+    }
+    toggle.onclick = () => {
+      const idx = state.payments.findIndex(p => p.studentId === s.id && p.month === ym);
+      if (idx >= 0) state.payments.splice(idx, 1);
+      else state.payments.push({ id: uid(), studentId: s.id, month: ym });
+      save(); renderPayments();
+    };
+    actions.appendChild(toggle);
+    if (st !== "pago") {
+      const wa = document.createElement("button");
+      wa.className = "chip on-green"; wa.textContent = "Lembrar";
+      wa.onclick = () => {
+        const text = "Olá, " + (s.guardian || "responsável") + "! Aqui é da " + (state.config.schoolName || "escola") + ". A mensalidade de " + s.name + " (" + money(s.fee) + ") do mês de " + monthLabel(ym) + " está " + (st === "atrasado" ? "atrasada" : "pendente") + ". Pode pagar via Pix? Obrigado! 🙏";
+        window.open(waLink(s.phone, text), "_blank");
+      };
+      actions.appendChild(wa);
+    }
+    row.appendChild(name); row.appendChild(actions);
+    list.appendChild(row);
+  });
+}
+if (typeof document !== "undefined") {
+  $("payMonth").addEventListener("change", renderPayments);
+  $("payCopyBtn").onclick = () => {
+    const ym = $("payMonth").value || currentMonth();
+    const todayDay = new Date().getDate();
+    const pending = state.students.filter(s => paymentStatus(state, s.id, ym, todayDay) !== "pago");
+    if (!pending.length) { alert("Ninguém devendo neste mês! ✅"); return; }
+    const lines = ["💰 *MENSALIDADES PENDENTES — " + monthLabel(ym) + "*"];
+    pending.forEach(s => {
+      lines.push("• " + s.name + " — " + money(s.fee) + " (" + paymentStatus(state, s.id, ym, todayDay) + ")");
+    });
+    const total = pending.reduce((a, s) => a + (Number(s.fee) || 0), 0);
+    lines.push("");
+    lines.push("Total a receber: " + money(total));
+    const text = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => alert("Lista copiada! Cole onde quiser. ✅"));
+    } else {
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    }
+  };
+}
+
+// ==================== RELATÓRIOS ====================
+let lastReport = null;
+function fillReportControls() {
+  const type = $("rptType").value;
+  const box = $("rptControls");
+  box.innerHTML = "";
+  const mkSelect = (id, label, options) => {
+    const l = document.createElement("label");
+    l.textContent = label;
+    const sel = document.createElement("select");
+    sel.id = id;
+    options.forEach(o => {
+      const op = document.createElement("option");
+      op.value = o.value; op.textContent = o.text;
+      sel.appendChild(op);
+    });
+    box.appendChild(l); box.appendChild(sel);
+  };
+  if (type === "class") {
+    mkSelect("rptClass", "Turma", state.classes.map(c => ({ value: c.id, text: c.name })));
+    mkSelect("rptPeriod", "Período", PERIODS.map(p => ({ value: p, text: p })));
+  } else if (type === "money") {
+    const l = document.createElement("label");
+    l.textContent = "Mês";
+    const inp = document.createElement("input");
+    inp.type = "month"; inp.id = "rptMonth"; inp.value = currentMonth();
+    box.appendChild(l); box.appendChild(inp);
+  } else {
+    mkSelect("rptStudent", "Aluno", state.students.map(s => ({ value: s.id, text: s.name })));
+    mkSelect("rptPeriod", "Período", PERIODS.map(p => ({ value: p, text: p })));
+  }
+}
+function reportText() {
+  if (!lastReport) return "";
+  return lastReport.text;
+}
+function renderReport() {
+  const type = $("rptType").value;
+  const out = $("reportOut");
+  const box = $("rptCard");
+  let html = "", text = "";
+  if (type === "class") {
+    const c = classOf($("rptClass").value);
+    const period = $("rptPeriod").value;
+    if (!c) { alert("Crie uma turma primeiro."); return; }
+    const media = classAverage(state, c.id, period);
+    const freq = classAttendancePct(state, c.id);
+    const students = state.students.filter(s => s.classId === c.id);
+    const rec = students.filter(s => {
+      const a = studentAverage(state, s.id, period);
+      return a !== null && a < (state.config.passGrade || 6);
+    });
+    html += '<div class="boletim-head"><b>RELATÓRIO DA TURMA</b><div>' + c.name + ' · ' + period + '</div></div>';
+    html += '<div class="money-row"><span>Alunos</span><b>' + students.length + '</b></div>';
+    html += '<div class="money-row"><span>Média da turma</span><b>' + fmtGrade(media) + '</b></div>';
+    html += '<div class="money-row"><span>Frequência média</span><b>' + (freq === null ? "—" : Math.round(freq) + "%") + '</b></div>';
+    html += '<div class="money-row"><span>Em recuperação</span><b class="' + (rec.length ? "red" : "green") + '">' + rec.length + '</b></div>';
+    if (rec.length) {
+      html += '<table class="report"><tr><th>Aluno em recuperação</th><th>Média</th></tr>';
+      rec.forEach(s => { html += '<tr><td>' + s.name + '</td><td class="grade-low">' + fmtGrade(studentAverage(state, s.id, period)) + '</td></tr>'; });
+      html += '</table>';
+    }
+    text = "📈 *RELATÓRIO DA TURMA — " + c.name + " (" + period + ")*\nAlunos: " + students.length + "\nMédia da turma: " + fmtGrade(media) + "\nFrequência média: " + (freq === null ? "—" : Math.round(freq) + "%") + "\nEm recuperação: " + rec.length + (rec.length ? " (" + rec.map(s => s.name).join(", ") + ")" : "");
+  } else if (type === "money") {
+    const ym = $("rptMonth").value || currentMonth();
+    const todayDay = new Date().getDate();
+    const m = monthMoney(state, ym, todayDay);
+    html += '<div class="boletim-head"><b>RELATÓRIO FINANCEIRO</b><div>' + monthLabel(ym) + '</div></div>';
+    html += '<div class="money-row"><span>Previsto</span><b>' + money(m.expected) + '</b></div>';
+    html += '<div class="money-row"><span>Recebido</span><b class="green">' + money(m.received) + '</b></div>';
+    html += '<div class="money-row"><span>Falta receber</span><b class="red">' + money(m.missing) + '</b></div>';
+    html += '<table class="report"><tr><th>Turma</th><th>Previsto</th><th>Recebido</th></tr>';
+    state.classes.forEach(c => {
+      const sts = state.students.filter(s => s.classId === c.id);
+      const exp = sts.reduce((a, s) => a + (Number(s.fee) || 0), 0);
+      const rec2 = sts.filter(s => paymentStatus(state, s.id, ym, todayDay) === "pago").reduce((a, s) => a + (Number(s.fee) || 0), 0);
+      html += '<tr><td>' + c.name + '</td><td>' + money(exp) + '</td><td>' + money(rec2) + '</td></tr>';
+    });
+    html += '</table>';
+    text = "💰 *RELATÓRIO FINANCEIRO — " + monthLabel(ym) + "*\nPrevisto: " + money(m.expected) + "\nRecebido: " + money(m.received) + "\nFalta receber: " + money(m.missing);
+  } else {
+    const s = studentOf($("rptStudent").value);
+    const period = $("rptPeriod").value;
+    if (!s) { alert("Cadastre um aluno primeiro."); return; }
+    const media = studentAverage(state, s.id, period);
+    const freq = attendancePct(state, s.id);
+    const sit = studentSituation(state, s.id, period);
+    const ym = currentMonth();
+    const todayDay = new Date().getDate();
+    const paySt = paymentStatus(state, s.id, ym, todayDay);
+    html += '<div class="boletim-head"><b>RELATÓRIO DO ALUNO</b><div>' + s.name + ' · ' + period + '</div></div>';
+    html += '<div class="money-row"><span>Turma</span><b>' + (classOf(s.classId) ? classOf(s.classId).name : "—") + '</b></div>';
+    html += '<div class="money-row"><span>Média (' + period + ')</span><b>' + fmtGrade(media) + '</b></div>';
+    html += '<div class="money-row"><span>Frequência</span><b>' + (freq === null ? "—" : Math.round(freq) + "%") + '</b></div>';
+    html += '<div class="money-row"><span>Situação</span><b>' + sit.label + '</b></div>';
+    html += '<div class="money-row"><span>Mensalidade de ' + monthLabel(ym) + '</span><b>' + money(s.fee) + ' · ' + paySt + '</b></div>';
+    text = "📈 *RELATÓRIO DO ALUNO — " + s.name + " (" + period + ")*\nTurma: " + (classOf(s.classId) ? classOf(s.classId).name : "—") + "\nMédia: " + fmtGrade(media) + "\nFrequência: " + (freq === null ? "—" : Math.round(freq) + "%") + "\nSituação: " + sit.label + "\nMensalidade de " + monthLabel(ym) + ": " + money(s.fee) + " (" + paySt + ")";
+  }
+  lastReport = { text, html, title: "Relatório" };
+  out.innerHTML = html;
+  box.style.display = "block";
+}
+if (typeof document !== "undefined") {
+  $("rptType").addEventListener("change", fillReportControls);
+  $("rptGenBtn").onclick = renderReport;
+  $("rptWaBtn").onclick = () => {
+    if (!lastReport) return;
+    window.open("https://wa.me/?text=" + encodeURIComponent(reportText()), "_blank");
+  };
+  $("rptPrintBtn").onclick = () => {
+    if (!lastReport) return;
+    printHTML(state.config.schoolName || "Escola de Matemática", "Relatório gerado em " + fmtDate(todayStr()), lastReport.html);
+  };
+}
+
+// ==================== CONFIGURAÇÕES ====================
+function fillConfig() {
+  $("cfgSchool").value = state.config.schoolName || "";
+  $("cfgPass").value = state.config.passGrade ?? 6;
+  $("cfgDue").value = state.config.dueDay ?? 10;
+  $("cfgPlan").value = state.config.planValue ?? 149;
+}
+if (typeof document !== "undefined") {
+  $("cfgSaveBtn").onclick = () => {
+    const pass = parseFloat($("cfgPass").value);
+    const due = parseInt($("cfgDue").value, 10);
+    const plan = parseFloat($("cfgPlan").value);
+    if (!isNaN(pass) && pass >= 0 && pass <= 10) state.config.passGrade = pass;
+    if (!isNaN(due) && due >= 1 && due <= 28) state.config.dueDay = due;
+    if (!isNaN(plan) && plan >= 0) state.config.planValue = plan;
+    state.config.schoolName = $("cfgSchool").value.trim() || "Escola de Matemática";
+    save();
+    $("schoolNameTitle").textContent = state.config.schoolName;
+    alert("Configurações salvas! ✅");
+  };
+  $("clearDemoBtn").onclick = () => {
+    if (!state.seeded) { alert("Não há dados de demonstração — os dados atuais já são seus."); return; }
+    if (!confirm("Apagar os dados de demonstração e começar do zero?")) return;
+    const cfg = state.config;
+    state = { seeded: false, config: cfg, classes: [], students: [], grades: [], attendance: [], payments: [] };
+    save(); renderDashboard(); showTab("painel");
+    alert("Pronto! Agora é só cadastrar suas turmas e alunos. ✅");
+  };
+  $("wipeBtn").onclick = () => {
+    if (!confirm("Apagar TODOS os dados? Alunos, turmas, notas, frequência e mensalidades serão apagados. Não tem como desfazer!")) return;
+    const cfg = state.config;
+    state = { seeded: false, config: cfg, classes: [], students: [], grades: [], attendance: [], payments: [] };
+    save(); renderDashboard(); showTab("painel");
+  };
+  // ==================== INICIALIZAÇÃO ====================
+  fillConfig();
+  renderDashboard();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw-escola.js").catch(() => {});
+  }
+}
+</script>
+</body>
+</html>
