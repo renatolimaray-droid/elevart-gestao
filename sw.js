@@ -1,7 +1,7 @@
 // Service worker do Afinador Elevart — deixa o afinador funcionando sem internet
 // depois da primeira visita (guarda a página e a logo no celular).
 const CACHE = "afinador-elevart-v2";
-const FILES = ["afinador.html", "logo-elevart.png"];
+const FILES = ["afinador.html", "logo-elevart.png", "manifest-afinador.json", "images/icon-afinador.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
