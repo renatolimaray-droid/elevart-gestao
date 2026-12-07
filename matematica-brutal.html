@@ -91,6 +91,30 @@
   .steps b { color: var(--yellow); }
   .steps .ans { font-size: 19px; font-weight: 900; color: var(--green); }
   .hint { font-size: 13px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+  .badge-premium {
+    display: inline-block; background: linear-gradient(90deg, #FFD60A, #FF9F1C); color: #14082B;
+    font-size: 11px; font-weight: 900; letter-spacing: 1px; padding: 4px 9px; border-radius: 20px;
+    vertical-align: middle; margin-left: 6px;
+  }
+  .sim-timer { font-size: 30px; font-weight: 900; color: var(--yellow); text-align: center; margin: 6px 0 12px; }
+  .sim-timer.low { color: var(--red); }
+  .topic-row { margin-bottom: 10px; }
+  .topic-row .t-label { font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; }
+  .topic-row .t-label span:last-child { color: var(--muted); }
+  .bar { height: 10px; background: #241344; border-radius: 6px; margin-top: 5px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--green); border-radius: 6px; }
+  .bar > div.weak { background: var(--red); }
+  .video-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 12px 4px; border-bottom: 1px solid #2d1a55; font-size: 15px; font-weight: 700;
+  }
+  .video-item:last-child { border-bottom: none; }
+  .video-item small { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .video-item a { color: var(--yellow); text-decoration: none; font-weight: 900; white-space: nowrap; }
+  .stat-grid { display: flex; gap: 10px; margin: 10px 0 14px; }
+  .stat-box { flex: 1; background: #241344; border-radius: 14px; padding: 12px 6px; text-align: center; }
+  .stat-box b { font-size: 24px; display: block; color: var(--yellow); }
+  .stat-box span { font-size: 12px; color: var(--muted); }
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
 </style>
 </head>
@@ -105,6 +129,29 @@
     <span class="pill" id="dailyDate">Hoje</span>
     <div class="streak" id="streakLine"></div>
     <div id="quizArea"></div>
+  </div>
+
+  <!-- ============ SIMULADO (PRÊMIO) ============ -->
+  <div class="card">
+    <h2>⏱️ Simulado cronometrado <span class="badge-premium">PRÊMIO</span></h2>
+    <div class="hint" style="margin-top:0;">10 questões, 15 minutos, nota no final — igualzinho a uma prova. Teu histórico fica salvo.</div>
+    <div id="simArea">
+      <button class="big-btn" id="simStartBtn">Começar simulado</button>
+      <div id="simHistory" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- ============ RELATÓRIO (PRÊMIO) ============ -->
+  <div class="card">
+    <h2>📊 Teu desempenho <span class="badge-premium">PRÊMIO</span></h2>
+    <div id="reportArea"></div>
+  </div>
+
+  <!-- ============ VIDEOAULAS (PRÊMIO) ============ -->
+  <div class="card">
+    <h2>🎥 Videoaulas <span class="badge-premium">PRÊMIO</span></h2>
+    <div class="hint" style="margin-top:0;">As aulas narradas do @logicainteressante, organizadas por assunto. Toca em "Assistir" e abre o vídeo.</div>
+    <div id="videoList" style="margin-top:8px;"></div>
   </div>
 
   <!-- ============ SOLUCIONADOR ============ -->
@@ -232,7 +279,7 @@ function dailyQuestions() {
 // ==================== DESAFIO DO DIA ====================
 const $ = (id) => document.getElementById(id);
 const KEY = "matematica-brutal-v1";
-let store = { streak: 0, points: 0, lastDay: "" };
+let store = { streak: 0, points: 0, lastDay: "", history: [], sims: [] };
 try { const raw = localStorage.getItem(KEY); if (raw) store = { ...store, ...JSON.parse(raw) }; } catch (e) {}
 function saveStore() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
@@ -292,6 +339,10 @@ function renderQuestion() {
       const correct = pos === q.correctPos;
       if (correct) { score++; fb.textContent = "✓ Certa! Boa!"; fb.className = "feedback good"; }
       else { fb.textContent = "✗ Era: " + q.opts[q.a]; fb.className = "feedback bad"; }
+      store.history = store.history || [];
+      store.history.push({ tag: q.tag, ok: correct });
+      if (store.history.length > 300) store.history = store.history.slice(-300);
+      saveStore();
       area.querySelectorAll(".opt").forEach((el, p) => {
         el.disabled = true;
         if (p === q.correctPos) el.classList.add("correct");
@@ -319,6 +370,218 @@ function renderQuestion() {
 $("dailyDate").textContent = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
 renderStreak();
 renderQuestion();
+
+// ==================== SIMULADO (PRÊMIO) ====================
+let sim = null, simTimer = null, simAnswered = false;
+function fmtTime(s) { const m = Math.floor(s / 60), ss = s % 60; return String(m).padStart(2, "0") + ":" + String(ss).padStart(2, "0"); }
+function renderSimHistory() {
+  const el = $("simHistory");
+  el.innerHTML = "";
+  const sims = store.sims || [];
+  if (!sims.length) return;
+  const title = document.createElement("div");
+  title.className = "q-tag";
+  title.textContent = "Teus últimos simulados";
+  el.appendChild(title);
+  sims.slice().reverse().forEach(s => {
+    const div = document.createElement("div");
+    div.className = "player";
+    div.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #2d1a55;font-size:15px;font-weight:700;";
+    const d = document.createElement("span");
+    d.textContent = new Date(s.date + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + (s.timeout ? " · tempo esgotado" : "");
+    const sc = document.createElement("b");
+    sc.style.color = s.score >= 7 ? "var(--green)" : "var(--yellow)";
+    sc.textContent = s.score + "/" + s.total;
+    div.appendChild(d);
+    div.appendChild(sc);
+    el.appendChild(div);
+  });
+}
+function startSim() {
+  const rnd = seededRandom((Date.now() % 2147483647) || 1);
+  const idx = BANK.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  const qs = idx.slice(0, 10).map(i => {
+    const q = BANK[i];
+    const order = [0, 1, 2, 3];
+    for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
+    return { ...q, order, correctPos: order.indexOf(0) };
+  });
+  sim = { qs, i: 0, score: 0, left: 15 * 60 };
+  renderSimQ();
+  clearInterval(simTimer);
+  simTimer = setInterval(() => {
+    sim.left--;
+    const t = $("simTimer");
+    if (t) { t.textContent = fmtTime(sim.left); if (sim.left <= 60) t.classList.add("low"); }
+    if (sim.left <= 0) { clearInterval(simTimer); finishSim(true); }
+  }, 1000);
+}
+function renderSimQ() {
+  const area = $("simArea");
+  area.innerHTML = "";
+  const timer = document.createElement("div");
+  timer.className = "sim-timer";
+  timer.id = "simTimer";
+  timer.textContent = fmtTime(sim.left);
+  const q = sim.qs[sim.i];
+  const prog = document.createElement("div");
+  prog.className = "progress";
+  prog.textContent = `Questão ${sim.i + 1} de ${sim.qs.length}`;
+  const tag = document.createElement("div");
+  tag.className = "q-tag";
+  tag.textContent = q.tag;
+  const text = document.createElement("div");
+  text.className = "q-text";
+  text.textContent = q.q;
+  const fb = document.createElement("div");
+  fb.className = "feedback";
+  const next = document.createElement("button");
+  next.className = "big-btn";
+  next.textContent = sim.i === sim.qs.length - 1 ? "Ver nota" : "Próxima questão";
+  next.style.display = "none";
+  next.onclick = () => { sim.i++; if (sim.i >= sim.qs.length) finishSim(false); else renderSimQ(); };
+  area.appendChild(timer);
+  area.appendChild(prog);
+  area.appendChild(tag);
+  area.appendChild(text);
+  q.order.forEach((optIdx, pos) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = q.opts[optIdx];
+    b.onclick = () => {
+      if (simAnswered) return;
+      simAnswered = true;
+      const correct = pos === q.correctPos;
+      if (correct) { sim.score++; fb.textContent = "✓ Certa!"; fb.className = "feedback good"; }
+      else { fb.textContent = "✗ Era: " + q.opts[q.a]; fb.className = "feedback bad"; }
+      store.history = store.history || [];
+      store.history.push({ tag: q.tag, ok: correct });
+      if (store.history.length > 300) store.history = store.history.slice(-300);
+      saveStore();
+      area.querySelectorAll(".opt").forEach((el, p) => {
+        el.disabled = true;
+        if (p === q.correctPos) el.classList.add("correct");
+        else if (p === pos) el.classList.add("wrong");
+      });
+      next.style.display = "block";
+    };
+    area.appendChild(b);
+  });
+  area.appendChild(fb);
+  area.appendChild(next);
+  simAnswered = false;
+}
+function finishSim(timeout) {
+  clearInterval(simTimer);
+  store.sims = store.sims || [];
+  store.sims.push({ date: todayKey, score: sim.score, total: sim.qs.length, timeout: !!timeout });
+  if (store.sims.length > 10) store.sims = store.sims.slice(-10);
+  saveStore();
+  const area = $("simArea");
+  area.innerHTML = "";
+  const pct = Math.round((sim.score / sim.qs.length) * 100);
+  const div = document.createElement("div");
+  div.innerHTML = `<div class="result-big">${sim.score}/${sim.qs.length}<small>${pct}% de acerto${timeout ? " · tempo esgotado" : ""}</small></div>`;
+  const msg = document.createElement("div");
+  msg.className = "feedback " + (sim.score >= 7 ? "good" : "bad");
+  msg.style.textAlign = "center";
+  msg.textContent = sim.score >= 9 ? "Nota de ENEM! 🏆" : sim.score >= 7 ? "Muito bem! Tu tá no caminho! 💪" : sim.score >= 5 ? "Na média — olha teu relatório pra saber o que treinar. 📊" : "Bora treinar! O relatório mostra onde tu erra mais. 📚";
+  const again = document.createElement("button");
+  again.className = "big-btn";
+  again.textContent = "Fazer outro simulado";
+  again.onclick = startSim;
+  area.appendChild(div);
+  area.appendChild(msg);
+  area.appendChild(again);
+  renderSimHistory();
+  renderReport();
+}
+$("simStartBtn").onclick = startSim;
+renderSimHistory();
+
+// ==================== RELATÓRIO (PRÊMIO) ====================
+function renderReport() {
+  const area = $("reportArea");
+  area.innerHTML = "";
+  const h = store.history || [];
+  if (!h.length) {
+    area.innerHTML = '<div class="hint">Responde o desafio do dia ou um simulado e teu relatório aparece aqui: acerto por assunto e o que treinar.</div>';
+    return;
+  }
+  const total = h.length;
+  const okN = h.filter(x => x.ok).length;
+  const pct = Math.round((okN / total) * 100);
+  const grid = document.createElement("div");
+  grid.className = "stat-grid";
+  grid.innerHTML =
+    `<div class="stat-box"><b>${total}</b><span>questões</span></div>` +
+    `<div class="stat-box"><b>${pct}%</b><span>de acerto</span></div>` +
+    `<div class="stat-box"><b>${store.streak}</b><span>dias seguidos</span></div>`;
+  area.appendChild(grid);
+  const byTag = {};
+  h.forEach(x => { byTag[x.tag] = byTag[x.tag] || { t: 0, ok: 0 }; byTag[x.tag].t++; if (x.ok) byTag[x.tag].ok++; });
+  const rows = Object.entries(byTag)
+    .map(([tag, v]) => ({ tag, t: v.t, p: Math.round((v.ok / v.t) * 100) }))
+    .sort((a, b) => a.p - b.p);
+  rows.forEach(r => {
+    const div = document.createElement("div");
+    div.className = "topic-row";
+    div.innerHTML = `<div class="t-label"><span>${r.tag}</span><span>${r.p}% · ${r.t} questões</span></div><div class="bar"><div class="${r.p < 50 ? "weak" : ""}" style="width:${r.p}%"></div></div>`;
+    area.appendChild(div);
+  });
+  if (rows.length) {
+    const worst = rows[0];
+    const tip = document.createElement("div");
+    tip.className = "hint";
+    tip.innerHTML = worst.p < 50
+      ? `⚠️ Teu ponto fraco é <b style="color:var(--yellow)">${worst.tag}</b> (${worst.p}% de acerto). Assiste a videoaula desse assunto aqui embaixo e treina de novo.`
+      : `✅ Teu assunto mais fraco é ${worst.tag} (${worst.p}%) — tu tá bem em tudo! Continua o desafio diário.`;
+    area.appendChild(tip);
+  }
+}
+renderReport();
+
+// ==================== VIDEOAULAS (PRÊMIO) ====================
+const VIDEOS = [
+  { t: "Pitágoras", d: "55s", u: "https://www.instagram.com/reel/DgnReGDC7AJ/" },
+  { t: "Equação do 2º Grau", d: "60s", u: "https://www.instagram.com/reel/DgnUOhEidvp/" },
+  { t: "Bhaskara", d: "85s", u: "https://www.instagram.com/reel/DgnVln9ijMc/" },
+  { t: "Questões do 6º ano", d: "88s", u: "https://www.instagram.com/reel/DgnYnD8iHGi/" },
+  { t: "Círculo Trigonométrico", d: "166s", u: "https://www.instagram.com/reel/Dgndi6nu0eD/" },
+  { t: "Progressão Aritmética", d: "119s", u: "https://www.instagram.com/reel/DgnnFe5OXZu/" },
+  { t: "Potências", d: "101s", u: "https://www.instagram.com/reel/DgnoiD0ucuX/" },
+  { t: "Fatoração", d: "117s", u: "https://www.instagram.com/reel/DgnpvRAOd59/" },
+  { t: "Regra de Três", d: "99s", u: "https://www.instagram.com/reel/DgnqJ_SuEVc/" },
+  { t: "Polígonos", d: "114s", u: "https://www.instagram.com/reel/DgnrkuxuNHv/" },
+  { t: "Ângulos na Circunferência", d: "87s", u: "https://www.instagram.com/reel/Dgnr0LVuSaw/" },
+  { t: "Triângulo Retângulo", d: "106s", u: "https://www.instagram.com/reel/DgntaJgOP9e/" },
+  { t: "Lei dos Senos e dos Cossenos", d: "117s", u: "https://www.instagram.com/reel/Dgntl-ROYiN/" },
+  { t: "Áreas — Herão, Seno e Círculo", d: "117s", u: "https://www.instagram.com/reel/DgntsRvOVlk/" },
+  { t: "Frações", d: "109s", u: "https://www.instagram.com/reel/Dgnxrt6uuHS/" },
+];
+(function renderVideos() {
+  const list = $("videoList");
+  VIDEOS.forEach(v => {
+    const div = document.createElement("div");
+    div.className = "video-item";
+    const name = document.createElement("span");
+    name.textContent = v.t;
+    const right = document.createElement("span");
+    const dur = document.createElement("small");
+    dur.textContent = v.d + " · ";
+    const a = document.createElement("a");
+    a.href = v.u;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "Assistir ▶";
+    right.appendChild(dur);
+    right.appendChild(a);
+    div.appendChild(name);
+    div.appendChild(right);
+    list.appendChild(div);
+  });
+})();
 
 // ==================== SOLUCIONADOR ====================
 document.querySelectorAll(".tab").forEach(t => {
