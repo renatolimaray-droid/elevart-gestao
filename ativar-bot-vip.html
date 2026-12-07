@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>Ativar bot VIP — Loja Íntima</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: #000; color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    padding: 24px 16px; justify-content: center;
+  }
+  .card { width: min(430px, 100%); background: #141414; border: 1px solid #2a2a2a; border-radius: 20px; padding: 24px 18px; }
+  h1 { font-size: 20px; font-weight: 900; text-align: center; }
+  h1 span { color: #e6007e; }
+  p { font-size: 14px; color: #aaa; line-height: 1.6; margin: 12px 0; text-align: center; }
+  label { display: block; font-size: 13px; color: #aaa; margin: 14px 0 6px; }
+  input {
+    width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #2a2a2a;
+    background: #1c1c1c; color: #fff; font-size: 15px;
+  }
+  input:focus { border-color: #e6007e; outline: none; }
+  button {
+    width: 100%; padding: 16px; font-size: 17px; font-weight: 800; margin-top: 16px;
+    color: #fff; background: #e6007e; border: none; border-radius: 14px; cursor: pointer;
+  }
+  button:active { opacity: 0.85; }
+  #status { font-size: 15px; font-weight: 700; text-align: center; margin-top: 14px; min-height: 22px; }
+  #status.ok { color: #2ee66b; }
+  #status.err { color: #ff5a5a; }
+  .hint { font-size: 12px; color: #777; text-align: center; margin-top: 18px; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Ativar o bot do grupo VIP</h1>
+    <p>Cole abaixo o código que o BotFather te deu. O código fica só no teu celular — ele não é enviado para ninguém, só abre a página de ativação do Telegram.</p>
+    <label for="token">Código do bot (BotFather)</label>
+    <input type="text" id="token" placeholder="Ex: 123456789:ABCdef..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="activateBtn">Ativar bot</button>
+    <div id="status"></div>
+    <div class="hint">Depois de tocar em "Ativar bot", vai abrir uma página do Telegram. Se aparecer {"ok":true}, o bot está ativado. Depois é só procurar o bot do grupo VIP no Telegram e mandar /start.</div>
+  </div>
+<script>
+(function () {
+  var FUNCTION_URL = "https://qpbrzruafinsktztwiax.supabase.co/functions/v1/telegram-intima-vip-bot";
+  var btn = document.getElementById("activateBtn");
+  var input = document.getElementById("token");
+  var status = document.getElementById("status");
+  btn.onclick = function () {
+    var token = (input.value || "").trim();
+    if (!token || token.indexOf(":") === -1) {
+      status.textContent = "Cole o código completo do BotFather (ele tem números, dois pontos e letras).";
+      status.className = "err";
+      return;
+    }
+    status.textContent = "Abrindo a ativação...";
+    status.className = "";
+    var url = "https://api.telegram.org/bot" + token + "/setWebhook?url=" + encodeURIComponent(FUNCTION_URL);
+    window.open(url, "_blank");
+    status.textContent = "Página de ativação aberta — confira se apareceu {\"ok\":true}.";
+    status.className = "ok";
+  };
+})();
+</script>
+</body>
+</html>
