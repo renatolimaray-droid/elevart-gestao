@@ -221,6 +221,7 @@
     <div class="money-row"><span>A receber</span><b id="moneyExpected">R$ 0</b></div>
     <div class="money-row"><span>Recebido</span><b class="green" id="moneyReceived">R$ 0</b></div>
     <div class="money-row"><span>Falta receber</span><b class="red" id="moneyMissing">R$ 0</b></div>
+    <div class="money-row"><span>Multas a receber</span><b id="moneyFines">R$ 0</b></div>
     <div class="bar"><div id="moneyBar" style="width:0%"></div></div>
   </div>
   <div class="card">
@@ -362,9 +363,11 @@
     <div class="money-row" style="margin-top:10px"><span>A receber</span><b id="payExpected">R$ 0</b></div>
     <div class="money-row"><span>Recebido</span><b class="green" id="payReceived">R$ 0</b></div>
     <div class="money-row"><span>Falta receber</span><b class="red" id="payMissing">R$ 0</b></div>
+    <div class="money-row"><span>Multas a receber</span><b id="payFines">R$ 0</b></div>
+    <div class="money-row"><span>Desligados (fora do total)</span><b class="red" id="payDisconnected">R$ 0</b></div>
     <div class="bar"><div id="payBar" style="width:0%"></div></div>
     <button class="big-btn ghost" id="payCopyBtn">📋 Copiar lista de quem está devendo</button>
-    <div class="hint">Vencimento no dia <b id="payDueDay">10</b> de cada mês. Quem não pagou depois do vencimento fica como <b>Atrasado</b>.</div>
+    <div class="hint">Vencimento no dia <b id="payDueDay">10</b> de cada mês. Quem não pagou depois do vencimento fica como <b>Atrasado</b> e paga multa de <b id="payFineRule">R$ 2,00</b> por dia de atraso. Com <b id="payDiscRule">14 dias</b> de atraso sem pagar, o aluno é <b>desligado</b> — pagar o mês atrasado reativa na hora.</div>
   </div>
   <div class="card">
     <h2>👩‍🎓 Alunos e pagamentos</h2>
@@ -488,6 +491,14 @@
     <label>Valor do plano do sistema (R$ por mês)</label>
     <input id="cfgPlan" type="number" min="0" step="1">
     <div class="hint">O valor que a escola paga pelo sistema fica entre R$ 99 e R$ 249 por mês.</div>
+    <h2 style="margin-top:18px">💸 Regras de atraso (inadimplência)</h2>
+    <div class="row">
+      <div><label>Multa por dia de atraso (R$)</label><input id="cfgFine" type="number" min="0" step="0.01"></div>
+      <div><label>Dias para o 2º aviso</label><input id="cfgWarn2" type="number" min="1" max="30" step="1"></div>
+    </div>
+    <label>Dias para desligamento automático</label>
+    <input id="cfgDisc" type="number" min="1" max="60" step="1">
+    <div class="hint">Como funciona: no dia do vencimento, quem não pagou recebe o <b>1º aviso</b>. Depois dos dias do 2º aviso, vem o <b>2º aviso</b> e a multa por dia começa a somar no valor devido. Com os dias de desligamento sem pagar, o aluno é <b>desligado</b> do curso. Se ele pagar o mês atrasado, volta a ser aluno normal na hora.</div>
     <button class="big-btn" id="cfgSaveBtn">Salvar configurações</button>
   </div>
   <div class="card">
@@ -505,7 +516,8 @@
       4. Controle as <b>mensalidades</b> do mês e cobre quem está devendo pelo WhatsApp.<br>
       5. Use os <b>relatórios</b> para ver como está cada turma e o dinheiro do mês.<br>
       6. Na aba <b>Vendas</b>, venda livros e material didático: monte o carrinho e finalize o pedido no WhatsApp.<br>
-      7. Na aba <b>Avaliações</b>, abra as provas por ano e bimestre, imprima ou mande no WhatsApp — o gabarito fica no botão do professor.
+      7. Na aba <b>Avaliações</b>, abra as provas por ano e bimestre, imprima ou mande no WhatsApp — o gabarito fica no botão do professor.<br>
+      8. Nas <b>regras de atraso</b> você define a multa por dia, o 2º aviso e o desligamento automático por falta de pagamento.
     </div>
   </div>
 </section>
@@ -555,6 +567,8 @@ function load() {
       const data = JSON.parse(raw);
       if (!Array.isArray(data.products)) data.products = seedProducts();
       if (!Array.isArray(data.orders)) data.orders = [];
+      if (!data.config || typeof data.config !== "object") data.config = {};
+      data.config = normConfig(data.config);
       return data;
     }
   } catch (e) {}
@@ -628,25 +642,63 @@ function classAttendancePct(st, classId) {
   const pcts = ids.map(id => attendancePct(st, id)).filter(v => v !== null);
   return avg(pcts);
 }
-function paymentStatus(st, studentId, ym, todayDay) {
-  const paid = st.payments.some(p => p.studentId === studentId && p.month === ym);
-  if (paid) return "pago";
-  const dueDay = (st.config && st.config.dueDay) || 10;
-  const cur = currentMonth();
-  if (ym < cur) return "atrasado";
-  if (ym === cur && todayDay > dueDay) return "atrasado";
-  return "pendente";
+function normConfig(cfg) {
+  const c = cfg || {};
+  return {
+    schoolName: c.schoolName || "Escola de Matemática",
+    passGrade: (c.passGrade === undefined || c.passGrade === null) ? 6 : c.passGrade,
+    dueDay: (c.dueDay === undefined || c.dueDay === null) ? 10 : c.dueDay,
+    planValue: (c.planValue === undefined || c.planValue === null) ? 149 : c.planValue,
+    schoolPhone: c.schoolPhone || "",
+    dailyFine: (c.dailyFine === undefined || c.dailyFine === null) ? 2 : c.dailyFine,
+    warn2Days: (c.warn2Days === undefined || c.warn2Days === null) ? 7 : c.warn2Days,
+    disconnectDays: (c.disconnectDays === undefined || c.disconnectDays === null) ? 14 : c.disconnectDays
+  };
 }
-function monthMoney(st, ym, todayDay) {
-  let expected = 0, received = 0;
-  st.students.forEach(s => {
-    const fee = Number(s.fee) || 0;
-    expected += fee;
-    if (paymentStatus(st, s.id, ym, todayDay) === "pago") received += fee;
+function toMidnight(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function dueDateFor(ym, dueDay) {
+  const y = parseInt(ym.slice(0, 4), 10);
+  const m = parseInt(ym.slice(5, 7), 10);
+  return new Date(y, m - 1, Math.min(Math.max(dueDay || 10, 1), 28));
+}
+function daysOverdueFor(ym, dueDay, today) {
+  const due = toMidnight(dueDateFor(ym, dueDay));
+  const t = toMidnight(today instanceof Date ? today : new Date());
+  return Math.max(0, Math.floor((t - due) / 86400000));
+}
+// Regras de inadimplência: 1º aviso no vencimento, 2º aviso após warn2Days,
+// multa diária a partir do 1º dia de atraso, desligamento após disconnectDays.
+function lateInfo(st, studentId, ym, today) {
+  const s = studentOf(studentId);
+  const fee = s ? (Number(s.fee) || 0) : 0;
+  const cfg = normConfig(st.config);
+  const paid = (st.payments || []).some(p => p.studentId === studentId && p.month === ym);
+  if (paid) return { status: "pago", daysOverdue: 0, fine: 0, total: fee, warnStage: 0, fee, dueDay: cfg.dueDay };
+  const days = daysOverdueFor(ym, cfg.dueDay, today);
+  const fine = days * (Number(cfg.dailyFine) || 0);
+  if (days <= 0) return { status: "pendente", daysOverdue: 0, fine: 0, total: fee, warnStage: 0, fee, dueDay: cfg.dueDay };
+  if (days >= (Number(cfg.disconnectDays) || 14)) return { status: "desligado", daysOverdue: days, fine, total: fee + fine, warnStage: 2, fee, dueDay: cfg.dueDay };
+  return { status: "atrasado", daysOverdue: days, fine, total: fee + fine, warnStage: days >= (Number(cfg.warn2Days) || 7) ? 2 : 1, fee, dueDay: cfg.dueDay };
+}
+function paymentStatus(st, studentId, ym, today) {
+  // "today" pode ser um Date ou o dia do mês (número) — compatibilidade com chamadas antigas.
+  const t = today instanceof Date ? today : (typeof today === "number" ? new Date(new Date().getFullYear(), new Date().getMonth(), today) : new Date());
+  return lateInfo(st, studentId, ym, t).status;
+}
+function monthMoney(st, ym, today) {
+  const t = today instanceof Date ? today : new Date();
+  let expected = 0, received = 0, fines = 0, desligadoTotal = 0, desligadoCount = 0;
+  (st.students || []).forEach(s => {
+    const info = lateInfo(st, s.id, ym, t);
+    if (info.status === "pago") { expected += info.fee; received += info.fee; }
+    else if (info.status === "pendente") { expected += info.fee; }
+    else if (info.status === "atrasado") { expected += info.total; fines += info.fine; }
+    else if (info.status === "desligado") { desligadoTotal += info.total; desligadoCount++; }
   });
-  return { expected, received, missing: expected - received };
+  return { expected, received, missing: expected - received, fines, desligadoTotal, desligadoCount };
 }
 function studentSituation(st, studentId, period) {
+  if (lateInfo(st, studentId, currentMonth(), new Date()).status === "desligado") return { label: "Desligado", cls: "red" };
   const media = studentAverage(st, studentId, period);
   if (media === null) return { label: "Sem notas", cls: "blue" };
   const freq = attendancePct(st, studentId);
@@ -663,7 +715,7 @@ function seed() {
   const cm = currentMonth();
   return {
     seeded: true,
-    config: { schoolName: "Escola de Matemática — Prof. Renato Lima", passGrade: 6, dueDay: 10, planValue: 149 },
+    config: { schoolName: "Escola de Matemática — Prof. Renato Lima", passGrade: 6, dueDay: 10, planValue: 149, dailyFine: 2, warn2Days: 7, disconnectDays: 14 },
     classes: [
       { id: c1, name: "7º Ano A", level: "7º ano", days: "Seg e Qua", time: "14:00", teacher: "Prof. Renato Lima" },
       { id: c2, name: "9º Ano B", level: "9º ano", days: "Ter e Qui", time: "15:30", teacher: "Prof. Renato Lima" }
@@ -729,31 +781,33 @@ if (typeof document !== "undefined") {
 // ==================== PAINEL ====================
 function renderDashboard() {
   const cm = currentMonth();
-  const todayDay = new Date().getDate();
+  const today = new Date();
   $("schoolNameTitle").textContent = state.config.schoolName || "Escola de Matemática";
   $("demoBanner").style.display = state.seeded ? "block" : "none";
   $("stStudents").textContent = state.students.length;
   $("stClasses").textContent = state.classes.length;
   const att = avg(state.students.map(s => attendancePct(state, s.id)).filter(v => v !== null));
   $("stAttendance").textContent = att === null ? "—" : Math.round(att) + "%";
-  const late = state.students.filter(s => paymentStatus(state, s.id, cm, todayDay) === "atrasado").length;
+  const late = state.students.filter(s => { const li = lateInfo(state, s.id, cm, today); return li.status === "atrasado" || li.status === "desligado"; }).length;
   $("stLate").textContent = late;
-  const m = monthMoney(state, cm, todayDay);
+  const m = monthMoney(state, cm, today);
   $("moneyMonthLabel").textContent = monthLabel(cm);
   $("moneyExpected").textContent = money(m.expected);
   $("moneyReceived").textContent = money(m.received);
   $("moneyMissing").textContent = money(m.missing);
+  $("moneyFines").textContent = money(m.fines);
   $("moneyBar").style.width = m.expected > 0 ? Math.round((m.received / m.expected) * 100) + "%" : "0%";
   $("planValueLabel").textContent = money(state.config.planValue || 0);
   // próximos vencimentos
   const dueList = $("dueList");
   dueList.innerHTML = "";
-  const pending = state.students.filter(s => paymentStatus(state, s.id, cm, todayDay) !== "pago");
+  const pending = state.students.filter(s => paymentStatus(state, s.id, cm, today) !== "pago");
   if (!pending.length) {
     dueList.innerHTML = '<div class="empty">✅ Todo mundo pagou neste mês!</div>';
   } else {
     pending.forEach(s => {
-      const st = paymentStatus(state, s.id, cm, todayDay);
+      const info = lateInfo(state, s.id, cm, today);
+      const st = info.status;
       const row = document.createElement("div");
       row.className = "item";
       const name = document.createElement("div");
@@ -761,11 +815,11 @@ function renderDashboard() {
       const b = document.createElement("div");
       b.className = "name"; b.textContent = s.name;
       const sm = document.createElement("small");
-      sm.textContent = "Vence dia " + (state.config.dueDay || 10) + " · " + money(s.fee) + " · " + (classOf(s.classId) ? classOf(s.classId).name : "sem turma");
+      sm.textContent = "Vence dia " + (state.config.dueDay || 10) + " · " + money(s.fee) + ((st === "atrasado" || st === "desligado") ? " · " + info.daysOverdue + " dia(s) de atraso · multa " + money(info.fine) + " · total " + money(info.total) : "") + " · " + (classOf(s.classId) ? classOf(s.classId).name : "sem turma");
       name.appendChild(b); name.appendChild(sm);
       const badge = document.createElement("span");
-      badge.className = "badge " + (st === "atrasado" ? "red" : "yellow");
-      badge.textContent = st === "atrasado" ? "ATRASADO" : "PENDENTE";
+      badge.className = "badge " + (st === "desligado" ? "red" : st === "atrasado" ? "red" : "yellow");
+      badge.textContent = st === "desligado" ? "DESLIGADO" : st === "atrasado" ? (info.warnStage === 2 ? "ATRASADO · AVISO 2" : "ATRASADO · AVISO 1") : "PENDENTE";
       row.appendChild(name); row.appendChild(badge);
       dueList.appendChild(row);
     });
@@ -807,6 +861,20 @@ function renderDashboard() {
     d.textContent = "💰 " + late + (late === 1 ? " mensalidade atrasada" : " mensalidades atrasadas") + " neste mês.";
     alertList.appendChild(d);
   }
+  const aviso2 = state.students.map(s => ({ s, info: lateInfo(state, s.id, cm, today) })).filter(x => x.info.status === "atrasado" && x.info.warnStage === 2);
+  aviso2.forEach(x => {
+    const d = document.createElement("div");
+    d.className = "alert-box warn";
+    d.textContent = "⚠️ " + x.s.name + " está com " + x.info.daysOverdue + " dias de atraso (2º aviso) — multa acumulada " + money(x.info.fine) + ", total " + money(x.info.total) + ".";
+    alertList.appendChild(d);
+  });
+  const desligados = state.students.map(s => ({ s, info: lateInfo(state, s.id, cm, today) })).filter(x => x.info.status === "desligado");
+  desligados.forEach(x => {
+    const d = document.createElement("div");
+    d.className = "alert-box";
+    d.textContent = "🚫 " + x.s.name + " foi desligado por " + x.info.daysOverdue + " dias sem pagar — total devido " + money(x.info.total) + " (mensalidade + multa). Pagar o mês reativa na hora.";
+    alertList.appendChild(d);
+  });
 }
 
 // ==================== TURMAS ====================
@@ -891,6 +959,13 @@ function renderStudents() {
     b.className = "name"; b.textContent = s.name;
     const sm = document.createElement("small");
     sm.textContent = (c ? c.name : "Sem turma") + " · " + money(s.fee) + "/mês · Média " + fmtGrade(media) + " · Frequência " + (freq === null ? "—" : Math.round(freq) + "%") + " · Resp.: " + (s.guardian || "—") + (s.phone ? " · " + s.phone : "");
+    if (lateInfo(state, s.id, currentMonth(), new Date()).status === "desligado") {
+      const bd = document.createElement("span");
+      bd.className = "badge red";
+      bd.style.marginLeft = "8px";
+      bd.textContent = "DESLIGADO";
+      b.appendChild(bd);
+    }
     name.appendChild(b); name.appendChild(sm);
     const actions = document.createElement("div");
     actions.className = "actions";
@@ -1293,13 +1368,17 @@ if (typeof document !== "undefined") {
 function renderPayments() {
   const ym = $("payMonth").value || currentMonth();
   $("payMonth").value = ym;
-  const todayDay = new Date().getDate();
-  const m = monthMoney(state, ym, todayDay);
+  const today = new Date();
+  const m = monthMoney(state, ym, today);
   $("payExpected").textContent = money(m.expected);
   $("payReceived").textContent = money(m.received);
   $("payMissing").textContent = money(m.missing);
+  $("payFines").textContent = money(m.fines);
+  $("payDisconnected").textContent = money(m.desligadoTotal) + (m.desligadoCount ? " (" + m.desligadoCount + ")" : "");
   $("payBar").style.width = m.expected > 0 ? Math.round((m.received / m.expected) * 100) + "%" : "0%";
   $("payDueDay").textContent = state.config.dueDay || 10;
+  $("payFineRule").textContent = money(normConfig(state.config).dailyFine);
+  $("payDiscRule").textContent = normConfig(state.config).disconnectDays + " dias";
   const list = $("payList");
   list.innerHTML = "";
   if (!state.students.length) {
@@ -1307,20 +1386,23 @@ function renderPayments() {
     return;
   }
   state.students.forEach(s => {
-    const st = paymentStatus(state, s.id, ym, todayDay);
+    const info = lateInfo(state, s.id, ym, today);
+    const st = info.status;
     const row = document.createElement("div");
     row.className = "item";
     const name = document.createElement("div");
     const b = document.createElement("div");
     b.className = "name"; b.textContent = s.name;
     const sm = document.createElement("small");
-    sm.textContent = money(s.fee) + " · vence dia " + (state.config.dueDay || 10) + " · " + (classOf(s.classId) ? classOf(s.classId).name : "sem turma");
+    sm.textContent = money(s.fee) + " · vence dia " + (state.config.dueDay || 10) + (st === "atrasado" ? " · " + info.daysOverdue + " dia(s) de atraso · multa " + money(info.fine) + " · total " + money(info.total) + " · Aviso " + info.warnStage : st === "desligado" ? " · " + info.daysOverdue + " dia(s) de atraso · multa " + money(info.fine) + " · total " + money(info.total) + " · DESLIGADO" : "") + " · " + (classOf(s.classId) ? classOf(s.classId).name : "sem turma");
     name.appendChild(b); name.appendChild(sm);
     const actions = document.createElement("div");
     actions.className = "actions";
     const toggle = document.createElement("button");
     if (st === "pago") {
       toggle.className = "chip on-green"; toggle.textContent = "✓ Pago";
+    } else if (st === "desligado") {
+      toggle.className = "chip on-red"; toggle.textContent = "Desligado — marcar pago (reativar)";
     } else if (st === "atrasado") {
       toggle.className = "chip on-red"; toggle.textContent = "Atrasado — marcar pago";
     } else {
@@ -1337,7 +1419,14 @@ function renderPayments() {
       const wa = document.createElement("button");
       wa.className = "chip on-green"; wa.textContent = "Lembrar";
       wa.onclick = () => {
-        const text = "Olá, " + (s.guardian || "responsável") + "! Aqui é da " + (state.config.schoolName || "escola") + ". A mensalidade de " + s.name + " (" + money(s.fee) + ") do mês de " + monthLabel(ym) + " está " + (st === "atrasado" ? "atrasada" : "pendente") + ". Pode pagar via Pix? Obrigado! 🙏";
+        let text;
+        if (st === "desligado") {
+          text = "Olá, " + (s.guardian || "responsável") + "! Aqui é da " + (state.config.schoolName || "escola") + ". " + s.name + " foi desligado do curso por falta de pagamento: a mensalidade de " + monthLabel(ym) + " (" + money(s.fee) + ") está atrasada há " + info.daysOverdue + " dias, com multa de " + money(info.fine) + ". Total para voltar: " + money(info.total) + ". Pode pagar via Pix? Obrigado! 🙏";
+        } else if (st === "atrasado") {
+          text = "Olá, " + (s.guardian || "responsável") + "! Aqui é da " + (state.config.schoolName || "escola") + ". A mensalidade de " + s.name + " (" + money(s.fee) + ") do mês de " + monthLabel(ym) + " está atrasada há " + info.daysOverdue + " dia(s). Multa: " + money(info.fine) + ". Total a pagar: " + money(info.total) + ". Pode pagar via Pix? Obrigado! 🙏";
+        } else {
+          text = "Olá, " + (s.guardian || "responsável") + "! Aqui é da " + (state.config.schoolName || "escola") + ". A mensalidade de " + s.name + " (" + money(s.fee) + ") do mês de " + monthLabel(ym) + " está pendente. Pode pagar via Pix? Obrigado! 🙏";
+        }
         window.open(waLink(s.phone, text), "_blank");
       };
       actions.appendChild(wa);
@@ -1350,14 +1439,16 @@ if (typeof document !== "undefined") {
   $("payMonth").addEventListener("change", renderPayments);
   $("payCopyBtn").onclick = () => {
     const ym = $("payMonth").value || currentMonth();
-    const todayDay = new Date().getDate();
-    const pending = state.students.filter(s => paymentStatus(state, s.id, ym, todayDay) !== "pago");
+    const today = new Date();
+    const pending = state.students.filter(s => paymentStatus(state, s.id, ym, today) !== "pago");
     if (!pending.length) { alert("Ninguém devendo neste mês! ✅"); return; }
     const lines = ["💰 *MENSALIDADES PENDENTES — " + monthLabel(ym) + "*"];
+    let total = 0;
     pending.forEach(s => {
-      lines.push("• " + s.name + " — " + money(s.fee) + " (" + paymentStatus(state, s.id, ym, todayDay) + ")");
+      const info = lateInfo(state, s.id, ym, today);
+      total += info.total;
+      lines.push("• " + s.name + " — " + money(info.fee) + (info.fine ? " + multa " + money(info.fine) : "") + " = " + money(info.total) + " (" + info.status + (info.daysOverdue ? " há " + info.daysOverdue + " dia(s)" : "") + ")");
     });
-    const total = pending.reduce((a, s) => a + (Number(s.fee) || 0), 0);
     lines.push("");
     lines.push("Total a receber: " + money(total));
     const text = lines.join("\n");
@@ -1434,21 +1525,21 @@ function renderReport() {
     text = "📈 *RELATÓRIO DA TURMA — " + c.name + " (" + period + ")*\nAlunos: " + students.length + "\nMédia da turma: " + fmtGrade(media) + "\nFrequência média: " + (freq === null ? "—" : Math.round(freq) + "%") + "\nEm recuperação: " + rec.length + (rec.length ? " (" + rec.map(s => s.name).join(", ") + ")" : "");
   } else if (type === "money") {
     const ym = $("rptMonth").value || currentMonth();
-    const todayDay = new Date().getDate();
-    const m = monthMoney(state, ym, todayDay);
+    const m = monthMoney(state, ym, new Date());
     html += '<div class="boletim-head"><b>RELATÓRIO FINANCEIRO</b><div>' + monthLabel(ym) + '</div></div>';
     html += '<div class="money-row"><span>Previsto</span><b>' + money(m.expected) + '</b></div>';
     html += '<div class="money-row"><span>Recebido</span><b class="green">' + money(m.received) + '</b></div>';
     html += '<div class="money-row"><span>Falta receber</span><b class="red">' + money(m.missing) + '</b></div>';
+    html += '<div class="money-row"><span>Multas a receber</span><b>' + money(m.fines) + '</b></div>';
     html += '<table class="report"><tr><th>Turma</th><th>Previsto</th><th>Recebido</th></tr>';
     state.classes.forEach(c => {
       const sts = state.students.filter(s => s.classId === c.id);
       const exp = sts.reduce((a, s) => a + (Number(s.fee) || 0), 0);
-      const rec2 = sts.filter(s => paymentStatus(state, s.id, ym, todayDay) === "pago").reduce((a, s) => a + (Number(s.fee) || 0), 0);
+      const rec2 = sts.filter(s => paymentStatus(state, s.id, ym, new Date()) === "pago").reduce((a, s) => a + (Number(s.fee) || 0), 0);
       html += '<tr><td>' + c.name + '</td><td>' + money(exp) + '</td><td>' + money(rec2) + '</td></tr>';
     });
     html += '</table>';
-    text = "💰 *RELATÓRIO FINANCEIRO — " + monthLabel(ym) + "*\nPrevisto: " + money(m.expected) + "\nRecebido: " + money(m.received) + "\nFalta receber: " + money(m.missing);
+    text = "💰 *RELATÓRIO FINANCEIRO — " + monthLabel(ym) + "*\nPrevisto: " + money(m.expected) + "\nRecebido: " + money(m.received) + "\nFalta receber: " + money(m.missing) + "\nMultas a receber: " + money(m.fines);
   } else {
     const s = studentOf($("rptStudent").value);
     const period = $("rptPeriod").value;
@@ -1457,8 +1548,8 @@ function renderReport() {
     const freq = attendancePct(state, s.id);
     const sit = studentSituation(state, s.id, period);
     const ym = currentMonth();
-    const todayDay = new Date().getDate();
-    const paySt = paymentStatus(state, s.id, ym, todayDay);
+    const payInfo = lateInfo(state, s.id, ym, new Date());
+    const paySt = payInfo.status + (payInfo.daysOverdue ? " há " + payInfo.daysOverdue + " dia(s) · total " + money(payInfo.total) : "");
     html += '<div class="boletim-head"><b>RELATÓRIO DO ALUNO</b><div>' + s.name + ' · ' + period + '</div></div>';
     html += '<div class="money-row"><span>Turma</span><b>' + (classOf(s.classId) ? classOf(s.classId).name : "—") + '</b></div>';
     html += '<div class="money-row"><span>Média (' + period + ')</span><b>' + fmtGrade(media) + '</b></div>';
@@ -1776,10 +1867,14 @@ if (typeof document !== "undefined") {
 
 // ==================== CONFIGURAÇÕES ====================
 function fillConfig() {
-  $("cfgSchool").value = state.config.schoolName || "";
-  $("cfgPass").value = state.config.passGrade ?? 6;
-  $("cfgDue").value = state.config.dueDay ?? 10;
-  $("cfgPlan").value = state.config.planValue ?? 149;
+  const cfg = normConfig(state.config);
+  $("cfgSchool").value = cfg.schoolName || "";
+  $("cfgPass").value = cfg.passGrade ?? 6;
+  $("cfgDue").value = cfg.dueDay ?? 10;
+  $("cfgPlan").value = cfg.planValue ?? 149;
+  $("cfgFine").value = cfg.dailyFine ?? 2;
+  $("cfgWarn2").value = cfg.warn2Days ?? 7;
+  $("cfgDisc").value = cfg.disconnectDays ?? 14;
 }
 if (typeof document !== "undefined") {
   $("cfgSaveBtn").onclick = () => {
@@ -1789,6 +1884,12 @@ if (typeof document !== "undefined") {
     if (!isNaN(pass) && pass >= 0 && pass <= 10) state.config.passGrade = pass;
     if (!isNaN(due) && due >= 1 && due <= 28) state.config.dueDay = due;
     if (!isNaN(plan) && plan >= 0) state.config.planValue = plan;
+    const fine = parseFloat($("cfgFine").value);
+    const warn2 = parseInt($("cfgWarn2").value, 10);
+    const disc = parseInt($("cfgDisc").value, 10);
+    if (!isNaN(fine) && fine >= 0) state.config.dailyFine = fine;
+    if (!isNaN(warn2) && warn2 >= 1 && warn2 <= 30) state.config.warn2Days = warn2;
+    if (!isNaN(disc) && disc >= 1 && disc <= 60) state.config.disconnectDays = disc;
     state.config.schoolName = $("cfgSchool").value.trim() || "Escola de Matemática";
     save();
     $("schoolNameTitle").textContent = state.config.schoolName;
