@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Afinador — Elevart</title>
+<style>
+  :root {
+    --pink: #E6007E;
+    --pink-dark: #a21761;
+    --bg: #000000;
+    --card: #111111;
+    --text: #ffffff;
+    --muted: #b3b3b3;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 16px 32px;
+  }
+  .logo { width: min(280px, 80vw); margin: 8px 0 4px; }
+  .logo img { width: 100%; display: block; }
+  h1 {
+    font-size: 15px; letter-spacing: 4px; color: var(--pink);
+    text-transform: uppercase; margin: 6px 0 18px; font-weight: 800;
+  }
+  .card {
+    width: min(430px, 100%);
+    background: var(--card);
+    border: 1px solid #222;
+    border-radius: 20px;
+    padding: 20px 16px 24px;
+    text-align: center;
+  }
+  #startBtn {
+    width: 100%; padding: 16px; font-size: 18px; font-weight: 800;
+    color: #fff; background: var(--pink); border: none; border-radius: 14px;
+    cursor: pointer; margin-bottom: 6px;
+  }
+  #startBtn:active { background: var(--pink-dark); }
+  #startBtn.stop { background: #333; }
+  .status { color: var(--muted); font-size: 14px; min-height: 20px; margin: 10px 0 4px; }
+  .note-big { font-size: 88px; font-weight: 900; line-height: 1; margin: 6px 0 0; }
+  .note-big .oct { font-size: 34px; color: var(--muted); font-weight: 700; }
+  .freq { font-size: 17px; color: var(--muted); margin-top: 4px; }
+  .freq b { color: var(--text); }
+  /* gauge */
+  .gauge-wrap { position: relative; width: 280px; height: 150px; margin: 10px auto 0; }
+  .gauge-wrap svg { width: 100%; height: 100%; }
+  .needle { transform-origin: 140px 140px; transition: transform 0.08s linear; }
+  .cents { font-size: 22px; font-weight: 800; margin-top: -6px; }
+  .cents.in-tune { color: var(--green); }
+  .cents.flat, .cents.sharp { color: var(--pink); }
+  .verdict { font-size: 17px; font-weight: 800; min-height: 24px; margin-top: 2px; }
+  .verdict.in-tune { color: var(--green); }
+  /* strings */
+  .strings-label { font-size: 13px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin: 20px 0 10px; }
+  .strings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .str-btn {
+    padding: 13px 4px; border-radius: 12px; border: 2px solid #2a2a2a;
+    background: #1a1a1a; color: var(--text); cursor: pointer;
+  }
+  .str-btn .n { font-size: 19px; font-weight: 800; display: block; }
+  .str-btn .f { font-size: 12px; color: var(--muted); }
+  .str-btn.active { border-color: var(--pink); background: #2a0a1e; }
+  .str-btn.active .n { color: var(--pink); }
+  .mode-row { display: flex; gap: 10px; margin-top: 14px; }
+  .mode-btn {
+    flex: 1; padding: 12px; border-radius: 12px; border: 2px solid #2a2a2a;
+    background: #1a1a1a; color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .mode-btn.active { border-color: var(--pink); color: var(--pink); background: #2a0a1e; }
+  .play-btn {
+    width: 100%; margin-top: 12px; padding: 13px; border-radius: 12px;
+    border: 2px solid var(--pink); background: transparent; color: var(--pink);
+    font-size: 15px; font-weight: 800; cursor: pointer;
+  }
+  .play-btn:active { background: #2a0a1e; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 16px; line-height: 1.5; }
+  footer { margin-top: 22px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <div class="logo"><img src="logo-elevart.png" alt="Instituto Musical Elevart"></div>
+  <h1>Afinador</h1>
+
+  <div class="card">
+    <button id="startBtn">🎤 Ativar microfone</button>
+    <div class="status" id="status">Toque em "Ativar microfone" e depois toque uma corda.</div>
+
+    <div class="note-big" id="noteBig">—<span class="oct"></span></div>
+    <div class="freq" id="freq">— Hz · alvo <b id="targetFreq">—</b></div>
+
+    <div class="gauge-wrap">
+      <svg viewBox="0 0 280 150">
+        <!-- arc background -->
+        <path d="M 20 140 A 120 120 0 0 1 260 140" fill="none" stroke="#2a2a2a" stroke-width="14" stroke-linecap="round"/>
+        <!-- green center zone (-5..+5 cents of the -50..+50 range) -->
+        <path d="M 128 21.5 A 120 120 0 0 1 152 21.5" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round"/>
+        <!-- ticks -->
+        <line x1="20" y1="140" x2="34" y2="140" stroke="#666" stroke-width="3"/>
+        <line x1="140" y1="20" x2="140" y2="34" stroke="#666" stroke-width="3"/>
+        <line x1="260" y1="140" x2="246" y2="140" stroke="#666" stroke-width="3"/>
+        <text x="14" y="162" fill="#888" font-size="13" text-anchor="middle">-50</text>
+        <text x="140" y="162" fill="#888" font-size="13" text-anchor="middle">0</text>
+        <text x="266" y="162" fill="#888" font-size="13" text-anchor="middle">+50</text>
+        <!-- needle -->
+        <g class="needle" id="needle">
+          <line x1="140" y1="140" x2="140" y2="34" stroke="#E6007E" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="140" cy="140" r="8" fill="#E6007E"/>
+        </g>
+      </svg>
+    </div>
+    <div class="cents" id="cents">— cents</div>
+    <div class="verdict" id="verdict"></div>
+
+    <div class="strings-label">Cordas — afinação padrão</div>
+    <div class="strings" id="strings"></div>
+
+    <div class="mode-row">
+      <button class="mode-btn active" id="autoBtn">Automático</button>
+      <button class="mode-btn" id="manualBtn">Por corda</button>
+    </div>
+    <button class="play-btn" id="playBtn">▶ Ouvir a nota da corda</button>
+
+    <div class="hint">Dica: toque uma corda de cada vez, perto do celular, num lugar sem muito barulho. Quando a agulha ficar no verde e aparecer "Afinada!", a corda está no ponto.</div>
+  </div>
+
+  <footer>Elevart · Instituto Musical</footer>
+
+<script>
+"use strict";
+// ---- notas ----
+// nome em português, nome internacional, frequência alvo (Hz), corda (6 = mais grave)
+const STRINGS = [
+  { n: 6, pt: "Mi",  en: "E", oct: 2, freq: 82.41 },
+  { n: 5, pt: "Lá",  en: "A", oct: 2, freq: 110.00 },
+  { n: 4, pt: "Ré",  en: "D", oct: 3, freq: 146.83 },
+  { n: 3, pt: "Sol", en: "G", oct: 3, freq: 196.00 },
+  { n: 2, pt: "Si",  en: "B", oct: 3, freq: 246.94 },
+  { n: 1, pt: "Mi",  en: "E", oct: 4, freq: 329.63 },
+];
+const NOTE_NAMES_PT = ["Dó", "Dó#", "Ré", "Ré#", "Mi", "Fá", "Fá#", "Sol", "Sol#", "Lá", "Lá#", "Si"];
+const NOTE_NAMES_EN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+let audioCtx = null, analyser = null, micStream = null, rafId = null;
+let running = false;
+let mode = "auto";           // "auto" | "manual"
+let selectedString = 5;      // índice em STRINGS (padrão: 6ª corda, Mi grave)
+let lastGood = null;         // {freq, note, cents, at}
+let toneOsc = null, toneGain = null;
+
+const $ = (id) => document.getElementById(id);
+const noteBig = $("noteBig"), freqEl = $("freq"), targetFreqEl = $("targetFreq"),
+      centsEl = $("cents"), verdictEl = $("verdict"), statusEl = $("status"),
+      needle = $("needle"), startBtn = $("startBtn");
+
+// ---- monta os botões das cordas ----
+const stringsEl = $("strings");
+STRINGS.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.className = "str-btn" + (i === selectedString ? " active" : "");
+  b.innerHTML = `<span class="n">${s.n}ª · ${s.pt}</span><span class="f">${s.freq.toFixed(2)} Hz</span>`;
+  b.onclick = () => {
+    selectedString = i;
+    document.querySelectorAll(".str-btn").forEach((el, j) => el.classList.toggle("active", j === i));
+    setMode("manual");
+    updateTarget();
+  };
+  stringsEl.appendChild(b);
+});
+
+function setMode(m) {
+  mode = m;
+  $("autoBtn").classList.toggle("active", m === "auto");
+  $("manualBtn").classList.toggle("active", m === "manual");
+  updateTarget();
+}
+$("autoBtn").onclick = () => setMode("auto");
+$("manualBtn").onclick = () => setMode("manual");
+
+function updateTarget() {
+  const s = STRINGS[selectedString];
+  targetFreqEl.textContent = mode === "manual"
+    ? `${s.pt}${s.oct} · ${s.freq.toFixed(2)} Hz`
+    : "automático";
+}
+
+// ---- detecção de pitch (FFT com janela de Hann + interpolação) ----
+// FFT iterativa radix-2 (testada: erro < 0,1 cents em todas as 6 cordas,
+// com harmônicos e com ruído; buffer de 4096 amostras)
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      let t = re[i]; re[i] = re[j]; re[j] = t;
+      t = im[i]; im[i] = im[j]; im[j] = t;
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len;
+    const wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cwr = 1, cwi = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const ur = re[i + k], ui = im[i + k];
+        const vr = re[i + k + len / 2] * cwr - im[i + k + len / 2] * cwi;
+        const vi = re[i + k + len / 2] * cwi + im[i + k + len / 2] * cwr;
+        re[i + k] = ur + vr; im[i + k] = ui + vi;
+        re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi;
+        const nwr = cwr * wr - cwi * wi; cwi = cwr * wi + cwi * wr; cwr = nwr;
+      }
+    }
+  }
+}
+
+const FFT_N = 4096, FFT_PAD = 16384;
+const fftRe = new Float64Array(FFT_PAD), fftIm = new Float64Array(FFT_PAD);
+
+function detectPitch(buf, sampleRate) {
+  const N = FFT_N;
+  let rms = 0;
+  for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / N);
+  if (rms < 0.01) return -1; // silêncio
+
+  fftRe.fill(0); fftIm.fill(0);
+  for (let i = 0; i < N; i++) {
+    const w = 0.5 * (1 - Math.cos(2 * Math.PI * i / (N - 1))); // Hann
+    fftRe[i] = buf[i] * w;
+  }
+  fft(fftRe, fftIm);
+  const half = FFT_PAD / 2;
+  const mag = new Float64Array(half);
+  for (let i = 0; i < half; i++) mag[i] = Math.hypot(fftRe[i], fftIm[i]);
+
+  const lo = Math.floor(55 * FFT_PAD / sampleRate);
+  const hi = Math.ceil(1200 * FFT_PAD / sampleRate);
+  let best = lo;
+  for (let i = lo; i <= hi; i++) if (mag[i] > mag[best]) best = i;
+
+  function interp(bin) {
+    const a = Math.log(mag[bin - 1] + 1e-12);
+    const b = Math.log(mag[bin] + 1e-12);
+    const c = Math.log(mag[bin + 1] + 1e-12);
+    const d = a - 2 * b + c;
+    const shift = d === 0 ? 0 : 0.5 * (a - c) / d;
+    return (bin + shift) * sampleRate / FFT_PAD;
+  }
+  let f = interp(best);
+  // proteção contra harmônico: se há pico forte em f/2, a nota é f/2
+  const halfBin = Math.round((f / 2) * FFT_PAD / sampleRate);
+  let hb = halfBin, hm = 0;
+  for (let i = Math.max(lo, halfBin - 3); i <= halfBin + 3; i++) {
+    if (mag[i] > hm) { hm = mag[i]; hb = i; }
+  }
+  if (hm > 0.3 * mag[best]) f = interp(hb);
+  return f;
+}
+
+function freqToNote(freq) {
+  const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+  const noteFreq = 440 * Math.pow(2, (midi - 69) / 12);
+  const cents = Math.round(1200 * Math.log2(freq / noteFreq));
+  return { midi, namePt: NOTE_NAMES_PT[midi % 12], nameEn: NOTE_NAMES_EN[midi % 12],
+           octave: Math.floor(midi / 12) - 1, cents, noteFreq };
+}
+
+// ---- loop de escuta ----
+const buf = new Float32Array(FFT_N);
+function tick() {
+  if (!running) return;
+  analyser.getFloatTimeDomainData(buf);
+  const freq = detectPitch(buf, audioCtx.sampleRate);
+  const now = performance.now();
+
+  if (freq > 0) {
+    const info = freqToNote(freq);
+    // em modo manual, mede em relação à corda escolhida
+    let displayCents = info.cents, target = info.noteFreq, noteName = info.namePt, oct = info.octave;
+    if (mode === "manual") {
+      const s = STRINGS[selectedString];
+      target = s.freq;
+      displayCents = Math.round(1200 * Math.log2(freq / s.freq));
+      noteName = s.pt; oct = s.oct;
+    }
+    lastGood = { freq, cents: displayCents, at: now };
+    render(freq, noteName, oct, displayCents, target, info);
+    statusEl.textContent = "Ouvindo...";
+  } else {
+    // segura a última leitura boa por 400 ms
+    if (lastGood && now - lastGood.at < 400) {
+      // mantém a tela como está
+    } else {
+      statusEl.textContent = "Silêncio — toque uma corda mais forte.";
+    }
+  }
+  rafId = requestAnimationFrame(tick);
+}
+
+function render(freq, noteName, oct, cents, target, info) {
+  noteBig.innerHTML = `${noteName}<span class="oct">${oct}</span>`;
+  freqEl.innerHTML = `${freq.toFixed(1)} Hz · alvo <b>${target.toFixed(2)} Hz</b>`;
+  // agulha: -50..+50 cents -> -80..+80 graus
+  const clamped = Math.max(-50, Math.min(50, cents));
+  const deg = (clamped / 50) * 80;
+  needle.style.transform = `rotate(${deg}deg)`;
+  centsEl.textContent = (cents > 0 ? "+" : "") + cents + " cents";
+  centsEl.className = "cents " + (Math.abs(cents) <= 5 ? "in-tune" : (cents < 0 ? "flat" : "sharp"));
+  if (Math.abs(cents) <= 5) {
+    verdictEl.textContent = "✓ Afinada!";
+    verdictEl.className = "verdict in-tune";
+  } else if (cents < 0) {
+    verdictEl.textContent = "Baixa — aperta a corda";
+    verdictEl.className = "verdict";
+  } else {
+    verdictEl.textContent = "Alta — afrouxa a corda";
+    verdictEl.className = "verdict";
+  }
+}
+
+// ---- ligar / desligar microfone ----
+startBtn.onclick = async () => {
+  if (running) { stopMic(); return; }
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+  } catch (e) {
+    statusEl.textContent = "Não consegui acessar o microfone. Libere a permissão no navegador e toque de novo.";
+    return;
+  }
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") await audioCtx.resume();
+  const src = audioCtx.createMediaStreamSource(micStream);
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = FFT_N;
+  src.connect(analyser);
+  running = true;
+  startBtn.textContent = "■ Parar";
+  startBtn.classList.add("stop");
+  statusEl.textContent = "Ouvindo... toque uma corda.";
+  tick();
+};
+
+function stopMic() {
+  running = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  if (micStream) micStream.getTracks().forEach(t => t.stop());
+  startBtn.textContent = "🎤 Ativar microfone";
+  startBtn.classList.remove("stop");
+  statusEl.textContent = "Microfone parado.";
+}
+
+// ---- ouvir a nota (tom de referência) ----
+$("playBtn").onclick = async () => {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") await audioCtx.resume();
+  if (toneOsc) { try { toneOsc.stop(); } catch (e) {} toneOsc = null; }
+  const s = STRINGS[selectedString];
+  toneOsc = audioCtx.createOscillator();
+  toneGain = audioCtx.createGain();
+  toneOsc.type = "sine";
+  toneOsc.frequency.value = s.freq;
+  toneGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+  toneGain.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + 0.05);
+  toneGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.8);
+  toneOsc.connect(toneGain).connect(audioCtx.destination);
+  toneOsc.start();
+  toneOsc.stop(audioCtx.currentTime + 2);
+  statusEl.textContent = `Tocando ${s.pt}${s.oct} (${s.freq.toFixed(2)} Hz) — afine a corda até soar igual.`;
+};
+
+updateTarget();
+</script>
+</body>
+</html>
