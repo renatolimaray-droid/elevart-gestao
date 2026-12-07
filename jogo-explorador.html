@@ -119,6 +119,13 @@
   #rotateHint { display: none; text-align: center; color: #cfe8c9; font-size: 13px; padding: 6px; }
   @media (max-width: 520px) and (orientation: portrait) {
     #rotateHint { display: block; }
+    /* Em pé, o palco 16:9 fica baixinho e o botão Jogar caía para fora da tela.
+       O menu passa a cobrir a tela toda, com rolagem de toque liberada. */
+    .screen { position: fixed; inset: 0; z-index: 50; }
+    .card { max-height: 92dvh; overflow-y: auto; touch-action: pan-y; padding: 16px; }
+    .card h1 { font-size: 24px; }
+    .card .big { font-size: 32px; }
+    .card p { font-size: 14px; }
   }
 </style>
 </head>
