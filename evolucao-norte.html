@@ -157,6 +157,38 @@
     <div class="hint">O resumo vai com data, hora, local, valor, os times sorteados e quem ainda não pagou.</div>
   </div>
 
+  <!-- ============ BOLÃO DE PALPITES (GRÁTIS) ============ -->
+  <div class="card">
+    <h2>🏆 Bolão de palpites</h2>
+    <div class="hint" style="margin-top:0;">Bolão grátis, só por diversão — sem dinheiro. Placar exato vale 3 pontos, acertar o vencedor (ou o empate) vale 1 ponto.</div>
+    <label for="bolaoA">Time A</label>
+    <input type="text" id="bolaoA" placeholder="Ex: Time Vermelho" maxlength="30">
+    <label for="bolaoB">Time B</label>
+    <input type="text" id="bolaoB" placeholder="Ex: Time Branco" maxlength="30">
+    <label for="bolaoDate">Data do jogo</label>
+    <input type="date" id="bolaoDate">
+    <button class="big-btn" id="saveBolaoBtn">Salvar jogo do bolão</button>
+
+    <label class="sel-label" style="display:block; font-size:13px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin:18px 0 8px;">Seu palpite</label>
+    <div class="row">
+      <div><label for="guessPlayer">Quem aposta</label><input type="text" id="guessPlayer" placeholder="Seu nome" maxlength="30"></div>
+    </div>
+    <div class="row">
+      <div><label for="guessA" id="guessALabel">Placar A</label><input type="number" id="guessA" min="0" max="30" value="2"></div>
+      <div><label for="guessB" id="guessBLabel">Placar B</label><input type="number" id="guessB" min="0" max="30" value="1"></div>
+    </div>
+    <button class="big-btn ghost" id="addGuessBtn">Registrar palpite</button>
+    <div id="guessList"></div>
+
+    <label style="display:block; font-size:13px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin:18px 0 8px;">Resultado do jogo</label>
+    <div class="row">
+      <div><label for="resultA" id="resultALabel">Gols A</label><input type="number" id="resultA" min="0" max="30" value="0"></div>
+      <div><label for="resultB" id="resultBLabel">Gols B</label><input type="number" id="resultB" min="0" max="30" value="0"></div>
+    </div>
+    <button class="big-btn" id="saveResultBtn">Registrar resultado</button>
+    <div id="rankingArea"></div>
+  </div>
+
   <footer>Evolução Norte · Pelada</footer>
 
 <script>
@@ -169,7 +201,7 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) {}
-  return { game: { date: "", time: "19:00", place: "", value: 10, perTeam: 5 }, players: [], teams: null };
+  return { game: { date: "", time: "19:00", place: "", value: 10, perTeam: 5 }, players: [], teams: null, bolao: { a: "Time Vermelho", b: "Time Branco", date: "", guesses: [], result: null } };
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
@@ -371,13 +403,115 @@ $("copyBtn").onclick = async () => {
   }
 };
 
+// ==================== BOLÃO DE PALPITES (GRÁTIS) ====================
+function bolao() {
+  if (!state.bolao) state.bolao = { a: "Time Vermelho", b: "Time Branco", date: "", guesses: [], result: null };
+  return state.bolao;
+}
+function bolaoPoints(guess, result) {
+  if (guess.a === result.a && guess.b === result.b) return 3;
+  const out = (x, y) => (x > y ? 1 : x < y ? -1 : 0);
+  return out(guess.a, guess.b) === out(result.a, result.b) ? 1 : 0;
+}
+function renderBolao() {
+  const bl = bolao();
+  $("bolaoA").value = bl.a;
+  $("bolaoB").value = bl.b;
+  $("bolaoDate").value = bl.date;
+  $("guessALabel").textContent = "Placar — " + bl.a;
+  $("guessBLabel").textContent = "Placar — " + bl.b;
+  $("resultALabel").textContent = "Gols — " + bl.a;
+  $("resultBLabel").textContent = "Gols — " + bl.b;
+  const gl = $("guessList");
+  gl.innerHTML = "";
+  if (!bl.guesses.length) {
+    gl.innerHTML = '<div class="empty">Nenhum palpite ainda.</div>';
+  }
+  bl.guesses.forEach((g, i) => {
+    const div = document.createElement("div");
+    div.className = "player";
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = g.player;
+    const sub = document.createElement("small");
+    sub.textContent = bl.result
+      ? `${g.a} x ${g.b} · ${bolaoPoints(g, bl.result)} ponto${bolaoPoints(g, bl.result) === 1 ? "" : "s"}`
+      : `${g.a} x ${g.b}`;
+    name.appendChild(sub);
+    const del = document.createElement("button");
+    del.className = "del";
+    del.textContent = "×";
+    del.onclick = () => { bl.guesses.splice(i, 1); save(); renderBolao(); };
+    div.appendChild(name);
+    div.appendChild(del);
+    gl.appendChild(div);
+  });
+  const ra = $("rankingArea");
+  ra.innerHTML = "";
+  if (bl.result) {
+    const d = bl.date ? new Date(bl.date + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "";
+    const title = document.createElement("div");
+    title.className = "counts";
+    title.innerHTML = `Resultado: <b></b>${d ? " · " + d : ""}`;
+    title.querySelector("b").textContent = `${bl.a} ${bl.result.a} x ${bl.result.b} ${bl.b}`;
+    ra.appendChild(title);
+    const ranking = bl.guesses
+      .map(g => ({ player: g.player, pts: bolaoPoints(g, bl.result) }))
+      .sort((x, y) => y.pts - x.pts);
+    ranking.forEach((r, i) => {
+      const div = document.createElement("div");
+      div.className = "player";
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = (i === 0 ? "🏆 " : (i + 1) + "º ") + r.player;
+      const pts = document.createElement("div");
+      pts.style.fontWeight = "800";
+      pts.style.fontSize = "17px";
+      pts.style.color = r.pts === 3 ? "var(--green)" : "var(--text)";
+      pts.textContent = r.pts + (r.pts === 1 ? " ponto" : " pontos");
+      div.appendChild(name);
+      div.appendChild(pts);
+      ra.appendChild(div);
+    });
+  }
+}
+$("saveBolaoBtn").onclick = () => {
+  const bl = bolao();
+  bl.a = $("bolaoA").value.trim() || "Time Vermelho";
+  bl.b = $("bolaoB").value.trim() || "Time Branco";
+  bl.date = $("bolaoDate").value;
+  bl.guesses = [];
+  bl.result = null;
+  save(); renderBolao();
+};
+$("addGuessBtn").onclick = () => {
+  const bl = bolao();
+  const player = $("guessPlayer").value.trim();
+  if (!player) { alert("Escreve teu nome antes de registrar o palpite."); return; }
+  const a = Math.max(0, parseInt($("guessA").value, 10) || 0);
+  const b = Math.max(0, parseInt($("guessB").value, 10) || 0);
+  const existing = bl.guesses.findIndex(g => g.player.toLowerCase() === player.toLowerCase());
+  if (existing >= 0) bl.guesses[existing] = { player, a, b };
+  else bl.guesses.push({ player, a, b });
+  $("guessPlayer").value = "";
+  save(); renderBolao();
+};
+$("saveResultBtn").onclick = () => {
+  const bl = bolao();
+  bl.result = {
+    a: Math.max(0, parseInt($("resultA").value, 10) || 0),
+    b: Math.max(0, parseInt($("resultB").value, 10) || 0),
+  };
+  save(); renderBolao();
+};
+
 // ==================== OFFLINE ====================
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw-evolucao.js").catch(() => {});
 }
 
 // ==================== INÍCIO ====================
-function renderAll() { renderGame(); renderPlayers(); renderTeams(); renderMoney(); }
+function renderAll() { renderGame(); renderPlayers(); renderTeams(); renderMoney(); renderBolao(); }
 renderAll();
 </script>
 </body>
