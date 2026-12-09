@@ -129,6 +129,14 @@
             <div class="open">Abrir →</div>
           </div>
         </button>
+        <button class="mod-card" onclick="showModule('editor')">
+          <div class="mod-icon"><img src="images/icon-elevart-192.png" alt="Editor Elevart"></div>
+          <div class="mod-info">
+            <h2>Editor Elevart</h2>
+            <p>Edite vídeos no celular: corte, texto, figurinhas, filtros, música e modelos prontos.</p>
+            <div class="open">Abrir →</div>
+          </div>
+        </button>
       </div>
       <div class="home-hint">Cada módulo continua funcionando sozinho também, no endereço de sempre. Aqui eles estão todos juntos, num app só — para instalar: abre este app no Chrome, toca nos três pontinhos ⋮ e em "Instalar app" ou "Adicionar à tela inicial".</div>
     </section>
@@ -139,6 +147,7 @@
     <section class="view" id="view-pelada"><iframe title="Pelada Evolução Norte" data-src="evolucao-norte.html"></iframe></section>
     <section class="view" id="view-matematica"><iframe title="Matemática Brutal" data-src="matematica-brutal.html"></iframe></section>
     <section class="view" id="view-escola"><iframe title="Escola Matemática Brutal" data-src="escola-matematica.html"></iframe></section>
+    <section class="view" id="view-editor"><iframe title="Editor Elevart" data-src="editor.html"></iframe></section>
   </main>
 
   <nav id="bottomnav">
@@ -148,6 +157,7 @@
     <button data-mod="pelada" onclick="showModule('pelada')"><span class="ico">⚽</span>Pelada</button>
     <button data-mod="matematica" class="math" onclick="showModule('matematica')"><span class="ico">📐</span>Matemática</button>
     <button data-mod="escola" class="math" onclick="showModule('escola')"><span class="ico">🏫</span>Escola</button>
+    <button data-mod="editor" onclick="showModule('editor')"><span class="ico">🎬</span>Editor</button>
   </nav>
 
 <script>
@@ -158,14 +168,16 @@
     afinador: 'Afinador <span>Elevart</span>',
     pelada: 'Pelada <span>Evolução Norte</span>',
     matematica: 'Matemática <span>Brutal</span>',
-    escola: 'Escola <span>Matemática Brutal</span>'
+    escola: 'Escola <span>Matemática Brutal</span>',
+    editor: 'Editor <span>Elevart</span>'
   };
   var STANDALONE = {
     gestao: 'index.html',
     afinador: 'afinador.html',
     pelada: 'evolucao-norte.html',
     matematica: 'matematica-brutal.html',
-    escola: 'escola-matematica.html'
+    escola: 'escola-matematica.html',
+    editor: 'editor.html'
   };
   var loaded = {};
   var current = 'home';
