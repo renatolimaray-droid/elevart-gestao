@@ -177,11 +177,47 @@
     padding: 10px 18px; font-size: 14px; font-weight: 700; z-index: 99; display: none; white-space: nowrap;
   }
 </style>
+<!-- Elevart v2 — visual moderno, identidade própria: rosa Elevart + roxo profundo -->
+<style id="elevart-v2">
+  :root { --pink:#E6007E; --pink2:#FF2E9A; --gold:#FFD60A; --purple:#14082B; --card:#17102A; --line:rgba(255,255,255,.10); }
+  body { background: radial-gradient(120% 90% at 50% 0%, #1E0C38 0%, #0B0714 55%, #07040D 100%); }
+  header { background: linear-gradient(180deg, rgba(20,8,43,.92), rgba(11,7,20,.92)); border-bottom: 1px solid var(--line); padding: 10px 14px; }
+  header h1 { font-size: 18px; letter-spacing: .2px; }
+  .v2-badge { display: inline-block; font-size: 11px; font-weight: 900; color: #fff; background: linear-gradient(135deg,#E6007E,#FF2E9A); border-radius: 999px; padding: 3px 8px; margin-left: 6px; vertical-align: middle; letter-spacing: .5px; }
+  .btn-topo { background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; }
+  #stage-wrap { background: transparent; padding: 14px 14px 6px; }
+  #stage { border-radius: 22px; border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 44px rgba(230,0,126,.14); }
+  #stage-empty .big { font-size: 56px; filter: drop-shadow(0 0 18px rgba(230,0,126,.5)); }
+  #btn-play { background: linear-gradient(135deg,#E6007E,#FF2E9A); box-shadow: 0 8px 22px rgba(230,0,126,.45); width: 52px; height: 52px; }
+  #transport { padding: 10px 16px 6px; }
+  #timeline { background: transparent; border-top: 0; padding: 10px 14px; min-height: 82px; }
+  .clip-block { background: linear-gradient(180deg,#241640,#17102A); border: 1px solid var(--line); border-radius: 16px; }
+  .clip-block.sel { border-color: var(--pink); background: linear-gradient(180deg,#3A1150,#241640); box-shadow: 0 0 0 1px var(--pink); }
+  .clip-block .bar { background: linear-gradient(90deg,#E6007E,#FFD60A); }
+  #toolbar { background: rgba(23,16,42,.88); border: 1px solid var(--line); border-radius: 22px; margin: 4px 12px 10px; padding: 8px; gap: 6px; }
+  .tool-btn { border-radius: 16px; min-width: 66px; padding: 9px 10px; }
+  .tool-btn.active { background: linear-gradient(135deg,#E6007E,#B3005E); color: #fff; box-shadow: 0 6px 18px rgba(230,0,126,.4); }
+  .tool-btn.active .ico { filter: none; }
+  #panel { background: rgba(23,16,42,.94); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 16px 16px 28px; }
+  .btn { background: linear-gradient(135deg,#E6007E,#FF2E9A); border-radius: 16px; box-shadow: 0 8px 20px rgba(230,0,126,.35); }
+  .btn.ghost { background: rgba(255,255,255,.07); border: 1px solid var(--line); box-shadow: none; }
+  .btn.danger { background: rgba(122,32,32,.4); }
+  .chip { background: rgba(255,255,255,.07); border: 1px solid var(--line); }
+  .chip.sel { border-color: var(--pink); background: linear-gradient(135deg,rgba(230,0,126,.38),rgba(230,0,126,.14)); }
+  .tpl-card { border-radius: 20px; box-shadow: 0 10px 26px rgba(0,0,0,.4); }
+  .tpl-card.sel { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 10px 26px rgba(0,0,0,.4); }
+  .item-row { background: rgba(0,0,0,.45); border: 1px solid var(--line); border-radius: 14px; }
+  input[type="text"], input[type="number"], select, textarea { background: rgba(0,0,0,.5); border: 1px solid var(--line); border-radius: 14px; }
+  .grid-emoji button { background: rgba(255,255,255,.07); border: 1px solid var(--line); border-radius: 14px; }
+  #toast { background: rgba(23,16,42,.96); border: 1px solid var(--pink); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  #download-area a { background: linear-gradient(135deg,#E6007E,#FF2E9A); }
+  #progress-bar { background: linear-gradient(90deg,#E6007E,#FFD60A); }
+</style>
 </head>
 <body>
   <header>
     <div class="logo-mini"><img src="logo-elevart.png" alt="Elevart"></div>
-    <h1>Editor <span>Elevart</span></h1>
+    <h1>Editor <span>Elevart</span><span class="v2-badge">v2</span></h1>
     <button class="btn-topo" id="btn-novo">＋ Novo</button>
   </header>
 
@@ -252,6 +288,7 @@ var state = {
   muteOriginal: false,
   ratio: '9:16',
   template: null,
+  fadeEnds: true,
   defaultStyle: 'bold',
   seqIndex: 0,
   playing: false
@@ -263,6 +300,7 @@ var TEXT_STYLES = {
   guitar:    { label: 'Guitarra',          bg: null,      fg: '#FF9F1C', accent: '#FF9F1C', stroke: '#000000', upper: true,  pill: false },
   futsal:    { label: 'Futsal EP.',        bg: '#E50914', fg: '#FFFFFF', accent: '#FFFFFF', stroke: '', upper: true,  pill: true },
   misterios: { label: 'Mistérios Reais',   bg: '#000000', fg: '#FFFFFF', accent: '#FFD60A', stroke: '', upper: true,  pill: true, border: '#E50914' },
+  elevart:   { label: 'Elevart',           bg: '#E6007E', fg: '#FFFFFF', accent: '#FFD60A', stroke: '', upper: true,  pill: true },
   bold:      { label: 'Branco bold',       bg: null,      fg: '#FFFFFF', accent: '#FFFFFF', stroke: '#000000', upper: false, pill: false },
   words:     { label: 'Palavra por palavra', bg: null,    fg: '#FFD60A', accent: '#FFD60A', stroke: '#000000', upper: false, pill: false, byWord: true }
 };
@@ -338,6 +376,20 @@ function applyFilterTo(el, f) {
   parts.push('saturate(' + (f.s / 100) + ')');
   el.style.filter = parts.join(' ');
 }
+/* Zoom suave (Ken Burns) na pré-visualização: aproxima devagar durante o clipe. */
+function applyZoomPreview(c) {
+  var dur = clipOutDur(c);
+  if (c.zoom) {
+    video.style.transition = 'none';
+    video.style.transform = 'scale(1)';
+    void video.offsetWidth;
+    video.style.transition = 'transform ' + dur + 's linear';
+    video.style.transform = 'scale(1.15)';
+  } else {
+    video.style.transition = 'none';
+    video.style.transform = 'scale(1)';
+  }
+}
 function filterString(f) {
   if (f.preset === 'pb') return 'grayscale(1)';
   if (f.preset === 'quente') return 'sepia(0.35) saturate(1.3) hue-rotate(-10deg)';
@@ -368,6 +420,7 @@ function loadSeqItem(i, keepPlaying) {
   video.currentTime = c.trimStart;
   video.muted = state.muteOriginal;
   applyFilterTo(video, c.filter);
+  applyZoomPreview(c);
   if (keepPlaying) { video.play().catch(function () {}); }
   renderTimeline();
   renderOverlays();
@@ -426,6 +479,7 @@ $('seek').addEventListener('input', function () {
       video.playbackRate = c.speed || 1;
       video.currentTime = c.trimStart + (t - seq[i].t0) * (c.speed || 1);
       applyFilterTo(video, c.filter);
+      applyZoomPreview(c);
       if (state.music) musicEl.currentTime = Math.min(t, musicEl.duration || t);
       if (wasPlaying) video.play().catch(function () {});
       break;
@@ -452,7 +506,7 @@ $('input-video').addEventListener('change', function () {
       var c = {
         id: nextId(), name: f.name.replace(/\.[^.]+$/, ''), url: url,
         duration: v.duration || 0, trimStart: 0, trimEnd: v.duration || 0,
-        speed: 1, filter: { b: 100, c: 100, s: 100, preset: 'normal' }
+        speed: 1, zoom: false, filter: { b: 100, c: 100, s: 100, preset: 'normal' }
       };
       state.clips.push(c);
       state.selClip = c.id;
@@ -732,6 +786,9 @@ function panelVideo() {
       return '<button class="chip' + (state.ratio === r ? ' sel' : '') + '" data-act="ratio" data-v="' + r + '">' +
         (r === '9:16' ? '📱 Reels 9:16' : r === '1:1' ? '⬜ Quadrado 1:1' : '🖥️ Largo 16:9') + '</button>';
     }).join('') + '</div>';
+  h += '<h3>Efeito</h3><div class="row">' +
+    '<button class="chip' + (c.zoom ? ' sel' : '') + '" data-act="zoom">🔍 Zoom suave (Ken Burns)</button></div>' +
+    '<p class="hint">O zoom aproxima a imagem devagar durante o clipe — dá movimento até em vídeo parado.</p>';
   h += '<h3>Clipe selecionado: ' + escHtml(c.name) + '</h3>';
   h += '<label class="lb">Começo do corte: <b>' + fmtTime(c.trimStart) + '</b></label>' +
     '<input type="range" id="trim-start" min="0" max="' + Math.max(0.1, c.duration - 0.1) + '" step="0.1" value="' + c.trimStart + '">' +
@@ -756,6 +813,7 @@ function panelTexto() {
         k === 'guitar' ? 'background:#0D0D0D;color:#FF9F1C' :
         k === 'futsal' ? 'background:#E50914;color:#fff' :
         k === 'misterios' ? 'background:#000;color:#fff;border:2px solid #E50914' :
+        k === 'elevart' ? 'background:#E6007E;color:#fff' :
         k === 'words' ? 'background:#222;color:#FFD60A' : 'background:#222;color:#fff';
       return '<button class="chip style' + (cur === k ? ' sel' : '') + '" data-act="txt-style" data-v="' + k + '" style="' + preview + '">' + st.label + '</button>';
     }).join('') + '</div>';
@@ -770,8 +828,18 @@ function panelTexto() {
     [['', 'Sem animação'], ['fade', 'Aparecer (fade)'], ['pop', 'Estourar (pop)'], ['slide', 'Deslizar']].map(function (a) {
       return '<option value="' + a[0] + '"' + ((sel ? sel.anim : '') === a[0] ? ' selected' : '') + '>' + a[1] + '</option>';
     }).join('') + '</select>';
+  if (sel) {
+    var tot = totalDur();
+    h += '<h3>Quando aparece</h3>' +
+      '<label class="lb">Aparece em: <b>' + fmtTime(sel.t0 || 0) + '</b></label>' +
+      '<input type="range" id="txt-t0" min="0" max="' + Math.max(0.1, tot) + '" step="0.1" value="' + (sel.t0 || 0) + '">' +
+      '<label class="lb">Some em: <b>' + (sel.t1 == null ? 'até o fim' : fmtTime(sel.t1)) + '</b></label>' +
+      '<input type="range" id="txt-t1" min="0" max="' + Math.max(0.1, tot) + '" step="0.1" value="' + (sel.t1 == null ? tot : sel.t1) + '">' +
+      '<p class="hint">Assim o texto entra e sai no momento certo, como no CapCut.</p>';
+  }
   h += '<div class="row" style="margin-top:12px">' +
     '<button class="btn" data-act="txt-add">' + (sel ? '💾 Salvar texto' : '＋ Adicionar texto') + '</button>' +
+    (sel ? '<button class="btn ghost" data-act="txt-dup">📋 Duplicar</button>' : '') +
     (sel ? '<button class="btn danger" data-act="txt-del">🗑️ Apagar</button>' : '') + '</div>';
   h += '<p class="hint">Dica: depois de adicionar, arraste o texto direto no vídeo para mover. Toque nele para selecionar e editar.</p>';
   if (state.texts.length) {
@@ -791,9 +859,14 @@ function panelFigurinhas() {
     return '<button data-act="stk-add" data-v="' + e + '">' + e + '</button>';
   }).join('') + '</div>';
   if (sel) {
+    var totS = totalDur();
     h += '<label class="lb">Tamanho da figurinha: <b>' + sel.size + '</b></label>' +
       '<input type="range" id="stk-size" min="24" max="140" value="' + sel.size + '">' +
-      '<div class="row" style="margin-top:12px"><button class="btn danger" data-act="stk-del">🗑️ Apagar figurinha</button></div>';
+      '<label class="lb">Aparece em: <b>' + fmtTime(sel.t0 || 0) + '</b></label>' +
+      '<input type="range" id="stk-t0" min="0" max="' + Math.max(0.1, totS) + '" step="0.1" value="' + (sel.t0 || 0) + '">' +
+      '<label class="lb">Some em: <b>' + (sel.t1 == null ? 'até o fim' : fmtTime(sel.t1)) + '</b></label>' +
+      '<input type="range" id="stk-t1" min="0" max="' + Math.max(0.1, totS) + '" step="0.1" value="' + (sel.t1 == null ? totS : sel.t1) + '">' +
+      '<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="stk-dup">📋 Duplicar</button><button class="btn danger" data-act="stk-del">🗑️ Apagar figurinha</button></div>';
   }
   if (state.stickers.length) {
     h += '<h3>Figurinhas no vídeo</h3><div class="item-list">' +
@@ -858,12 +931,15 @@ function panelExportar() {
   if (!state.clips.length) return h + '<p class="hint">Adicione um vídeo primeiro para exportar.</p>';
   h += '<p class="hint">Duração final: <b>' + fmtTime(dur) + '</b> · Proporção: <b>' + state.ratio + '</b> · ' +
     (state.music ? 'Com música 🎵' : 'Sem música') + '</p>';
+  h += '<h3>Efeito</h3><div class="row">' +
+    '<button class="chip' + (state.fadeEnds ? ' sel' : '') + '" data-act="fade">🌅 Fade no início e no fim</button></div>' +
+    '<p class="hint">O vídeo começa e termina escurecendo devagar — acabamento de vídeo profissional.</p>';
   h += '<button class="btn big" id="btn-export">⬇️ Exportar e baixar</button>';
   h += '<div id="progress-wrap"><div id="progress-bar-outer"><div id="progress-bar"></div></div><div id="progress-label">Preparando…</div>' +
     '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" id="btn-cancel-export">Cancelar</button></div></div>';
   h += '<div id="download-area"></div>';
   h += '<p class="hint">Tudo é processado no seu celular, nada é enviado para servidor. A exportação leva o mesmo tempo do vídeo — deixe a tela aberta. ' +
-    'O arquivo sai em <b>WebM</b> (formato do Chrome no Android). Se precisar de MP4, dá pra converter depois num app de conversão, ou me pede que eu converto pra você.</p>';
+    'O arquivo sai em <b>MP4 quando o aparelho suporta, senão WebM</b> — o Instagram aceita os dois. Se precisar converter, me pede que eu converto pra você.</p>';
   return h;
 }
 
@@ -909,6 +985,52 @@ function bindPanel(p) {
       ? state.stickers.filter(function (x) { return x.id === state.selOverlay.id; })[0] : null;
     if (sel) { sel.size = parseInt(ssz.value, 10); renderOverlays(); }
   });
+  /* Controles de tempo (quando o texto/figurinha aparece e some). */
+  function selText() {
+    return state.selOverlay && state.selOverlay.kind === 'text'
+      ? state.texts.filter(function (x) { return x.id === state.selOverlay.id; })[0] : null;
+  }
+  function selStk() {
+    return state.selOverlay && state.selOverlay.kind === 'sticker'
+      ? state.stickers.filter(function (x) { return x.id === state.selOverlay.id; })[0] : null;
+  }
+  function setTimeLabel(input, txt) {
+    var lab = input && input.previousElementSibling;
+    var b = lab && lab.querySelector('b');
+    if (b) b.textContent = txt;
+  }
+  var tt0 = $('txt-t0');
+  if (tt0) tt0.addEventListener('input', function () {
+    var sel = selText(); if (!sel) return;
+    sel.t0 = parseFloat(tt0.value);
+    if (sel.t1 != null && sel.t1 < sel.t0) sel.t1 = sel.t0 + 0.5;
+    setTimeLabel(tt0, fmtTime(sel.t0));
+    renderOverlays();
+  });
+  var tt1 = $('txt-t1');
+  if (tt1) tt1.addEventListener('input', function () {
+    var sel = selText(); if (!sel) return;
+    var v = parseFloat(tt1.value), tot = totalDur();
+    sel.t1 = (v >= tot - 0.05) ? null : Math.max(v, (sel.t0 || 0) + 0.5);
+    setTimeLabel(tt1, sel.t1 == null ? 'até o fim' : fmtTime(sel.t1));
+    renderOverlays();
+  });
+  var st0 = $('stk-t0');
+  if (st0) st0.addEventListener('input', function () {
+    var sel = selStk(); if (!sel) return;
+    sel.t0 = parseFloat(st0.value);
+    if (sel.t1 != null && sel.t1 < sel.t0) sel.t1 = sel.t0 + 0.5;
+    setTimeLabel(st0, fmtTime(sel.t0));
+    renderOverlays();
+  });
+  var st1 = $('stk-t1');
+  if (st1) st1.addEventListener('input', function () {
+    var sel = selStk(); if (!sel) return;
+    var v = parseFloat(st1.value), tot = totalDur();
+    sel.t1 = (v >= tot - 0.05) ? null : Math.max(v, (sel.t0 || 0) + 0.5);
+    setTimeLabel(st1, sel.t1 == null ? 'até o fim' : fmtTime(sel.t1));
+    renderOverlays();
+  });
   [['flt-b', 'b'], ['flt-c', 'c'], ['flt-s', 's']].forEach(function (pair) {
     var inp = $(pair[0]);
     if (inp) inp.addEventListener('input', function () {
@@ -941,6 +1063,39 @@ function handleAction(act, v, el) {
     st.className = v === '1:1' ? 'ratio-1-1' : v === '16:9' ? 'ratio-16-9' : 'ratio-9-16';
     renderPanel();
   }
+  else if (act === 'zoom') {
+    if (!c) return;
+    c.zoom = !c.zoom;
+    applyZoomPreview(c);
+    renderPanel();
+    toast(c.zoom ? 'Zoom suave ligado 🔍' : 'Zoom suave desligado');
+  }
+  else if (act === 'fade') {
+    state.fadeEnds = !state.fadeEnds;
+    renderPanel();
+  }
+  else if (act === 'txt-dup') {
+    var sd = state.selOverlay && state.selOverlay.kind === 'text'
+      ? state.texts.filter(function (x) { return x.id === state.selOverlay.id; })[0] : null;
+    if (!sd) return;
+    var cp = JSON.parse(JSON.stringify(sd));
+    cp.id = nextId(); cp.y = clamp((cp.y || 45) + 10, 4, 96); cp.tpl = false;
+    state.texts.push(cp);
+    state.selOverlay = { kind: 'text', id: cp.id };
+    renderOverlays(); renderPanel();
+    toast('Texto duplicado 📋');
+  }
+  else if (act === 'stk-dup') {
+    var ss = state.selOverlay && state.selOverlay.kind === 'sticker'
+      ? state.stickers.filter(function (x) { return x.id === state.selOverlay.id; })[0] : null;
+    if (!ss) return;
+    var cp2 = JSON.parse(JSON.stringify(ss));
+    cp2.id = nextId(); cp2.y = clamp((cp2.y || 62) + 10, 4, 96);
+    state.stickers.push(cp2);
+    state.selOverlay = { kind: 'sticker', id: cp2.id };
+    renderOverlays(); renderPanel();
+    toast('Figurinha duplicada 📋');
+  }
   else if (act === 'split') {
     if (!c) return;
     var t = seqTimeNow();
@@ -955,7 +1110,7 @@ function handleAction(act, v, el) {
     var c2 = {
       id: nextId(), name: item.clip.name + ' (2)', url: item.clip.url,
       duration: item.clip.duration, trimStart: cutInClip, trimEnd: item.clip.trimEnd,
-      speed: item.clip.speed, filter: JSON.parse(JSON.stringify(item.clip.filter))
+      speed: item.clip.speed, zoom: item.clip.zoom, filter: JSON.parse(JSON.stringify(item.clip.filter))
     };
     item.clip.trimEnd = cutInClip;
     item.clip.name = item.clip.name + ' (1)';
@@ -1255,9 +1410,18 @@ function startExport() {
     try {
       ctx.filter = filterString(c.filter);
       var vw = ev.videoWidth || size.w, vh = ev.videoHeight || size.h;
-      var scale = Math.max(size.w / vw, size.h / vh);
-      var dw = vw * scale, dh = vh * scale;
+      var fit = Math.max(size.w / vw, size.h / vh);
+      var zs = c.zoom ? (1 + 0.15 * clamp(inside / Math.max(0.1, clipOutDur(c)), 0, 1)) : 1;
+      var dw = vw * fit * zs, dh = vh * fit * zs;
+      var fa = 1;
+      if (state.fadeEnds) {
+        if (t < 0.6) fa = clamp(t / 0.6, 0, 1);
+        else if (t > total - 0.6) fa = clamp((total - t) / 0.6, 0, 1);
+      }
+      ctx.save();
+      ctx.globalAlpha = fa;
       ctx.drawImage(ev, (size.w - dw) / 2, (size.h - dh) / 2, dw, dh);
+      ctx.restore();
       ctx.filter = 'none';
     } catch (e) {}
     drawOverlaysOnCanvas(ctx, t, size.w, size.h);

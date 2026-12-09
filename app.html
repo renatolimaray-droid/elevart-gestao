@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="description" content="App Elevart — Gestão, Afinador, Pelada, Matemática Brutal e Escola Matemática num único aplicativo.">
+<meta name="description" content="App Elevart — Gestão, Afinador, Pelada, Matemática Brutal, Escola Matemática, Jogo e Editor de vídeo num único aplicativo.">
 <link rel="manifest" href="manifest-app.json">
 <link rel="icon" href="images/icon-elevart.svg" type="image/svg+xml">
 <title>Elevart — Tudo em um só lugar</title>
@@ -65,10 +65,11 @@
   /* ---------- navegação inferior ---------- */
   nav {
     flex-shrink: 0; display: flex; background: #0d0d0d; border-top: 1px solid #222;
-    padding-bottom: env(safe-area-inset-bottom, 0);
+    padding-bottom: env(safe-area-inset-bottom, 0); overflow-x: auto; scrollbar-width: none;
   }
+  nav::-webkit-scrollbar { display: none; }
   nav button {
-    flex: 1; min-width: 0; background: none; border: 0; color: #888; font-family: inherit;
+    flex: 1 0 52px; min-width: 52px; background: none; border: 0; color: #888; font-family: inherit;
     padding: 8px 2px 9px; cursor: pointer; font-size: 11px; font-weight: 700;
     display: flex; flex-direction: column; align-items: center; gap: 2px;
   }
@@ -129,6 +130,14 @@
             <div class="open">Abrir →</div>
           </div>
         </button>
+        <button class="mod-card" onclick="showModule('jogo')">
+          <div class="mod-icon letter" style="background:#14532d;font-size:38px">🎮</div>
+          <div class="mod-info">
+            <h2>Aventura do Explorador</h2>
+            <p>Jogo do Ryuji na selva: fases, chefes, loja, armas e prêmios. Jogue deitado (paisagem).</p>
+            <div class="open">Jogar →</div>
+          </div>
+        </button>
         <button class="mod-card" onclick="showModule('editor')">
           <div class="mod-icon"><img src="images/icon-elevart-192.png" alt="Editor Elevart"></div>
           <div class="mod-info">
@@ -147,6 +156,7 @@
     <section class="view" id="view-pelada"><iframe title="Pelada Evolução Norte" data-src="evolucao-norte.html"></iframe></section>
     <section class="view" id="view-matematica"><iframe title="Matemática Brutal" data-src="matematica-brutal.html"></iframe></section>
     <section class="view" id="view-escola"><iframe title="Escola Matemática Brutal" data-src="escola-matematica.html"></iframe></section>
+    <section class="view" id="view-jogo"><iframe title="Aventura do Explorador" data-src="jogo-explorador.html"></iframe></section>
     <section class="view" id="view-editor"><iframe title="Editor Elevart" data-src="editor.html"></iframe></section>
   </main>
 
@@ -157,6 +167,7 @@
     <button data-mod="pelada" onclick="showModule('pelada')"><span class="ico">⚽</span>Pelada</button>
     <button data-mod="matematica" class="math" onclick="showModule('matematica')"><span class="ico">📐</span>Matemática</button>
     <button data-mod="escola" class="math" onclick="showModule('escola')"><span class="ico">🏫</span>Escola</button>
+    <button data-mod="jogo" onclick="showModule('jogo')"><span class="ico">🎮</span>Jogo</button>
     <button data-mod="editor" onclick="showModule('editor')"><span class="ico">🎬</span>Editor</button>
   </nav>
 
@@ -169,6 +180,7 @@
     pelada: 'Pelada <span>Evolução Norte</span>',
     matematica: 'Matemática <span>Brutal</span>',
     escola: 'Escola <span>Matemática Brutal</span>',
+    jogo: 'Aventura do <span>Explorador</span>',
     editor: 'Editor <span>Elevart</span>'
   };
   var STANDALONE = {
@@ -177,6 +189,7 @@
     pelada: 'evolucao-norte.html',
     matematica: 'matematica-brutal.html',
     escola: 'escola-matematica.html',
+    jogo: 'jogo-explorador.html',
     editor: 'editor.html'
   };
   var loaded = {};
