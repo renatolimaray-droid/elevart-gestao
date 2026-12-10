@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -81,6 +81,9 @@
   .a4-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; text-align: left; }
   .a4-row label { font-size: 14px; color: var(--muted); white-space: nowrap; }
   .a4-row output { font-size: 17px; font-weight: 800; color: var(--pink); min-width: 64px; text-align: right; }
+  .a4-shortcuts { display: flex; gap: 8px; margin-top: 10px; }
+  .a4-btn { flex: 1; padding: 10px 4px; border-radius: 10px; border: 2px solid #2a2a2a; background: #1a1a1a; color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .a4-btn.active { border-color: var(--pink); color: var(--pink); background: #2a0a1e; }
   input[type="range"] { flex: 1; accent-color: var(--pink); height: 28px; }
   /* metrônomo */
   .bpm-big { font-size: 52px; font-weight: 900; line-height: 1; }
@@ -89,6 +92,21 @@
   .dot { width: 22px; height: 22px; border-radius: 50%; background: #2a2a2a; }
   .dot.on { background: var(--pink); box-shadow: 0 0 12px var(--pink); }
   .dot.on.accent { background: var(--green); box-shadow: 0 0 12px var(--green); }
+  /* metrônomo — Fase 2 */
+  .bpm-num-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .step-btn { width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: 2px solid #2a2a2a; background: #1a1a1a; color: var(--text); font-size: 22px; font-weight: 800; cursor: pointer; }
+  .step-btn:active { background: #2a0a1e; }
+  #bpmNum { width: 76px; padding: 10px 4px; text-align: center; border-radius: 12px; border: 2px solid #2a2a2a; background: #1a1a1a; color: var(--text); font-size: 17px; font-weight: 800; }
+  .tap-btn { flex: 1; padding: 12px 8px; border-radius: 12px; border: 2px solid var(--pink); background: transparent; color: var(--pink); font-size: 14px; font-weight: 800; cursor: pointer; }
+  .tap-btn:active { background: #2a0a1e; }
+  .metro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; text-align: left; }
+  .mini-label { font-size: 12px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+  .mini-label select { margin-top: 6px; padding: 10px; font-size: 15px; }
+  .check-row { text-align: left; margin-top: 12px; font-size: 15px; }
+  .check-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--pink); vertical-align: -4px; margin-right: 6px; }
+  .ramp-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; text-align: left; font-size: 14px; color: var(--muted); align-items: center; }
+  .ramp-row input[type="number"] { width: 64px; padding: 8px 4px; text-align: center; border-radius: 10px; border: 2px solid #2a2a2a; background: #1a1a1a; color: var(--text); font-size: 15px; font-weight: 700; }
+  .ramp-row.disabled { opacity: 0.45; }
   /* treino de ouvido */
   .quiz-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
   .quiz-btn { padding: 16px 4px; border-radius: 12px; border: 2px solid #2a2a2a; background: #1a1a1a; color: var(--text); font-size: 20px; font-weight: 800; cursor: pointer; }
@@ -97,7 +115,65 @@
   .quiz-btn:disabled { opacity: 0.85; }
   .score { font-size: 15px; color: var(--muted); margin-top: 12px; }
   .score b { color: var(--text); }
+  /* treino (Fase 4) — botão TAP grande, campo numérico curto, lista da semana */
+  .tap-big { width: 100%; padding: 22px 8px; margin-top: 12px; border-radius: 16px; border: 2px solid var(--pink); background: #2a0a1e; color: var(--pink); font-size: 26px; font-weight: 800; cursor: pointer; }
+  .tap-big:active { background: var(--pink); color: #fff; }
+  .tap-big:disabled { opacity: 0.4; }
+  .tap-big.armed { background: var(--pink); color: #fff; }
+  .num-in { width: 64px; padding: 8px 4px; text-align: center; border-radius: 10px; border: 2px solid #2a2a2a; background: #1a1a1a; color: var(--text); font-size: 15px; font-weight: 700; }
+  .week-list { text-align: left; font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.7; }
+  .week-list b { color: var(--text); }
   .hint { font-size: 13px; color: var(--muted); margin-top: 16px; line-height: 1.5; }
+  /* abas (Fase 3B) */
+  .tabs { display: flex; gap: 8px; width: min(430px, 100%); margin-bottom: 14px; }
+  .tab-btn { flex: 1; padding: 12px 2px; border-radius: 12px; border: 2px solid #2a2a2a; background: #1a1a1a; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; overflow: hidden; }
+  .tab-btn.active { border-color: var(--pink); color: var(--pink); background: #2a0a1e; }
+  .tab-panel[hidden] { display: none; }
+  /* Layout desktop (Fase 5): a partir de 900 px os cartões ficam em 2 colunas. */
+  @media (min-width: 900px) {
+    .tabs { width: min(900px, 100%); }
+    .tab-btn { font-size: 14px; }
+    .tab-panel { width: min(900px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    .tab-panel .card { width: 100%; margin-bottom: 0; }
+  }
+  /* ferramentas (Fase 3B) — diagramas de braço e chips */
+  .tool-row { display: flex; gap: 8px; margin-top: 10px; text-align: left; }
+  .tool-row label { flex: 1; }
+  .tool-row select { margin-top: 6px; padding: 10px; font-size: 15px; }
+  .tool-row input[type="text"], .tool-row input[type="number"] { width: 100%; margin-top: 6px; padding: 10px; border-radius: 12px; border: 2px solid #2a2a2a; background: #1a1a1a; color: var(--text); font-size: 16px; font-weight: 700; text-align: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  .chip { padding: 10px 14px; border-radius: 12px; border: 2px solid #2a2a2a; background: #1a1a1a; color: var(--text); font-size: 16px; font-weight: 800; cursor: pointer; }
+  .chip:active { background: #2a0a1e; }
+  .chip.root { border-color: var(--pink); color: var(--pink); }
+  .chip .deg { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+  .tool-out { margin-top: 12px; font-size: 15px; line-height: 1.6; text-align: left; }
+  .tool-out .row { margin-top: 6px; }
+  .tool-out b { color: var(--pink); }
+  .shape-title { font-size: 14px; font-weight: 800; color: var(--text); margin: 14px 0 4px; text-align: center; }
+  .shape-title span { color: var(--muted); font-weight: 700; }
+  .fb { margin: 6px auto 0; width: fit-content; }
+  .fb-row { display: flex; }
+  .fb-cell { width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--text); border-right: 2px solid #444; border-bottom: 2px solid #666; background: #161616; position: relative; }
+  .fb-cell:first-child { border-left: 2px solid #444; }
+  .fb-row:first-child .fb-cell { border-top: 2px solid #444; }
+  .fb-cell .dotnote { width: 24px; height: 24px; border-radius: 50%; background: var(--pink); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  .fb-cell .dotnote.root { background: var(--green); }
+  .fb-cell .dotnote.open { background: transparent; border: 2px solid var(--pink); color: var(--pink); }
+  .fb-cell.muted { color: #666; }
+  .fb-cell.barre { background: #2a0a1e; }
+  .fb-fret { width: 34px; text-align: center; font-size: 11px; color: var(--muted); padding-top: 3px; }
+  .fb-str { font-size: 11px; color: var(--muted); width: 18px; display: flex; align-items: center; }
+  .fb-head { display: flex; margin-left: 18px; }
+  .fb-head .fb-cell { height: 22px; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; }
+  .fret-grid { overflow-x: auto; margin-top: 12px; }
+  .fret-grid table { border-collapse: collapse; margin: 0 auto; }
+  .fret-grid td, .fret-grid th { width: 40px; height: 34px; text-align: center; font-size: 12px; font-weight: 800; border: 1px solid #333; padding: 0; }
+  .fret-grid th { color: var(--muted); border: none; font-size: 11px; }
+  .fret-grid td button { width: 100%; height: 100%; border: none; background: transparent; color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .fret-grid td.in-scale { background: #2a0a1e; }
+  .fret-grid td.in-scale button { color: var(--pink); }
+  .fret-grid td.is-root { background: #0a2a16; }
+  .fret-grid td.is-root button { color: var(--green); }
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
 </style>
 </head>
@@ -105,8 +181,18 @@
   <div class="logo"><img src="logo-elevart.png" alt="Instituto Musical Elevart"></div>
   <h1>Afinador</h1>
 
+  <!-- abas (Fase 3B + Fase 5): Afinar · Metrônomo · Ferramentas · Treino · Ideias -->
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" id="tabBtnAfinar" data-tab="afinar" role="tab">🎵 Afinar</button>
+    <button class="tab-btn" id="tabBtnMetronomo" data-tab="metronomo" role="tab">🥁 Metrônomo</button>
+    <button class="tab-btn" id="tabBtnFerramentas" data-tab="ferramentas" role="tab">🛠 Ferramentas</button>
+    <button class="tab-btn" id="tabBtnTreino" data-tab="treino" role="tab">👂 Treino</button>
+    <button class="tab-btn" id="tabBtnIdeias" data-tab="ideias" role="tab">💡 Ideias</button>
+  </div>
+
   <!-- ============ AFINADOR ============ -->
-  <div class="card">
+  <section class="tab-panel" id="panel-afinar" data-tab="afinar">
+  <div class="card" id="cardAfinar">
     <button class="big-btn" id="startBtn">🎤 Ativar microfone</button>
     <div class="status" id="status">Toque em "Ativar microfone" e depois toque uma corda.</div>
 
@@ -153,35 +239,360 @@
 
     <div class="a4-row">
       <label for="a4Range">Lá de referência</label>
-      <input type="range" id="a4Range" min="435" max="445" step="1" value="440">
+      <input type="range" id="a4Range" min="415" max="466" step="1" value="440">
       <output id="a4Out">440 Hz</output>
+    </div>
+    <div class="a4-shortcuts">
+      <button class="a4-btn" id="a4Btn415">415 · barroco</button>
+      <button class="a4-btn active" id="a4Btn440">440 · padrão</button>
+      <button class="a4-btn" id="a4Btn442">442 · orquestra</button>
     </div>
 
     <div class="hint">Dica: toque uma corda de cada vez, perto do celular, num lugar sem muito barulho. Quando a agulha ficar no verde e aparecer "Afinada!", a corda está no ponto.</div>
   </div>
+  </section>
 
   <!-- ============ METRÔNOMO ============ -->
-  <div class="card">
+  <section class="tab-panel" id="panel-metronomo" data-tab="metronomo" hidden>
+  <div class="card" id="cardMetro">
     <h2>🥁 Metrônomo</h2>
     <div class="bpm-big"><span id="bpmVal">100</span> <small>BPM</small></div>
-    <input type="range" id="bpmRange" min="40" max="220" step="1" value="100" style="width:100%; margin-top:10px;">
+    <input type="range" id="bpmRange" min="20" max="300" step="1" value="100" style="width:100%; margin-top:10px;">
+    <div class="bpm-num-row">
+      <button class="step-btn" id="bpmMinus" aria-label="Diminuir BPM">−</button>
+      <input type="number" id="bpmNum" min="20" max="300" step="1" value="100" aria-label="BPM">
+      <button class="step-btn" id="bpmPlus" aria-label="Aumentar BPM">+</button>
+      <button class="tap-btn" id="tapBtn">👆 Tocar no ritmo</button>
+    </div>
     <div class="dots" id="dots">
       <div class="dot" data-beat="0"></div>
       <div class="dot" data-beat="1"></div>
       <div class="dot" data-beat="2"></div>
       <div class="dot" data-beat="3"></div>
     </div>
-    <button class="big-btn ghost" id="metroBtn">▶ Ligar metrônomo</button>
+    <div class="status" id="metroStatus"></div>
+    <div class="metro-grid">
+      <label class="mini-label">Compasso
+        <select id="sigSel">
+          <option value="2/4">2/4</option>
+          <option value="3/4">3/4</option>
+          <option value="4/4" selected>4/4</option>
+          <option value="6/8">6/8</option>
+        </select>
+      </label>
+      <label class="mini-label">Subdivisão
+        <select id="subSel">
+          <option value="quarter" selected>Semínima</option>
+          <option value="eighth">Colcheia</option>
+          <option value="triplet">Tercina</option>
+          <option value="sixteenth">Semicolcheia</option>
+        </select>
+      </label>
+      <label class="mini-label">Acento
+        <select id="accentSel">
+          <option value="first" selected>Só o 1º tempo</option>
+          <option value="all">Todos os tempos</option>
+          <option value="none">Nenhum</option>
+        </select>
+      </label>
+      <label class="mini-label">Som
+        <select id="soundSel">
+          <option value="click" selected>Clique</option>
+          <option value="wood">Madeira</option>
+          <option value="bell">Sino</option>
+          <option value="clap">Palmas</option>
+        </select>
+      </label>
+    </div>
+    <div class="check-row">
+      <label><input type="checkbox" id="countInChk" checked> Contagem inicial (1 compasso)</label>
+    </div>
+    <div class="check-row">
+      <label><input type="checkbox" id="rampOn"> Aumento gradual de BPM</label>
+    </div>
+    <div class="ramp-row disabled" id="rampRow">
+      <label>Subir <input type="number" id="rampStep" min="1" max="10" value="5" aria-label="BPM por aumento"> BPM</label>
+      <label>a cada <input type="number" id="rampEvery" min="1" max="8" value="4" aria-label="Compassos por aumento"> compassos</label>
+      <label>até <input type="number" id="rampLimit" min="20" max="300" value="180" aria-label="BPM limite"> BPM</label>
+    </div>
+    <button class="big-btn ghost" id="metroBtn" style="margin-top:14px;">▶ Ligar metrônomo</button>
+  </div>
+  </section>
+
+  <!-- ============ FERRAMENTAS (Fase 3B — teoria, sem microfone) ============ -->
+  <section class="tab-panel" id="panel-ferramentas" data-tab="ferramentas" hidden>
+  <!-- a. Dicionário de acordes -->
+  <div class="card" id="toolChord">
+    <h2>🎸 Dicionário de acordes</h2>
+    <div class="tool-row">
+      <label class="mini-label">Tônica
+        <select id="chordRootSel"></select>
+      </label>
+      <label class="mini-label">Tipo
+        <select id="chordTypeSel"></select>
+      </label>
+    </div>
+    <div class="tool-out" id="chordOut"></div>
+    <button class="play-btn" id="chordPlayBtn">▶ Tocar acorde</button>
   </div>
 
+  <!-- b. Braço interativo -->
+  <div class="card" id="toolFret">
+    <h2>🎛 Braço interativo</h2>
+    <div class="tool-row">
+      <label class="mini-label">Tônica
+        <select id="fretRootSel"></select>
+      </label>
+      <label class="mini-label">Escala
+        <select id="fretScaleSel"></select>
+      </label>
+    </div>
+    <div class="hint" style="margin-top:8px;">Toque numa casa para ouvir a nota. As casas em rosa são da escala; a verde é a tônica.</div>
+    <div class="fret-grid" id="fretGrid"></div>
+  </div>
+
+  <!-- c. Biblioteca de escalas -->
+  <div class="card" id="toolScales">
+    <h2>📚 Biblioteca de escalas</h2>
+    <div class="tool-row">
+      <label class="mini-label">Tônica
+        <select id="scaleRootSel"></select>
+      </label>
+      <label class="mini-label">Escala
+        <select id="scaleSel"></select>
+      </label>
+    </div>
+    <div class="tool-out" id="scaleOut"></div>
+    <button class="play-btn" id="scaleShowFretBtn">👀 Ver no braço</button>
+  </div>
+
+  <!-- d. Campo harmônico -->
+  <div class="card" id="toolField">
+    <h2>🎼 Campo harmônico</h2>
+    <div class="tool-row">
+      <label class="mini-label">Tom
+        <select id="fieldRootSel"></select>
+      </label>
+      <label class="mini-label">Modo
+        <select id="fieldModeSel">
+          <option value="major" selected>Maior</option>
+          <option value="minor">Menor</option>
+        </select>
+      </label>
+    </div>
+    <div class="chips" id="fieldOut"></div>
+    <div class="hint" style="margin-top:8px;">Toque num acorde para ouvi-lo.</div>
+  </div>
+
+  <!-- e. CAGED -->
+  <div class="card" id="toolCaged">
+    <h2>🔢 CAGED</h2>
+    <div class="tool-row">
+      <label class="mini-label">Acorde
+        <select id="cagedRootSel"></select>
+      </label>
+      <label class="mini-label">Tipo
+        <select id="cagedTypeSel">
+          <option value="major" selected>Maior</option>
+          <option value="minor">Menor</option>
+        </select>
+      </label>
+    </div>
+    <div class="tool-out" id="cagedOut"></div>
+  </div>
+
+  <!-- f. Pentatônicas -->
+  <div class="card" id="toolPenta">
+    <h2>🖐 Pentatônicas — 5 boxes</h2>
+    <div class="tool-row">
+      <label class="mini-label">Tom
+        <select id="pentaRootSel"></select>
+      </label>
+      <label class="mini-label">Tipo
+        <select id="pentaTypeSel">
+          <option value="pentaMenor" selected>Menor</option>
+          <option value="pentaMaior">Maior</option>
+        </select>
+      </label>
+    </div>
+    <div class="tool-out" id="pentaOut"></div>
+  </div>
+
+  <!-- g. Calculadora de transposição -->
+  <div class="card" id="toolTranspose">
+    <h2>🔀 Transposição</h2>
+    <div class="tool-row">
+      <label class="mini-label">Acorde
+        <input type="text" id="transInput" value="Am" placeholder="Ex.: Am, G7, Dó" aria-label="Acorde para transpor">
+      </label>
+      <label class="mini-label">Semitons
+        <input type="number" id="transSemi" min="-11" max="11" step="1" value="3" aria-label="Semitons">
+      </label>
+    </div>
+    <button class="play-btn" id="transBtn">Transpor</button>
+    <div class="tool-out" id="transOut" style="text-align:center;"></div>
+  </div>
+
+  <!-- h. Gerador de progressões -->
+  <div class="card" id="toolProg">
+    <h2>🎲 Gerador de progressões</h2>
+    <div class="tool-row">
+      <label class="mini-label">Tom
+        <select id="progRootSel"></select>
+      </label>
+      <label class="mini-label">Modo
+        <select id="progModeSel">
+          <option value="major" selected>Maior</option>
+          <option value="minor">Menor</option>
+        </select>
+      </label>
+    </div>
+    <div class="tool-row">
+      <button class="tap-btn" id="progRollBtn" style="flex:1;">🎲 Sortear progressão</button>
+      <button class="tap-btn" id="progBluesBtn" style="flex:1;">🎵 Blues de 12 compassos</button>
+    </div>
+    <div class="tool-out" id="progOut" style="text-align:center;"></div>
+    <div class="tool-row">
+      <button class="play-btn" id="progPlayBtn" style="flex:1;">▶ Tocar progressão</button>
+      <button class="play-btn" id="progStopBtn" style="flex:1;">■ Parar</button>
+    </div>
+  </div>
+  </section>
+
   <!-- ============ TREINO DE OUVIDO ============ -->
-  <div class="card">
+  <section class="tab-panel" id="panel-treino" data-tab="treino" hidden>
+  <div class="card" id="cardTreino">
     <h2>👂 Treino de ouvido</h2>
     <div class="status" id="quizStatus">Aperte o botão e descubra qual nota tocou.</div>
     <button class="big-btn ghost" id="quizPlayBtn">🎵 Tocar nota surpresa</button>
     <div class="quiz-opts" id="quizOpts"></div>
     <div class="score" id="quizScore">Acertos: <b>0</b> de <b>0</b></div>
   </div>
+  <div class="card" id="cardIntervalos">
+    <h2>🎵 Quiz de intervalos</h2>
+    <div class="status" id="intStatus">Ouça duas notas e descubra o intervalo entre elas.</div>
+    <div class="tool-row">
+      <label>Nível
+        <select id="intLevelSel">
+          <option value="facil">Fácil — 2ª, 3ª, 5ª, 8ª</option>
+          <option value="medio">Médio — + 4ª, 6ª, 7ª</option>
+          <option value="dificil">Difícil — + menores e trítono</option>
+        </select>
+      </label>
+    </div>
+    <button class="big-btn ghost" id="intPlayBtn">▶ Tocar intervalo</button>
+    <div class="quiz-opts" id="intOpts"></div>
+    <div class="score" id="intScore">Acertos: <b>0</b> de <b>0</b></div>
+  </div>
+  <div class="card" id="cardRitmo">
+    <h2>🥁 Treino rítmico</h2>
+    <div class="status" id="rhythmStatus">Ouça o padrão e repita no TAP, no tempo.</div>
+    <div class="tool-row">
+      <label>Padrão
+        <select id="rhythmPatSel">
+          <option value="basico">Básico — 4 tempos</option>
+          <option value="sincopa">Síncopa</option>
+          <option value="contratempo">Contratempo</option>
+        </select>
+      </label>
+      <label>BPM
+        <input type="number" id="rhythmBpm" class="num-in" min="40" max="200" step="1" value="80">
+      </label>
+    </div>
+    <div class="tool-row">
+      <button class="play-btn" id="rhythmPlayBtn" style="flex:1;">▶ Ouvir padrão</button>
+      <button class="play-btn" id="rhythmArmBtn" style="flex:1;">🎯 Repetir no TAP</button>
+    </div>
+    <button class="tap-big" id="rhythmTapBtn" disabled>TAP</button>
+    <div class="score" id="rhythmScore">—</div>
+  </div>
+  <div class="card" id="cardVelocidade">
+    <h2>⚡ Exercícios de velocidade</h2>
+    <div class="status" id="speedStatus">O metrônomo sobe o BPM sozinho. Registre até onde você chegou.</div>
+    <div class="tool-row">
+      <label>Exercício
+        <select id="speedExSel">
+          <option>Escala maior</option>
+          <option>Arpejo</option>
+          <option>Troca de acordes</option>
+          <option>Pentatônica</option>
+        </select>
+      </label>
+    </div>
+    <div class="tool-row">
+      <label>BPM inicial
+        <input type="number" id="speedBase" class="num-in" min="20" max="300" step="1" value="60">
+      </label>
+      <label>+ BPM
+        <input type="number" id="speedStep" class="num-in" min="1" max="10" step="1" value="5">
+      </label>
+      <label>a cada
+        <input type="number" id="speedEvery" class="num-in" min="1" max="8" step="1" value="4">
+      </label>
+      <label>compassos, até
+        <input type="number" id="speedLimit" class="num-in" min="20" max="300" step="1" value="180">
+      </label>
+      <label>BPM</label>
+    </div>
+    <div class="tool-row">
+      <button class="play-btn" id="speedStartBtn" style="flex:1;">▶ Treinar</button>
+      <button class="play-btn" id="speedStopBtn" style="flex:1;">■ Parar</button>
+      <button class="play-btn" id="speedRecBtn" style="flex:1;">✓ Consegui</button>
+    </div>
+    <div class="score" id="speedBest">—</div>
+  </div>
+  <div class="card" id="cardMeta">
+    <h2>🎯 Meta do dia — 10 min</h2>
+    <div class="level-wrap"><div class="level-bar"><div class="level-fill" id="goalFill" style="width:0%"></div></div></div>
+    <div class="status" id="goalText">0 / 10 min hoje</div>
+    <div class="score" id="goalStreak">🔥 Sequência: 0 dia(s)</div>
+    <div class="score" id="goalToday">Hoje: 0 acertos de 0</div>
+    <div class="week-list" id="goalWeek">—</div>
+  </div>
+  </section>
+
+  <!-- ============ IDEIAS (Fase 5) ============ -->
+  <section class="tab-panel" id="panel-ideias" data-tab="ideias" hidden>
+  <div class="card" id="cardIdeias">
+    <h2>💡 Gravador de ideias</h2>
+    <p class="hint">Grave um riff, uma melodia ou uma ideia falada. Fica só no seu aparelho — nada é enviado. Máximo 8 ideias, até 60 s cada.</p>
+    <button class="big-btn" id="recBtn">🔴 Gravar ideia</button>
+    <div class="status" id="recStatus">Nenhuma gravação ainda.</div>
+    <div class="status" id="recTimer" style="display:none">⏺ 0 s</div>
+    <ul class="week-list" id="recList"></ul>
+  </div>
+  <div class="card" id="cardBpmDetect">
+    <h2>🥁 Detector de BPM</h2>
+    <p class="hint">Toque palmas, bata na mesa ou toque o instrumento perto do microfone. O app escuta as batidas e estima o BPM.</p>
+    <button class="big-btn" id="bpmDetBtn">🎤 Ouvir batidas</button>
+    <div class="status" id="bpmDetOut">Toque em “Ouvir batidas” e bata no ritmo.</div>
+  </div>
+  <div class="card" id="cardRhythmGen">
+    <h2>🎛 Gerador de ritmos</h2>
+    <p class="hint">Um ritmo de bateria para treinar por cima. Escolha o estilo e o BPM.</p>
+    <div class="row">
+      <label>Estilo
+        <select id="genPattern">
+          <option value="rock">Rock</option>
+          <option value="samba">Samba</option>
+          <option value="baiao">Baião</option>
+          <option value="funk">Funk</option>
+          <option value="blues">Blues</option>
+        </select>
+      </label>
+      <label>BPM <input id="genBpm" class="num-in" type="number" min="40" max="220" value="100"></label>
+    </div>
+    <button class="big-btn" id="genBtn">▶ Tocar ritmo</button>
+    <div class="status" id="genStatus">Parado.</div>
+  </div>
+  <div class="card" id="cardHistorico">
+    <h2>📚 Histórico de estudos</h2>
+    <p class="hint">O que você já praticou neste aparelho (últimos 200 registros).</p>
+    <div class="status" id="histTotal">Nenhum registro ainda.</div>
+    <ul class="week-list" id="histList"></ul>
+    <button class="btn" id="histClearBtn">🗑 Limpar histórico</button>
+  </div>
+  </section>
 
   <footer>Elevart · Instituto Musical</footer>
 
@@ -190,23 +601,528 @@
 // ==================== DADOS ====================
 const NOTE_NAMES_PT = ["Dó", "Dó#", "Ré", "Ré#", "Mi", "Fá", "Fá#", "Sol", "Sol#", "Lá", "Lá#", "Si"];
 let A4 = 440;
+
+// ==================== SERVIÇOS COMPARTILHADOS (Fase 0) ====================
+// App.state: o estado novo dos módulos vai aqui (namespaces por módulo).
+// As variáveis globais antigas (A4, mode, metroOn...) foram mantidas para
+// não arriscar regressão; nada de variável solta nova a partir daqui.
+const App = { state: {} };
+
+// AudioEngine: dono único do AudioContext. Todos os módulos (afinador,
+// metrônomo, quiz, gravador, detector) pedem áudio a ele; nenhum cria
+// AudioContext direto. Isso evita um módulo parar o áudio dos outros.
+const AudioEngine = {
+  _ctx: null,
+  _toneOsc: null,
+  ctx() {
+    if (!this._ctx) this._ctx = new (window.AudioContext || window.webkitAudioContext)();
+    return this._ctx;
+  },
+  async resume() {
+    const c = this.ctx();
+    if (c.state === "suspended") await c.resume();
+    return c;
+  },
+  // Tom senoidal com envelope de ataque/decaimento (2 s por padrão).
+  tone(freq, seconds = 2) {
+    const ctx = this.ctx();
+    if (this._toneOsc) { try { this._toneOsc.stop(); } catch (e) {} this._toneOsc = null; }
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + seconds - 0.2);
+    osc.connect(g).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + seconds);
+    this._toneOsc = osc;
+    return osc;
+  },
+  // Clique curto do metrônomo (tempo absoluto do AudioContext).
+  click(time, freq, vol = 0.3) {
+    const ctx = this.ctx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.exponentialRampToValueAtTime(vol, time + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.07);
+    o.connect(g).connect(ctx.destination);
+    o.start(time);
+    o.stop(time + 0.09);
+    return o;
+  },
+  // Som do metrônomo (Fase 2): clique, madeira, sino e palmas — todos
+  // sintetizados, sem arquivo de áudio. O acento usa o mesmo som com
+  // frequência/volume maior (quem chama passa freq/vol). `click` delega
+  // para o clique original; `tone`/`click` não mudaram.
+  metroSound(type, time, freq, vol) {
+    const ctx = this.ctx();
+    if (type === "wood") {
+      // Madeira: pulso triangular curto, som oco de woodblock.
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.exponentialRampToValueAtTime(vol, time + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.09);
+      o.connect(g).connect(ctx.destination);
+      o.start(time);
+      o.stop(time + 0.1);
+      return o;
+    }
+    if (type === "bell") {
+      // Sino: senoidal + parcial inarmônico (2,76x), decaimento longo.
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.exponentialRampToValueAtTime(vol, time + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.35);
+      g.connect(ctx.destination);
+      [1, 2.76].forEach((mult) => {
+        const o = ctx.createOscillator();
+        o.type = "sine";
+        o.frequency.value = freq * mult;
+        o.connect(g);
+        o.start(time);
+        o.stop(time + 0.4);
+      });
+      return g;
+    }
+    if (type === "clap") {
+      // Palmas: ruído filtrado (passa-banda) com decaimento rápido.
+      const len = Math.floor(ctx.sampleRate * 0.09);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const f = ctx.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.value = freq;
+      f.Q.value = 1.2;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(vol, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.09);
+      src.connect(f).connect(g).connect(ctx.destination);
+      src.start(time);
+      src.stop(time + 0.1);
+      return src;
+    }
+    return this.click(time, freq, vol); // "click"
+  },
+  // Bateria (Fase 5): bumbo, caixa e chimbal sintetizados, sem arquivos.
+  // O ruído é gerado uma vez por contexto e reutilizado (nada de alocar
+  // buffer novo a cada batida).
+  _noiseBuf: null,
+  _noiseCtx: null,
+  noiseBuffer() {
+    const ctx = this.ctx();
+    if (!this._noiseBuf || this._noiseCtx !== ctx) {
+      const len = Math.floor(ctx.sampleRate * 0.5);
+      this._noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = this._noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this._noiseCtx = ctx;
+    }
+    return this._noiseBuf;
+  },
+  drum(type, time, vol) {
+    const ctx = this.ctx();
+    const t = time || ctx.currentTime;
+    const v = vol == null ? 0.9 : vol;
+    if (type === "kick") {
+      // Bumbo: senoidal que cai de 150 Hz para 50 Hz.
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(50, t + 0.12);
+      g.gain.setValueAtTime(v, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      o.connect(g).connect(ctx.destination);
+      o.start(t); o.stop(t + 0.3);
+      return o;
+    }
+    if (type === "snare") {
+      // Caixa: ruído passa-banda em 1800 Hz.
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuffer();
+      const f = ctx.createBiquadFilter();
+      f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.8;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(v * 0.8, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      src.connect(f).connect(g).connect(ctx.destination);
+      src.start(t); src.stop(t + 0.2);
+      return src;
+    }
+    // Chimbal: ruído passa-alta em 7000 Hz, bem curto.
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer();
+    const f = ctx.createBiquadFilter();
+    f.type = "highpass"; f.frequency.value = 7000;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(v * 0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    src.connect(f).connect(g).connect(ctx.destination);
+    src.start(t); src.stop(t + 0.06);
+    return src;
+  },
+};
+
+// Store: persistência em localStorage, namespace único com versão.
+// Leitura sempre com try/catch e valor padrão (nunca quebra o app).
+const Store = {
+  KEY: "elevart.afinador.v1",
+  version: 1,
+  load() {
+    try {
+      const raw = localStorage.getItem(this.KEY);
+      if (!raw) return {};
+      const d = JSON.parse(raw);
+      return (d && d.version === this.version) ? d : {};
+    } catch (e) { return {}; }
+  },
+  save(patch) {
+    try {
+      const d = Object.assign({}, this.load(), patch, { version: this.version });
+      localStorage.setItem(this.KEY, JSON.stringify(d));
+    } catch (e) { /* armazenamento indisponível: segue sem salvar */ }
+  },
+  clear() {
+    try { localStorage.removeItem(this.KEY); } catch (e) {}
+  },
+};
 const freqOf = (midi) => A4 * Math.pow(2, (midi - 69) / 12);
 const nameOf = (midi) => ({ pt: NOTE_NAMES_PT[midi % 12], oct: Math.floor(midi / 12) - 1 });
+
+// ==================== MusicData (FASE 3A — teoria pura, sem DOM) ====================
+// Módulo puro de teoria musical: notas, escalas, acordes, campo harmônico,
+// CAGED, formas de acorde, transposição e progressões. Nenhuma função aqui
+// toca no DOM nem no áudio — tudo é testável em Node (tests/regressao-node.js).
+// Dados verificados por derivação dos acordes abertos e das fórmulas padrão;
+// os comentários mostram a derivação onde ela não é óbvia.
+const MusicData = {
+  STANDARD_TUNING: [40, 45, 50, 55, 59, 64], // 6ª→1ª: Mi Lá Ré Sol Si Mi
+  SHARP_NAMES: ["Dó", "Dó#", "Ré", "Ré#", "Mi", "Fá", "Fá#", "Sol", "Sol#", "Lá", "Lá#", "Si"],
+  FLAT_NAMES: ["Dó", "Réb", "Ré", "Mib", "Mi", "Fá", "Solb", "Sol", "Láb", "Lá", "Sib", "Si"],
+
+  // "Dó", "Do", "C", "C#", "Db", "Mib" -> classe de altura 0..11 (-1 se inválido)
+  noteNameToPc(name) {
+    if (typeof name !== "string") return -1;
+    let s = name.trim().toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // tira acentos: dó->do
+      .replace(/\s+/g, "");
+    if (!s) return -1;
+    const base = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11,
+      do: 0, re: 2, mi: 4, fa: 5, sol: 7, la: 9, si: 11 };
+    let pc = -1, rest = s;
+    for (const k of ["do", "re", "mi", "fa", "sol", "la", "si", "c", "d", "e", "f", "g", "a", "b"]) {
+      if (s.startsWith(k)) { pc = base[k]; rest = s.slice(k.length); break; }
+    }
+    if (pc < 0) return -1;
+    if (rest === "#" || rest === "s" || rest === " sustenido") pc += 1;
+    else if (rest === "b" || rest === " bemol") pc -= 1;
+    else if (rest !== "") return -1;
+    return ((pc % 12) + 12) % 12;
+  },
+  pcToName(pc, useFlats) {
+    pc = ((pc % 12) + 12) % 12;
+    return (useFlats ? this.FLAT_NAMES : this.SHARP_NAMES)[pc];
+  },
+  midiToName(midi, useFlats) {
+    return this.pcToName(midi, useFlats) + (Math.floor(midi / 12) - 1);
+  },
+
+  // Escalas: intervalos em semitons + graus, na ordem.
+  SCALES: {
+    maior: { label: "Maior", intervals: [0, 2, 4, 5, 7, 9, 11], degrees: ["1", "2", "3", "4", "5", "6", "7"] },
+    menorNatural: { label: "Menor natural", intervals: [0, 2, 3, 5, 7, 8, 10], degrees: ["1", "2", "b3", "4", "5", "b6", "b7"] },
+    menorHarmonica: { label: "Menor harmônica", intervals: [0, 2, 3, 5, 7, 8, 11], degrees: ["1", "2", "b3", "4", "5", "b6", "7"] },
+    menorMelodica: { label: "Menor melódica", intervals: [0, 2, 3, 5, 7, 9, 11], degrees: ["1", "2", "b3", "4", "5", "6", "7"] },
+    pentaMaior: { label: "Pentatônica maior", intervals: [0, 2, 4, 7, 9], degrees: ["1", "2", "3", "5", "6"] },
+    pentaMenor: { label: "Pentatônica menor", intervals: [0, 3, 5, 7, 10], degrees: ["1", "b3", "4", "5", "b7"] },
+    blues: { label: "Blues", intervals: [0, 3, 5, 6, 7, 10], degrees: ["1", "b3", "4", "b5", "5", "b7"] },
+  },
+  // Notas da escala a partir da tônica (midi): [{midi, pc, name, degree}]
+  scaleNotes(rootMidi, scaleKey, useFlats) {
+    const sc = this.SCALES[scaleKey];
+    if (!sc) return [];
+    return sc.intervals.map((iv, i) => {
+      const midi = rootMidi + iv;
+      return { midi, pc: ((midi % 12) + 12) % 12, name: this.pcToName(midi, useFlats), degree: sc.degrees[i] };
+    });
+  },
+  // Posições da escala no braço (trastes 0..maxFret): [{string, fret, midi, degree}]
+  scalePositions(rootMidi, scaleKey, maxFret) {
+    maxFret = maxFret === undefined ? 12 : maxFret;
+    const sc = this.SCALES[scaleKey];
+    if (!sc) return [];
+    const pcs = new Set(sc.intervals.map((iv) => (((rootMidi + iv) % 12) + 12) % 12));
+    const out = [];
+    for (let s = 0; s < 6; s++) {
+      for (let f = 0; f <= maxFret; f++) {
+        const midi = this.STANDARD_TUNING[s] + f;
+        const pc = ((midi % 12) + 12) % 12;
+        if (pcs.has(pc)) {
+          const iv = ((pc - ((rootMidi % 12) + 12) % 12) % 12 + 12) % 12;
+          out.push({ string: s, fret: f, midi, degree: sc.degrees[sc.intervals.indexOf(iv)] });
+        }
+      }
+    }
+    return out;
+  },
+
+  // ---------- Acordes ----------
+  CHORD_TYPES: {
+    "": { label: "Maior", intervals: [0, 4, 7] },
+    "m": { label: "Menor", intervals: [0, 3, 7] },
+    "dim": { label: "Diminuto", intervals: [0, 3, 6] },
+    "aug": { label: "Aumentado", intervals: [0, 4, 8] },
+    "7": { label: "Sétima", intervals: [0, 4, 7, 10] },
+    "maj7": { label: "Sétima maior", intervals: [0, 4, 7, 11] },
+    "m7": { label: "Menor com sétima", intervals: [0, 3, 7, 10] },
+    "m7b5": { label: "Meio-diminuto", intervals: [0, 3, 6, 10] },
+    "dim7": { label: "Diminuto com sétima", intervals: [0, 3, 6, 9] },
+    "9": { label: "Com nona", intervals: [0, 4, 7, 10, 14] },
+    "sus2": { label: "Suspenso 2", intervals: [0, 2, 7] },
+    "sus4": { label: "Suspenso 4", intervals: [0, 5, 7] },
+  },
+  CHORD_SUFFIX: { "": "", "m": "m", "dim": "°", "aug": "+", "7": "7", "maj7": "maj7", "m7": "m7", "m7b5": "m7(b5)", "dim7": "°7", "9": "9", "sus2": "sus2", "sus4": "sus4" },
+  chordSymbol(rootPc, typeKey, useFlats) {
+    return this.pcToName(rootPc, useFlats) + (this.CHORD_SUFFIX[typeKey] === undefined ? "" : this.CHORD_SUFFIX[typeKey]);
+  },
+  // Notas do acorde: [{midi, pc, name, interval}]
+  chordNotes(rootMidi, typeKey, useFlats) {
+    const t = this.CHORD_TYPES[typeKey];
+    if (!t) return [];
+    return t.intervals.map((iv) => {
+      const midi = rootMidi + iv;
+      return { midi, pc: ((midi % 12) + 12) % 12, name: this.pcToName(midi, useFlats), interval: iv };
+    });
+  },
+  // Símbolo "Am", "G7", "B°" -> {rootPc, type} (null se não reconhecer)
+  parseChordSymbol(symbol) {
+    if (typeof symbol !== "string") return null;
+    const s = symbol.trim();
+    const m = s.match(/^(Dó|Ré|Mi|Fá|Sol|Lá|Si|Do|Re|Fa|La|[A-Ga-g])(#|b|s)?(.*)$/i);
+    if (!m) return null;
+    const rootPc = this.noteNameToPc(m[1] + (m[2] || ""));
+    if (rootPc < 0) return null;
+    let suffix = (m[3] || "").trim();
+    const suffixMap = { "": "", "m": "m", "°": "dim", "dim": "dim", "+": "aug", "aug": "aug",
+      "7": "7", "maj7": "maj7", "M7": "maj7", "m7": "m7", "m7(b5)": "m7b5", "ø": "m7b5",
+      "°7": "dim7", "dim7": "dim7", "9": "9", "sus2": "sus2", "sus4": "sus4" };
+    if (!(suffix in suffixMap)) return null;
+    return { rootPc, type: suffixMap[suffix], useFlats: (m[2] === "b") };
+  },
+
+  // ---------- Campo harmônico ----------
+  // Maior: I ii iii IV V vi vii° ; menor natural: i ii° III iv v VI VII
+  harmonicField(rootMidi, minor, useFlats) {
+    const defs = minor
+      ? [{ degree: "i", type: "m", iv: 0 }, { degree: "ii°", type: "dim", iv: 2 }, { degree: "III", type: "", iv: 3 },
+         { degree: "iv", type: "m", iv: 5 }, { degree: "v", type: "m", iv: 7 }, { degree: "VI", type: "", iv: 8 },
+         { degree: "VII", type: "", iv: 10 }]
+      : [{ degree: "I", type: "", iv: 0 }, { degree: "ii", type: "m", iv: 2 }, { degree: "iii", type: "m", iv: 4 },
+         { degree: "IV", type: "", iv: 5 }, { degree: "V", type: "", iv: 7 }, { degree: "vi", type: "m", iv: 9 },
+         { degree: "vii°", type: "dim", iv: 11 }];
+    return defs.map((d) => {
+      const midi = rootMidi + d.iv;
+      return { degree: d.degree, type: d.type, rootMidi: midi, rootPc: ((midi % 12) + 12) % 12,
+        symbol: this.chordSymbol(midi, d.type, useFlats),
+        notes: this.chordNotes(midi, d.type, useFlats) };
+    });
+  },
+
+  // ---------- Transposição ----------
+  transposeNote(noteName, semitones) {
+    const pc = this.noteNameToPc(noteName);
+    if (pc < 0) return null;
+    return this.pcToName(pc + semitones, /b/i.test(noteName));
+  },
+  transposeChord(symbol, semitones) {
+    const p = this.parseChordSymbol(symbol);
+    if (!p) return null;
+    return this.chordSymbol(p.rootPc + semitones, p.type, p.useFlats);
+  },
+
+  // ---------- CAGED ----------
+  // Formas móveis derivadas dos acordes abertos (verificado por transposição
+  // dos shapes abertos): cada forma é um deslocamento do shape aberto.
+  // offsets: casas relativas ao traste da tônica, cordas 6ª→1ª (null = abafada).
+  // C: [x,r,r-1,r-3,r-2,r-3] (aberto Dó x32010) · A: [x,r,r+2,r+2,r+2,r] (aberto Lá x02220)
+  // G: [r,r-1,r-3,r-3,r-3,r] (aberto Sol 320003) · E: [r,r+2,r+2,r+1,r,r] (aberto Mi 022100)
+  // D: [x,x,r,r+2,r+3,r+2] (aberto Ré xx0232)
+  CAGED_MAJOR: {
+    C: { rootString: 1, offsets: [null, 0, -1, -3, -2, -3] },
+    A: { rootString: 1, offsets: [null, 0, 2, 2, 2, 0] },
+    G: { rootString: 0, offsets: [0, -1, -3, -3, -3, 0] },
+    E: { rootString: 0, offsets: [0, 2, 2, 1, 0, 0] },
+    D: { rootString: 2, offsets: [null, null, 0, 2, 3, 2] },
+  },
+  // Menor: E [r,r+2,r+2,r,r,r] (Mi menor 022000) · D [x,x,r,r+2,r+3,r+1] (Ré menor xx0231)
+  // C [x,r,r-2,r-3,r-2,r-4] (Dó maior com as terças abaixadas) · A [x,r,r+2,r+2,r+1,r] (Lá menor x02210)
+  // G [r,r-2,r-3,r-3,r-4,r] (Sol maior com as terças abaixadas — a terça está na 5ª E na 2ª corda)
+  CAGED_MINOR: {
+    C: { rootString: 1, offsets: [null, 0, -2, -3, -2, -4] },
+    A: { rootString: 1, offsets: [null, 0, 2, 2, 1, 0] },
+    G: { rootString: 0, offsets: [0, -2, -3, -3, -4, 0] },
+    E: { rootString: 0, offsets: [0, 2, 2, 0, 0, 0] },
+    D: { rootString: 2, offsets: [null, null, 0, 2, 3, 1] },
+  },
+  // 5 formas CAGED para o acorde (maior ou menor): [{shape, rootString, frets[6], barre}]
+  // frets: casa por corda 6ª→1ª (-1 = abafada). barre: traste da pestana ou null.
+  cagedShapes(rootMidi, minor) {
+    const table = minor ? this.CAGED_MINOR : this.CAGED_MAJOR;
+    return Object.entries(table).map(([shape, def]) => {
+      let r = (((rootMidi - this.STANDARD_TUNING[def.rootString]) % 12) + 12) % 12;
+      // Sobe uma oitava quando a forma ficaria com casas negativas.
+      const minOff = Math.min(...def.offsets.filter((o) => o !== null));
+      if (r + minOff < 0) r += 12;
+      const frets = def.offsets.map((o) => {
+        if (o === null) return -1;
+        const f = r + o;
+        return f < 0 ? -1 : f;
+      });
+      // Pestana: o menor traste > 0 que aparece em 2+ cordas.
+      let barre = null;
+      const counts = {};
+      frets.forEach((f) => { if (f > 0) counts[f] = (counts[f] || 0) + 1; });
+      const bars = Object.entries(counts).filter(([, n]) => n >= 2).map(([f]) => parseInt(f, 10));
+      if (bars.length) barre = Math.min(...bars);
+      return { shape, rootString: def.rootString, frets, barre };
+    });
+  },
+  // Nota numa casa do braço: {midi, name}
+  fretboardNote(stringIndex, fret, useFlats) {
+    const midi = this.STANDARD_TUNING[stringIndex] + fret;
+    return { midi, name: this.pcToName(midi, useFlats) };
+  },
+
+  // ---------- Formas de acorde verificadas (abertas + pestanas padrão) ----------
+  // Chave "pc|tipo" -> [{name, frets[6], barre}] (frets 6ª→1ª, -1 = abafada).
+  // Todas conferidas corda por corda (ex.: Fá [1,3,3,2,1,1] = F-C-F-A-C-F).
+  OPEN_SHAPES: {
+    "0|": [{ name: "Aberta", frets: [-1, 3, 2, 0, 1, 0], barre: null }],
+    "0|7": [{ name: "Aberta", frets: [-1, 3, 2, 3, 1, 0], barre: null }],
+    "0|maj7": [{ name: "Aberta", frets: [-1, 3, 2, 0, 0, 0], barre: null }],
+    "2|": [{ name: "Aberta", frets: [-1, -1, 0, 2, 3, 2], barre: null }],
+    "2|m": [{ name: "Aberta", frets: [-1, -1, 0, 2, 3, 1], barre: null }],
+    "2|7": [{ name: "Aberta", frets: [-1, -1, 0, 2, 1, 2], barre: null }],
+    "2|m7": [{ name: "Aberta", frets: [-1, -1, 0, 2, 1, 1], barre: null }],
+    "4|": [{ name: "Aberta", frets: [0, 2, 2, 1, 0, 0], barre: null }],
+    "4|m": [{ name: "Aberta", frets: [0, 2, 2, 0, 0, 0], barre: null }],
+    "4|7": [{ name: "Aberta", frets: [0, 2, 0, 1, 0, 0], barre: null }],
+    "4|m7": [{ name: "Aberta", frets: [0, 2, 0, 0, 0, 0], barre: null }],
+    "5|": [{ name: "Aberta", frets: [1, 3, 3, 2, 1, 1], barre: 1 }],
+    "5|7": [{ name: "Aberta", frets: [1, 3, 1, 2, 1, 1], barre: 1 }],
+    "7|": [{ name: "Aberta", frets: [3, 2, 0, 0, 0, 3], barre: null }],
+    "7|7": [{ name: "Aberta", frets: [3, 2, 0, 0, 0, 1], barre: null }],
+    "9|": [{ name: "Aberta", frets: [-1, 0, 2, 2, 2, 0], barre: null }],
+    "9|m": [{ name: "Aberta", frets: [-1, 0, 2, 2, 1, 0], barre: null }],
+    "9|7": [{ name: "Aberta", frets: [-1, 0, 2, 0, 2, 0], barre: null }],
+    "9|m7": [{ name: "Aberta", frets: [-1, 0, 2, 0, 1, 0], barre: null }],
+    "11|7": [{ name: "Aberta", frets: [-1, 2, 1, 2, 0, 2], barre: null }],
+    "11|m": [{ name: "Pestana", frets: [-1, 2, 4, 4, 3, 2], barre: 2 }],
+    "6|m": [{ name: "Pestana", frets: [2, 4, 4, 2, 2, 2], barre: 2 }],
+  },
+  // Formas para o acorde: abertas verificadas + (só p/ maior/menor) as 5 do CAGED.
+  chordShapes(rootMidi, typeKey) {
+    const pc = ((rootMidi % 12) + 12) % 12;
+    const out = [];
+    (this.OPEN_SHAPES[pc + "|" + typeKey] || []).forEach((s) => out.push({ name: s.name, frets: [...s.frets], barre: s.barre, rootString: -1 }));
+    if (typeKey === "" || typeKey === "m") {
+      this.cagedShapes(rootMidi, typeKey === "m").forEach((c) =>
+        out.push({ name: "CAGED " + c.shape, frets: c.frets, barre: c.barre, rootString: c.rootString }));
+    }
+    return out;
+  },
+
+  // ---------- Pentatônicas: 5 boxes ----------
+  // Padrões verificados (Lá menor, tônica na 6ª corda, casa r): box 1 [0,3][0,2][0,2][0,2][0,3][0,3] etc.
+  // Cada box: 2 casas por corda (6ª→1ª), relativas à casa da tônica.
+  PENTA_BOXES_MINOR: [
+    [[0, 3], [0, 2], [0, 2], [0, 2], [0, 3], [0, 3]],
+    [[3, 5], [2, 5], [2, 5], [2, 4], [3, 5], [3, 5]],
+    [[5, 7], [5, 7], [4, 7], [4, 7], [5, 8], [5, 7]],
+    [[7, 10], [7, 9], [7, 9], [7, 9], [8, 10], [7, 10]],
+    [[10, 12], [9, 12], [9, 11], [9, 11], [10, 12], [10, 12]],
+  ],
+  // Boxes da pentatônica (menor direto; maior usa o relativo menor, tônica -3).
+  // Devolve [{box, notes: [{string, fret, midi, degree, isRoot}]}].
+  pentatonicBoxes(rootMidi, scaleKey) {
+    const isMinor = scaleKey !== "pentaMaior";
+    const base = isMinor ? rootMidi : rootMidi - 3;
+    const r = (((base - this.STANDARD_TUNING[0]) % 12) + 12) % 12;
+    const sc = this.SCALES[isMinor ? "pentaMenor" : "pentaMaior"];
+    return this.PENTA_BOXES_MINOR.map((box, bi) => {
+      const notes = [];
+      box.forEach((pair, s) => {
+        pair.forEach((off) => {
+          const fret = r + off;
+          const midi = this.STANDARD_TUNING[s] + fret;
+          const iv = (((midi - rootMidi) % 12) + 12) % 12;
+          const di = sc.intervals.indexOf(iv);
+          notes.push({ string: s, fret, midi, degree: di >= 0 ? sc.degrees[di] : "?", isRoot: iv === 0 });
+        });
+      });
+      return { box: bi + 1, notes };
+    });
+  },
+
+  // ---------- Progressões ----------
+  PROGRESSIONS: [
+    { name: "I–V–vi–IV", minor: false, degrees: [0, 4, 5, 3] },
+    { name: "I–vi–IV–V", minor: false, degrees: [0, 5, 3, 4] },
+    { name: "ii–V–I", minor: false, degrees: [1, 4, 0] },
+    { name: "I–IV–V", minor: false, degrees: [0, 3, 4] },
+    { name: "vi–IV–I–V", minor: false, degrees: [5, 3, 0, 4] },
+    { name: "I–V–IV–V", minor: false, degrees: [0, 4, 3, 4] },
+    { name: "i–VI–III–VII", minor: true, degrees: [0, 5, 2, 6] },
+    { name: "i–iv–v", minor: true, degrees: [0, 3, 4] },
+    { name: "i–VII–VI–VII", minor: true, degrees: [0, 6, 5, 6] },
+  ],
+  // Acordes de uma progressão (graus do campo harmônico) no tom dado.
+  progressionChords(rootMidi, degrees, minor, useFlats) {
+    const field = this.harmonicField(rootMidi, minor, useFlats);
+    return degrees.map((d) => field[d].symbol);
+  },
+  // Blues de 12 compassos (I I I I IV IV I I V IV I V, com sétimas).
+  blues12(rootMidi, useFlats) {
+    const sym = (iv, type) => this.chordSymbol(rootMidi + iv, type, useFlats);
+    const I = sym(0, "7"), IV = sym(5, "7"), V = sym(7, "7");
+    return [I, I, I, I, IV, IV, I, I, V, IV, I, V];
+  },
+  // Sorteia uma progressão diatônica no tom dado: {name, chords[]}.
+  randomProgression(rootMidi, minor, useFlats) {
+    const pool = this.PROGRESSIONS.filter((p) => p.minor === !!minor);
+    const p = pool[Math.floor(Math.random() * pool.length)];
+    return { name: p.name, chords: this.progressionChords(rootMidi, p.degrees, minor, useFlats) };
+  },
+};
 
 const INSTRUMENTS = {
   guitarra: { label: "Violão / Guitarra", tunings: {
     padrao:  { label: "Padrão (Mi–Lá–Ré–Sol–Si–Mi)", strings: [
       { n: "6ª", pt: "Mi", midi: 40 }, { n: "5ª", pt: "Lá", midi: 45 }, { n: "4ª", pt: "Ré", midi: 50 },
       { n: "3ª", pt: "Sol", midi: 55 }, { n: "2ª", pt: "Si", midi: 59 }, { n: "1ª", pt: "Mi", midi: 64 } ] },
-    dropd:   { label: "Drop D", strings: [
+    dropd:   { label: "Drop D (Ré–Lá–Ré–Sol–Si–Mi)", strings: [
       { n: "6ª", pt: "Ré", midi: 38 }, { n: "5ª", pt: "Lá", midi: 45 }, { n: "4ª", pt: "Ré", midi: 50 },
       { n: "3ª", pt: "Sol", midi: 55 }, { n: "2ª", pt: "Si", midi: 59 }, { n: "1ª", pt: "Mi", midi: 64 } ] },
     meiotom: { label: "Meio tom abaixo", strings: [
       { n: "6ª", pt: "Mib", midi: 39 }, { n: "5ª", pt: "Láb", midi: 44 }, { n: "4ª", pt: "Réb", midi: 49 },
       { n: "3ª", pt: "Solb", midi: 54 }, { n: "2ª", pt: "Sib", midi: 58 }, { n: "1ª", pt: "Mib", midi: 63 } ] },
-    dadgad:  { label: "DADGAD", strings: [
+    dadgad:  { label: "DADGAD (Ré–Lá–Ré–Sol–Lá–Ré)", strings: [
       { n: "6ª", pt: "Ré", midi: 38 }, { n: "5ª", pt: "Lá", midi: 45 }, { n: "4ª", pt: "Ré", midi: 50 },
       { n: "3ª", pt: "Sol", midi: 55 }, { n: "2ª", pt: "Lá", midi: 57 }, { n: "1ª", pt: "Ré", midi: 62 } ] },
+    openg:   { label: "Open G (Ré–Sol–Ré–Sol–Si–Ré)", strings: [
+      { n: "6ª", pt: "Ré", midi: 38 }, { n: "5ª", pt: "Sol", midi: 43 }, { n: "4ª", pt: "Ré", midi: 50 },
+      { n: "3ª", pt: "Sol", midi: 55 }, { n: "2ª", pt: "Si", midi: 59 }, { n: "1ª", pt: "Ré", midi: 62 } ] },
   }},
   baixo: { label: "Baixo", tunings: {
     padrao: { label: "Padrão (Mi–Lá–Ré–Sol)", strings: [
@@ -232,7 +1148,7 @@ const INSTRUMENTS = {
       { n: "5ª", pt: "Mi", midi: 40 }, { n: "4ª", pt: "Si", midi: 47 }, { n: "3ª", pt: "Mi", midi: 52 },
       { n: "2ª", pt: "Sol#", midi: 56 }, { n: "1ª", pt: "Mi", midi: 64 } ] },
   }},
-  cromatico: { label: "Cromático (qualquer nota)", tunings: {
+  cromatico: { label: "Cromático — qualquer nota é detectada", tunings: {
     unico: { label: "Todas as notas", strings: [] },
   }},
 };
@@ -293,11 +1209,13 @@ instrumentSel.onchange = () => {
   buildTuningSelect();
   buildStringButtons();
   setMode("auto");
+  Store.save({ instrument: instrumentKey, tuning: tuningKey });
 };
 tuningSel.onchange = () => {
   tuningKey = tuningSel.value;
   selectedString = 0;
   buildStringButtons();
+  Store.save({ tuning: tuningKey });
 };
 
 function setMode(m) {
@@ -319,11 +1237,25 @@ function updateTarget() {
     : "automático";
 }
 
-$("a4Range").oninput = (e) => {
-  A4 = parseInt(e.target.value, 10);
-  $("a4Out").textContent = A4 + " Hz";
+// Lá de referência (Fase 1: 415–466 Hz + atalhos). Um só caminho para mudar
+// o valor — slider, atalhos e restoreSaved passam por setA4.
+function syncA4Buttons() {
+  $("a4Btn415").classList.toggle("active", A4 === 415);
+  $("a4Btn440").classList.toggle("active", A4 === 440);
+  $("a4Btn442").classList.toggle("active", A4 === 442);
+}
+function setA4(v) {
+  A4 = v;
+  $("a4Range").value = v;
+  $("a4Out").textContent = v + " Hz";
+  syncA4Buttons();
   buildStringButtons();
-};
+  Store.save({ a4: A4 });
+}
+$("a4Range").oninput = (e) => setA4(parseInt(e.target.value, 10));
+$("a4Btn415").onclick = () => setA4(415);
+$("a4Btn440").onclick = () => setA4(440);
+$("a4Btn442").onclick = () => setA4(442);
 
 // ==================== DETECÇÃO DE PITCH (CAPTAÇÃO TOP) ====================
 // FFT 8192 + janela de Hann + interpolação parabólica no log da magnitude
@@ -447,15 +1379,18 @@ function analyze() {
     if (recentFreqs.length > 5) recentFreqs.shift();
     const f = median(recentFreqs);
     const info = freqToNote(f);
-    let displayCents = info.cents, target = info.noteFreq, noteName = info.pt, oct = info.oct;
+    let target = info.noteFreq, noteName = info.pt, oct = info.oct;
+    // Cents com fração: o texto exibe 1 casa decimal quando |cents| ≤ 10
+    // (formatCents); a agulha e o veredito usam o valor arredondado.
+    let rawCents = 1200 * Math.log2(f / info.noteFreq);
     if (mode === "manual" && currentStrings().length) {
       const s = currentStrings()[selectedString];
       target = freqOf(s.midi);
-      displayCents = Math.round(1200 * Math.log2(f / target));
+      rawCents = 1200 * Math.log2(f / target);
       noteName = s.pt; oct = nameOf(s.midi).oct;
     }
     // suaviza os cents para a agulha não tremer
-    smoothCents = smoothCents === null ? displayCents : Math.round(smoothCents * 0.6 + displayCents * 0.4);
+    smoothCents = smoothCents === null ? rawCents : smoothCents * 0.6 + rawCents * 0.4;
     lastGood = { freq: f, cents: smoothCents, at: now };
     render(f, noteName, oct, smoothCents, target);
     statusEl.textContent = "Ouvindo...";
@@ -464,14 +1399,27 @@ function analyze() {
   }
 }
 
+// Exibe os cents com 1 casa decimal quando |cents| ≤ 10 (ex.: "+3,2 cents",
+// vírgula decimal pt-BR) e como número inteiro fora disso. Função pura
+// (testável em Node). A agulha e o veredito continuam usando o valor
+// arredondado — só o texto exibido ganha a casa decimal.
+function formatCents(c) {
+  if (Math.abs(c) <= 10) {
+    const v = (Math.round(c * 10) / 10).toFixed(1).replace(".", ",");
+    return (c > 0 ? "+" : "") + v + " cents";
+  }
+  return (c > 0 ? "+" : "") + Math.round(c) + " cents";
+}
+
 function render(freq, noteName, oct, cents, target) {
   noteBig.innerHTML = `${noteName}<span class="oct">${oct}</span>`;
   freqEl.innerHTML = `${freq.toFixed(1)} Hz · alvo <b>${target.toFixed(2)} Hz</b>`;
+  const centsInt = Math.round(cents);
   const clamped = Math.max(-50, Math.min(50, cents));
   needle.style.transform = `rotate(${(clamped / 50) * 80}deg)`;
-  centsEl.textContent = (cents > 0 ? "+" : "") + cents + " cents";
-  centsEl.className = "cents " + (Math.abs(cents) <= 5 ? "in-tune" : (cents < 0 ? "flat" : "sharp"));
-  if (Math.abs(cents) <= 5) {
+  centsEl.textContent = formatCents(cents);
+  centsEl.className = "cents " + (Math.abs(centsInt) <= 5 ? "in-tune" : (cents < 0 ? "flat" : "sharp"));
+  if (Math.abs(centsInt) <= 5) {
     verdictEl.textContent = "✓ Afinada!";
     verdictEl.className = "verdict in-tune";
   } else if (cents < 0) {
@@ -490,11 +1438,19 @@ startBtn.onclick = async () => {
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
     });
   } catch (e) {
-    statusEl.textContent = "Não consegui acessar o microfone. Libere a permissão no navegador e toque de novo.";
+    if (e && e.name === "NotAllowedError") {
+      statusEl.textContent = "Permissão do microfone negada. Toque no cadeado ao lado do endereço, libere o microfone e toque de novo.";
+    } else if (e && e.name === "NotFoundError") {
+      statusEl.textContent = "Nenhum microfone encontrado neste aparelho.";
+    } else if (e && e.name === "NotReadableError") {
+      statusEl.textContent = "O microfone está sendo usado por outro aplicativo. Feche o outro app e toque de novo.";
+    } else {
+      statusEl.textContent = "Não consegui acessar o microfone. Libere a permissão no navegador e toque de novo.";
+    }
     return;
   }
-  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === "suspended") await audioCtx.resume();
+  audioCtx = AudioEngine.ctx();
+  await AudioEngine.resume();
   const src = audioCtx.createMediaStreamSource(micStream);
   analyser = audioCtx.createAnalyser();
   analyser.fftSize = FFT_N;
@@ -519,21 +1475,10 @@ function stopMic() {
 }
 
 // ==================== OUVIR A NOTA ====================
-let toneOsc = null;
+// playTone delega para o AudioEngine (dono único do AudioContext).
 function playTone(freq, seconds = 2) {
-  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  if (toneOsc) { try { toneOsc.stop(); } catch (e) {} toneOsc = null; }
-  toneOsc = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  toneOsc.type = "sine";
-  toneOsc.frequency.value = freq;
-  g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + 0.05);
-  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + seconds - 0.2);
-  toneOsc.connect(g).connect(audioCtx.destination);
-  toneOsc.start();
-  toneOsc.stop(audioCtx.currentTime + seconds);
+  AudioEngine.resume();
+  return AudioEngine.tone(freq, seconds);
 }
 
 $("playBtn").onclick = () => {
@@ -544,59 +1489,414 @@ $("playBtn").onclick = () => {
   statusEl.textContent = `Tocando ${s.pt}${nameOf(s.midi).oct} (${freqOf(s.midi).toFixed(2)} Hz) — afine a corda até soar igual.`;
 };
 
-// ==================== METRÔNOMO ====================
-let metroOn = false, metroTimer = null, metroBeat = 0, metroNextTime = 0;
-const bpmRange = $("bpmRange"), bpmVal = $("bpmVal"), metroBtn = $("metroBtn");
-bpmRange.oninput = (e) => { bpmVal.textContent = e.target.value; };
+// ==================== METRÔNOMO (Fase 2: profissional) ====================
+// O motor de agendamento NÃO mudou: setInterval de 25 ms, agenda 0,12 s à
+// frente. Ele só ganhou parâmetros: compasso, subdivisão, acento, som,
+// aumento gradual e contagem inicial.
+const METRO_SIGS = { "2/4": 2, "3/4": 3, "4/4": 4, "6/8": 6 };
+const METRO_SUBS = { quarter: 1, eighth: 2, triplet: 3, sixteenth: 4 };
+const METRO_SOUNDS = {
+  click: { base: 1000, accent: 1500 },
+  wood:  { base: 800,  accent: 1200 },
+  bell:  { base: 1200, accent: 1800 },
+  clap:  { base: 1200, accent: 1800 },
+};
+const METRO_BPM_MIN = 20, METRO_BPM_MAX = 300;
 
-function metroClick(time, accent) {
-  const o = audioCtx.createOscillator();
-  const g = audioCtx.createGain();
-  o.type = "sine";
-  o.frequency.value = accent ? 1500 : 1000;
-  g.gain.setValueAtTime(0.0001, time);
-  g.gain.exponentialRampToValueAtTime(0.3, time + 0.005);
-  g.gain.exponentialRampToValueAtTime(0.0001, time + 0.07);
-  o.connect(g).connect(audioCtx.destination);
-  o.start(time);
-  o.stop(time + 0.09);
+// Estado do metrônomo (App.state — nada de variável solta nova).
+App.state.metro = {
+  bpm: 100,             // BPM base (o do slider; o aumento gradual não o altera)
+  timeSig: "4/4",
+  subdivision: "quarter",
+  accent: "first",      // "first" | "all" | "none"
+  sound: "click",       // "click" | "wood" | "bell" | "clap"
+  ramp: { on: false, step: 5, every: 4, limit: 180 },
+  countIn: true,
+  taps: [],             // instantes (performance.now) dos toques do Tap Tempo
+};
+
+// --- funções puras (testáveis em Node) ---
+// Passos (tempos + subdivisões) de um compasso.
+function metroStepsPerBar(sig, sub) {
+  return (METRO_SIGS[sig] || 4) * (METRO_SUBS[sub] || 1);
+}
+// O tempo `beat` (0-based dentro do compasso) é acentuado?
+function metroIsAccent(accentMode, beat) {
+  if (accentMode === "all") return true;
+  if (accentMode === "first") return beat === 0;
+  return false;
+}
+// BPM a partir dos instantes dos toques (ms). Usa a média dos intervalos
+// entre os últimos 4 toques; um intervalo > 2 s reinicia a sequência.
+function tapTempoBpm(taps) {
+  if (!taps || taps.length < 2) return null;
+  let seg = [taps[0]];
+  for (let i = 1; i < taps.length; i++) {
+    if (taps[i] - taps[i - 1] > 2000) seg = [taps[i]];
+    else seg.push(taps[i]);
+  }
+  const last = seg.slice(-4);
+  if (last.length < 2) return null;
+  let sum = 0;
+  for (let i = 1; i < last.length; i++) sum += last[i] - last[i - 1];
+  const mean = sum / (last.length - 1);
+  if (mean <= 0) return null;
+  return Math.round(60000 / mean);
+}
+// Próximo BPM do aumento gradual (não passa do limite).
+function rampNextBpm(cur, step, limit) {
+  return Math.min(limit, cur + step);
+}
+
+let metroOn = false, metroTimer = null, metroStep = 0, metroBar = 0,
+    metroNextTime = 0, metroCurrentBpm = 100, metroCountingIn = false;
+const bpmRange = $("bpmRange"), bpmVal = $("bpmVal"), metroBtn = $("metroBtn"),
+      bpmNum = $("bpmNum"), metroStatusEl = $("metroStatus");
+
+// Mostra um BPM nos controles sem salvar (usado pelo aumento gradual).
+function setBpmDisplay(v) {
+  bpmRange.value = v;
+  bpmNum.value = v;
+  bpmVal.textContent = v;
+}
+// Único caminho de mudança do BPM base (slider, campo, botões −/+, Tap).
+function setBpm(v) {
+  v = Math.max(METRO_BPM_MIN, Math.min(METRO_BPM_MAX, Math.round(v) || 100));
+  App.state.metro.bpm = v;
+  setBpmDisplay(v);
+  if (metroOn) metroCurrentBpm = v; // ajuste ao vivo, sem reiniciar o compasso
+  Store.save({ bpm: v });
+}
+bpmRange.oninput = (e) => setBpm(parseInt(e.target.value, 10));
+$("bpmMinus").onclick = () => setBpm(App.state.metro.bpm - 1);
+$("bpmPlus").onclick = () => setBpm(App.state.metro.bpm + 1);
+bpmNum.onchange = (e) => {
+  const v = parseInt(e.target.value, 10);
+  if (isNaN(v)) { setBpmDisplay(App.state.metro.bpm); return; }
+  setBpm(v);
+};
+
+// Tap Tempo: cada toque registra o instante; com 2+ toques o BPM é a média
+// dos intervalos entre os últimos 4 toques (pausa > 2 s reinicia).
+$("tapBtn").onclick = () => {
+  const st = App.state.metro;
+  const now = performance.now();
+  if (st.taps.length && now - st.taps[st.taps.length - 1] > 2000) st.taps = [];
+  st.taps.push(now);
+  if (st.taps.length > 8) st.taps.shift();
+  const bpm = tapTempoBpm(st.taps);
+  if (bpm) {
+    setBpm(bpm);
+    if (!metroOn) metroStatusEl.textContent = `Tap: ${bpm} BPM — toque no ritmo para ajustar.`;
+  } else if (!metroOn) {
+    metroStatusEl.textContent = "Toque no ritmo mais algumas vezes…";
+  }
+};
+
+// Monta os pontos visuais conforme o compasso (2, 3, 4 ou 6).
+function buildDots(n) {
+  const dotsEl = $("dots");
+  dotsEl.innerHTML = "";
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement("div");
+    d.className = "dot";
+    d.dataset.beat = i;
+    dotsEl.appendChild(d);
+  }
+}
+
+// Sincroniza todos os controles com App.state.metro.
+function applyMetroControls() {
+  const st = App.state.metro;
+  $("sigSel").value = st.timeSig;
+  $("subSel").value = st.subdivision;
+  $("accentSel").value = st.accent;
+  $("soundSel").value = st.sound;
+  $("rampOn").checked = st.ramp.on;
+  $("rampStep").value = st.ramp.step;
+  $("rampEvery").value = st.ramp.every;
+  $("rampLimit").value = st.ramp.limit;
+  $("countInChk").checked = st.countIn;
+  $("rampRow").classList.toggle("disabled", !st.ramp.on);
+  buildDots(METRO_SIGS[st.timeSig] || 4);
+  setBpmDisplay(st.bpm);
+}
+function saveMetro() {
+  const st = App.state.metro;
+  Store.save({ metro: {
+    timeSig: st.timeSig, subdivision: st.subdivision, accent: st.accent,
+    sound: st.sound, countIn: st.countIn,
+    ramp: { on: st.ramp.on, step: st.ramp.step, every: st.ramp.every, limit: st.ramp.limit },
+  }});
+}
+function metroRestartBar() { if (metroOn) { metroStep = 0; metroBar = 0; } }
+$("sigSel").onchange = (e) => {
+  App.state.metro.timeSig = e.target.value;
+  buildDots(METRO_SIGS[App.state.metro.timeSig] || 4);
+  metroRestartBar();
+  saveMetro();
+};
+$("subSel").onchange = (e) => { App.state.metro.subdivision = e.target.value; metroRestartBar(); saveMetro(); };
+$("accentSel").onchange = (e) => { App.state.metro.accent = e.target.value; saveMetro(); };
+$("soundSel").onchange = (e) => { App.state.metro.sound = e.target.value; saveMetro(); };
+$("countInChk").onchange = (e) => { App.state.metro.countIn = e.target.checked; saveMetro(); };
+$("rampOn").onchange = (e) => {
+  App.state.metro.ramp.on = e.target.checked;
+  $("rampRow").classList.toggle("disabled", !e.target.checked);
+  saveMetro();
+};
+$("rampStep").onchange = (e) => {
+  App.state.metro.ramp.step = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 5));
+  e.target.value = App.state.metro.ramp.step;
+  saveMetro();
+};
+$("rampEvery").onchange = (e) => {
+  App.state.metro.ramp.every = Math.max(1, Math.min(8, parseInt(e.target.value, 10) || 4));
+  e.target.value = App.state.metro.ramp.every;
+  saveMetro();
+};
+$("rampLimit").onchange = (e) => {
+  App.state.metro.ramp.limit = Math.max(METRO_BPM_MIN, Math.min(METRO_BPM_MAX, parseInt(e.target.value, 10) || 180));
+  e.target.value = App.state.metro.ramp.limit;
+  saveMetro();
+};
+
+// Um clique do metrônomo: o acento usa o mesmo som, mais agudo e mais
+// forte; as subdivisões (entre os tempos) são mais fracas e não acendem
+// o ponto. O ponto do tempo continua acendendo no tempo.
+function metroClick(time, accent, isSub) {
+  const st = App.state.metro;
+  const snd = METRO_SOUNDS[st.sound] || METRO_SOUNDS.click;
+  const freq = accent ? snd.accent : snd.base;
+  let vol = accent ? 0.4 : 0.3;
+  if (isSub) vol = 0.12;
+  AudioEngine.metroSound(st.sound, time, freq, vol);
 }
 function metroTick() {
   if (!metroOn) return;
-  const bpm = parseInt(bpmRange.value, 10);
-  const interval = 60 / bpm;
+  const st = App.state.metro;
+  const beats = METRO_SIGS[st.timeSig] || 4;
+  const subPerBeat = METRO_SUBS[st.subdivision] || 1;
+  const stepsPerBar = beats * subPerBeat;
   while (metroNextTime < audioCtx.currentTime + 0.12) {
-    const beat = metroBeat % 4;
-    metroClick(metroNextTime, beat === 0);
-    const delay = (metroNextTime - audioCtx.currentTime) * 1000;
-    setTimeout(() => {
-      document.querySelectorAll(".dot").forEach((d, i) => {
-        d.classList.toggle("on", i === beat);
-        d.classList.toggle("accent", i === beat && beat === 0);
-      });
-    }, Math.max(0, delay));
-    metroNextTime += interval;
-    metroBeat++;
+    const stepDur = 60 / metroCurrentBpm / subPerBeat;
+    const beatInBar = Math.floor(metroStep / subPerBeat);
+    const isMain = metroStep % subPerBeat === 0;
+    const accent = isMain && metroIsAccent(st.accent, beatInBar);
+    metroClick(metroNextTime, accent, !isMain);
+    if (isMain) {
+      const delay = (metroNextTime - audioCtx.currentTime) * 1000;
+      const b = beatInBar, acc = accent;
+      setTimeout(() => {
+        document.querySelectorAll(".dot").forEach((d, i) => {
+          d.classList.toggle("on", i === b);
+          d.classList.toggle("accent", i === b && acc);
+        });
+      }, Math.max(0, delay));
+    }
+    metroNextTime += stepDur;
+    metroStep++;
+    if (metroStep >= stepsPerBar) {
+      metroStep = 0;
+      if (metroCountingIn) {
+        // Fim da contagem inicial: começa valendo (não conta como execução).
+        metroCountingIn = false;
+        metroStatusEl.textContent = "Tocando";
+      } else {
+        metroBar++;
+        if (st.ramp.on && metroBar % st.ramp.every === 0 && metroCurrentBpm < st.ramp.limit) {
+          metroCurrentBpm = rampNextBpm(metroCurrentBpm, st.ramp.step, st.ramp.limit);
+          setBpmDisplay(metroCurrentBpm); // o BPM exibido sobe; o base não muda
+        }
+      }
+    }
   }
 }
+function stopMetro() {
+  metroOn = false;
+  clearInterval(metroTimer);
+  metroBtn.textContent = "▶ Ligar metrônomo";
+  metroBtn.classList.remove("stop");
+  metroStatusEl.textContent = "";
+  document.querySelectorAll(".dot").forEach(d => d.classList.remove("on", "accent"));
+  setBpmDisplay(App.state.metro.bpm); // volta ao BPM base (desfaz o aumento gradual)
+}
 metroBtn.onclick = async () => {
-  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === "suspended") await audioCtx.resume();
-  if (metroOn) {
-    metroOn = false;
-    clearInterval(metroTimer);
-    metroBtn.textContent = "▶ Ligar metrônomo";
-    metroBtn.classList.remove("stop");
-    document.querySelectorAll(".dot").forEach(d => d.classList.remove("on", "accent"));
-    return;
-  }
+  audioCtx = AudioEngine.ctx();
+  await AudioEngine.resume();
+  if (metroOn) { stopMetro(); return; }
   metroOn = true;
-  metroBeat = 0;
+  metroStep = 0;
+  metroBar = 0;
+  metroCurrentBpm = App.state.metro.bpm;
+  metroCountingIn = !!App.state.metro.countIn;
   metroNextTime = audioCtx.currentTime + 0.05;
   metroBtn.textContent = "■ Parar metrônomo";
   metroBtn.classList.add("stop");
+  metroStatusEl.textContent = metroCountingIn ? "🥁 Contagem inicial — 1 compasso" : "Tocando";
+  setBpmDisplay(metroCurrentBpm);
   metroTimer = setInterval(metroTick, 25);
   metroTick();
+};
+applyMetroControls();
+
+// ==================== TREINO (Fase 4) — funções puras ====================
+// Sem DOM nem áudio: testável em Node. A UI (abaixo) só chama estas funções.
+// Meta diária: 10 minutos (decisão delegada pelo Renato).
+const Training = {
+  GOAL_MIN: 10,
+  INTERVALS: {
+    facil: [
+      { label: "2ª maior", semis: 2 },
+      { label: "3ª maior", semis: 4 },
+      { label: "5ª justa", semis: 7 },
+      { label: "8ª", semis: 12 },
+    ],
+    medio: [
+      { label: "2ª maior", semis: 2 },
+      { label: "3ª maior", semis: 4 },
+      { label: "4ª justa", semis: 5 },
+      { label: "5ª justa", semis: 7 },
+      { label: "6ª maior", semis: 9 },
+      { label: "7ª maior", semis: 11 },
+      { label: "8ª", semis: 12 },
+    ],
+    dificil: [
+      { label: "2ª menor", semis: 1 },
+      { label: "2ª maior", semis: 2 },
+      { label: "3ª menor", semis: 3 },
+      { label: "3ª maior", semis: 4 },
+      { label: "4ª justa", semis: 5 },
+      { label: "trítono", semis: 6 },
+      { label: "5ª justa", semis: 7 },
+      { label: "6ª maior", semis: 9 },
+      { label: "7ª menor", semis: 10 },
+      { label: "7ª maior", semis: 11 },
+      { label: "8ª", semis: 12 },
+    ],
+  },
+  intervalPool(level) {
+    return (this.INTERVALS[level] || this.INTERVALS.facil).slice();
+  },
+  // Padrões do treino rítmico: steps por compasso (4 = semínimas, 8 = colcheias),
+  // hits = 1 onde há batida. O gerador de ritmos (Fase 5) usa o mesmo formato.
+  RHYTHM_PATTERNS: {
+    basico: { label: "Básico — 4 tempos", steps: 4, hits: [1, 1, 1, 1] },
+    sincopa: { label: "Síncopa", steps: 8, hits: [1, 0, 1, 1, 0, 1, 0, 0] },
+    contratempo: { label: "Contratempo", steps: 8, hits: [0, 1, 0, 1, 0, 1, 0, 1] },
+  },
+  // Tempos (ms) das batidas de um compasso, relativos ao início do compasso.
+  patternTimes(patternKey, bpm) {
+    const pat = this.RHYTHM_PATTERNS[patternKey] || this.RHYTHM_PATTERNS.basico;
+    const stepMs = (60000 / Math.max(20, Math.min(300, bpm || 80))) * 4 / pat.steps;
+    const out = [];
+    pat.hits.forEach((h, i) => { if (h) out.push(Math.round(i * stepMs)); });
+    return out;
+  },
+  // Gerador de ritmos (Fase 5): padrões de 16 passos por compasso
+  // (semicolcheias). kick = bumbo, snare = caixa, hat = chimbal.
+  GEN_PATTERNS: {
+    rock:  { label: "Rock",  kick: [0, 8],     snare: [4, 12],   hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+    samba: { label: "Samba", kick: [0, 6, 8],  snare: [4, 12],   hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+    baiao: { label: "Baião", kick: [0, 8],     snare: [3, 11],   hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+    funk:  { label: "Funk",  kick: [0, 7, 10], snare: [4, 12],   hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+    blues: { label: "Blues", kick: [0, 8],     snare: [4, 12],   hat: [0, 3, 6, 8, 11, 14] },
+  },
+  // Batidas de um compasso do gerador, ordenadas por tempo: [{atMs, drum}].
+  genHits(patternKey, bpm) {
+    const pat = this.GEN_PATTERNS[patternKey] || this.GEN_PATTERNS.rock;
+    const stepMs = 60000 / Math.max(40, Math.min(220, bpm || 100)) / 4;
+    const hits = [];
+    pat.kick.forEach(s => hits.push({ atMs: Math.round(s * stepMs), drum: "kick" }));
+    pat.snare.forEach(s => hits.push({ atMs: Math.round(s * stepMs), drum: "snare" }));
+    pat.hat.forEach(s => hits.push({ atMs: Math.round(s * stepMs), drum: "hat" }));
+    return hits.sort((a, b) => a.atMs - b.atMs);
+  },
+  // Detector de BPM (Fase 5): estima o BPM a partir dos intervalos entre
+  // batidas (segundos). Usa a mediana (resiste a um toque fora do tempo).
+  // Retorna null quando há poucas batidas, fora da faixa 30–300 BPM ou
+  // quando os intervalos variam demais (ritmo instável — sem chute).
+  bpmFromIntervals(intervalsSec) {
+    const iv = (intervalsSec || []).filter(n => isFinite(n) && n > 0.2 && n < 2);
+    if (iv.length < 3) return null;
+    const sorted = [...iv].sort((a, b) => a - b);
+    const med = sorted[Math.floor(sorted.length / 2)];
+    const spread = sorted[sorted.length - 1] - sorted[0];
+    if (spread > 0.35 * med) return null;
+    const bpm = 60 / med;
+    return bpm >= 30 && bpm <= 300 ? Math.round(bpm) : null;
+  },
+  // "YYYY-MM-DD" local (o dia do treino é o dia do aparelho, não UTC).
+  todayKey(d) {
+    const dt = d || new Date();
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const day = String(dt.getDate()).padStart(2, "0");
+    return dt.getFullYear() + "-" + m + "-" + day;
+  },
+  // Soma minutos ao registro do dia (cria se não existir). Retorna o registro.
+  addMinutes(day, mins) {
+    const r = day || { minutes: 0, correct: 0, total: 0 };
+    r.minutes = Math.max(0, (r.minutes || 0) + mins);
+    return r;
+  },
+  // Sequência de dias seguidos com a meta batida, contando para trás a partir
+  // de refKey ("YYYY-MM-DD"). Se o dia de referência ainda não bateu a meta,
+  // a sequência conta até ontem. Retorna 0 se nem ontem bateu.
+  streak(days, goalMin, refKey) {
+    const goal = goalMin || this.GOAL_MIN;
+    const parse = (k) => { const p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
+    let cur = parse(refKey);
+    const ref = days[refKey];
+    if (!ref || (ref.minutes || 0) < goal) cur.setDate(cur.getDate() - 1);
+    let n = 0;
+    for (;;) {
+      const k = this.todayKey(cur);
+      const d = days[k];
+      if (!d || (d.minutes || 0) < goal) break;
+      n++;
+      cur.setDate(cur.getDate() - 1);
+      if (n > 3650) break; // segurança
+    }
+    return n;
+  },
+  // Resumo dos últimos 7 dias (termina em refKey): totais + lista por dia.
+  weekSummary(days, refKey) {
+    const parse = (k) => { const p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
+    const out = { minutes: 0, correct: 0, total: 0, days: [] };
+    const cur = parse(refKey);
+    for (let i = 6; i >= 0; i--) {
+      const dt = new Date(cur); dt.setDate(cur.getDate() - i);
+      const k = this.todayKey(dt);
+      const d = days[k] || { minutes: 0, correct: 0, total: 0 };
+      out.minutes += d.minutes || 0; out.correct += d.correct || 0; out.total += d.total || 0;
+      out.days.push({ key: k, minutes: d.minutes || 0, correct: d.correct || 0, total: d.total || 0 });
+    }
+    return out;
+  },
+  // Pontuação do treino rítmico: para cada tempo esperado, procura o toque
+  // não usado mais próximo dentro da tolerância (ms). Retorna acertos/total/%.
+  rhythmScore(expectedMs, tapsMs, tolMs) {
+    const tol = tolMs == null ? 180 : tolMs;
+    const used = new Array(tapsMs.length).fill(false);
+    let hits = 0;
+    expectedMs.forEach((exp) => {
+      let best = -1, bestDiff = Infinity;
+      tapsMs.forEach((t, i) => {
+        if (used[i]) return;
+        const diff = Math.abs(t - exp);
+        if (diff <= tol && diff < bestDiff) { best = i; bestDiff = diff; }
+      });
+      if (best >= 0) { used[best] = true; hits++; }
+    });
+    const total = expectedMs.length;
+    return { hits, total, pct: total ? Math.round((hits / total) * 100) : 0 };
+  },
+  // Melhor velocidade: só sobe, nunca desce.
+  speedBest(best, reached) {
+    const b = typeof best === "number" ? best : 0;
+    const r = typeof reached === "number" ? reached : 0;
+    return Math.max(b, r);
+  },
 };
 
 // ==================== TREINO DE OUVIDO ====================
@@ -644,10 +1944,926 @@ $("quizPlayBtn").onclick = () => {
         ? `🎉 Acertou! Era ${pt}${oct}.`
         : `Era ${pt}${oct}. Tenta de novo!`;
       quizScore.innerHTML = `Acertos: <b>${quizHits}</b> de <b>${quizTotal}</b>`;
+      // Fase 4: placar persiste e a resposta conta no dia (meta + evolução).
+      saveTrain({ quiz: { hits: quizHits, total: quizTotal } });
+      trainNoteActivity(correct);
     };
     quizOpts.appendChild(b);
   });
 };
+
+// ==================== TREINO (Fase 4) — estado, intervalos, ritmo, velocidade, meta ====================
+// Estado do treino no Store (chave "train" dentro de elevart.afinador.v1):
+// { quiz:{hits,total}, intervals:{hits,total}, rhythm:{rounds,hits,total},
+//   speed:{exercício: melhorBPM}, days:{"AAAA-MM-DD":{minutes,correct,total}}, goalMin }
+App.state.train = { timer: null, lastActivity: 0 };
+function trainToday() {
+  const s = Store.load();
+  const t = (s.train && typeof s.train === "object") ? s.train : {};
+  if (!t.days || typeof t.days !== "object") t.days = {};
+  if (!t.quiz) t.quiz = { hits: 0, total: 0 };
+  if (!t.intervals) t.intervals = { hits: 0, total: 0 };
+  if (!t.rhythm) t.rhythm = { rounds: 0, hits: 0, total: 0 };
+  if (!t.speed || typeof t.speed !== "object") t.speed = {};
+  if (typeof t.goalMin !== "number" || t.goalMin < 1) t.goalMin = Training.GOAL_MIN;
+  return t;
+}
+function saveTrain(patch) {
+  const t = trainToday();
+  Object.assign(t, patch);
+  Store.save({ train: t });
+  return t;
+}
+// Registra uma resposta de treino no dia (acertos/total) e alimenta o contador
+// de minutos com tempo real: um temporizador de 1 s soma enquanto há atividade
+// recente (menos de 60 s desde a última interação). Sem atividade, para sozinho.
+function trainNoteActivity(correct) {
+  const t = trainToday();
+  const key = Training.todayKey();
+  const day = t.days[key] || { minutes: 0, correct: 0, total: 0 };
+  day.total++;
+  if (correct) day.correct++;
+  t.days[key] = day;
+  Store.save({ train: t });
+  App.state.train.lastActivity = Date.now();
+  trainEnsureTimer();
+  renderGoal();
+}
+function trainEnsureTimer() {
+  const st = App.state.train;
+  if (st.timer) return;
+  if (typeof st.lastLoggedMin !== "number") st.lastLoggedMin = Math.floor(((trainToday().days[Training.todayKey()] || {}).minutes) || 0);
+  st.timer = setInterval(() => {
+    if (Date.now() - st.lastActivity > 60000) { clearInterval(st.timer); st.timer = null; return; }
+    const t = trainToday();
+    const key = Training.todayKey();
+    const day = t.days[key] || { minutes: 0, correct: 0, total: 0 };
+    day.minutes = (day.minutes || 0) + 1 / 60;
+    t.days[key] = day;
+    Store.save({ train: t });
+    // A cada minuto inteiro de treino, registra 1 min no histórico (Fase 5).
+    const fullMin = Math.floor(day.minutes);
+    if (fullMin > (st.lastLoggedMin || 0)) { st.lastLoggedMin = fullMin; logHistory("Treino", 1); }
+    renderGoal();
+  }, 1000);
+}
+function renderGoal() {
+  const t = trainToday();
+  const key = Training.todayKey();
+  const day = t.days[key] || { minutes: 0, correct: 0, total: 0 };
+  const goal = t.goalMin || Training.GOAL_MIN;
+  const mins = Math.floor(day.minutes || 0);
+  $("goalFill").style.width = Math.min(100, ((day.minutes || 0) / goal) * 100) + "%";
+  $("goalText").textContent = mins + " / " + goal + " min hoje" + ((day.minutes || 0) >= goal ? " 🎉 Meta batida!" : "");
+  $("goalStreak").textContent = "🔥 Sequência: " + Training.streak(t.days, goal, key) + " dia(s)";
+  $("goalToday").textContent = "Hoje: " + (day.correct || 0) + " acertos de " + (day.total || 0);
+  const w = Training.weekSummary(t.days, key);
+  $("goalWeek").innerHTML = "Últimos 7 dias: <b>" + Math.floor(w.minutes) + " min</b> · " + w.correct + " acertos de " + w.total + "<br>" +
+    w.days.map(d => {
+      const p = d.key.split("-");
+      return p[2] + "/" + p[1] + ": <b>" + Math.floor(d.minutes) + " min</b> · " + d.correct + "/" + d.total;
+    }).join(" · ");
+}
+
+// --- Quiz de intervalos (Fase 4) ---
+let intAnswer = null, intHits = 0, intTotal = 0;
+const intOpts = $("intOpts"), intStatus = $("intStatus"), intScore = $("intScore");
+$("intPlayBtn").onclick = () => {
+  const level = $("intLevelSel").value || "facil";
+  const pool = Training.intervalPool(level);
+  intAnswer = pool[Math.floor(Math.random() * pool.length)];
+  const root = 48 + Math.floor(Math.random() * 25); // Dó3–Dó5
+  AudioEngine.resume();
+  AudioEngine.tone(freqOf(root), 1);
+  setTimeout(() => AudioEngine.tone(freqOf(root + intAnswer.semis), 1.2), 1100);
+  intStatus.textContent = "Que intervalo foi esse? Toque na resposta 👇";
+  const options = new Set([intAnswer.label]);
+  while (options.size < 4) options.add(pool[Math.floor(Math.random() * pool.length)].label);
+  const shuffled = [...options].sort(() => Math.random() - 0.5);
+  intOpts.innerHTML = "";
+  shuffled.forEach(label => {
+    const b = document.createElement("button");
+    b.className = "quiz-btn";
+    b.textContent = label;
+    b.onclick = () => {
+      intTotal++;
+      const correct = label === intAnswer.label;
+      if (correct) intHits++;
+      intOpts.querySelectorAll(".quiz-btn").forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === intAnswer.label) btn.classList.add("correct");
+        else if (btn === b) btn.classList.add("wrong");
+      });
+      intStatus.textContent = correct
+        ? `🎉 Acertou! Era ${intAnswer.label}.`
+        : `Era ${intAnswer.label}. Tenta de novo!`;
+      intScore.innerHTML = `Acertos: <b>${intHits}</b> de <b>${intTotal}</b>`;
+      saveTrain({ intervals: { hits: intHits, total: intTotal } });
+      trainNoteActivity(correct);
+    };
+    intOpts.appendChild(b);
+  });
+};
+
+// --- Treino rítmico (Fase 4) ---
+// "Ouvir padrão" toca o padrão 2 vezes. "Repetir no TAP": 1 compasso de
+// contagem e depois 1 compasso para o usuário repetir no botão TAP; os toques
+// são medidos no relógio do AudioContext e comparados com os tempos do padrão.
+const rhythmState = { timeouts: [], tapTimes: [], barStart: 0, stepMs: 0, expected: [], armed: false };
+function rhythmClearTimers() { rhythmState.timeouts.forEach(clearTimeout); rhythmState.timeouts = []; }
+function rhythmPattern() {
+  return Training.RHYTHM_PATTERNS[$("rhythmPatSel").value] || Training.RHYTHM_PATTERNS.basico;
+}
+function rhythmBpm() {
+  const v = parseInt($("rhythmBpm").value, 10);
+  return isNaN(v) ? 80 : Math.max(40, Math.min(200, v));
+}
+$("rhythmPlayBtn").onclick = () => {
+  rhythmClearTimers();
+  const pat = rhythmPattern();
+  const bpm = rhythmBpm();
+  const stepMs = (60000 / bpm) * 4 / pat.steps;
+  AudioEngine.resume();
+  const ctx = AudioEngine.ctx();
+  const t0 = ctx.currentTime + 0.1;
+  for (let bar = 0; bar < 2; bar++) {
+    for (let i = 0; i < pat.steps; i++) {
+      if (!pat.hits[i]) continue;
+      AudioEngine.metroSound("click", t0 + ((bar * pat.steps + i) * stepMs) / 1000, i === 0 ? 1500 : 1000, i === 0 ? 0.4 : 0.3);
+    }
+  }
+  $("rhythmStatus").textContent = "Ouvindo o padrão 2 vezes… depois toque em “Repetir no TAP”.";
+};
+$("rhythmArmBtn").onclick = () => {
+  rhythmClearTimers();
+  const pat = rhythmPattern();
+  const bpm = rhythmBpm();
+  const stepMs = (60000 / bpm) * 4 / pat.steps;
+  const barMs = 4 * 60000 / bpm; // 1 compasso = 4 tempos, qualquer padrão
+  AudioEngine.resume();
+  const ctx = AudioEngine.ctx();
+  const t0 = ctx.currentTime + 0.1;
+  for (let b = 0; b < 4; b++) AudioEngine.metroSound("click", t0 + b * (60 / bpm), 1500, 0.4); // contagem
+  rhythmState.barStart = t0 + barMs / 1000;
+  rhythmState.stepMs = stepMs;
+  rhythmState.expected = Training.patternTimes($("rhythmPatSel").value, bpm);
+  rhythmState.tapTimes = [];
+  rhythmState.armed = true;
+  const tapBtn = $("rhythmTapBtn");
+  tapBtn.disabled = false;
+  tapBtn.classList.add("armed");
+  $("rhythmStatus").textContent = "Contagem… depois repita o padrão no TAP!";
+  // Pontua quando o compasso-alvo termina: contagem (1 compasso) + alvo (1 compasso) + folga.
+  rhythmState.timeouts.push(setTimeout(() => {
+    rhythmState.armed = false;
+    tapBtn.disabled = true;
+    tapBtn.classList.remove("armed");
+    const res = Training.rhythmScore(rhythmState.expected, rhythmState.tapTimes, 180);
+    $("rhythmScore").innerHTML = `Acertos: <b>${res.hits}</b> de <b>${res.total}</b> (${res.pct}%)`;
+    $("rhythmStatus").textContent = res.pct >= 80 ? "🎉 Mandou bem! Tenta um padrão mais difícil." : "Quase lá — ouve de novo e repete.";
+    const t = trainToday();
+    t.rhythm.rounds++;
+    t.rhythm.hits += res.hits;
+    t.rhythm.total += res.total;
+    const key = Training.todayKey();
+    const day = t.days[key] || { minutes: 0, correct: 0, total: 0 };
+    day.total += res.total;
+    day.correct += res.hits;
+    t.days[key] = day;
+    Store.save({ train: t });
+    App.state.train.lastActivity = Date.now();
+    trainEnsureTimer();
+    renderGoal();
+    logHistory("Treino rítmico", Math.max(0.1, Math.round((2 * barMs) / 6000) / 10));
+  }, 2 * barMs + 400));
+};
+$("rhythmTapBtn").onclick = () => {
+  if (!rhythmState.armed) return;
+  const ctx = AudioEngine.ctx();
+  rhythmState.tapTimes.push(Math.round((ctx.currentTime - rhythmState.barStart) * 1000));
+};
+
+// --- Exercícios de velocidade (Fase 4) ---
+// Reusa o aumento gradual do metrônomo (Fase 2): configura a rampa com os
+// valores do cartão, liga o metrônomo e registra o BPM alcançado como recorde
+// do exercício. O BPM base salvo do metrônomo não muda (a rampa volta ao base).
+const SPEED_EXERCISES = ["Escala maior", "Arpejo", "Troca de acordes", "Pentatônica"];
+let speedStartAt = 0; // instante em que o treino de velocidade começou (para o histórico)
+function renderSpeed() {
+  const t = trainToday();
+  $("speedBest").innerHTML = SPEED_EXERCISES.map(ex => {
+    const best = t.speed[ex];
+    return ex + ": <b>" + (typeof best === "number" ? best + " BPM" : "—") + "</b>";
+  }).join(" · ");
+}
+$("speedStartBtn").onclick = async () => {
+  const step = Math.max(1, Math.min(10, parseInt($("speedStep").value, 10) || 5));
+  const every = Math.max(1, Math.min(8, parseInt($("speedEvery").value, 10) || 4));
+  const limit = Math.max(METRO_BPM_MIN, Math.min(METRO_BPM_MAX, parseInt($("speedLimit").value, 10) || 180));
+  const base = Math.max(METRO_BPM_MIN, Math.min(METRO_BPM_MAX, parseInt($("speedBase").value, 10) || 60));
+  App.state.metro.ramp.on = true;
+  App.state.metro.ramp.step = step;
+  App.state.metro.ramp.every = every;
+  App.state.metro.ramp.limit = limit;
+  setBpm(base);
+  saveMetro();
+  applyMetroControls();
+  if (!metroOn) await metroBtn.onclick();
+  speedStartAt = Date.now();
+  $("speedStatus").textContent = "Treinando… o BPM sobe sozinho. Toque em “✓ Consegui” quando chegar no seu limite.";
+  App.state.train.lastActivity = Date.now();
+  trainEnsureTimer();
+};
+$("speedStopBtn").onclick = () => {
+  if (metroOn) stopMetro();
+  $("speedStatus").textContent = "Parado. Toque em “Treinar” para recomeçar.";
+};
+$("speedRecBtn").onclick = () => {
+  const ex = $("speedExSel").value || SPEED_EXERCISES[0];
+  const reached = metroOn ? metroCurrentBpm : App.state.metro.bpm;
+  const t = trainToday();
+  t.speed[ex] = Training.speedBest(t.speed[ex], reached);
+  Store.save({ train: t });
+  renderSpeed();
+  $("speedStatus").textContent = "✓ Registrado: " + ex + " até " + reached + " BPM.";
+  const speedMins = speedStartAt ? Math.max(0.1, Math.round((Date.now() - speedStartAt) / 6000) / 10) : 0.1;
+  logHistory("Velocidade", speedMins);
+  App.state.train.lastActivity = Date.now();
+  trainEnsureTimer();
+};
+// Restaura o treino salvo (placares, recordes, meta) na abertura.
+(function restoreTrain() {
+  const t = trainToday();
+  quizHits = t.quiz.hits || 0;
+  quizTotal = t.quiz.total || 0;
+  quizScore.innerHTML = `Acertos: <b>${quizHits}</b> de <b>${quizTotal}</b>`;
+  intHits = t.intervals.hits || 0;
+  intTotal = t.intervals.total || 0;
+  intScore.innerHTML = `Acertos: <b>${intHits}</b> de <b>${intTotal}</b>`;
+  renderSpeed();
+  renderGoal();
+})();
+
+// ==================== IDEIAS (Fase 5) ====================
+// Gravador de ideias, detector de BPM, gerador de ritmos e histórico.
+// Tudo no aparelho: gravações em base64 no localStorage, histórico no Store.
+// O microfone só é pedido quando o recurso é usado; permissão negada ou
+// microfone ausente mostra a mensagem certa, sem travar o app.
+const IDEAS_MAX = 8;        // no máximo 8 ideias guardadas
+const IDEA_MAX_SEC = 60;    // no máximo 60 s por ideia
+const IDEAS_SIZE_CAP = 4000000; // ~4 MB de base64 no total
+const HISTORY_MAX = 200;    // no máximo 200 registros de histórico
+
+// Mensagem de erro do microfone conforme o motivo (mesma regra da Fase 0).
+function micErr(e) {
+  if (!e) return "Não consegui acessar o microfone.";
+  if (e.name === "NotAllowedError") return "Microfone bloqueado — no Chrome, toque no cadeado ao lado do endereço e libere o microfone, depois tente de novo.";
+  if (e.name === "NotFoundError") return "Nenhum microfone encontrado neste aparelho.";
+  if (e.name === "NotReadableError") return "O microfone está em uso por outro app — feche o outro app e tente de novo.";
+  return "Não consegui acessar o microfone (" + (e.name || "erro") + ").";
+}
+// "DD/MM HH:MM" local, para o histórico e as ideias.
+function nowLabel(d) {
+  const dt = d || new Date();
+  const p = n => String(n).padStart(2, "0");
+  return p(dt.getDate()) + "/" + p(dt.getMonth() + 1) + " " + p(dt.getHours()) + ":" + p(dt.getMinutes());
+}
+// --- Histórico de estudos (Fase 5) ---
+// Registro: {d: "DD/MM HH:MM", tool: "Treino", minutes: 1}. Cap de 200
+// (descarta os mais antigos). Minutos sempre reais, nunca estimados.
+function logHistory(tool, minutes) {
+  const s = Store.load();
+  const h = Array.isArray(s.history) ? s.history : [];
+  h.push({ d: nowLabel(), tool, minutes: Math.max(0, Math.round((minutes || 0) * 10) / 10) });
+  while (h.length > HISTORY_MAX) h.shift();
+  Store.save({ history: h });
+  renderHistory();
+  return h;
+}
+function renderHistory() {
+  const s = Store.load();
+  const h = Array.isArray(s.history) ? s.history : [];
+  const total = h.reduce((acc, e) => acc + (e.minutes || 0), 0);
+  $("histTotal").innerHTML = h.length
+    ? `Total: <b>${Math.round(total * 10) / 10} min</b> em ${h.length} registro(s)`
+    : "Nenhum registro ainda.";
+  $("histList").innerHTML = h.slice(-15).reverse().map(e =>
+    `<li>${e.d} · <b>${e.tool}</b> · ${e.minutes < 1 ? "&lt; 1 min" : e.minutes + " min"}</li>`
+  ).join("") || "<li>—</li>";
+}
+$("histClearBtn").onclick = () => {
+  Store.save({ history: [] });
+  renderHistory();
+  $("histTotal").textContent = "Histórico limpo.";
+};
+
+// --- Gravador de ideias (Fase 5) ---
+// MediaRecorder grava o microfone; o áudio vira base64 e fica no Store.
+// Se passar do limite (8 ideias ou ~4 MB), a ideia fica só nesta sessão
+// (toca normalmente, some ao fechar) e o app avisa — nada some em silêncio.
+let mediaRecorder = null, recChunks = [], recStream = null, recStartAt = 0, recTimerId = null;
+let ideasMemory = []; // ideias que não couberam no Store (só nesta sessão)
+let ideaAudio = null, ideaPlayingId = null, ideaPlayingBtn = null;
+function getIdeas() {
+  const s = Store.load();
+  const saved = Array.isArray(s.ideas) ? s.ideas : [];
+  return saved.concat(ideasMemory);
+}
+function renderIdeas() {
+  const list = getIdeas();
+  const ul = $("recList");
+  ul.innerHTML = "";
+  if (!list.length) { ul.innerHTML = "<li>Nenhuma ideia gravada ainda.</li>"; return; }
+  list.forEach(idea => {
+    const li = document.createElement("li");
+    const play = document.createElement("button");
+    play.className = "btn"; play.textContent = ideaPlayingId === idea.id ? "⏸" : "▶";
+    play.setAttribute("aria-label", "Tocar " + idea.name);
+    play.onclick = () => playIdea(idea, play);
+    const name = document.createElement("span");
+    name.textContent = " " + idea.name + " ";
+    const meta = document.createElement("span");
+    meta.textContent = "(" + idea.secs + " s · " + idea.d + (idea.sessionOnly ? " · só nesta sessão" : "") + ") ";
+    const ren = document.createElement("button");
+    ren.className = "btn"; ren.textContent = "✏️";
+    ren.setAttribute("aria-label", "Renomear " + idea.name);
+    ren.onclick = () => renameIdea(idea, li, play, name, meta, ren, del);
+    const del = document.createElement("button");
+    del.className = "btn"; del.textContent = "🗑";
+    del.setAttribute("aria-label", "Apagar " + idea.name);
+    del.onclick = () => deleteIdea(idea.id);
+    li.appendChild(play);
+    li.appendChild(name);
+    li.appendChild(meta);
+    li.appendChild(ren);
+    li.appendChild(del);
+    ul.appendChild(li);
+  });
+}
+function playIdea(idea, btn) {
+  if (ideaPlayingId === idea.id && ideaAudio && !ideaAudio.paused) {
+    ideaAudio.pause();
+    btn.textContent = "▶";
+    ideaPlayingId = null; ideaPlayingBtn = null;
+    return;
+  }
+  if (ideaPlayingBtn && ideaPlayingBtn !== btn) ideaPlayingBtn.textContent = "▶";
+  if (!ideaAudio) ideaAudio = new Audio();
+  ideaAudio.src = idea.data;
+  const p = ideaAudio.play();
+  if (p && p.catch) p.catch(() => {});
+  ideaPlayingId = idea.id; ideaPlayingBtn = btn;
+  btn.textContent = "⏸";
+  ideaAudio.onended = () => { btn.textContent = "▶"; ideaPlayingId = null; ideaPlayingBtn = null; };
+}
+function renameIdea(idea, li, play, name, meta, ren, del) {
+  const input = document.createElement("input");
+  input.className = "num-in";
+  input.value = idea.name;
+  input.maxLength = 40;
+  input.style.width = "140px";
+  input.setAttribute("aria-label", "Renomear ideia");
+  let done = false;
+  const save = () => {
+    if (done) return;
+    done = true;
+    const v = (input.value || "").trim();
+    if (v) {
+      idea.name = v.slice(0, 40);
+      if (!idea.sessionOnly) {
+        const s = Store.load();
+        const saved = Array.isArray(s.ideas) ? s.ideas : [];
+        const it = saved.find(i => i.id === idea.id);
+        if (it) it.name = idea.name;
+        Store.save({ ideas: saved });
+      }
+    }
+    renderIdeas();
+  };
+  input.onchange = save;
+  input.onblur = save;
+  input.onkeydown = ev => { if (ev.key === "Enter") save(); };
+  // Troca só o nome pelo campo, dentro do mesmo item da lista.
+  li.innerHTML = "";
+  li.appendChild(play);
+  li.appendChild(input);
+  li.appendChild(meta);
+  li.appendChild(ren);
+  li.appendChild(del);
+  input.focus();
+}
+function deleteIdea(id) {
+  const s = Store.load();
+  const saved = (Array.isArray(s.ideas) ? s.ideas : []).filter(i => i.id !== id);
+  ideasMemory = ideasMemory.filter(i => i.id !== id);
+  Store.save({ ideas: saved });
+  if (ideaPlayingId === id) { if (ideaAudio) ideaAudio.pause(); ideaPlayingId = null; ideaPlayingBtn = null; }
+  renderIdeas();
+}
+$("recBtn").onclick = async () => {
+  if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("recStatus").textContent = "Este navegador não permite gravar áudio.";
+    return;
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) { $("recStatus").textContent = micErr(e); return; }
+  recStream = stream;
+  recChunks = [];
+  try {
+    mediaRecorder = new MediaRecorder(stream);
+  } catch (e) {
+    $("recStatus").textContent = "Gravação não suportada neste navegador.";
+    stream.getTracks().forEach(t => t.stop());
+    return;
+  }
+  mediaRecorder.ondataavailable = ev => { if (ev.data && ev.data.size) recChunks.push(ev.data); };
+  mediaRecorder.onstop = () => {
+    clearInterval(recTimerId);
+    if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+    finishRecording();
+  };
+  mediaRecorder.start();
+  recStartAt = Date.now();
+  $("recBtn").textContent = "⏹ Parar gravação";
+  $("recStatus").textContent = "Gravando… toque em “Parar gravação” quando terminar.";
+  const timerEl = $("recTimer");
+  timerEl.style.display = "block";
+  recTimerId = setInterval(() => {
+    const s = Math.floor((Date.now() - recStartAt) / 1000);
+    timerEl.textContent = "⏺ " + s + " s / 60 s";
+    if (s >= IDEA_MAX_SEC && mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+  }, 250);
+};
+function finishRecording() {
+  $("recTimer").style.display = "none";
+  $("recBtn").textContent = "🔴 Gravar ideia";
+  const secs = Math.min(IDEA_MAX_SEC, Math.round((Date.now() - recStartAt) / 1000));
+  const blob = new Blob(recChunks, { type: (mediaRecorder && mediaRecorder.mimeType) || "audio/webm" });
+  const reader = new FileReader();
+  reader.onloadend = () => {
+    const data = reader.result;
+    const s = Store.load();
+    const saved = Array.isArray(s.ideas) ? s.ideas : [];
+    const totalSize = saved.reduce((a, i) => a + (i.data ? i.data.length : 0), 0);
+    const idea = { id: "id" + Date.now(), name: "Ideia " + (saved.length + ideasMemory.length + 1), mime: blob.type, data, secs, d: nowLabel() };
+    if (saved.length >= IDEAS_MAX || totalSize + data.length > IDEAS_SIZE_CAP) {
+      idea.sessionOnly = true;
+      ideasMemory.push(idea);
+      $("recStatus").textContent = "⚠️ Ideia guardada só nesta sessão (limite de 8 ideias ou espaço cheio — apague alguma).";
+    } else {
+      saved.push(idea);
+      Store.save({ ideas: saved });
+      $("recStatus").textContent = "✓ Ideia gravada (" + secs + " s).";
+      logHistory("Gravador", Math.max(0.1, Math.round(secs / 6) / 10));
+    }
+    renderIdeas();
+  };
+  reader.readAsDataURL(blob);
+}
+
+// --- Detector de BPM (Fase 5) ---
+// Escuta o microfone e detecta batidas pela energia do som: uma batida é
+// um pico de volume acima de 1,8× a média recente (com 150 ms de pausa
+// entre batidas). O BPM sai de Training.bpmFromIntervals; ritmo instável
+// mostra "irregular" em vez de chutar um número. Para sozinho aos 30 s.
+let bpmDet = { on: false, stream: null, src: null, analyser: null, timer: null, onsets: [], lastOnset: 0, avg: 0, startAt: 0 };
+$("bpmDetBtn").onclick = async () => {
+  if (bpmDet.on) { stopBpmDetector(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("bpmDetOut").textContent = "Este navegador não permite usar o microfone.";
+    return;
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) { $("bpmDetOut").textContent = micErr(e); return; }
+  bpmDet.stream = stream;
+  await AudioEngine.resume();
+  const ctx = AudioEngine.ctx();
+  bpmDet.src = ctx.createMediaStreamSource(stream);
+  bpmDet.analyser = ctx.createAnalyser();
+  bpmDet.analyser.fftSize = 2048;
+  bpmDet.src.connect(bpmDet.analyser);
+  bpmDet.on = true;
+  bpmDet.onsets = [];
+  bpmDet.lastOnset = 0;
+  bpmDet.avg = 0;
+  bpmDet.startAt = Date.now();
+  $("bpmDetBtn").textContent = "■ Parar de ouvir";
+  $("bpmDetOut").textContent = "Ouvindo… bata no ritmo (palmas, mesa ou instrumento).";
+  const buf = new Uint8Array(bpmDet.analyser.fftSize);
+  bpmDet.timer = setInterval(() => {
+    if (!bpmDet.on) return;
+    bpmDet.analyser.getByteTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+    const rms = Math.sqrt(sum / buf.length);
+    bpmDet.avg = bpmDet.avg ? bpmDet.avg * 0.95 + rms * 0.05 : rms;
+    const now = ctx.currentTime;
+    if (rms > 0.05 && rms > 1.8 * bpmDet.avg && now - bpmDet.lastOnset > 0.15) {
+      bpmDet.lastOnset = now;
+      bpmDet.onsets.push(now);
+      if (bpmDet.onsets.length > 8) bpmDet.onsets.shift();
+      const iv = [];
+      for (let i = 1; i < bpmDet.onsets.length; i++) iv.push(bpmDet.onsets[i] - bpmDet.onsets[i - 1]);
+      const bpm = Training.bpmFromIntervals(iv);
+      $("bpmDetOut").textContent = bpm
+        ? "≈ " + bpm + " BPM (" + bpmDet.onsets.length + " batidas ouvidas)"
+        : "Batidas irregulares — mantenha o ritmo… (" + bpmDet.onsets.length + " batidas)";
+    }
+    if (Date.now() - bpmDet.startAt > 30000) stopBpmDetector("Tempo esgotado (30 s) — toque de novo para continuar.");
+  }, 40);
+};
+function stopBpmDetector(msg) {
+  if (bpmDet.timer) { clearInterval(bpmDet.timer); bpmDet.timer = null; }
+  if (bpmDet.src) { try { bpmDet.src.disconnect(); } catch (e) {} bpmDet.src = null; }
+  if (bpmDet.stream) { bpmDet.stream.getTracks().forEach(t => t.stop()); bpmDet.stream = null; }
+  const secs = bpmDet.startAt ? (Date.now() - bpmDet.startAt) / 1000 : 0;
+  if (bpmDet.on && secs >= 5) logHistory("Detector de BPM", Math.max(0.1, Math.round(secs / 6) / 10));
+  bpmDet.on = false;
+  bpmDet.analyser = null;
+  $("bpmDetBtn").textContent = "🎤 Ouvir batidas";
+  if (msg) $("bpmDetOut").textContent = msg;
+  else if (!/BPM/.test($("bpmDetOut").textContent)) $("bpmDetOut").textContent = "Parado. Toque em “Ouvir batidas” e bata no ritmo.";
+}
+
+// --- Gerador de ritmos (Fase 5) ---
+// Agenda compasso a compasso com lookahead (mesma técnica do metrônomo):
+// a cada 25 ms, agenda os compassos que começam nos próximos 0,12 s.
+// O som é AudioEngine.drum (bumbo/caixa/chimbal sintetizados).
+const genState = { on: false, timer: null, nextBar: 0 };
+function genBarDur(bpm) { return 16 * (60 / bpm / 4); } // 16 semicolcheias
+function genBpm() {
+  return Math.max(40, Math.min(220, parseInt($("genBpm").value, 10) || 100));
+}
+$("genBtn").onclick = async () => {
+  if (genState.on) { stopGen(); return; }
+  const bpm = genBpm();
+  const key = $("genPattern").value || "rock";
+  await AudioEngine.resume();
+  const ctx = AudioEngine.ctx();
+  genState.on = true;
+  genState.nextBar = ctx.currentTime + 0.1;
+  $("genBtn").textContent = "■ Parar ritmo";
+  $("genStatus").textContent = "Tocando: " + (Training.GEN_PATTERNS[key] || Training.GEN_PATTERNS.rock).label + " a " + bpm + " BPM.";
+  genState.timer = setInterval(() => {
+    if (!genState.on) return;
+    const ctx2 = AudioEngine.ctx();
+    while (genState.nextBar < ctx2.currentTime + 0.12) {
+      const hits = Training.genHits(key, bpm);
+      hits.forEach(h => AudioEngine.drum(h.drum, genState.nextBar + h.atMs / 1000));
+      genState.nextBar += genBarDur(bpm);
+    }
+  }, 25);
+};
+function stopGen() {
+  if (genState.timer) { clearInterval(genState.timer); genState.timer = null; }
+  genState.on = false;
+  $("genBtn").textContent = "▶ Tocar ritmo";
+  $("genStatus").textContent = "Parado.";
+}
+
+// Restaura as ideias e o histórico salvos na abertura.
+(function restoreIdeas() {
+  renderIdeas();
+  renderHistory();
+})();
+
+// ==================== ABAS (Fase 3B) ====================
+// Afinar · Metrônomo · Ferramentas · Treino — Afinar ativa por padrão.
+// A aba atual é salva no Store e restaurada na abertura.
+const TABS = ["afinar", "metronomo", "ferramentas", "treino", "ideias"];
+function showTab(name) {
+  if (!TABS.includes(name)) name = "afinar";
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab-panel").forEach(p => { p.hidden = p.dataset.tab !== name; });
+  Store.save({ tab: name });
+}
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+// ==================== FERRAMENTAS (Fase 3B — teoria, sem microfone) ====================
+// Toda a teoria vem do MusicData (Fase 3A); nada de dado novo aqui.
+// O áudio é só o AudioEngine.tone (tons reais); acordes e progressões
+// tocam em arpejo (uma nota por vez, 140 ms entre elas).
+App.state.tools = { prog: null };
+let toolTimers = [];
+function clearToolTimers() { toolTimers.forEach(clearTimeout); toolTimers = []; }
+function playNotesArpeggio(midis, stepMs, noteDur) {
+  clearToolTimers();
+  midis.forEach((m, i) => {
+    toolTimers.push(setTimeout(() => {
+      AudioEngine.resume();
+      AudioEngine.tone(freqOf(m), noteDur || 1);
+    }, i * (stepMs || 140)));
+  });
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+// Leitura defensiva dos selects: valor inválido/ausente cai no padrão
+// (os testes em Node usam um DOM stub sem <option>, então o valor vem "").
+function selPc(id, defPc) {
+  const v = parseInt($(id).value, 10);
+  return isNaN(v) ? defPc : Math.max(0, Math.min(11, v));
+}
+function selKey(id, table, defKey) {
+  const v = $(id).value;
+  return table[v] ? v : defKey;
+}
+function fillRootSelect(sel, defPc) {
+  sel.innerHTML = "";
+  MusicData.SHARP_NAMES.forEach((n, pc) => {
+    const o = document.createElement("option");
+    o.value = pc; o.textContent = n;
+    sel.appendChild(o);
+  });
+  sel.value = String(defPc);
+}
+function fillScaleSelect(sel, defKey) {
+  sel.innerHTML = "";
+  Object.entries(MusicData.SCALES).forEach(([k, v]) => {
+    const o = document.createElement("option");
+    o.value = k; o.textContent = v.label;
+    sel.appendChild(o);
+  });
+  sel.value = defKey;
+}
+
+// Diagrama de acorde/CAGED: colunas = cordas (6ª→1ª), linhas = casas.
+// Cabeçalho ○ (solta) / × (abafada); pestana destacada; tônica em verde.
+function fretDiagramHTML(frets, opts) {
+  opts = opts || {};
+  const pos = frets.filter(f => f > 0);
+  let base = pos.length ? Math.min(...pos) : 0;
+  if (base <= 1) base = 0;
+  const rows = base === 0 ? [0, 1, 2, 3] : [base, base + 1, base + 2, base + 3];
+  let h = '<div class="fb">';
+  h += '<div class="fb-row"><div class="fb-str"></div>';
+  frets.forEach(f => {
+    h += '<div class="fb-cell" style="border:none;background:transparent;height:22px;">' + (f === 0 ? "○" : f === -1 ? "×" : "") + "</div>";
+  });
+  h += "</div>";
+  rows.forEach(rf => {
+    h += '<div class="fb-row"><div class="fb-str">' + rf + "</div>";
+    frets.forEach((f, s) => {
+      const isDot = f === rf && rf !== 0;
+      const cls = "fb-cell" + (opts.barre && f === opts.barre && rf === opts.barre ? " barre" : "");
+      h += '<div class="' + cls + '">' + (isDot ? '<span class="dotnote' + (opts.rootString === s ? " root" : "") + '"></span>' : "") + "</div>";
+    });
+    h += "</div>";
+  });
+  h += "</div>";
+  return h;
+}
+// Grade de notas no braço: linhas = cordas (6ª→1ª), colunas = casas.
+// Cada ponto mostra o grau; a tônica fica verde.
+function notesGridHTML(notes) {
+  if (!notes.length) return "";
+  const frets = notes.map(n => n.fret);
+  const lo = Math.min(...frets), hi = Math.max(...frets);
+  const byKey = {};
+  notes.forEach(n => { byKey[n.string + "|" + n.fret] = n; });
+  let h = '<div class="fb">';
+  h += '<div class="fb-row"><div class="fb-str"></div>';
+  for (let f = lo; f <= hi; f++) h += '<div class="fb-cell" style="border:none;background:transparent;height:22px;">' + f + "</div>";
+  h += "</div>";
+  for (let s = 0; s < 6; s++) {
+    h += '<div class="fb-row"><div class="fb-str">' + (6 - s) + "ª</div>";
+    for (let f = lo; f <= hi; f++) {
+      const n = byKey[s + "|" + f];
+      h += '<div class="fb-cell">' + (n ? '<span class="dotnote' + (n.isRoot ? " root" : "") + '">' + n.degree + "</span>" : "") + "</div>";
+    }
+    h += "</div>";
+  }
+  h += "</div>";
+  return h;
+}
+
+// --- a. Dicionário de acordes ---
+function renderChord() {
+  const pc = selPc("chordRootSel", 9);
+  const type = selKey("chordTypeSel", MusicData.CHORD_TYPES, "");
+  const rootMidi = 60 + pc;
+  const notes = MusicData.chordNotes(rootMidi, type, false);
+  const sym = MusicData.chordSymbol(pc, type, false);
+  const shapes = MusicData.chordShapes(rootMidi, type);
+  let h = '<div class="row"><b>' + sym + "</b> — " + MusicData.CHORD_TYPES[type].label + "</div>";
+  h += '<div class="row">Notas: <b>' + notes.map(n => n.name).join(" · ") + "</b></div>";
+  h += '<div class="row">Intervalos: ' + notes.map(n => n.interval).join(", ") + " semitons</div>";
+  if (shapes.length) {
+    h += '<div class="row">Formas no braço (' + shapes.length + "):</div>";
+    shapes.forEach(s => {
+      h += '<div class="shape-title">' + s.name + (s.barre ? " <span>· pestana na casa " + s.barre + "</span>" : "") + "</div>";
+      h += fretDiagramHTML(s.frets, { barre: s.barre, rootString: s.rootString });
+    });
+  } else {
+    h += '<div class="row">Forma no braço em breve — por enquanto, use as notas acima.</div>';
+  }
+  $("chordOut").innerHTML = h;
+}
+
+// --- b. Braço interativo (tocar numa casa toca a nota) ---
+function renderFretboard() {
+  const pc = selPc("fretRootSel", 0);
+  const key = selKey("fretScaleSel", MusicData.SCALES, "maior");
+  const rootMidi = 60 + pc;
+  const pos = MusicData.scalePositions(rootMidi, key, 12);
+  const map = {};
+  pos.forEach(p => { map[p.string + "|" + p.fret] = p.degree; });
+  const grid = $("fretGrid");
+  grid.innerHTML = "";
+  const table = document.createElement("table");
+  const head = document.createElement("tr");
+  head.innerHTML = "<th></th>" + Array.from({ length: 13 }, (_, f) => "<th>" + f + "</th>").join("");
+  table.appendChild(head);
+  for (let s = 0; s < 6; s++) {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.textContent = (6 - s) + "ª";
+    tr.appendChild(th);
+    for (let f = 0; f <= 12; f++) {
+      const td = document.createElement("td");
+      const deg = map[s + "|" + f];
+      const midi = MusicData.STANDARD_TUNING[s] + f;
+      const b = document.createElement("button");
+      b.textContent = deg ? MusicData.pcToName(midi, false) : "·";
+      b.setAttribute("aria-label", "Tocar " + MusicData.midiToName(midi, false));
+      b.onclick = () => { AudioEngine.resume(); AudioEngine.tone(freqOf(midi), 1); };
+      if (deg) td.className = deg === "1" ? "is-root" : "in-scale";
+      td.appendChild(b);
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  }
+  grid.appendChild(table);
+}
+
+// --- c. Biblioteca de escalas ---
+function renderScaleLib() {
+  const pc = selPc("scaleRootSel", 0);
+  const key = selKey("scaleSel", MusicData.SCALES, "maior");
+  const rootMidi = 60 + pc;
+  const notes = MusicData.scaleNotes(rootMidi, key, false);
+  const positions = MusicData.scalePositions(rootMidi, key, 12);
+  let h = '<div class="row"><b>' + MusicData.pcToName(pc, false) + " " + MusicData.SCALES[key].label + "</b></div>";
+  h += '<div class="chips">' + notes.map(n => '<span class="chip' + (n.degree === "1" ? " root" : "") + '">' + n.name + '<span class="deg">grau ' + n.degree + "</span></span>").join("") + "</div>";
+  h += '<div class="fret-grid">' + notesGridHTML(positions.map(p => ({ string: p.string, fret: p.fret, degree: p.degree, isRoot: p.degree === "1" }))) + "</div>";
+  $("scaleOut").innerHTML = h;
+}
+
+// --- d. Campo harmônico ---
+function renderField() {
+  const pc = selPc("fieldRootSel", 0);
+  const minor = $("fieldModeSel").value === "minor";
+  const field = MusicData.harmonicField(60 + pc, minor, false);
+  const out = $("fieldOut");
+  out.innerHTML = "";
+  field.forEach(g => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.innerHTML = g.symbol + '<span class="deg">' + g.degree + "</span>";
+    b.onclick = () => playNotesArpeggio(g.notes.map(n => n.midi), 140, 1.2);
+    out.appendChild(b);
+  });
+}
+
+// --- e. CAGED ---
+function renderCaged() {
+  const pc = selPc("cagedRootSel", 0);
+  const minor = $("cagedTypeSel").value === "minor";
+  const shapes = MusicData.cagedShapes(60 + pc, minor);
+  const sym = MusicData.chordSymbol(pc, minor ? "m" : "", false);
+  let h = '<div class="row"><b>' + sym + "</b> — 5 formas CAGED (a tônica está em verde)</div>";
+  shapes.forEach(s => {
+    h += '<div class="shape-title">Forma ' + s.shape + (s.barre ? " <span>· pestana na casa " + s.barre + "</span>" : "") + "</div>";
+    h += fretDiagramHTML(s.frets, { barre: s.barre, rootString: s.rootString });
+  });
+  $("cagedOut").innerHTML = h;
+}
+
+// --- f. Pentatônicas ---
+function renderPenta() {
+  const pc = selPc("pentaRootSel", 9);
+  const key = selKey("pentaTypeSel", { pentaMaior: 1, pentaMenor: 1 }, "pentaMenor");
+  const boxes = MusicData.pentatonicBoxes(60 + pc, key);
+  let h = '<div class="row"><b>' + MusicData.pcToName(pc, false) + " pentatônica " + (key === "pentaMaior" ? "maior" : "menor") + "</b> — tônica em verde.</div>";
+  boxes.forEach(b => {
+    h += '<div class="shape-title">Box ' + b.box + "</div>";
+    h += '<div class="fret-grid">' + notesGridHTML(b.notes) + "</div>";
+  });
+  $("pentaOut").innerHTML = h;
+}
+
+// --- g. Calculadora de transposição ---
+function renderTranspose() {
+  const sym = $("transInput").value.trim();
+  const semi = parseInt($("transSemi").value, 10) || 0;
+  const out = MusicData.transposeChord(sym, semi);
+  $("transOut").innerHTML = out === null
+    ? '<div class="row">Acorde <b>"' + escapeHtml(sym) + '"</b> não reconhecido — tente ex.: Am, G7, Dó, Mib.</div>'
+    : '<div class="row"><b>' + escapeHtml(sym) + "</b> + " + semi + " semitom(ns) = <b>" + out + "</b></div>";
+}
+
+// --- h. Gerador de progressões ---
+function showProg() {
+  const p = App.state.tools.prog;
+  if (!p) {
+    $("progOut").innerHTML = '<div class="row">Sorteie uma progressão ou escolha o blues.</div>';
+    return;
+  }
+  $("progOut").innerHTML = '<div class="row"><b>' + escapeHtml(p.name) + '</b></div><div class="chips">'
+    + p.chords.map(c => '<span class="chip">' + c + "</span>").join('<span style="align-self:center;color:var(--muted)">→</span>') + "</div>";
+}
+function renderProgRoll() {
+  const pc = selPc("progRootSel", 0);
+  const minor = $("progModeSel").value === "minor";
+  App.state.tools.prog = MusicData.randomProgression(60 + pc, minor, false);
+  showProg();
+}
+function renderProgBlues() {
+  const pc = selPc("progRootSel", 0);
+  App.state.tools.prog = { name: "Blues de 12 compassos", chords: MusicData.blues12(60 + pc, false) };
+  showProg();
+}
+
+// Liga os controles das ferramentas e desenha o conteúdo inicial.
+function initTools() {
+  fillRootSelect($("chordRootSel"), 9);   // Lá
+  const ct = $("chordTypeSel");
+  Object.entries(MusicData.CHORD_TYPES).forEach(([k, v]) => {
+    const o = document.createElement("option");
+    o.value = k; o.textContent = v.label + (MusicData.CHORD_SUFFIX[k] ? " (" + MusicData.CHORD_SUFFIX[k] + ")" : "");
+    ct.appendChild(o);
+  });
+  ct.value = "";
+  fillRootSelect($("fretRootSel"), 0);    // Dó
+  fillScaleSelect($("fretScaleSel"), "maior");
+  fillRootSelect($("scaleRootSel"), 0);
+  fillScaleSelect($("scaleSel"), "maior");
+  fillRootSelect($("fieldRootSel"), 0);
+  fillRootSelect($("cagedRootSel"), 0);
+  fillRootSelect($("pentaRootSel"), 9);   // Lá
+  fillRootSelect($("progRootSel"), 0);
+
+  $("chordRootSel").onchange = renderChord;
+  $("chordTypeSel").onchange = renderChord;
+  $("chordPlayBtn").onclick = () => {
+    const pc = selPc("chordRootSel", 9);
+    const notes = MusicData.chordNotes(60 + pc, selKey("chordTypeSel", MusicData.CHORD_TYPES, ""), false);
+    playNotesArpeggio(notes.map(n => n.midi), 140, 1.2);
+  };
+  $("fretRootSel").onchange = renderFretboard;
+  $("fretScaleSel").onchange = renderFretboard;
+  $("scaleRootSel").onchange = renderScaleLib;
+  $("scaleSel").onchange = renderScaleLib;
+  $("scaleShowFretBtn").onclick = () => {
+    $("fretRootSel").value = $("scaleRootSel").value;
+    $("fretScaleSel").value = $("scaleSel").value;
+    renderFretboard();
+    $("toolFret").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $("fieldRootSel").onchange = renderField;
+  $("fieldModeSel").onchange = renderField;
+  $("cagedRootSel").onchange = renderCaged;
+  $("cagedTypeSel").onchange = renderCaged;
+  $("pentaRootSel").onchange = renderPenta;
+  $("pentaTypeSel").onchange = renderPenta;
+  $("transBtn").onclick = renderTranspose;
+  $("transInput").onkeydown = (e) => { if (e.key === "Enter") renderTranspose(); };
+  $("progRollBtn").onclick = renderProgRoll;
+  $("progBluesBtn").onclick = renderProgBlues;
+  $("progPlayBtn").onclick = () => {
+    const p = App.state.tools.prog;
+    if (!p) { $("progOut").innerHTML = '<div class="row">Sorteie uma progressão ou escolha o blues primeiro.</div>'; return; }
+    clearToolTimers();
+    p.chords.forEach((sym, i) => {
+      toolTimers.push(setTimeout(() => {
+        const parsed = MusicData.parseChordSymbol(sym);
+        if (!parsed) return;
+        const notes = MusicData.chordNotes(60 + parsed.rootPc, parsed.type, parsed.useFlats);
+        notes.forEach((n, j) => {
+          toolTimers.push(setTimeout(() => {
+            AudioEngine.resume();
+            AudioEngine.tone(freqOf(n.midi), 1);
+          }, j * 140));
+        });
+      }, i * 1000));
+    });
+  };
+  $("progStopBtn").onclick = clearToolTimers;
+
+  renderChord();
+  renderFretboard();
+  renderScaleLib();
+  renderField();
+  renderCaged();
+  renderPenta();
+  renderTranspose();
+  showProg();
+}
 
 // ==================== OFFLINE (funciona sem internet) ====================
 if ("serviceWorker" in navigator) {
@@ -655,10 +2871,37 @@ if ("serviceWorker" in navigator) {
 }
 
 // ==================== INÍCIO ====================
+// Restaura as configurações salvas (Fase 0: Store). Faixas: Lá 415–466 Hz
+// (Fase 1), BPM 20–300 (Fase 2) + configurações do metrônomo (Fase 2).
+(function restoreSaved() {
+  const s = Store.load();
+  if (s.instrument && INSTRUMENTS[s.instrument]) instrumentKey = s.instrument;
+  if (s.tuning && INSTRUMENTS[instrumentKey].tunings[s.tuning]) tuningKey = s.tuning;
+  if (typeof s.a4 === "number" && s.a4 >= 415 && s.a4 <= 466) A4 = s.a4;
+  setA4(A4);
+  // Metrônomo (Fase 2): valores fora da faixa são ignorados (padrão fica).
+  const m = s.metro || {};
+  if (m.timeSig && METRO_SIGS[m.timeSig]) App.state.metro.timeSig = m.timeSig;
+  if (m.subdivision && METRO_SUBS[m.subdivision]) App.state.metro.subdivision = m.subdivision;
+  if (m.accent === "first" || m.accent === "all" || m.accent === "none") App.state.metro.accent = m.accent;
+  if (m.sound && METRO_SOUNDS[m.sound]) App.state.metro.sound = m.sound;
+  if (typeof m.countIn === "boolean") App.state.metro.countIn = m.countIn;
+  if (m.ramp) {
+    if (typeof m.ramp.on === "boolean") App.state.metro.ramp.on = m.ramp.on;
+    if (typeof m.ramp.step === "number") App.state.metro.ramp.step = Math.max(1, Math.min(10, m.ramp.step));
+    if (typeof m.ramp.every === "number") App.state.metro.ramp.every = Math.max(1, Math.min(8, m.ramp.every));
+    if (typeof m.ramp.limit === "number") App.state.metro.ramp.limit = Math.max(METRO_BPM_MIN, Math.min(METRO_BPM_MAX, m.ramp.limit));
+  }
+  applyMetroControls();
+  if (typeof s.bpm === "number" && s.bpm >= METRO_BPM_MIN && s.bpm <= METRO_BPM_MAX) setBpm(s.bpm);
+  // Aba (Fase 3B): restaura a última aba aberta; padrão Afinar.
+  if (s.tab && TABS.includes(s.tab)) showTab(s.tab);
+})();
 buildInstrumentSelect();
 buildTuningSelect();
 buildStringButtons();
 updateTarget();
+initTools();
 </script>
 </body>
 </html>

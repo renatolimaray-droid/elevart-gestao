@@ -1,7 +1,12 @@
 // Service worker do Afinador Elevart — deixa o afinador funcionando sem internet
 // depois da primeira visita (guarda a página e a logo no celular).
-const CACHE = "afinador-elevart-v2";
-const FILES = ["afinador.html", "logo-elevart.png", "manifest-afinador.json", "images/icon-afinador.svg"];
+//
+// REGRA DE OURO (Fase 0, corrige o conflito com o App Elevart): este SW só
+// apaga caches com o prefixo "afinador-". Nunca apagar os caches dos outros
+// apps (ex.: "elevart-app-v5") — o activate antigo apagava TODOS os caches
+// exceto o dele e quebrava o offline do App Elevart.
+const CACHE = "afinador-elevart-v4";
+const FILES = ["afinador.html", "logo-elevart.png", "manifest-afinador.json", "images/icon-afinador.svg", "images/icon-afinador-192.png", "images/icon-afinador-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
@@ -11,7 +16,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE && k.startsWith("afinador-")).map((k) => caches.delete(k)))
     )
   );
 });
