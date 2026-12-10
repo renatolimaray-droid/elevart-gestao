@@ -96,7 +96,7 @@ A aula 1 de cada curso é grátis, para ele provar.</p>
 </div><div class="actions"><button class="btn" onclick="saveProduct()">Salvar produto</button><button class="btn secondary" onclick="document.getElementById('productForm').classList.add('hidden')">Cancelar</button></div></div></div>
 <div class="panel" data-admin-only style="margin-top:14px"><h2>Pedidos da loja</h2><p class="muted">Pedidos pagos e aguardando pagamento. Combine a entrega com o comprador no WhatsApp.</p><div id="storeOrdersList"></div></div>
 <div id="lojaMissing" class="panel hidden"><h2>Loja ainda não ligada</h2><p class="muted">As tabelas da loja ainda não foram criadas no Supabase. Rode o arquivo <b>supabase/schema-loja.sql</b> no SQL Editor (veja supabase/COMO_LIGAR_LOJA.md) e recarregue a página.</p></div>
-<div class="panel"><h2>Loja Elevart</h2><p class="muted">Instrumentos e acessórios. Pague com PIX e combine a entrega no WhatsApp — retirada ou envio.</p><div id="storeGrid" class="storegrid"></div></div>
+<div class="panel"><h2>Loja Elevart</h2><p class="muted">Instrumentos e acessórios. Pague com PIX e combine a entrega no WhatsApp — retirada ou envio.</p><p class="muted" style="margin-top:8px">📚 <a href="apostilas.html" style="color:#E6007E;font-weight:700">Apostilas do Método Elevart</a> — métodos de guitarra e teclado em PDF, R$ 29,90 cada, pague no Pix e baixe na hora.</p><div id="storeGrid" class="storegrid"></div></div>
 <div class="panel hidden" id="storeBuyPanel" style="margin-top:14px"><h2 id="storeBuyTitle">Comprar</h2><p class="muted" id="storeBuyMax"></p>
 <div class="formgrid">
 <div class="field"><label>Quantidade *</label><input id="storeQty" type="number" min="1" value="1" onchange="updateStoreTotal()"></div>
