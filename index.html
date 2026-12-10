@@ -11,8 +11,31 @@
 .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{background:#101016;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px}.brand{padding:8px 10px}.brand b{display:block;font-size:18px;letter-spacing:.08em}.brand span{color:var(--pink);font-size:11px;letter-spacing:.17em}.nav{display:grid;gap:7px}.nav button{background:transparent;color:#c9c4cf;border:0;text-align:left;padding:12px;border-radius:10px}.nav button.active,.nav button:hover{background:#2b1b29;color:white}.nav button.active{border-left:3px solid var(--pink)}.side small{color:var(--muted);margin-top:auto;line-height:1.5}.main{padding:28px;max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px}.eyebrow{color:var(--pink);font-size:11px;letter-spacing:.16em;font-weight:700}.top h1{font-size:25px;margin:5px 0}.top p{margin:0;color:var(--muted)}.pill{border:1px solid #58334b;color:#ffc0df;background:#291827;padding:9px 12px;border-radius:30px;font-size:12px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.metric{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:26px;color:white;margin-top:8px}.metric em{font-style:normal;color:var(--pink);font-size:12px}.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}.panel h2{font-size:16px;margin:0 0 14px}.muted{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:10px;background:var(--pink);color:#190b14;font-weight:700;padding:10px 14px}.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:white}.btn.danger{background:#4a2028;color:#ffd7df}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:570px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.status{font-size:11px;border-radius:20px;padding:5px 8px;background:#18372c;color:#8be1b9}.status.pending{background:#3d321d;color:#f5d27b}.status.late{background:#47232a;color:#ff9da8}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field select{background:#0e0e14;color:white;border:1px solid var(--line);border-radius:9px;padding:11px;width:100%}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.hidden{display:none!important}.empty{padding:24px;text-align:center;color:var(--muted)}.notice{background:#241c27;border:1px solid #57324c;padding:13px;border-radius:12px;color:#e9c6d9;font-size:12px;line-height:1.5;margin-top:14px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.mobilehead{display:none}
 .loginwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.loginbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;width:100%;max-width:420px}.loginlogo{width:100%;border-radius:12px;display:block;margin-bottom:14px}.brand img{width:100%;border-radius:10px;display:block;margin-bottom:8px}.loginbox h1{font-size:22px;margin:6px 0 4px}.loginbox p{color:var(--muted);margin:0 0 18px}.errorbox{background:#47232a;border:1px solid #7a3540;color:#ff9da8;padding:13px;border-radius:12px;font-size:13px;line-height:1.5;margin-bottom:14px}.errorbox b{color:#ffd7df}.loginbox .actions{margin-top:16px}.linklike{background:none;border:0;color:var(--pink2);padding:0;text-decoration:underline;font-size:13px}.userinfo{display:flex;align-items:center;gap:10px}.userinfo span{font-size:13px;color:var(--muted)}
 .video{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#000;margin:12px 0}.video iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}.pixqr{text-align:center}.pixqr img{max-width:260px;width:100%;border-radius:12px;background:#fff;padding:8px}.pixcode{word-break:break-all;background:#0e0e14;border:1px solid var(--line);border-radius:9px;padding:11px;font-size:12px;line-height:1.5}.lesson{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.lesson .t{flex:1}.lesson .t b{display:block}.lesson .t span{color:var(--muted);font-size:12px}.tag{font-size:11px;border-radius:20px;padding:5px 8px;background:#18372c;color:#8be1b9;white-space:nowrap}.tag.free{background:#2b1b29;color:#ff8ac5}.tag.locked{background:#3d321d;color:#f5d27b}
+/* Videoaulas — menu de tópicos por módulo (ao lado do player; empilha no celular). */
+.va-layout{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+.va-main,.va-side{min-width:0}
+.va-progress{margin:4px 0 14px}
+.va-bar{height:8px;border-radius:8px;background:#0e0e14;border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.va-bar-fill{height:100%;background:#E6007E;border-radius:8px}
+.va-module{margin-bottom:16px}
+.va-module-title{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--pink2);margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.va-module-title span{color:var(--muted);text-transform:none;letter-spacing:0}
+.va-row-wrap{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}
+.va-row{flex:1;display:flex;gap:10px;align-items:center;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--white);padding:10px 12px;min-width:0}
+.va-row:hover{background:var(--panel2)}
+.va-row.playing{background:#2b1b29;border-color:#57324c;border-left:3px solid #E6007E}
+.va-row.locked{opacity:.9}
+.va-row.va-static{cursor:default}
+.va-row.va-static:hover{background:transparent}
+.va-num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.va-row.playing .va-num{background:#E6007E;border-color:#E6007E;color:#fff}
+.va-row .t{flex:1;min-width:0}
+.va-row .t b{display:block;font-size:14px}
+.va-row .t span{color:var(--muted);font-size:12px}
+.va-watch{flex:none;align-self:center;padding:8px 10px}
+.va-next{margin:12px 0}
 .storegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.product img{width:100%;height:180px;object-fit:cover;border-radius:12px;background:#0e0e14;display:block}.prodimg{height:180px;border-radius:12px;background:#0e0e14;display:flex;align-items:center;justify-content:center;font-size:64px}.product .price{font-size:18px;font-weight:700;color:var(--pink2)}
-@media(max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.mobilehead{display:flex;justify-content:space-between;padding:13px 17px;border-bottom:1px solid var(--line);background:#101016}.main{padding:18px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.top h1{font-size:21px}.storegrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.mobilehead{display:flex;justify-content:space-between;padding:13px 17px;border-bottom:1px solid var(--line);background:#101016}.main{padding:18px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.va-layout{grid-template-columns:1fr}.top h1{font-size:21px}.storegrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.cards{gap:8px}.card{padding:13px}.metric strong{font-size:22px}.formgrid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.storegrid{grid-template-columns:1fr}}
 </style></head>
 <body>
@@ -83,7 +106,9 @@ A aula 1 de cada curso é grátis, para ele provar.</p>
 <div id="accessList" style="margin-top:14px"></div></div>
 <div id="vaMissing" class="panel hidden"><h2>Videoaulas ainda não ligadas</h2><p class="muted">As tabelas de videoaulas ainda não foram criadas no Supabase. Rode o arquivo <b>supabase/schema-videoaulas.sql</b> no SQL Editor (veja o guia, Passo das videoaulas) e recarregue a página.</p></div>
 <div class="panel"><h2>Cursos online</h2><p class="muted">Guitarra do Zero e Teclado do Zero — R$ 97 cada, pagamento único. Aula 1 grátis.</p><div id="vaCourses"></div></div>
-<div class="panel" id="vaCoursePanel" style="margin-top:14px"><h2 id="vaCourseTitle">Escolha um curso acima</h2><div id="vaPlayer"></div><div id="vaPix"></div><div id="vaLessons"></div></div>
+<div class="panel" id="vaCoursePanel" style="margin-top:14px"><h2 id="vaCourseTitle">Escolha um curso acima</h2>
+<div class="va-layout"><div class="va-main"><div id="vaPlayer"></div><div id="vaNext"></div><div id="vaPix"></div></div>
+<div class="va-side"><div id="vaProgress"></div><div id="vaLessons"></div></div></div></div>
 </section>
 <section id="loja" class="hidden">
 <div class="panel" data-admin-only><div class="row"><h2>Adicionar produto</h2><button class="btn" onclick="openProductForm()">+ Novo produto</button></div>
@@ -548,6 +573,124 @@ function openOnlineCourse(courseId) {
   if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// ---------------------------------------------------------------------------
+// Menu de tópicos das videoaulas — as aulas são agrupadas em módulos pelo
+// NÚMERO da aula (position), nunca por id. O curso é detectado pelo título:
+// "Guitarra" ou "Teclado" (sem diferenciar maiúsculas/minúsculas).
+// Guitarra: 1–3 Começando, 4–6 Acordes e ritmo, 7–10 Tocando de verdade.
+// Teclado: 1–3 Começando, 4–6 Tocando com as duas mãos, 7–10 Tocando de verdade.
+// Qualquer outro curso: um único módulo "Aulas". Aulas fora das faixas
+// (ex.: uma aula 11 num curso de guitarra) caem no último módulo.
+// ---------------------------------------------------------------------------
+function groupLessonsByModule(courseTitle, lessons) {
+  const t = String(courseTitle || '').toLowerCase();
+  const isGuitar = t.includes('guitarra');
+  const isKeys = t.includes('teclado');
+  const defs = isGuitar
+    ? [{ name: 'Módulo 1 — Começando', from: 1, to: 3 },
+       { name: 'Módulo 2 — Acordes e ritmo', from: 4, to: 6 },
+       { name: 'Módulo 3 — Tocando de verdade', from: 7, to: 10 }]
+    : isKeys
+    ? [{ name: 'Módulo 1 — Começando', from: 1, to: 3 },
+       { name: 'Módulo 2 — Tocando com as duas mãos', from: 4, to: 6 },
+       { name: 'Módulo 3 — Tocando de verdade', from: 7, to: 10 }]
+    : [{ name: 'Aulas', from: 1, to: Infinity }];
+  const sorted = (lessons || []).slice().sort((a, b) => a.position - b.position);
+  const placed = new Set();
+  const modules = defs.map(d => {
+    const ls = sorted.filter(l => {
+      const ok = l.position >= d.from && l.position <= d.to;
+      if (ok) placed.add(l);
+      return ok;
+    });
+    return { name: d.name, lessons: ls };
+  }).filter(m => m.lessons.length);
+  const leftover = sorted.filter(l => !placed.has(l));
+  if (leftover.length) {
+    if (modules.length) modules[modules.length - 1].lessons.push(...leftover);
+    else modules.push({ name: 'Aulas', lessons: leftover });
+  }
+  return modules;
+}
+
+// Estado de uma aula — MESMA regra de antes: grátis se is_free ou se o
+// aluno tem acesso pago ao curso; assistida se há progresso marcado.
+function vaLessonState(l) {
+  const unlocked = lessonUnlocked(l);
+  const watched = (data.lessonProgress || []).some(p => p.lesson_id === l.id && p.watched);
+  const tag = watched ? '<span class="tag">Assistida ✓</span>'
+    : l.is_free ? '<span class="tag free">Grátis</span>'
+    : unlocked ? '<span class="tag">Liberada</span>'
+    : '<span class="tag locked">🔒 Paga</span>';
+  return { unlocked, watched, tag };
+}
+
+function vaLessonRowHTML(l, c) {
+  const st = vaLessonState(l);
+  const playing = vaPlayingLesson === l.id;
+  const inner = `<span class="va-num">${l.position}</span><span class="t"><b>${esc(l.title)}</b><span>${l.duration_minutes ? l.duration_minutes + ' min' : ''}</span></span>${st.tag}`;
+  let row;
+  if (!st.unlocked) {
+    // Travada: não abre o vídeo — rola até o botão de compra do curso.
+    row = `<button class="va-row locked${playing ? ' playing' : ''}" onclick="showBuyForCourse('${c.id}')" title="Aula paga — toque para ver como liberar">${inner}</button>`;
+  } else if (!l.youtube_url) {
+    row = `<div class="va-row va-static${playing ? ' playing' : ''}">${inner}<span class="muted" style="font-size:12px">Vídeo em breve</span></div>`;
+  } else {
+    row = `<button class="va-row${playing ? ' playing' : ''}" onclick="playLesson('${l.id}')">${inner}</button>`;
+  }
+  const watchBtn = (st.unlocked && l.youtube_url && !st.watched)
+    ? ` <button class="btn secondary va-watch" onclick="markWatched('${l.id}')">✓ Marcar como assistida</button>` : '';
+  return `<div class="va-row-wrap">${row}${watchBtn}</div>`;
+}
+
+// Aula travada: rola até o botão de compra do curso (ou até a caixa do PIX,
+// se já houver um PIX gerado). Não gera PIX sozinho.
+function showBuyForCourse(courseId) {
+  const buyBtn = document.querySelector('#vaLessons [data-buy-course]');
+  if (buyBtn) { buyBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const pixEl = $('vaPix');
+  if (pixEl) pixEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renderVaProgress(lessons) {
+  const el = $('vaProgress');
+  if (!el) return;
+  if (!lessons || !lessons.length) { el.innerHTML = ''; return; }
+  const total = lessons.length;
+  const done = lessons.filter(l => (data.lessonProgress || []).some(p => p.lesson_id === l.id && p.watched)).length;
+  const pct = Math.round(done / total * 100);
+  el.innerHTML = `<div class="va-progress"><div class="row"><b>${done} de ${total} aulas assistidas</b><span class="muted">${pct}%</span></div><div class="va-bar"><div class="va-bar-fill" style="width:${pct}%"></div></div></div>`;
+}
+
+// Botão "Próxima aula" abaixo do player: vai para a próxima aula depois
+// da que está tocando (ou a primeira, se nenhuma estiver tocando). Se a
+// próxima estiver travada ou sem vídeo, mostra esse estado em vez de
+// quebrar: travada leva à compra, sem vídeo mostra "em breve".
+function renderVaNext(lessons, c) {
+  const el = $('vaNext');
+  if (!el) return;
+  if (!lessons || !lessons.length) { el.innerHTML = ''; return; }
+  const sorted = lessons.slice().sort((a, b) => a.position - b.position);
+  const idx = sorted.findIndex(l => l.id === vaPlayingLesson);
+  const next = sorted[idx + 1] || null;
+  if (!next) {
+    const allWatched = sorted.every(l => (data.lessonProgress || []).some(p => p.lesson_id === l.id && p.watched));
+    el.innerHTML = allWatched
+      ? '<p class="muted va-next">🎉 Você terminou o curso! Parabéns!</p>'
+      : '<p class="muted va-next">Esta é a última aula do curso.</p>';
+    return;
+  }
+  const st = vaLessonState(next);
+  if (!st.unlocked) {
+    el.innerHTML = `<div class="va-next"><button class="btn" onclick="showBuyForCourse('${c.id}')">Próxima aula 🔒 — Aula ${next.position} é paga</button><p class="muted" style="margin-top:8px">Compre o curso com PIX para liberar as próximas aulas.</p></div>`;
+  } else if (!next.youtube_url) {
+    el.innerHTML = `<div class="va-next"><button class="btn secondary" disabled>Próxima aula — Aula ${next.position} em breve</button><p class="muted" style="margin-top:8px">O professor ainda vai gravar esta aula.</p></div>`;
+  } else {
+    const label = idx < 0 ? '▶ Começar' : '▶ Próxima aula';
+    el.innerHTML = `<div class="va-next"><button class="btn" onclick="playLesson('${next.id}')">${label} — Aula ${next.position}: ${esc(next.title)}</button></div>`;
+  }
+}
+
 function renderOnlineCourseLessons() {
   const c = data.onlineCourses.find(x => x.id === vaCurrentCourse);
   const titleEl = $('vaCourseTitle');
@@ -564,35 +707,22 @@ function renderOnlineCourseLessons() {
   // do aluno até ele pagar (regra de segurança do banco), então o botão
   // não pode depender de uma aula travada aparecer na lista.
   if (!access && !isAdmin) {
-    html += `<div style="margin:12px 0"><button class="btn" onclick="buyCoursePix('${c.id}')">Comprar com PIX — ${money(Number(c.price_cents) / 100)}</button><p class="muted" style="margin-top:8px">Aula 1 é grátis. As aulas 2 a 10 liberam sozinhas depois do pagamento.</p></div>`;
+    html += `<div style="margin:12px 0"><button class="btn" data-buy-course="${c.id}" onclick="buyCoursePix('${c.id}')">Comprar com PIX — ${money(Number(c.price_cents) / 100)}</button><p class="muted" style="margin-top:8px">Aula 1 é grátis. As aulas 2 a 10 liberam sozinhas depois do pagamento.</p></div>`;
   }
   if (!lessons.length) {
     html += '<p class="empty">Nenhuma aula cadastrada neste curso ainda.</p>';
   } else {
-    html += lessons.map(l => {
-      const unlocked = lessonUnlocked(l);
-      const watched = (data.lessonProgress || []).some(p => p.lesson_id === l.id && p.watched);
-      const tag = watched ? '<span class="tag">Assistida ✓</span>'
-        : l.is_free ? '<span class="tag free">Grátis</span>'
-        : unlocked ? '<span class="tag">Liberada</span>'
-        : '<span class="tag locked">🔒 Paga</span>';
-      let btn = '';
-      if (!unlocked) {
-        btn = `<button class="btn" onclick="buyCoursePix('${c.id}')">Comprar com PIX — ${money(Number(c.price_cents) / 100)}</button>`;
-      } else if (!l.youtube_url) {
-        btn = '<span class="muted" style="font-size:12px">Vídeo em breve</span>';
-      } else {
-        btn = `<button class="btn secondary" onclick="playLesson('${l.id}')">Assistir</button>`;
-      }
-      const watchBtn = (unlocked && l.youtube_url && !watched)
-        ? ` <button class="btn secondary" onclick="markWatched('${l.id}')">✓ Marcar como assistida</button>` : '';
-      return `<div class="lesson"><div class="t"><b>Aula ${l.position} — ${esc(l.title)}</b><span>${l.duration_minutes ? l.duration_minutes + ' min' : ''}</span></div>${tag}${btn}${watchBtn}</div>`;
+    html += groupLessonsByModule(c.title, lessons).map(m => {
+      return `<div class="va-module"><h3 class="va-module-title">${esc(m.name)} <span>• ${m.lessons.length} ${m.lessons.length === 1 ? 'aula' : 'aulas'}</span></h3>`
+        + m.lessons.map(l => vaLessonRowHTML(l, c)).join('') + '</div>';
     }).join('');
     if (!access && !isAdmin) {
       html += '<div class="notice">As aulas 2 a 10 são liberadas após o pagamento de R$ 97 via PIX. Toque em “Comprar com PIX” no botão acima, pague o QR Code e o curso libera sozinho. Se preferir, pague e mande o comprovante para o professor liberar à mão.</div>';
     }
   }
   listEl.innerHTML = html;
+  renderVaProgress(lessons);
+  renderVaNext(lessons, c);
   // Player: mostra o vídeo da aula aberta, se houver.
   if (playerEl) {
     if (!vaPlayingLesson) { playerEl.innerHTML = ''; return; }
