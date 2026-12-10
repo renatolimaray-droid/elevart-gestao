@@ -1,7 +1,7 @@
 // Service worker do Editor Elevart.
 // Cache do shell do editor; a página usa network-first para
 // atualizações chegarem; imagens e demais arquivos, cache-first.
-var CACHE = 'editor-elevart-v1';
+var CACHE = 'editor-elevart-v2';
 var FILES = [
   'editor.html',
   'manifest-editor.json',

@@ -17,7 +17,12 @@
   body {
     background: #000; color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
+    display: flex; flex-direction: column; height: 100vh; height: 100dvh;
+    /* FIX 2026-12-09: a página rolava? Não — overflow:hidden travava tudo.
+       O palco comia ~460px e o painel ficava com ~45px, com o botão
+       "Adicionar vídeo" abaixo da dobra e inalcançável no celular.
+       Agora a página rola como uma só e o painel tem altura mínima garantida. */
+    overflow-x: hidden; overflow-y: auto;
   }
   /* ---------- topo ---------- */
   header {
@@ -40,10 +45,10 @@
   }
   #stage {
     position: relative; background: #000; overflow: hidden; border-radius: 10px;
-    width: min(100%, calc((100dvh - 340px) * 0.5625));
-    aspect-ratio: 9 / 16; max-height: calc(100dvh - 340px);
+    width: min(100%, calc((100dvh - 400px) * 0.5625));
+    aspect-ratio: 9 / 16; max-height: calc(100dvh - 400px);
   }
-  #stage.ratio-1-1 { aspect-ratio: 1 / 1; width: min(100%, calc(100dvh - 340px)); }
+  #stage.ratio-1-1 { aspect-ratio: 1 / 1; width: min(100%, calc(100dvh - 400px)); }
   #stage.ratio-16-9 { aspect-ratio: 16 / 9; width: 100%; }
   #stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
   #stage-empty {
@@ -107,7 +112,7 @@
   .tool-btn.active .ico { filter: drop-shadow(0 0 6px #e6007e); }
   /* ---------- painéis ---------- */
   #panel {
-    flex: 1; min-height: 0; overflow-y: auto; background: #141414; border-top: 1px solid #222;
+    flex: 1 0 auto; min-height: 320px; overflow-y: visible; background: #141414; border-top: 1px solid #222;
     padding: 14px 14px 24px;
   }
   #panel h2 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
@@ -194,7 +199,7 @@
   .clip-block { background: linear-gradient(180deg,#241640,#17102A); border: 1px solid var(--line); border-radius: 16px; }
   .clip-block.sel { border-color: var(--pink); background: linear-gradient(180deg,#3A1150,#241640); box-shadow: 0 0 0 1px var(--pink); }
   .clip-block .bar { background: linear-gradient(90deg,#E6007E,#FFD60A); }
-  #toolbar { background: rgba(23,16,42,.88); border: 1px solid var(--line); border-radius: 22px; margin: 4px 12px 10px; padding: 8px; gap: 6px; }
+  #toolbar { background: rgba(23,16,42,.88); border: 1px solid var(--line); border-radius: 22px; margin: 4px 12px 10px; padding: 8px; gap: 6px; position: sticky; top: 0; z-index: 20; }
   .tool-btn { border-radius: 16px; min-width: 66px; padding: 9px 10px; }
   .tool-btn.active { background: linear-gradient(135deg,#E6007E,#B3005E); color: #fff; box-shadow: 0 6px 18px rgba(230,0,126,.4); }
   .tool-btn.active .ico { filter: none; }
@@ -1355,7 +1360,7 @@ function startExport() {
     try { ev.pause(); } catch (e) {}
     if (window._expMusic) { try { window._expMusic.pause(); } catch (e) {} }
     if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
-    var ext = (mime && mime.indexOf('mp4') === 0) ? 'mp4' : 'webm';
+    var ext = (mime && mime.indexOf('video/mp4') === 0) ? 'mp4' : 'webm';
     var type = ext === 'mp4' ? 'video/mp4' : 'video/webm';
     var blob = new Blob(exportChunks, { type: type });
     var url = URL.createObjectURL(blob);
