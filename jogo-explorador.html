@@ -7,7 +7,7 @@
 <meta name="description" content="Jogo de plataforma: o explorador Ryuji atravessa a selva, coleta moedas e abre baús do tesouro em 3 fases.">
 <meta name="theme-color" content="#0b1f14">
 <link rel="manifest" href="manifest-jogo.json">
-<link rel="icon" href="images/icon-elevart-192.png">
+<link rel="icon" href="%C3%8Dcone%20do%20jogo%20192.png">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
@@ -144,6 +144,7 @@
   .card h2 { font-size: 24px; color: #d8e6d0; margin-bottom: 8px; }
   .card p { font-size: 15px; line-height: 1.45; margin: 8px 0; }
   .card .big { font-size: 44px; }
+  .hero-ryuji { width: 112px; height: 112px; border-radius: 24px; border: 3px solid #e50914; box-shadow: 0 6px 24px rgba(0,0,0,.55); object-fit: cover; }
   .btn {
     display: inline-block; margin: 6px 4px 0; padding: 12px 22px;
     font-size: 17px; font-weight: 800; color: #e8e4d8;
@@ -209,7 +210,7 @@
     <!-- Menu -->
     <div class="screen show" id="scrMenu">
       <div class="card">
-        <div class="big">🧭🌑</div>
+        <img class="hero-ryuji" src="%C3%8Dcone%20do%20jogo%20512.png" alt="Ryuji Aventureiro" onerror="this.style.display='none'">
         <h1>AVENTURA DO<br>EXPLORADOR</h1>
         <p>Guie o explorador <b>Ryuji</b> pela selva: salte plataformas, desvie das cobras, colete moedas e abra o baú do tesouro no fim de cada fase.</p>
         <p>🏆 Troféus de bronze, prata e ouro aguardam em cada fase.</p>
@@ -1395,6 +1396,40 @@ function drawPlayer(frame) {
   const run = p.onGround && (keys.left || keys.right);
   const legSwing = run ? Math.sin(walkCycle * 0.45) * 7 : 0;
   const outline = '#101018';
+  // capa vermelha esvoaçante (visual "Ryuji Aventureiro") — desenhada atrás de tudo
+  const capeWave = Math.sin(frame / 7) * 2.5 + (run ? Math.sin(walkCycle * 0.45) * 2 : 0);
+  ctx.fillStyle = '#c8102e';
+  ctx.beginPath();
+  ctx.moveTo(-8, -41);
+  ctx.lineTo(-26, -36 + capeWave);
+  ctx.lineTo(-30, -14 + capeWave);
+  ctx.lineTo(-24, -10 + capeWave);
+  ctx.lineTo(-18, -16 + capeWave * 0.5);
+  ctx.lineTo(-12, -8 + capeWave);
+  ctx.lineTo(-6, -18);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#8a0f1e';
+  ctx.beginPath();
+  ctx.moveTo(-26, -36 + capeWave);
+  ctx.lineTo(-30, -14 + capeWave);
+  ctx.lineTo(-24, -10 + capeWave);
+  ctx.lineTo(-22, -20 + capeWave);
+  ctx.closePath(); ctx.fill();
+  // espada nas costas (punho dourado acima do ombro, lâmina na diagonal)
+  ctx.save();
+  ctx.translate(-14, -60); ctx.rotate(0.28);
+  ctx.fillStyle = '#d4a017';
+  ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#6b4423';
+  ctx.fillRect(-2, 1, 4, 10);
+  ctx.fillStyle = '#c8c8c8';
+  ctx.fillRect(-6, 11, 12, 3);
+  ctx.fillStyle = '#b8bcc0';
+  ctx.fillRect(-2.5, 14, 5, 40);
+  ctx.beginPath();
+  ctx.moveTo(-2.5, 54); ctx.lineTo(2.5, 54); ctx.lineTo(0, 58);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
   // pernas (calça escura)
   ctx.fillStyle = '#23232e';
   ctx.fillRect(-11, -20 + Math.max(0, legSwing), 8, 20 - Math.max(0, legSwing));
@@ -1403,23 +1438,24 @@ function drawPlayer(frame) {
   ctx.fillStyle = '#17120e';
   ctx.fillRect(-12, -5 + Math.max(0, legSwing), 11, 5);
   ctx.fillRect(2, -5 + Math.max(0, -legSwing), 11, 5);
-  // mochila
-  ctx.fillStyle = '#3d2b1d';
-  ctx.fillRect(-21, -38, 9, 20);
-  ctx.fillStyle = '#8a1f1f';
-  ctx.fillRect(-21, -32, 9, 3);
-  // torso: colete escuro com detalhe vermelho (estilo gótico)
-  ctx.fillStyle = '#1e1e26';
+  // torso: camisa escura com tira marrom no peito (visual "Ryuji Aventureiro")
+  ctx.fillStyle = '#23232e';
   ctx.fillRect(-13, -40, 26, 22);
   ctx.strokeStyle = outline; ctx.lineWidth = 1;
   ctx.strokeRect(-13, -40, 26, 22);
-  ctx.fillStyle = '#8a1f1f';
-  ctx.fillRect(-1.5, -40, 3, 22);
-  // cinto com facão na cintura
+  // tira de couro marrom na diagonal + fivela prateada
+  ctx.save();
+  ctx.translate(0, -29); ctx.rotate(0.5);
+  ctx.fillStyle = '#6b4423';
+  ctx.fillRect(-15, -3.5, 30, 7);
+  ctx.fillStyle = '#c8c8c8';
+  ctx.fillRect(-3, -4.5, 6, 9);
+  ctx.fillStyle = '#6b4423';
+  ctx.fillRect(-1, -2, 2, 4);
+  ctx.restore();
+  // cinto na cintura
   ctx.fillStyle = '#4a3220';
   ctx.fillRect(-13, -20, 26, 4);
-  ctx.fillStyle = '#222';
-  ctx.fillRect(11, -26, 4, 9);
   // braços (mangas escuras, mãos à mostra)
   ctx.fillStyle = '#26262f';
   const armSwing = run ? Math.sin(walkCycle * 0.45) * 5 : 0;
@@ -1433,9 +1469,11 @@ function drawPlayer(frame) {
   ctx.beginPath(); ctx.arc(0, -48, 10.5, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = outline; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(0, -48, 10.5, 0, Math.PI * 2); ctx.stroke();
-  // olho vermelho anime com brilho
-  ctx.fillStyle = '#c8102e';
+  // olho castanho anime com brilho (igual à referência)
+  ctx.fillStyle = '#7b4a1d';
   ctx.beginPath(); ctx.ellipse(4.5, -49, 3, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#2e1a08';
+  ctx.beginPath(); ctx.ellipse(4.5, -49, 1.4, 2.2, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#fff';
   ctx.beginPath(); ctx.arc(5.5, -50.5, 1.1, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#101018'; ctx.lineWidth = 1.4;
@@ -1443,33 +1481,38 @@ function drawPlayer(frame) {
   // boca séria
   ctx.strokeStyle = '#7a4a21'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(2, -42); ctx.lineTo(7, -42); ctx.stroke();
-  // cabelo anime: preto espetado com pontas vermelhas (sem chapéu — o cabelo é a marca)
+  // cabelo anime: preto espetado e volumoso com mechas castanhas (igual à referência)
   ctx.fillStyle = '#0d0d12';
   ctx.beginPath();
-  ctx.moveTo(-10, -48);
-  ctx.lineTo(-11, -60); ctx.lineTo(-6, -55); ctx.lineTo(-4, -63);
-  ctx.lineTo(0, -56); ctx.lineTo(3, -64); ctx.lineTo(6, -56);
-  ctx.lineTo(10, -61); ctx.lineTo(9, -54); ctx.lineTo(11, -50);
-  ctx.lineTo(8, -46); ctx.lineTo(-8, -46);
+  ctx.moveTo(-11, -48);
+  ctx.lineTo(-13, -57); ctx.lineTo(-8, -54); ctx.lineTo(-10, -63);
+  ctx.lineTo(-5, -57); ctx.lineTo(-4, -66); ctx.lineTo(0, -58);
+  ctx.lineTo(2, -67); ctx.lineTo(5, -59); ctx.lineTo(8, -65);
+  ctx.lineTo(9, -58); ctx.lineTo(12, -62); ctx.lineTo(10, -55);
+  ctx.lineTo(12, -49); ctx.lineTo(8, -50); ctx.lineTo(4, -53);
+  ctx.lineTo(0, -51); ctx.lineTo(-4, -53); ctx.lineTo(-8, -50);
   ctx.closePath(); ctx.fill();
-  // mechas vermelhas nas pontas
-  ctx.fillStyle = '#c8102e';
+  // mechas castanhas nas pontas
+  ctx.fillStyle = '#6b4a2a';
   ctx.beginPath();
-  ctx.moveTo(-4, -63); ctx.lineTo(-2, -57); ctx.lineTo(-5.5, -58);
+  ctx.moveTo(-4, -66); ctx.lineTo(-2, -59); ctx.lineTo(-6, -60);
   ctx.closePath(); ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(3, -64); ctx.lineTo(5, -57); ctx.lineTo(1.5, -58.5);
+  ctx.moveTo(2, -67); ctx.lineTo(4, -60); ctx.lineTo(0, -61);
   ctx.closePath(); ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(10, -61); ctx.lineTo(9, -55); ctx.lineTo(7, -57.5);
+  ctx.moveTo(8, -65); ctx.lineTo(9.5, -58); ctx.lineTo(6, -60);
   ctx.closePath(); ctx.fill();
-  // capacete (comprado na loja): protege a cabeça, com faixa vermelha
+  ctx.beginPath();
+  ctx.moveTo(12, -62); ctx.lineTo(11, -56); ctx.lineTo(8.5, -58.5);
+  ctx.closePath(); ctx.fill();
+  // capacete (comprado na loja): protege a cabeça, com faixa dourada
   if (save.gear.helmet) {
     ctx.fillStyle = '#5a6068';
     ctx.beginPath();
     ctx.arc(0, -50, 11.5, Math.PI, 0);
     ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#c8102e';
+    ctx.fillStyle = '#d4a017';
     ctx.fillRect(-11.5, -52, 23, 3);
     ctx.fillStyle = '#3a3f45';
     ctx.fillRect(-13, -50, 26, 2.5);
