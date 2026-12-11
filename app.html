@@ -146,6 +146,14 @@
             <div class="open">Abrir →</div>
           </div>
         </button>
+        <button class="mod-card" onclick="showModule('universidade')">
+          <div class="mod-icon"><img src="images/icon-universidade.svg" alt="Universidade Digital"></div>
+          <div class="mod-info">
+            <h2>Universidade Digital</h2>
+            <p>Banco de dados, programação e IA em microaulas de 60 segundos, do zero ao avançado.</p>
+            <div class="open">Abrir →</div>
+          </div>
+        </button>
       </div>
       <div class="home-hint">Cada módulo continua funcionando sozinho também, no endereço de sempre. Aqui eles estão todos juntos, num app só — para instalar: abre este app no Chrome, toca nos três pontinhos ⋮ e em "Instalar app" ou "Adicionar à tela inicial".</div>
     </section>
@@ -158,6 +166,7 @@
     <section class="view" id="view-escola"><iframe title="Escola Matemática Brutal" data-src="escola-matematica.html"></iframe></section>
     <section class="view" id="view-jogo"><iframe title="Aventura do Explorador" data-src="jogo-explorador.html"></iframe></section>
     <section class="view" id="view-editor"><iframe title="Editor Elevart" data-src="editor.html"></iframe></section>
+    <section class="view" id="view-universidade"><iframe title="Universidade Digital — Database &amp; AI" data-src="universidade-digital.html"></iframe></section>
   </main>
 
   <nav id="bottomnav">
@@ -169,6 +178,7 @@
     <button data-mod="escola" class="math" onclick="showModule('escola')"><span class="ico">🏫</span>Escola</button>
     <button data-mod="jogo" onclick="showModule('jogo')"><span class="ico">🎮</span>Jogo</button>
     <button data-mod="editor" onclick="showModule('editor')"><span class="ico">🎬</span>Editor</button>
+    <button data-mod="universidade" onclick="showModule('universidade')"><span class="ico">🏛️</span>Universidade</button>
   </nav>
 
 <script>
@@ -181,7 +191,8 @@
     matematica: 'Matemática <span>Brutal</span>',
     escola: 'Escola <span>Matemática Brutal</span>',
     jogo: 'Aventura do <span>Explorador</span>',
-    editor: 'Editor <span>Elevart</span>'
+    editor: 'Editor <span>Elevart</span>',
+    universidade: 'Universidade <span>Digital</span>'
   };
   var STANDALONE = {
     gestao: 'index.html',
@@ -190,7 +201,8 @@
     matematica: 'matematica-brutal.html',
     escola: 'escola-matematica.html',
     jogo: 'jogo-explorador.html',
-    editor: 'editor.html'
+    editor: 'editor.html',
+    universidade: 'universidade-digital.html'
   };
   var loaded = {};
   var current = 'home';
