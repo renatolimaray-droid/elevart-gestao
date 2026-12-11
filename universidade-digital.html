@@ -436,16 +436,16 @@ Seu progresso fica salvo neste aparelho.</footer>
    ou link do YouTube (não listado). Só então a aula fica disponível. */
 const MODULES=[
 {id:"m1",n:1,title:"Fundamentos de Banco de Dados",icon:"🗄️",desc:"A base de tudo: o que são dados e como eles são organizados.",lessons:[
-["O que são dados?","Entender que dado é um fato bruto, como um nome ou um número solto."],
-["O que é informação?","Ver como dados organizados viram informação útil para decidir."],
-["O que é banco de dados?","Descobrir o que é um banco de dados e por que ele existe."],
-["Banco relacional e não relacional","Comparar os dois grandes tipos de banco e quando usar cada um."],
-["Tabelas, linhas e colunas","Enxergar a tabela como uma planilha organizada de dados."],
-["Campos e registros","Diferenciar campo (coluna) de registro (linha completa)."],
-["Chaves primárias","Entender a chave que identifica cada registro sem repetir."],
-["Chaves estrangeiras","Ver como uma tabela aponta para outra usando chaves."],
-["Relacionamentos","Conhecer os tipos de relação entre tabelas: 1 para 1, 1 para N e N para N."],
-["Arquitetura de bancos de dados","Visão geral das camadas: aplicação, servidor do banco e armazenamento."]]},
+["O que são dados?","Entender que dado é um fato bruto, como um nome ou um número solto.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-01-o-que-sao-dados.mp4","4:34"],
+["O que é informação?","Ver como dados organizados viram informação útil para decidir.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-02-o-que-e-informacao.mp4","4:32"],
+["O que é banco de dados?","Descobrir o que é um banco de dados e por que ele existe.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-03-o-que-e-banco-de-dados.mp4","4:35"],
+["Banco relacional e não relacional","Comparar os dois grandes tipos de banco e quando usar cada um.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-04-relacional-e-nao-relacional.mp4","4:40"],
+["Tabelas, linhas e colunas","Enxergar a tabela como uma planilha organizada de dados.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-05-tabelas-linhas-e-colunas.mp4","4:36"],
+["Campos e registros","Diferenciar campo (coluna) de registro (linha completa).","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-06-campos-e-registros.mp4","4:37"],
+["Chaves primárias","Entender a chave que identifica cada registro sem repetir.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-07-chaves-primarias.mp4","4:37"],
+["Chaves estrangeiras","Ver como uma tabela aponta para outra usando chaves.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-08-chaves-estrangeiras.mp4","4:29"],
+["Relacionamentos","Conhecer os tipos de relação entre tabelas: 1 para 1, 1 para N e N para N.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-09-relacionamentos.mp4","4:34"],
+["Arquitetura de bancos de dados","Visão geral das camadas: aplicação, servidor do banco e armazenamento.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-10-arquitetura-de-bancos-de-dados.mp4","4:23"]]},
 {id:"m2",n:2,title:"SQL do Zero ao Avançado",icon:"🧾",desc:"A linguagem para conversar com bancos relacionais.",lessons:[
 ["Introdução ao SQL","O que é SQL e os quatro grupos de comandos principais."],
 ["CREATE","Criar tabelas definindo colunas e tipos de dados."],
@@ -636,7 +636,7 @@ function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e)
 const LESSONS=[];
 MODULES.forEach(m=>m.lessons.forEach((l,i)=>{
   LESSONS.push({id:m.id+"-"+(i+1),module:m.id,modNum:m.n,modTitle:m.title,
-    num:i+1,title:l[0],goal:l[1],videoUrl:l[2]||""});
+    num:i+1,title:l[0],goal:l[1],videoUrl:l[2]||"",dur:l[3]||""});
 }));
 const byId=id=>LESSONS.find(l=>l.id===id);
 const available=LESSONS.filter(l=>l.videoUrl);
@@ -897,7 +897,7 @@ function lessonRow(l){
       <span class="lnum">${done?"✓":l.num}</span>
       <span class="lt"><b>${esc(l.title)}</b><span>${esc(l.goal)}</span></span>
     </button>
-    <span class="dur">⏱ 60s</span>${tag}
+    <span class="dur">⏱ ${l.dur||"4+ min"}</span>${tag}
     <button class="fav ${fav?"on":""}" title="Favoritar" aria-label="Favoritar aula"
       onclick="toggleFav('${l.id}',event)">${fav?"★":"☆"}</button>
   </div>`;
