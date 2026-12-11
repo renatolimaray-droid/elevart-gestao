@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#14082B">
+<meta name="theme-color" content="#0a0a0a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -11,13 +11,13 @@
 <title>Matemática Brutal — Desafios e Solucionador</title>
 <style>
   :root {
-    --purple: #14082B;
-    --purple-card: #1e0f3d;
-    --yellow: #FFD60A;
-    --bg: #0d0518;
-    --card: #1a0b33;
+    --purple: #0a0a0a;
+    --purple-card: #121212;
+    --yellow: #FF2E9A;
+    --bg: #050505;
+    --card: #0d0d0d;
     --text: #ffffff;
-    --muted: #c9b8e8;
+    --muted: #c9c9c9;
     --green: #2EE66B;
     --red: #ff5a5a;
     --pink: #FF2E9A;
@@ -35,12 +35,12 @@
   h1 span { color: var(--yellow); }
   .subtitle { font-size: 13px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; font-weight: 700; margin: 4px 0 18px; text-align: center; }
   .card {
-    width: min(430px, 100%); background: var(--card); border: 1px solid #2d1a55;
+    width: min(430px, 100%); background: var(--card); border: 1px solid #1f1f1f;
     border-radius: 20px; padding: 20px 16px 22px; margin-bottom: 14px;
   }
   h2 { font-size: 14px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 12px; }
   .pill {
-    display: inline-block; background: var(--yellow); color: #14082B;
+    display: inline-block; background: var(--yellow); color: #0a0a0a;
     font-size: 12px; font-weight: 900; letter-spacing: 1px; padding: 5px 10px; border-radius: 20px;
   }
   .streak { font-size: 14px; color: var(--muted); margin-top: 10px; }
@@ -49,7 +49,7 @@
   .q-text { font-size: 19px; font-weight: 800; line-height: 1.4; margin: 8px 0 14px; }
   .opt {
     display: block; width: 100%; text-align: left; padding: 14px; margin-bottom: 10px;
-    border-radius: 12px; border: 2px solid #2d1a55; background: #241344; color: var(--text);
+    border-radius: 12px; border: 2px solid #1f1f1f; background: #171717; color: var(--text);
     font-size: 16px; font-weight: 700; cursor: pointer;
   }
   .opt:active { border-color: var(--yellow); }
@@ -62,7 +62,7 @@
   .progress { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
   .big-btn {
     width: 100%; padding: 15px; font-size: 17px; font-weight: 800;
-    color: #14082B; background: var(--yellow); border: none; border-radius: 14px; cursor: pointer; margin-top: 10px;
+    color: #0a0a0a; background: var(--yellow); border: none; border-radius: 14px; cursor: pointer; margin-top: 10px;
   }
   .big-btn:active { opacity: 0.85; }
   .big-btn.ghost { background: transparent; border: 2px solid var(--yellow); color: var(--yellow); }
@@ -72,19 +72,19 @@
   /* solucionador */
   .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
   .tab {
-    flex: 1; min-width: 80px; padding: 10px 4px; border-radius: 10px; border: 2px solid #2d1a55;
-    background: #241344; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; text-align: center;
+    flex: 1; min-width: 80px; padding: 10px 4px; border-radius: 10px; border: 2px solid #1f1f1f;
+    background: #171717; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; text-align: center;
   }
-  .tab.active { border-color: var(--yellow); color: var(--yellow); background: #2a1a05; }
+  .tab.active { border-color: var(--yellow); color: var(--yellow); background: #2a0a1a; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 5px; }
   input, select {
-    width: 100%; padding: 13px; border-radius: 12px; border: 2px solid #2d1a55;
-    background: #241344; color: var(--text); font-size: 16px;
+    width: 100%; padding: 13px; border-radius: 12px; border: 2px solid #1f1f1f;
+    background: #171717; color: var(--text); font-size: 16px;
   }
   .row { display: flex; gap: 10px; }
   .row > div { flex: 1; }
   .steps {
-    margin-top: 14px; background: #241344; border-radius: 14px; padding: 14px;
+    margin-top: 14px; background: #171717; border-radius: 14px; padding: 14px;
     font-size: 16px; line-height: 1.9; display: none;
   }
   .steps.show { display: block; }
@@ -92,7 +92,7 @@
   .steps .ans { font-size: 19px; font-weight: 900; color: var(--green); }
   .hint { font-size: 13px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
   .badge-premium {
-    display: inline-block; background: linear-gradient(90deg, #FFD60A, #FF9F1C); color: #14082B;
+    display: inline-block; background: linear-gradient(90deg, #FFD60A, #FF9F1C); color: #0a0a0a;
     font-size: 11px; font-weight: 900; letter-spacing: 1px; padding: 4px 9px; border-radius: 20px;
     vertical-align: middle; margin-left: 6px;
   }
@@ -101,18 +101,18 @@
   .topic-row { margin-bottom: 10px; }
   .topic-row .t-label { font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; }
   .topic-row .t-label span:last-child { color: var(--muted); }
-  .bar { height: 10px; background: #241344; border-radius: 6px; margin-top: 5px; overflow: hidden; }
+  .bar { height: 10px; background: #171717; border-radius: 6px; margin-top: 5px; overflow: hidden; }
   .bar > div { height: 100%; background: var(--green); border-radius: 6px; }
   .bar > div.weak { background: var(--red); }
   .video-item {
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 12px 4px; border-bottom: 1px solid #2d1a55; font-size: 15px; font-weight: 700;
+    padding: 12px 4px; border-bottom: 1px solid #1f1f1f; font-size: 15px; font-weight: 700;
   }
   .video-item:last-child { border-bottom: none; }
   .video-item small { color: var(--muted); font-weight: 600; white-space: nowrap; }
   .video-item a { color: var(--yellow); text-decoration: none; font-weight: 900; white-space: nowrap; }
   .stat-grid { display: flex; gap: 10px; margin: 10px 0 14px; }
-  .stat-box { flex: 1; background: #241344; border-radius: 14px; padding: 12px 6px; text-align: center; }
+  .stat-box { flex: 1; background: #171717; border-radius: 14px; padding: 12px 6px; text-align: center; }
   .stat-box b { font-size: 24px; display: block; color: var(--yellow); }
   .stat-box span { font-size: 12px; color: var(--muted); }
 
@@ -121,19 +121,19 @@
   .course-overall { margin-bottom: 14px; }
   .course-overall .co-label { font-size: 13px; font-weight: 800; color: var(--text); display: flex; justify-content: space-between; }
   .course-overall .co-label span:last-child { color: var(--yellow); }
-  .sec { border: 1px solid #2d1a55; border-radius: 14px; margin-bottom: 10px; overflow: hidden; background: #1e0f3d; }
-  .sec-head { width: 100%; display: block; text-align: left; background: #241344; border: none; color: var(--text); padding: 13px 12px; cursor: pointer; }
+  .sec { border: 1px solid #1f1f1f; border-radius: 14px; margin-bottom: 10px; overflow: hidden; background: #121212; }
+  .sec-head { width: 100%; display: block; text-align: left; background: #171717; border: none; color: var(--text); padding: 13px 12px; cursor: pointer; }
   .sec-head .sec-title { font-size: 15px; font-weight: 900; }
   .sec-head .sec-title .chev { float: right; color: var(--yellow); }
   .sec-head .sec-meta { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; justify-content: space-between; }
   .sec-head .sec-meta b { color: var(--yellow); }
   .sec-body { display: none; padding: 4px 12px 8px; }
   .sec.open .sec-body { display: block; }
-  .lesson { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-bottom: 1px solid #2d1a55; }
+  .lesson { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-bottom: 1px solid #1f1f1f; }
   .lesson:last-child { border-bottom: none; }
   .lesson .num { font-size: 13px; font-weight: 900; color: var(--muted); min-width: 22px; padding-top: 2px; }
   .lesson .check {
-    width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid #2d1a55;
+    width: 26px; height: 26px; flex: none; border-radius: 50%; border: 2px solid #1f1f1f;
     background: transparent; color: transparent; font-size: 15px; font-weight: 900;
     cursor: pointer; line-height: 1; padding: 0;
   }
@@ -143,7 +143,7 @@
   .lesson.done .l-title { color: var(--green); }
   .lesson .l-sub { font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .year-badge {
-    display: inline-block; background: #2d1a55; color: var(--yellow);
+    display: inline-block; background: #1f1f1f; color: var(--yellow);
     font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 12px; white-space: nowrap;
   }
   .lesson .l-watch { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; flex: none; }
@@ -428,7 +428,7 @@ function renderSimHistory() {
   sims.slice().reverse().forEach(s => {
     const div = document.createElement("div");
     div.className = "player";
-    div.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #2d1a55;font-size:15px;font-weight:700;";
+    div.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #1f1f1f;font-size:15px;font-weight:700;";
     const d = document.createElement("span");
     d.textContent = new Date(s.date + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + (s.timeout ? " · tempo esgotado" : "");
     const sc = document.createElement("b");

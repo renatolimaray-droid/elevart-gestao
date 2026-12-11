@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#14082B">
+<meta name="theme-color" content="#0a0a0a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -11,13 +11,13 @@
 <title>Escola Matemática Brutal — Gestão Escolar</title>
 <style>
   :root {
-    --purple: #14082B;
-    --purple-card: #1e0f3d;
-    --yellow: #FFD60A;
-    --bg: #0d0518;
-    --card: #1a0b33;
+    --purple: #0a0a0a;
+    --purple-card: #121212;
+    --yellow: #FF2E9A;
+    --bg: #050505;
+    --card: #0d0d0d;
     --text: #ffffff;
-    --muted: #c9b8e8;
+    --muted: #c9c9c9;
     --green: #2EE66B;
     --red: #ff5a5a;
     --pink: #FF2E9A;
@@ -37,35 +37,35 @@
   .subtitle { font-size: 13px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; font-weight: 700; margin: 4px 0 4px; text-align: center; }
   .school-name { font-size: 15px; font-weight: 800; color: var(--yellow); text-align: center; margin-bottom: 16px; }
   .card {
-    width: min(480px, 100%); background: var(--card); border: 1px solid #2d1a55;
+    width: min(480px, 100%); background: var(--card); border: 1px solid #1f1f1f;
     border-radius: 20px; padding: 20px 16px 22px; margin-bottom: 14px;
   }
   h2 { font-size: 14px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 12px; }
   h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
   .pill {
-    display: inline-block; background: var(--yellow); color: #14082B;
+    display: inline-block; background: var(--yellow); color: #0a0a0a;
     font-size: 12px; font-weight: 900; letter-spacing: 1px; padding: 5px 10px; border-radius: 20px;
   }
   .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; width: min(480px, 100%); }
   .tab {
-    flex: 1; min-width: 100px; padding: 10px 4px; border-radius: 10px; border: 2px solid #2d1a55;
-    background: #241344; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; text-align: center;
+    flex: 1; min-width: 100px; padding: 10px 4px; border-radius: 10px; border: 2px solid #1f1f1f;
+    background: #171717; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; text-align: center;
   }
-  .tab.active { border-color: var(--yellow); color: var(--yellow); background: #2a1a05; }
+  .tab.active { border-color: var(--yellow); color: var(--yellow); background: #2a0a1a; }
   .tabpage { display: none; width: 100%; flex-direction: column; align-items: center; }
   .tabpage.active { display: flex; }
   .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
   label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 5px; }
   input, select, textarea {
-    width: 100%; padding: 13px; border-radius: 12px; border: 2px solid #2d1a55;
-    background: #241344; color: var(--text); font-size: 16px;
+    width: 100%; padding: 13px; border-radius: 12px; border: 2px solid #1f1f1f;
+    background: #171717; color: var(--text); font-size: 16px;
   }
   input[type="date"], input[type="month"] { color-scheme: dark; }
   .row { display: flex; gap: 10px; }
   .row > div { flex: 1; min-width: 0; }
   .big-btn {
     width: 100%; padding: 15px; font-size: 17px; font-weight: 800;
-    color: #14082B; background: var(--yellow); border: none; border-radius: 14px; cursor: pointer; margin-top: 10px;
+    color: #0a0a0a; background: var(--yellow); border: none; border-radius: 14px; cursor: pointer; margin-top: 10px;
   }
   .big-btn:active { opacity: 0.85; }
   .big-btn.ghost { background: transparent; border: 2px solid var(--yellow); color: var(--yellow); }
@@ -73,12 +73,12 @@
   .big-btn.red { background: transparent; border: 2px solid var(--red); color: var(--red); }
   .big-btn:disabled { opacity: 0.4; }
   .stat-grid { display: flex; gap: 10px; margin: 10px 0 14px; width: min(480px, 100%); flex-wrap: wrap; }
-  .stat-box { flex: 1; min-width: 100px; background: #241344; border-radius: 14px; padding: 12px 6px; text-align: center; }
+  .stat-box { flex: 1; min-width: 100px; background: #171717; border-radius: 14px; padding: 12px 6px; text-align: center; }
   .stat-box b { font-size: 24px; display: block; color: var(--yellow); }
   .stat-box span { font-size: 12px; color: var(--muted); }
   .stat-box b.red { color: var(--red); }
   .stat-box b.green { color: var(--green); }
-  .bar { height: 12px; background: #241344; border-radius: 6px; margin-top: 8px; overflow: hidden; }
+  .bar { height: 12px; background: #171717; border-radius: 6px; margin-top: 8px; overflow: hidden; }
   .bar > div { height: 100%; background: var(--green); border-radius: 6px; }
   .money-row { display: flex; justify-content: space-between; font-size: 15px; padding: 6px 0; }
   .money-row b { color: var(--yellow); }
@@ -86,36 +86,36 @@
   .money-row b.red { color: var(--red); }
   .item {
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 12px 4px; border-bottom: 1px solid #2d1a55; font-size: 15px;
+    padding: 12px 4px; border-bottom: 1px solid #1f1f1f; font-size: 15px;
   }
   .item:last-child { border-bottom: none; }
   .item .name { font-weight: 800; }
   .item small { color: var(--muted); font-weight: 600; display: block; margin-top: 2px; line-height: 1.5; }
   .item .actions { display: flex; gap: 6px; flex-shrink: 0; }
   .chip {
-    padding: 8px 10px; border-radius: 20px; border: 2px solid #2d1a55;
-    background: #241344; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    padding: 8px 10px; border-radius: 20px; border: 2px solid #1f1f1f;
+    background: #171717; color: var(--text); font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
   }
   .chip.on-green { border-color: var(--green); color: var(--green); background: #0a2a16; }
   .chip.on-red { border-color: var(--red); color: var(--red); background: #2a0a0a; }
-  .chip.on-yellow { border-color: var(--yellow); color: var(--yellow); background: #2a1a05; }
+  .chip.on-yellow { border-color: var(--yellow); color: var(--yellow); background: #2a0a1a; }
   .del { background: none; border: none; color: var(--red); font-size: 24px; cursor: pointer; padding: 4px 8px; line-height: 1; }
   .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 14px 4px; line-height: 1.6; }
   .hint { font-size: 13px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
   .badge { display: inline-block; font-size: 12px; font-weight: 900; padding: 4px 9px; border-radius: 20px; letter-spacing: 0.5px; }
   .badge.green { background: #0a2a16; color: var(--green); border: 1px solid var(--green); }
   .badge.red { background: #2a0a0a; color: var(--red); border: 1px solid var(--red); }
-  .badge.yellow { background: #2a1a05; color: var(--yellow); border: 1px solid var(--yellow); }
+  .badge.yellow { background: #2a0a1a; color: var(--yellow); border: 1px solid var(--yellow); }
   .badge.blue { background: #0a1e2a; color: var(--blue); border: 1px solid var(--blue); }
   .grade-low { color: var(--red); font-weight: 900; }
   .grade-ok { color: var(--green); font-weight: 900; }
   .alert-box { background: #2a0a0a; border: 1px solid var(--red); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
-  .alert-box.warn { background: #2a1a05; border-color: var(--yellow); }
+  .alert-box.warn { background: #2a0a1a; border-color: var(--yellow); }
   .alert-box.ok { background: #0a2a16; border-color: var(--green); }
-  .demo-banner { background: #2a1a05; border: 1px solid var(--yellow); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin-bottom: 12px; width: min(480px, 100%); }
+  .demo-banner { background: #2a0a1a; border: 1px solid var(--yellow); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin-bottom: 12px; width: min(480px, 100%); }
   table.report { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
-  table.report th, table.report td { border: 1px solid #2d1a55; padding: 8px 6px; text-align: left; }
-  table.report th { background: #241344; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  table.report th, table.report td { border: 1px solid #1f1f1f; padding: 8px 6px; text-align: left; }
+  table.report th { background: #171717; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
   .boletim-head { text-align: center; margin-bottom: 10px; }
   .boletim-head b { font-size: 18px; }
   .boletim-head div { font-size: 13px; color: var(--muted); margin-top: 2px; }
@@ -144,7 +144,7 @@
 
   .exam-year { font-size: 16px; font-weight: 900; margin: 16px 0 8px; color: var(--yellow); }
   .exam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-  .exam-card { background: #241344; border: 2px solid #2d1a55; border-radius: 14px; padding: 14px 12px; cursor: pointer; text-align: left; color: var(--text); font-family: inherit; }
+  .exam-card { background: #171717; border: 2px solid #1f1f1f; border-radius: 14px; padding: 14px 12px; cursor: pointer; text-align: left; color: var(--text); font-family: inherit; }
   .exam-card:active { border-color: var(--yellow); }
   .exam-card b { font-size: 15px; display: block; }
   .exam-card span { font-size: 13px; color: var(--muted); }
@@ -159,27 +159,27 @@
   table.exam-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
   table.exam-table td { border: 1px solid #999; padding: 6px 8px; vertical-align: top; }
   table.exam-table td p { margin: 2px 0; }
-  .teacher-box { background: #2a1a05; border: 1px solid var(--yellow); border-radius: 14px; padding: 14px; margin-top: 12px; width: 100%; }
+  .teacher-box { background: #2a0a1a; border: 1px solid var(--yellow); border-radius: 14px; padding: 14px; margin-top: 12px; width: 100%; }
   .teacher-box h3 { color: var(--yellow); font-size: 15px; margin-bottom: 8px; }
   .teacher-box p { font-size: 14px; color: var(--text); margin: 6px 0; line-height: 1.55; }
-  .teacher-box table.exam-table td { border-color: #2d1a55; color: var(--text); }
+  .teacher-box table.exam-table td { border-color: #1f1f1f; color: var(--text); }
 </style>
 </head>
 <body>
 <!-- Cole logo depois de <body> -->
-<div id="escola-lock" style="display:none;position:fixed;inset:0;z-index:9999;background:#14082B;color:#fff;font-family:system-ui,-apple-system,Arial,sans-serif;overflow:auto">
+<div id="escola-lock" style="display:none;position:fixed;inset:0;z-index:9999;background:#0a0a0a;color:#fff;font-family:system-ui,-apple-system,Arial,sans-serif;overflow:auto">
   <div style="max-width:460px;margin:0 auto;padding:32px 18px;text-align:center">
-    <span style="display:inline-block;background:#FFD60A;color:#14082B;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px">📐 MATEMÁTICA BRUTAL</span>
+    <span style="display:inline-block;background:#E6007E;color:#ffffff;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px">📐 MATEMÁTICA BRUTAL</span>
     <h1 style="font-size:26px;line-height:1.2;margin:16px 0 8px">Escola Matemática Brutal</h1>
-    <p style="color:#cfc6e0;font-size:15px;line-height:1.5">Este sistema é pago — <b style="color:#FFD60A">R$ 89,90/mês</b> por escola, com 30 dias de acesso por pagamento. Digite o seu código de acesso para entrar:</p>
+    <p style="color:#c9c9c9;font-size:15px;line-height:1.5">Este sistema é pago — <b style="color:#FF2E9A">R$ 89,90/mês</b> por escola, com 30 dias de acesso por pagamento. Digite o seu código de acesso para entrar:</p>
     <input id="lock-code" type="text" placeholder="ESCOLA-XXXX-XXXX" autocomplete="off"
-      style="width:100%;margin-top:18px;padding:14px;border-radius:10px;border:1px solid #3a2270;background:#0d0618;color:#fff;font-size:18px;text-align:center;letter-spacing:1px;text-transform:uppercase">
+      style="width:100%;margin-top:18px;padding:14px;border-radius:10px;border:1px solid #333333;background:#050505;color:#fff;font-size:18px;text-align:center;letter-spacing:1px;text-transform:uppercase">
     <button id="lock-btn" onclick="validarCodigoEscola()"
-      style="width:100%;margin-top:12px;padding:15px;border:none;border-radius:12px;background:#FFD60A;color:#14082B;font-size:17px;font-weight:900;cursor:pointer">Entrar no sistema</button>
+      style="width:100%;margin-top:12px;padding:15px;border:none;border-radius:12px;background:#E6007E;color:#ffffff;font-size:17px;font-weight:900;cursor:pointer">Entrar no sistema</button>
     <p id="lock-msg" style="min-height:22px;margin-top:12px;font-size:14.5px;color:#ffb3ba"></p>
-    <p style="color:#cfc6e0;font-size:14px;line-height:1.6;margin-top:8px">Ainda não tem acesso?<br>
-      <a href="vender-escola.html" style="color:#FFD60A;font-weight:700">Comprar acesso — R$ 89,90/mês →</a></p>
-    <p style="color:#8f86a8;font-size:12.5px;margin-top:22px;line-height:1.6">O código chega na hora, assim que o Pix confirma.<br>Cada pagamento vale 30 dias — para renovar, pague de novo e receba um código novo.</p>
+    <p style="color:#c9c9c9;font-size:14px;line-height:1.6;margin-top:8px">Ainda não tem acesso?<br>
+      <a href="vender-escola.html" style="color:#FF2E9A;font-weight:700">Comprar acesso — R$ 89,90/mês →</a></p>
+    <p style="color:#9a9a9a;font-size:12.5px;margin-top:22px;line-height:1.6">O código chega na hora, assim que o Pix confirma.<br>Cada pagamento vale 30 dias — para renovar, pague de novo e receba um código novo.</p>
   </div>
 </div>
 
