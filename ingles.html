@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inglês — do zero à conversação | Matemática Brutal</title>
+<link rel="icon" href="images/favicon-matematica-v2.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050505;color:#f5f5f5;font-family:system-ui,-apple-system,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 48px}
+header{display:flex;gap:14px;align-items:center;margin:8px 0 6px}
+header img{width:64px;height:64px;border-radius:16px;background:#000}
+h1{font-size:26px;margin:0;line-height:1.15}h1 span{color:#FF2E9A}
+.sub{color:#c9c9c9;font-size:14px;line-height:1.5}
+.pill{display:inline-block;border:1px solid #E6007E;color:#FF2E9A;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;margin:8px 6px 0 0}
+.bar{height:10px;background:#222;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar>div{height:100%;background:linear-gradient(90deg,#E6007E,#FF2E9A);width:0%}
+input[type=search]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #333;background:#111;color:#fff;font-size:16px;margin:14px 0}
+h2{font-size:19px;margin:26px 0 10px;color:#FF2E9A}
+.card{background:#101010;border:1px solid #262626;border-radius:14px;padding:14px;margin-bottom:10px}
+.card.done{border-color:#E6007E}
+.top{display:flex;gap:10px;align-items:flex-start}
+.num{background:#E6007E;color:#fff;font-weight:800;border-radius:10px;min-width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.tt{font-weight:700;font-size:16px}.obj{color:#c9c9c9;font-size:14px;margin-top:2px;line-height:1.45}
+.badge{margin-left:auto;white-space:nowrap;font-size:11px;font-weight:800;border:1px solid #555;color:#bbb;border-radius:999px;padding:3px 9px}
+details{margin-top:10px}summary{cursor:pointer;color:#FF2E9A;font-weight:700;font-size:14px}
+.vocab{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+@media(min-width:560px){.vocab{grid-template-columns:1fr 1fr}}
+.vocab div{background:#171717;border:1px solid #262626;border-radius:10px;padding:8px 10px;font-size:14px}
+.vocab b{color:#fff}.vocab span{color:#FF2E9A}
+button{font:inherit}
+.btn{margin-top:12px;width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#1a1a1a;color:#888;font-weight:700}
+.quiz{background:#14060e;border:1px solid #E6007E;border-radius:14px;padding:16px;margin:14px 0 6px}
+.quiz h3{margin:0 0 4px;font-size:16px}.quiz p{color:#c9c9c9;font-size:14px}
+.q{margin:14px 0}.q b{display:block;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border-radius:11px;border:1px solid #333;background:#111;color:#fff;cursor:pointer}
+.opt.ok{border-color:#2ecc71;background:#0d2417}.opt.err{border-color:#e74c3c;background:#2a0f0f}
+.qres{font-size:14px;font-weight:700;margin-top:6px}
+a.back{color:#FF2E9A;font-weight:700;text-decoration:none}
+.empty{display:none;color:#c9c9c9;text-align:center;padding:24px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="images/logo-matematica-v2.svg" alt="Logo Matemática Brutal">
+<div><h1>Inglês <span>do zero à conversação</span></h1>
+<div class="sub">Grade completa em ordem, do básico ao avançado — igual à Matemática e à Universidade Digital. As videoaulas entram conforme forem produzidas; o vocabulário e os quizzes já estão aqui para você começar hoje.</div></div></header>
+<span class="pill" id="count">0 de 40 aulas em vídeo</span><span class="pill" id="quizCount">0 de 4 quizzes concluídos</span>
+<div class="bar"><div id="barFill"></div></div>
+<div class="sub" id="progTxt">Teu progresso nos quizzes fica salvo neste aparelho.</div>
+<input type="search" id="search" placeholder="🔎 Buscar aula ou palavra (ex.: passado, hello, viagem)">
+<div id="list"></div>
+<p class="empty" id="empty">Nenhuma aula encontrada para essa busca.</p>
+<p style="margin-top:28px"><a class="back" href="matematica.html">← Voltar ao app Matemática Brutal</a></p>
+</div>
+<script>
+const DATA=[{"sec": "Seção 1 — Primeiros passos", "lessons": [{"n": 1, "t": "Saudações e apresentações", "o": "Cumprimentar, dizer teu nome e de onde você é.", "v": [["hello", "olá"], ["good morning", "bom dia"], ["my name is", "meu nome é"], ["nice to meet you", "prazer em conhecer"], ["where are you from?", "de onde você é?"], ["thank you", "obrigado"]]}, {"n": 2, "t": "Alfabeto e sons do inglês", "o": "Soletrar teu nome e reconhecer os sons das letras.", "v": [["letter", "letra"], ["spell", "soletrar"], ["sound", "som"], ["vowel", "vogal"], ["consonant", "consoante"], ["how do you spell it?", "como se soletra?"]]}, {"n": 3, "t": "Números, dias e meses", "o": "Contar, dizer a idade e falar de datas.", "v": [["one, two, three", "um, dois, três"], ["today", "hoje"], ["tomorrow", "amanhã"], ["Monday", "segunda-feira"], ["January", "janeiro"], ["how old are you?", "quantos anos você tem?"]]}, {"n": 4, "t": "Verbo TO BE (I am, you are)", "o": "Dizer quem você é e como você está.", "v": [["I am", "eu sou/estou"], ["you are", "você é/está"], ["he/she is", "ele/ela é/está"], ["we are", "nós somos/estamos"], ["they are", "eles são/estão"], ["happy", "feliz"]]}, {"n": 5, "t": "Pronomes pessoais", "o": "Trocar nomes por I, you, he, she e companhia.", "v": [["I", "eu"], ["you", "você"], ["he", "ele"], ["she", "ela"], ["we", "nós"], ["they", "eles/elas"]]}, {"n": 6, "t": "Artigos a/an/the", "o": "Saber quando usar a, an e the sem travar.", "v": [["a book", "um livro"], ["an apple", "uma maçã"], ["the sun", "o sol"], ["a teacher", "um professor"], ["an hour", "uma hora"], ["the best", "o melhor"]]}, {"n": 7, "t": "Cores, família e objetos da sala", "o": "Nomear o que está ao teu redor.", "v": [["red", "vermelho"], ["mother", "mãe"], ["father", "pai"], ["book", "livro"], ["chair", "cadeira"], ["table", "mesa"]]}, {"n": 8, "t": "Perguntas com WHAT/WHERE/WHO", "o": "Perguntar o quê, onde e quem.", "v": [["what", "o quê"], ["where", "onde"], ["who", "quem"], ["what is this?", "o que é isso?"], ["where is it?", "onde fica?"], ["who is she?", "quem é ela?"]]}, {"n": 9, "t": "Plural dos substantivos", "o": "Fazer o plural certo, até dos irregulares.", "v": [["books", "livros"], ["boxes", "caixas"], ["children", "crianças"], ["men", "homens"], ["women", "mulheres"], ["feet", "pés"]]}, {"n": 10, "t": "This/That/These/Those", "o": "Apontar coisas perto e longe de você.", "v": [["this", "este/isto (perto)"], ["that", "aquele/aquilo (longe)"], ["these", "estes"], ["those", "aqueles"], ["this book", "este livro"], ["those cars", "aqueles carros"]]}], "quiz": [{"q": "Como se diz 'bom dia' em inglês?", "a": ["Good night", "Good morning", "Goodbye"], "c": 1}, {"q": "Complete: I ___ a student.", "a": ["is", "are", "am"], "c": 2}, {"q": "O plural de 'child' é:", "a": ["childs", "children", "childes"], "c": 1}]}, {"sec": "Seção 2 — Presente e rotina", "lessons": [{"n": 11, "t": "Present Simple (I work, he works)", "o": "Falar de hábitos e verdades do dia a dia.", "v": [["I work", "eu trabalho"], ["he works", "ele trabalha"], ["she studies", "ela estuda"], ["every day", "todos os dias"], ["I don't know", "eu não sei"], ["does he work?", "ele trabalha?"]]}, {"n": 12, "t": "Rotina e horários", "o": "Contar teu dia e dizer as horas.", "v": [["wake up", "acordar"], ["breakfast", "café da manhã"], ["go to work", "ir ao trabalho"], ["o'clock", "hora exata"], ["half past", "e meia"], ["go to bed", "ir dormir"]]}, {"n": 13, "t": "Advérbios de frequência (always, never)", "o": "Dizer com que frequência você faz as coisas.", "v": [["always", "sempre"], ["usually", "geralmente"], ["sometimes", "às vezes"], ["never", "nunca"], ["often", "frequentemente"], ["hardly ever", "quase nunca"]]}, {"n": 14, "t": "Present Continuous (I am studying)", "o": "Falar do que está acontecendo agora.", "v": [["I am studying", "estou estudando"], ["she is cooking", "ela está cozinhando"], ["right now", "agora mesmo"], ["look!", "olha!"], ["they are playing", "eles estão jogando"], ["wait a minute", "espera um minuto"]]}, {"n": 15, "t": "Verbos modais CAN/COULD", "o": "Dizer o que você consegue e pedir com educação.", "v": [["I can", "eu consigo/posso"], ["can you help me?", "pode me ajudar?"], ["could you repeat?", "poderia repetir?"], ["I can't", "eu não consigo"], ["speak English", "falar inglês"], ["swim", "nadar"]]}, {"n": 16, "t": "Comida e restaurante", "o": "Pedir comida e bebida sem medo.", "v": [["menu", "cardápio"], ["I would like", "eu gostaria"], ["water", "água"], ["the bill, please", "a conta, por favor"], ["delicious", "delicioso"], ["breakfast/lunch/dinner", "café/almoço/jantar"]]}, {"n": 17, "t": "Lugares da cidade e direções", "o": "Achar o caminho e perguntar onde fica.", "v": [["street", "rua"], ["turn left", "vire à esquerda"], ["turn right", "vire à direita"], ["go straight", "siga em frente"], ["near", "perto"], ["far", "longe"]]}, {"n": 18, "t": "There is / There are", "o": "Dizer o que existe num lugar.", "v": [["there is", "há/existe (singular)"], ["there are", "há/existem (plural)"], ["a park", "um parque"], ["many people", "muita gente"], ["is there a bank?", "tem um banco?"], ["no problem", "sem problema"]]}, {"n": 19, "t": "Preposições de lugar e tempo", "o": "Usar in, on, at, under e companhia.", "v": [["in", "em/dentro"], ["on", "sobre/em (dia)"], ["at", "em (hora/lugar)"], ["under", "embaixo de"], ["between", "entre"], ["at night", "à noite"]]}, {"n": 20, "t": "Comparativos (bigger, more interesting)", "o": "Comparar pessoas, coisas e lugares.", "v": [["bigger", "maior"], ["smaller", "menor"], ["more interesting", "mais interessante"], ["better", "melhor"], ["worse", "pior"], ["than", "do que"]]}], "quiz": [{"q": "Complete: She ___ English every day.", "a": ["study", "studies", "studying"], "c": 1}, {"q": "Como se diz 'nunca' em inglês?", "a": ["always", "sometimes", "never"], "c": 2}, {"q": "'Bigger' significa:", "a": ["menor", "maior", "melhor"], "c": 1}]}, {"sec": "Seção 3 — Passado e futuro", "lessons": [{"n": 21, "t": "Past Simple regular (worked)", "o": "Contar o que você fez ontem.", "v": [["worked", "trabalhei/trabalhou"], ["played", "joguei"], ["yesterday", "ontem"], ["last night", "ontem à noite"], ["I didn't go", "eu não fui"], ["did you see?", "você viu?"]]}, {"n": 22, "t": "Past Simple irregular (went, saw)", "o": "Dominar os verbos que mudam de forma.", "v": [["went", "fui/foi (go)"], ["saw", "vi/viu (see)"], ["ate", "comi/comeu (eat)"], ["took", "peguei (take)"], ["came", "vim/veio (come)"], ["bought", "comprei (buy)"]]}, {"n": 23, "t": "Past Continuous", "o": "Dizer o que estava acontecendo num momento do passado.", "v": [["I was sleeping", "eu estava dormindo"], ["while", "enquanto"], ["when", "quando"], ["at that moment", "naquele momento"], ["she was reading", "ela estava lendo"], ["suddenly", "de repente"]]}, {"n": 24, "t": "Futuro com WILL", "o": "Prometer, decidir na hora e prever.", "v": [["I will help", "eu vou ajudar"], ["will you come?", "você vem?"], ["I think so", "acho que sim"], ["maybe", "talvez"], ["tomorrow", "amanhã"], ["I promise", "eu prometo"]]}, {"n": 25, "t": "Futuro com GOING TO", "o": "Falar de planos já decididos.", "v": [["I am going to study", "vou estudar (plano)"], ["next week", "semana que vem"], ["plan", "plano"], ["she is going to travel", "ela vai viajar"], ["tonight", "hoje à noite"], ["soon", "em breve"]]}, {"n": 26, "t": "Present Perfect (I have seen)", "o": "Ligar o passado com o presente.", "v": [["I have seen", "eu já vi"], ["have you ever...?", "você já...?"], ["never", "nunca"], ["already", "já"], ["just", "acabei de"], ["since", "desde"]]}, {"n": 27, "t": "Viagens e aeroporto", "o": "Se virar numa viagem internacional.", "v": [["flight", "voo"], ["passport", "passaporte"], ["ticket", "passagem"], ["boarding gate", "portão de embarque"], ["luggage", "bagagem"], ["where is...?", "onde fica...?"]]}, {"n": 28, "t": "Trabalho e profissões", "o": "Falar da tua profissão e do teu trabalho.", "v": [["teacher", "professor"], ["doctor", "médico"], ["job", "emprego"], ["I work as", "trabalho como"], ["office", "escritório"], ["salary", "salário"]]}, {"n": 29, "t": "Saúde e corpo humano", "o": "Explicar como você se sente e onde dói.", "v": [["head", "cabeça"], ["I feel sick", "estou me sentindo mal"], ["headache", "dor de cabeça"], ["doctor", "médico"], ["medicine", "remédio"], ["take care", "se cuida"]]}, {"n": 30, "t": "Tecnologia e internet", "o": "Falar de celular, apps e redes sociais.", "v": [["phone", "celular"], ["password", "senha"], ["download", "baixar"], ["message", "mensagem"], ["online", "conectado"], ["screen", "tela"]]}], "quiz": [{"q": "O passado de 'go' é:", "a": ["goed", "went", "gone to"], "c": 1}, {"q": "'I am going to travel' indica:", "a": ["plano decidido", "passado", "obrigação"], "c": 0}, {"q": "Complete: I have ___ this movie.", "a": ["see", "saw", "seen"], "c": 2}]}, {"sec": "Seção 4 — Conversação e avançado", "lessons": [{"n": 31, "t": "Modais MUST/SHOULD/HAVE TO", "o": "Dar conselhos e falar de obrigações.", "v": [["must", "deve/tem que"], ["should", "deveria"], ["have to", "ter que"], ["you should rest", "você deveria descansar"], ["rules", "regras"], ["important", "importante"]]}, {"n": 32, "t": "Condicionais (if I study...)", "o": "Falar de possibilidades e sonhos.", "v": [["if", "se"], ["if I study, I learn", "se eu estudar, aprendo"], ["if I were rich", "se eu fosse rico"], ["dream", "sonho"], ["maybe one day", "quem sabe um dia"], ["I would travel", "eu viajaria"]]}, {"n": 33, "t": "Voz passiva", "o": "Dizer o que foi feito sem dizer quem fez.", "v": [["was made", "foi feito"], ["is spoken", "é falado"], ["English is spoken here", "fala-se inglês aqui"], ["built", "construído"], ["written by", "escrito por"], ["born", "nascido"]]}, {"n": 34, "t": "Phrasal verbs essenciais", "o": "Os verbos com partícula que os nativos mais usam.", "v": [["wake up", "acordar"], ["look for", "procurar"], ["give up", "desistir"], ["turn on", "ligar"], ["find out", "descobrir"], ["come back", "voltar"]]}, {"n": 35, "t": "Expressões do dia a dia", "o": "Soar natural nas conversas reais.", "v": [["by the way", "aliás"], ["of course", "claro"], ["never mind", "deixa pra lá"], ["good luck", "boa sorte"], ["see you soon", "até logo"], ["take your time", "sem pressa"]]}, {"n": 36, "t": "Inglês para entrevista de emprego", "o": "Se apresentar e falar das tuas qualidades.", "v": [["experience", "experiência"], ["skills", "habilidades"], ["I am good at", "sou bom em"], ["team", "equipe"], ["challenge", "desafio"], ["thank you for your time", "obrigado pelo seu tempo"]]}, {"n": 37, "t": "Inglês para música (entendendo letras)", "o": "Entender refrões e cantar junto sabendo o sentido.", "v": [["lyrics", "letra da música"], ["chorus", "refrão"], ["light up", "iluminar/acender"], ["world", "mundo"], ["heart", "coração"], ["forever", "para sempre"]]}, {"n": 38, "t": "Conversação: opiniões e debates", "o": "Defender teu ponto de vista com educação.", "v": [["I think", "eu acho"], ["in my opinion", "na minha opinião"], ["I agree", "concordo"], ["I disagree", "discordo"], ["because", "porque"], ["for example", "por exemplo"]]}, {"n": 39, "t": "Revisão geral — simulado de conversação", "o": "Revisar tudo em situações reais de conversa.", "v": [["review", "revisão"], ["practice", "praticar"], ["conversation", "conversa"], ["confidence", "confiança"], ["mistake", "erro"], ["keep going", "continue"]]}, {"n": 40, "t": "Projeto final: apresente-se em inglês", "o": "Montar e falar tua apresentação completa em inglês.", "v": [["let me introduce myself", "deixe-me apresentar"], ["I am from Brazil", "sou do Brasil"], ["I work with", "trabalho com"], ["my dream is", "meu sonho é"], ["nice to meet you all", "prazer em conhecer todos"], ["thank you very much", "muito obrigado"]]}], "quiz": [{"q": "'You should rest' é:", "a": ["uma ordem", "um conselho", "uma pergunta"], "c": 1}, {"q": "'Give up' significa:", "a": ["desistir", "acordar", "voltar"], "c": 0}, {"q": "Complete: English ___ spoken in many countries.", "a": ["is", "are", "be"], "c": 0}]}];
+const $=id=>document.getElementById(id);
+const done=JSON.parse(localStorage.getItem("ingles-quizzes")||"{}");
+const answered=JSON.parse(localStorage.getItem("ingles-answers")||"{}");
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(filter){
+  filter=(filter||"").toLowerCase();let html="",shown=0;
+  DATA.forEach((sec,si)=>{
+    let cards="";
+    sec.lessons.forEach(l=>{
+      const hay=(l.t+" "+l.o+" "+l.v.map(x=>x.join(" ")).join(" ")).toLowerCase();
+      if(filter&&!hay.includes(filter))return;
+      shown++;
+      cards+='<div class="card"><div class="top"><div class="num">'+l.n+'</div><div><div class="tt">'+esc(l.t)+'</div><div class="obj">'+esc(l.o)+'</div></div><span class="badge">em produção</span></div>'
+      +'<details><summary>📚 Vocabulário-chave da aula</summary><div class="vocab">'
+      +l.v.map(x=>'<div><b>'+esc(x[0])+'</b> <span>= '+esc(x[1])+'</span></div>').join("")
+      +'</div></details><button class="btn" disabled>🎥 Videoaula em produção</button></div>';
+    });
+    if(cards){
+      html+="<h2>"+esc(sec.sec)+"</h2>"+cards;
+      if(!filter){
+        html+='<div class="quiz" id="quiz-'+si+'"><h3>'+(done[si]?"✅ ":"🧠 ")+'Quiz rápido — '+esc(sec.sec.split("—")[1].trim())+'</h3><p>3 perguntas para fixar a seção. Acertou as 3, a seção ganha o checkmark.</p>';
+        sec.quiz.forEach((q,qi)=>{
+          html+='<div class="q"><b>'+(qi+1)+'. '+esc(q.q)+'</b>';
+          q.a.forEach((a,ai)=>{
+            const prev=answered[si+"-"+qi];
+            let cls="opt";if(prev!==undefined){if(ai===q.c)cls+=" ok";else if(ai===prev)cls+=" err";}
+            html+='<button class="'+cls+'" onclick="answer('+si+','+qi+','+ai+')">'+esc(a)+'</button>';
+          });
+          const prev=answered[si+"-"+qi];
+          if(prev!==undefined)html+='<div class="qres" style="color:'+(prev===q.c?"#2ecc71":"#e74c3c")+'">'+(prev===q.c?"✅ Correto!":"❌ Não foi dessa vez — a certa está em verde.")+'</div>';
+          html+="</div>";
+        });
+        html+="</div>";
+      }
+    }
+  });
+  $("list").innerHTML=html;$("empty").style.display=shown?"none":"block";
+  const dc=Object.keys(done).filter(k=>done[k]).length;
+  $("quizCount").textContent=dc+" de 4 quizzes concluídos";
+  $("barFill").style.width=(dc/4*100)+"%";
+}
+function answer(si,qi,ai){
+  answered[si+"-"+qi]=ai;localStorage.setItem("ingles-answers",JSON.stringify(answered));
+  const sec=DATA[si];
+  if(sec.quiz.every((q,i)=>answered[si+"-"+i]===q.c)){done[si]=true;localStorage.setItem("ingles-quizzes",JSON.stringify(done));}
+  render($("search").value);
+}
+$("search").addEventListener("input",e=>render(e.target.value));
+render("");
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw-matematica.js").catch(()=>{});}
+</script>
+</body>
+</html>
