@@ -1,7 +1,7 @@
 // Service worker da Universidade Digital — Database & AI.
 // Cache do shell; a página usa network-first para atualizações
 // chegarem; demais arquivos, cache-first.
-var CACHE = 'universidade-digital-v5';
+var CACHE = 'universidade-digital-v6';
 var FILES = [
   'universidade-digital.html'
 ];

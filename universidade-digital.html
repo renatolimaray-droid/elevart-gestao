@@ -447,21 +447,21 @@ const MODULES=[
 ["Relacionamentos","Conhecer os tipos de relação entre tabelas: 1 para 1, 1 para N e N para N.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-09-relacionamentos.mp4","4:34"],
 ["Arquitetura de bancos de dados","Visão geral das camadas: aplicação, servidor do banco e armazenamento.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-10-arquitetura-de-bancos-de-dados.mp4","4:23"]]},
 {id:"m2",n:2,title:"SQL do Zero ao Avançado",icon:"🧾",desc:"A linguagem para conversar com bancos relacionais.",lessons:[
-["Introdução ao SQL","O que é SQL e os quatro grupos de comandos principais."],
-["CREATE","Criar tabelas definindo colunas e tipos de dados."],
-["INSERT","Inserir novos registros em uma tabela."],
-["SELECT","Consultar e listar os dados guardados."],
-["UPDATE","Atualizar registros existentes com segurança."],
-["DELETE","Apagar registros sem destruir a tabela inteira."],
-["WHERE","Filtrar resultados com condições."],
-["ORDER BY","Ordenar resultados do menor para o maior e vice-versa."],
-["JOIN","Juntar dados de duas tabelas em uma só consulta."],
-["GROUP BY","Agrupar registros para resumir informações."],
-["Funções de agregação","COUNT, SUM, AVG, MIN e MAX na prática."],
-["Subconsultas","Usar uma consulta dentro de outra consulta."],
-["Views","Criar visões salvas de consultas frequentes."],
-["Índices","Acelerar buscas com índices, como o índice de um livro."],
-["Transações","Garantir que operações aconteçam por completo ou não aconteçam."]]},
+["Introdução ao SQL","O que é SQL e os quatro grupos de comandos principais.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-01-introducao-ao-sql.mp4","4:37"],
+["CREATE","Criar tabelas definindo colunas e tipos de dados.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-02-create.mp4","4:39"],
+["INSERT","Inserir novos registros em uma tabela.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-03-insert.mp4","4:37"],
+["SELECT","Consultar e listar os dados guardados.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-04-select.mp4","4:36"],
+["UPDATE","Atualizar registros existentes com segurança.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-05-update.mp4","4:24"],
+["DELETE","Apagar registros sem destruir a tabela inteira.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-06-delete.mp4","4:25"],
+["WHERE","Filtrar resultados com condições.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-07-where.mp4","4:27"],
+["ORDER BY","Ordenar resultados do menor para o maior e vice-versa.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-08-order-by.mp4","4:27"],
+["JOIN","Juntar dados de duas tabelas em uma só consulta.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-09-join.mp4","4:30"],
+["GROUP BY","Agrupar registros para resumir informações.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-10-group-by.mp4","4:33"],
+["Funções de agregação","COUNT, SUM, AVG, MIN e MAX na prática.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-11-funcoes-de-agregacao.mp4","4:39"],
+["Subconsultas","Usar uma consulta dentro de outra consulta.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-12-subconsultas.mp4","4:33"],
+["Views","Criar visões salvas de consultas frequentes.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-13-views.mp4","4:25"],
+["Índices","Acelerar buscas com índices, como o índice de um livro.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-14-indices.mp4","4:23"],
+["Transações","Garantir que operações aconteçam por completo ou não aconteçam.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-15-transacoes.mp4","4:38"]]},
 {id:"m3",n:3,title:"PostgreSQL e Supabase",icon:"🐘",desc:"Banco profissional na nuvem, com autenticação e APIs prontas.",lessons:[
 ["Conhecendo PostgreSQL","Por que o PostgreSQL é um dos bancos mais usados do mundo."],
 ["Instalação e configuração","Instalar e deixar o PostgreSQL pronto para uso."],
@@ -542,7 +542,7 @@ const MODULES=[
 ["Manutenção","Cuidar do sistema depois do lançamento."]]}
 ];
 /* ============ QUIZZES (a cada 5 aulas) ============ */
-/* Perguntas escritas: Módulo 1. Demais: estrutura pronta, "em breve". */
+/* Perguntas escritas: Módulos 1 e 2. Demais: estrutura pronta, "em breve". */
 const QUIZZES=[
 {id:"q-m1-a",module:"m1",range:"Aulas 1 a 5",title:"Quiz — Fundamentos (parte 1)",questions:[
 {q:"Um nome solto, como “Maria”, guardado sozinho, é melhor descrito como:",
@@ -575,14 +575,62 @@ const QUIZZES=[
  why:"Campo é a coluna (nome, idade). Registro é a linha completa com todos os campos preenchidos."},
 {q:"Na arquitetura típica, quem guarda os dados de verdade é:",
  a:["A tela do aplicativo","O servidor do banco de dados","O navegador","O teclado"],right:1,
- why:"A aplicação pede e mostra; quem armazena, protege e entrega os dados é o servidor do banco."}]}
+ why:"A aplicação pede e mostra; quem armazena, protege e entrega os dados é o servidor do banco."}]},{id:"q-m2-a",module:"m2",range:"Aulas 1 a 5",title:"Quiz — SQL (parte 1)",questions:[
+{q:"O SQL é a linguagem usada para:",
+ a:["Desenhar as telas do aplicativo","Conversar com o banco de dados: criar, inserir, consultar e alterar dados","Editar fotos e vídeos","Ligar o computador na internet"],right:1,
+ why:"SQL é a língua dos bancos relacionais: com ele você cria tabelas e manipula os dados guardados nelas."},
+{q:"O comando CREATE TABLE alunos (id INT, nome TEXT) faz o quê?",
+ a:["Apaga a tabela alunos","Insere um aluno chamado id","Cria a tabela alunos com as colunas id e nome","Lista todos os alunos"],right:2,
+ why:"CREATE TABLE cria a estrutura: o nome da tabela e suas colunas, cada uma com seu tipo de dado."},
+{q:"Para cadastrar a Maria, de 25 anos, na tabela alunos, o comando certo é:",
+ a:["SELECT Maria FROM alunos","INSERT INTO alunos (nome, idade) VALUES ('Maria', 25)","CREATE Maria 25","UPDATE alunos Maria"],right:1,
+ why:"INSERT INTO ... VALUES (...) insere uma nova linha: primeiro as colunas, depois os valores na mesma ordem."},
+{q:"SELECT nome FROM alunos retorna:",
+ a:["Todos os dados de todas as tabelas","Só a coluna nome, de todos os alunos","Um aluno novo","A tabela apagada"],right:1,
+ why:"O SELECT lista as colunas pedidas (nome) da tabela indicada (alunos) — uma linha para cada aluno."},
+{q:"A Maria fez aniversário. Para corrigir a idade dela, já cadastrada, você usa:",
+ a:["INSERT, criando outra Maria","CREATE TABLE de novo","UPDATE, alterando o registro existente","DELETE, apagando e pronto"],right:2,
+ why:"UPDATE altera dados que já existem. INSERT criaria um registro duplicado — e a Maria apareceria duas vezes."}]},
+{id:"q-m2-b",module:"m2",range:"Aulas 6 a 10",title:"Quiz — SQL (parte 2)",questions:[
+{q:"DELETE FROM alunos WHERE id = 3 apaga:",
+ a:["A tabela alunos inteira","Só o aluno de id 3","Todos os alunos menos o 3","Nada, DELETE não apaga"],right:1,
+ why:"O WHERE limita o estrago: só a linha do id 3 é apagada. Sem WHERE, o DELETE apagaria todos os registros."},
+{q:"SELECT nome FROM alunos WHERE idade >= 18 lista:",
+ a:["Todos os alunos","Só os alunos com 18 anos ou mais","Só quem tem exatamente 18","Os alunos ordenados por idade"],right:1,
+ why:"O WHERE filtra: só entram no resultado as linhas que cumprem a condição idade >= 18."},
+{q:"Para listar os cursos do mais caro para o mais barato, você escreve:",
+ a:["ORDER BY mensalidade ASC","ORDER BY mensalidade DESC","WHERE mensalidade DESC","GROUP BY mensalidade"],right:1,
+ why:"DESC é ordem decrescente: do maior para o menor. ASC seria do menor para o maior."},
+{q:"Para mostrar o nome do aluno junto do nome do curso em que ele está matriculado, você usa:",
+ a:["DELETE nas duas tabelas","JOIN, ligando matriculas.aluno_id com alunos.id (e o curso pelo curso_id)","CREATE TABLE nova toda vez","ORDER BY nome"],right:1,
+ why:"O JOIN junta tabelas pela chave: a matrícula guarda os ids, e o JOIN busca os nomes nas tabelas de alunos e cursos."},
+{q:"SELECT curso_id, COUNT(*) FROM matriculas GROUP BY curso_id mostra:",
+ a:["A lista de todos os alunos","Quantos alunos há em cada curso","O curso mais caro","As matrículas apagadas"],right:1,
+ why:"O GROUP BY agrupa as matrículas por curso e o COUNT(*) conta quantas há em cada grupo."}]},
+{id:"q-m2-c",module:"m2",range:"Aulas 11 a 15",title:"Quiz — SQL (parte 3)",questions:[
+{q:"SELECT AVG(mensalidade) FROM cursos retorna:",
+ a:["A soma de todas as mensalidades","A mensalidade média dos cursos","A maior mensalidade","A quantidade de cursos"],right:1,
+ why:"AVG calcula a média. Soma é SUM, maior é MAX e quantidade é COUNT."},
+{q:"Uma subconsulta é:",
+ a:["Uma consulta apagada","Uma consulta dentro de outra, como WHERE mensalidade > (SELECT AVG(mensalidade) FROM cursos)","Um tipo de tabela","Um erro de sintaxe"],right:1,
+ why:"A consulta interna roda primeiro e entrega um valor (a média) para a consulta externa usar na comparação."},
+{q:"Uma view (visão) é:",
+ a:["Uma cópia física dos dados","Uma consulta salva que se comporta como uma tabela virtual","Um backup do banco","Uma senha de acesso"],right:1,
+ why:"A view guarda a consulta, não os dados: ao consultá-la, o banco roda a consulta e mostra o resultado atualizado."},
+{q:"Um índice numa coluna serve principalmente para:",
+ a:["Deixar a tabela mais bonita","Acelerar as buscas por aquela coluna, como o índice de um livro","Apagar dados repetidos","Criptografar os dados"],right:1,
+ why:"Com índice, o banco acha as linhas sem ler a tabela inteira. O custo: ocupa espaço e deixa inserções um pouco mais lentas."},
+{q:"Numa transação, se algo der errado no meio, o ROLLBACK faz o quê?",
+ a:["Confirma tudo mesmo assim","Desfaz tudo o que a transação fez, voltando ao estado anterior","Apaga o banco inteiro","Reinicia o computador"],right:1,
+ why:"Transação é tudo ou nada: COMMIT confirma de vez; ROLLBACK desfaz tudo, sem deixar o banco pela metade."}]}
+
 ];
 /* quizzes futuros: um a cada 5 aulas, perguntas a preencher */
 MODULES.forEach(m=>{
   const total=m.lessons.length;
   for(let s=1;s<=total;s+=5){
     const e=Math.min(s+4,total);
-    if(m.id==="m1") continue;
+    if(m.id==="m1"||m.id==="m2") continue;
     QUIZZES.push({id:"q-"+m.id+"-"+s,module:m.id,range:"Aulas "+s+" a "+e,
       title:"Quiz — "+m.title+" (aulas "+s+"–"+e+")",questions:[]});
   }
@@ -593,7 +641,7 @@ const MODULE_PROJECTS={
 m1:{title:"Projeto: modelar uma escola de música",
  text:"Desenhe no papel (ou numa planilha) as tabelas de um sistema de gestão escolar simples: alunos, cursos e matrículas. Para cada tabela, liste os campos, marque a chave primária e ligue as tabelas com chaves estrangeiras. Exemplo de começo: alunos(id, nome, idade), cursos(id, nome, mensalidade), matriculas(id, aluno_id, curso_id, data_inicio). Confira: um aluno pode ter várias matrículas (1:N) e um curso pode ter vários alunos por meio das matrículas.",
  status:"disponível"},
-m2:{title:"Projeto: consultas da escola",text:"Escrever as consultas SQL que criam as tabelas da escola, inserem alunos e respondem: quem está matriculado em cada curso e quanto entra por mês.",status:"em breve"},
+m2:{title:"Projeto: consultas da escola",text:"Escrever as consultas SQL que criam as tabelas da escola, inserem alunos e respondem: quem está matriculado em cada curso e quanto entra por mês.",status:"disponível"},
 m3:{title:"Projeto: escola na nuvem",text:"Subir o banco da escola no Supabase, com login de usuários e regras de acesso por linha (RLS).",status:"em breve"},
 m4:{title:"Projeto: programa que conversa com o banco",text:"Um programa em Python que cadastra alunos e lista matrículas direto do PostgreSQL, com uma API FastAPI.",status:"em breve"},
 m5:{title:"Projeto: busca inteligente de documentos",text:"Guardar textos com embeddings no pgvector e responder perguntas pelo sentido, com RAG.",status:"em breve"},
@@ -939,7 +987,7 @@ function renderBiblio(){
   }).join("");
   document.getElementById("view-biblio").innerHTML=`
     <h2 style="margin-bottom:6px">📚 Biblioteca de aulas</h2>
-    <p class="mut" style="margin-bottom:16px">${LESSONS.length} microaulas de 60 segundos em 8 módulos.
+    <p class="mut" style="margin-bottom:16px">${LESSONS.length} aulas em vídeo de 4+ minutos, em 8 módulos.
     Aulas marcadas <b>“em breve”</b> estão em produção — o vídeo aparece aqui assim que ficar pronto.</p>
     <div class="toolbar">
       <input class="search" id="bib-search" type="search" placeholder="🔎 Buscar aula pelo título…"
