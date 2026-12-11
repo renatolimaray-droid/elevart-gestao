@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central do Aluno — Elevart</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="images/logo-matematica-v2.svg">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#000;color:#f2f2f2;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:760px;margin:0 auto}
+  header{display:flex;align-items:center;gap:12px;margin:8px 0 4px}
+  header img{width:52px;height:52px;border-radius:14px}
+  h1{font-size:24px;line-height:1.15}
+  h1 span{color:#FF2E9A}
+  .sub{color:#aaa;font-size:14px;margin:4px 0 16px}
+  .card{background:#111;border:1px solid #2a2a2a;border-radius:18px;padding:16px;margin-bottom:14px}
+  .hero{background:linear-gradient(135deg,#1a0010,#111 60%);border-color:#E6007E}
+  .xp-big{font-size:40px;font-weight:800;color:#FF2E9A;line-height:1}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .stat{flex:1;min-width:100px;background:#181818;border:1px solid #2a2a2a;border-radius:14px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:22px}
+  .stat small{color:#aaa;font-size:12px}
+  .curso h2{font-size:18px;margin-bottom:2px}
+  .curso .meta{color:#aaa;font-size:13px;margin-bottom:10px}
+  .bar{height:12px;background:#222;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#E6007E,#FF2E9A);border-radius:99px;transition:width .6s}
+  .pct{font-weight:800;color:#FF2E9A}
+  .btn{display:inline-block;margin-top:12px;background:#E6007E;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:12px;font-size:15px}
+  .btn.ghost{background:transparent;border:1px solid #E6007E;color:#FF2E9A}
+  .semana{display:flex;gap:6px;align-items:flex-end;height:64px;margin-top:8px}
+  .semana div{flex:1;text-align:center}
+  .semana i{display:block;background:#2a2a2a;border-radius:6px 6px 0 0;min-height:6px}
+  .semana i.on{background:linear-gradient(180deg,#FF2E9A,#E6007E)}
+  .semana small{color:#888;font-size:11px}
+  ul{list-style:none}
+  li{padding:8px 0;border-bottom:1px solid #222;font-size:15px}
+  li:last-child{border-bottom:none}
+  .tag{display:inline-block;background:#2a0018;color:#FF2E9A;border:1px solid #E6007E;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+  .aviso{background:#1a1400;border:1px solid #8a6d00;color:#ffd54d;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:14px;display:none}
+  footer{color:#777;font-size:12px;text-align:center;margin:20px 0}
+  a{color:#FF2E9A}
+</style>
+</head>
+<body>
+<header>
+  <img src="images/logo-matematica-v2.svg" alt="Elevart">
+  <h1>Central do <span>Aluno</span></h1>
+</header>
+<p class="sub" id="quem">Teu progresso em todos os cursos, num lugar só.</p>
+
+<div class="aviso" id="aviso"></div>
+
+<section class="card hero">
+  <div class="row" style="align-items:center">
+    <div style="flex:1;min-width:160px">
+      <div class="xp-big"><span id="xpTotal">0</span> XP</div>
+      <div style="color:#ccc;margin-top:4px">Nível: <b id="nivel">Iniciante</b></div>
+      <div style="color:#aaa;font-size:13px" id="proximoNivel"></div>
+    </div>
+    <div class="stat"><b id="streak">0</b><small>dias seguidos 🔥</small></div>
+    <div class="stat"><b id="medalhas">0</b><small>medalhas 🏅</small></div>
+    <div class="stat"><b id="aulasTotal">0</b><small>aulas concluídas</small></div>
+  </div>
+  <div class="semana" id="semana" aria-label="Atividade dos últimos 7 dias"></div>
+</section>
+
+<div id="cursos"></div>
+
+<section class="card">
+  <h2 style="font-size:18px;margin-bottom:8px">🎯 Para revisar agora</h2>
+  <div id="revisar"><p style="color:#aaa">Estude um pouco em qualquer curso e as recomendações aparecem aqui.</p></div>
+</section>
+
+<section class="card">
+  <h2 style="font-size:18px;margin-bottom:8px">⚠️ Onde você mais erra</h2>
+  <div id="dificuldades"><p style="color:#aaa">Nenhuma dificuldade registrada ainda. Bom sinal!</p></div>
+</section>
+
+<footer>Elevart · teu progresso fica guardado na tua conta e te acompanha em qualquer aparelho.</footer>
+
+<script>
+(function () {
+  "use strict";
+  var SUPABASE_URL = "https://qpbrzruafinsktztwiax.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwYnJ6cnVhZmluc2t0enR3aWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDY5NzUsImV4cCI6MjExMjAyMjk3NX0.9MMBoKPUdkMnkXjJE5joNbiIs-yE19s4OB5UP0ymmeA";
+  var AUTH_KEY = "sb-qpbrzruafinsktztwiax-auth-token";
+  var CHAVES = {
+    matematica: ["matematica-brutal-v1", "mb_course_watched"],
+    ingles: ["ingles360-xp", "ingles360-lessons", "ingles360-words",
+             "ingles360-errs", "ingles360-review", "ingles360-days"],
+    universidade: ["universidade-digital-v1"]
+  };
+
+  function ehObjeto(v) { return v && typeof v === "object" && !Array.isArray(v); }
+  function juntar(nuvem, local) {
+    if (local === undefined || local === null) return nuvem;
+    if (nuvem === undefined || nuvem === null) return local;
+    if (typeof nuvem === "number" && typeof local === "number") return Math.max(nuvem, local);
+    if (typeof nuvem === "boolean" || typeof local === "boolean") return nuvem === true || local === true;
+    if (Array.isArray(nuvem) && Array.isArray(local)) {
+      var vistos = {}, saida = [];
+      nuvem.concat(local).forEach(function (item) {
+        var chave = JSON.stringify(item);
+        if (!vistos[chave]) { vistos[chave] = 1; saida.push(item); }
+      });
+      return saida;
+    }
+    if (ehObjeto(nuvem) && ehObjeto(local)) {
+      var out = {}, k;
+      for (k in nuvem) out[k] = nuvem[k];
+      for (k in local) out[k] = (k in out) ? juntar(out[k], local[k]) : local[k];
+      return out;
+    }
+    return local;
+  }
+  function lerLocal(curso) {
+    var dados = {};
+    CHAVES[curso].forEach(function (k) {
+      try {
+        var raw = localStorage.getItem(k);
+        if (raw !== null) dados[k] = JSON.parse(raw);
+      } catch (e) {}
+    });
+    return dados;
+  }
+  function sessao() {
+    try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); }
+    catch (e) { return null; }
+  }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function chaveDia(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+           "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  /* ---------- resumo por curso ---------- */
+  function resumoMatematica(d) {
+    var watched = d["mb_course_watched"] || [];
+    var feitas = watched.filter(function (id) { return /^a\d+$/.test(id); }).length;
+    var store = d["matematica-brutal-v1"] || {};
+    var erros = {};
+    (store.history || []).forEach(function (h) {
+      if (h && h.ok === false && h.tag) erros[h.tag] = (erros[h.tag] || 0) + 1;
+    });
+    return {
+      nome: "📐 Matemática Brutal", total: 57, feitas: feitas,
+      xp: Number(store.points) || 0, link: "matematica.html#aluno",
+      extra: "🔥 " + (store.streak || 0) + " dia(s) de desafio · " +
+             ((store.sims || []).length) + " simulado(s) feito(s)",
+      dias: store.lastDay ? [store.lastDay] : [],
+      medalhas: 0, erros: erros
+    };
+  }
+  function resumoIngles(d) {
+    var lessons = d["ingles360-lessons"] || {};
+    var feitas = Object.keys(lessons).filter(function (k) { return lessons[k]; }).length;
+    var xp = Number(d["ingles360-xp"]) || 0;
+    var words = Object.keys(d["ingles360-words"] || {}).length;
+    var review = d["ingles360-review"] || {};
+    var vencidas = Object.keys(review).filter(function (w) {
+      return review[w] && review[w].due <= Date.now();
+    });
+    var medalhas = [feitas >= 1, feitas >= 10, xp >= 500, feitas >= 30, feitas >= 60]
+      .filter(Boolean).length;
+    return {
+      nome: "🇺🇸 Inglês 360°", total: 60, feitas: feitas, xp: xp,
+      link: "ingles.html",
+      extra: "📚 " + words + " palavra(s) aprendida(s)" +
+             (vencidas.length ? " · " + vencidas.length + " para revisar hoje" : ""),
+      dias: Object.keys(d["ingles360-days"] || {}),
+      medalhas: medalhas, erros: d["ingles360-errs"] || {},
+      revisar: vencidas.slice(0, 8)
+    };
+  }
+  function resumoUniversidade(d) {
+    var st = d["universidade-digital-v1"] || {};
+    var feitas = Object.keys(st.done || {}).filter(function (k) { return st.done[k]; }).length;
+    var medalhas = Object.keys(st.badges || {}).filter(function (k) { return st.badges[k]; }).length;
+    var erros = {};
+    Object.keys(st.quizWrong || {}).forEach(function (k) {
+      var v = st.quizWrong[k];
+      erros[k] = typeof v === "number" ? v : 1;
+    });
+    return {
+      nome: "🎓 Universidade Digital — Banco de Dados & IA", total: 97,
+      feitas: feitas, xp: Number(st.xp) || 0,
+      link: "universidade-digital.html",
+      extra: "🎥 25 de 97 aulas já em vídeo · " + medalhas + " medalha(s)",
+      dias: Object.keys(st.activityDays || {}),
+      medalhas: medalhas, erros: erros
+    };
+  }
+  var RESUMOS = {
+    matematica: resumoMatematica, ingles: resumoIngles,
+    universidade: resumoUniversidade
+  };
+  var NIVEIS = [[0, "Iniciante"], [100, "Explorador"], [300, "Aprendiz"],
+    [700, "Estudante dedicado"], [1500, "Avançado"], [3000, "Mestre"],
+    [6000, "Lenda Elevart"]];
+
+  function desenhar(dadosPorCurso, daNuvem) {
+    var cursos = ["matematica", "ingles", "universidade"].map(function (c) {
+      return RESUMOS[c](dadosPorCurso[c] || {});
+    });
+    var xpTotal = cursos.reduce(function (s, c) { return s + c.xp; }, 0);
+    var aulasTotal = cursos.reduce(function (s, c) { return s + c.feitas; }, 0);
+    var medalhas = cursos.reduce(function (s, c) { return s + c.medalhas; }, 0);
+
+    var nivel = NIVEIS[0], proximo = null;
+    NIVEIS.forEach(function (n, i) {
+      if (xpTotal >= n[0]) { nivel = n; proximo = NIVEIS[i + 1] || null; }
+    });
+    $("xpTotal").textContent = xpTotal;
+    $("nivel").textContent = nivel[1];
+    $("proximoNivel").textContent = proximo
+      ? "Faltam " + (proximo[0] - xpTotal) + " XP para " + proximo[1]
+      : "Nível máximo alcançado! 🏆";
+    $("medalhas").textContent = medalhas;
+    $("aulasTotal").textContent = aulasTotal;
+
+    /* sequência de dias (união de todos os cursos) */
+    var dias = {};
+    cursos.forEach(function (c) { c.dias.forEach(function (d) { dias[d] = 1; }); });
+    var seq = 0, cursor = new Date();
+    if (!dias[chaveDia(cursor)]) cursor.setDate(cursor.getDate() - 1);
+    while (dias[chaveDia(cursor)]) { seq++; cursor.setDate(cursor.getDate() - 1); }
+    $("streak").textContent = seq;
+
+    var nomes = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+    var htmlSemana = "";
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      var ativo = !!dias[chaveDia(d)];
+      htmlSemana += "<div><i class=\"" + (ativo ? "on" : "") +
+        "\" style=\"height:" + (ativo ? 44 : 10) + "px\"></i><small>" +
+        nomes[d.getDay()] + "</small></div>";
+    }
+    $("semana").innerHTML = htmlSemana;
+
+    $("cursos").innerHTML = cursos.map(function (c) {
+      var pct = c.total ? Math.round(c.feitas / c.total * 100) : 0;
+      return "<section class=\"card curso\"><h2>" + c.nome + "</h2>" +
+        "<div class=\"meta\">" + c.feitas + " de " + c.total +
+        " aulas concluídas · " + c.xp + " XP · " + c.extra + "</div>" +
+        "<div class=\"bar\"><i style=\"width:" + pct + "%\"></i></div>" +
+        "<div style=\"margin-top:6px\"><span class=\"pct\">" + pct + "%</span>" +
+        " <span style=\"color:#aaa\">· faltam " + (c.total - c.feitas) + " aulas</span></div>" +
+        "<a class=\"btn\" href=\"" + c.link + "\">Continuar estudando</a></section>";
+    }).join("");
+
+    /* recomendações */
+    var recs = [];
+    cursos.forEach(function (c) {
+      if (c.revisar && c.revisar.length)
+        recs.push("🇺🇸 Revisar no Inglês 360°: " +
+          c.revisar.map(function (w) {
+            return "<span class=\"tag\">" + esc(w) + "</span>";
+          }).join(""));
+    });
+    var menor = cursos.slice().sort(function (a, b) {
+      return (a.feitas / a.total) - (b.feitas / b.total);
+    })[0];
+    if (menor && menor.feitas < menor.total)
+      recs.push("👉 Próximo passo sugerido: <b>" + menor.nome +
+        "</b> é o curso mais atrasado — uma aulinha hoje já muda o jogo.");
+    if (recs.length)
+      $("revisar").innerHTML = "<ul>" + recs.map(function (r) {
+        return "<li>" + r + "</li>";
+      }).join("") + "</ul>";
+
+    /* dificuldades */
+    var todosErros = [];
+    cursos.forEach(function (c) {
+      Object.keys(c.erros || {}).forEach(function (k) {
+        todosErros.push({ tema: k, vezes: c.erros[k], curso: c.nome });
+      });
+    });
+    todosErros.sort(function (a, b) { return b.vezes - a.vezes; });
+    if (todosErros.length)
+      $("dificuldades").innerHTML = "<ul>" + todosErros.slice(0, 6).map(function (e) {
+        return "<li>" + esc(e.tema) + " <span style=\"color:#aaa\">— " +
+          e.vezes + " erro(s) · " + e.curso + "</span></li>";
+      }).join("") + "</ul>";
+
+    if (!daNuvem) {
+      var aviso = $("aviso");
+      aviso.style.display = "block";
+      aviso.innerHTML = "☁️ Mostrando o progresso deste aparelho. " +
+        "Entre na tua conta para o progresso ficar guardado na nuvem " +
+        "e te acompanhar em qualquer celular: " +
+        "<a href=\"matematica.html\">fazer login</a>.";
+    }
+  }
+
+  /* ---------- carrega local + nuvem ---------- */
+  var locais = {
+    matematica: lerLocal("matematica"),
+    ingles: lerLocal("ingles"),
+    universidade: lerLocal("universidade")
+  };
+  desenhar(locais, false);
+
+  var s = sessao();
+  if (s && s.access_token && s.user) {
+    $("quem").textContent = "👤 " + (s.user.email || "") +
+      " · teu progresso em todos os cursos, num lugar só.";
+    fetch(SUPABASE_URL + "/rest/v1/student_progress?user_id=eq." +
+          encodeURIComponent(s.user.id) + "&select=course,data", {
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + s.access_token
+      }
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (linhas) {
+        if (!Array.isArray(linhas)) return;
+        var junto = {
+          matematica: locais.matematica, ingles: locais.ingles,
+          universidade: locais.universidade
+        };
+        linhas.forEach(function (linha) {
+          if (junto[linha.course])
+            junto[linha.course] = juntar(linha.data || {}, junto[linha.course]);
+        });
+        desenhar(junto, true);
+      }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
