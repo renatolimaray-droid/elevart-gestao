@@ -191,34 +191,223 @@ table.res tr.hl td{background:rgba(255,46,154,.22)}
 .pill-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
 .w100{width:100%}
+
+/* ===== REDESIGN DASHBOARD PRETO/ROSA ELEVART ===== */
+:root{--bg:#070607;--bg2:#0c0a0b;--card:#141114;--card2:#1b1519;--line:rgba(255,46,154,.20);
+  --line2:rgba(255,255,255,.08);--txt:#fff;--mut:#cdbfc7;--blue:#e6007e;--cyan:#ff2e9a;
+  --purple:#ff2e9a;--pink:#ff5cb8;--radius:18px}
+body{background:
+  radial-gradient(900px 520px at 88% -12%,rgba(230,0,126,.30),transparent 62%),
+  radial-gradient(760px 480px at -12% 18%,rgba(255,46,154,.16),transparent 60%),
+  linear-gradient(180deg,#0a0709,#070607 42%,#050505);color:var(--txt)}
+.shell{display:grid;grid-template-columns:268px minmax(0,1fr);min-height:100vh;transition:grid-template-columns .25s ease}
+body.nav-collapsed .shell{grid-template-columns:86px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;z-index:60;display:flex;flex-direction:column;gap:18px;
+  padding:20px 14px;border-right:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(230,0,126,.13),rgba(10,8,10,.96) 34%,rgba(5,5,5,.98));
+  backdrop-filter:blur(16px);overflow-y:auto;overflow-x:hidden}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 6px 16px;border-bottom:1px solid var(--line2);min-width:0}
+.brand-badge{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,#ff2e9a,#e6007e 55%,#8f004e);
+  box-shadow:0 10px 28px rgba(230,0,126,.42),inset 0 1px 0 rgba(255,255,255,.35)}
+.brand-badge svg{width:27px;height:27px}
+.brand h1{font-size:15px;line-height:1.18;letter-spacing:.35px;white-space:nowrap}
+.brand h1 span{display:block;background:linear-gradient(90deg,#ff5cb8,#ff2e9a);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;color:var(--mut);font-size:11px;margin-top:3px;white-space:nowrap}
+#nav{display:flex;flex-direction:column;gap:5px;margin:0}
+#nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;
+  border:1px solid transparent;border-radius:13px;color:#e9dce3;background:transparent;font-size:14.5px;
+  transition:background .18s,border-color .18s,transform .18s;white-space:nowrap}
+#nav button svg{width:21px;height:21px;flex:0 0 21px}
+#nav button:hover{background:rgba(255,46,154,.10);border-color:rgba(255,46,154,.22);color:#fff}
+#nav button.on{color:#fff;border-color:rgba(255,92,184,.55);
+  background:linear-gradient(90deg,rgba(230,0,126,.46),rgba(255,46,154,.16));
+  box-shadow:0 8px 24px rgba(230,0,126,.24)}
+.side-foot{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:16px;
+  background:linear-gradient(150deg,rgba(230,0,126,.20),rgba(255,255,255,.035));font-size:12.5px;color:var(--mut)}
+.side-foot b{color:#fff;display:block;font-size:13.5px;margin-bottom:3px}
+body.nav-collapsed .brand-text,body.nav-collapsed #nav .nav-label,body.nav-collapsed .side-foot{display:none}
+body.nav-collapsed .brand{justify-content:center;padding-left:0;padding-right:0}
+body.nav-collapsed #nav button{justify-content:center;padding:12px 0}
+.content{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;
+  padding:13px 28px;border-bottom:1px solid var(--line2);
+  background:rgba(8,6,8,.78);backdrop-filter:blur(16px)}
+.icon-btn{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;
+  border:1px solid var(--line);background:rgba(255,46,154,.08);color:#fff}
+.icon-btn svg{width:21px;height:21px}
+#page-title{font-size:17px;font-weight:800;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-chips{margin-left:auto;display:flex;gap:8px;align-items:center}
+.top-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,46,154,.09);font-size:13px;font-weight:700;white-space:nowrap}
+.top-chip svg{width:16px;height:16px;color:var(--pink)}
+main{width:100%;max-width:1280px;margin:0 auto;padding:28px 28px 76px;flex:1}
+footer{border-top:1px solid var(--line2);color:var(--mut);text-align:center;padding:24px 18px;font-size:13px}
+.card,.module,.step,.badge,.flash{background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,46,154,.045) 52%,rgba(0,0,0,.18)),var(--card);
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.card{padding:20px}
+.btn{background:linear-gradient(90deg,#e6007e,#ff2e9a);box-shadow:0 8px 24px rgba(230,0,126,.34)}
+.btn.ghost{background:rgba(255,46,154,.06);border-color:var(--line)}
+.bar{background:#080708;border-color:var(--line2)}
+.bar>i{background:linear-gradient(90deg,#8f004e,#e6007e,#ff5cb8)}
+.search,input[type=text],textarea,select,input[type=number]{background:rgba(12,10,12,.88);border-color:var(--line)}
+.view>h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.3px}
+.dash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:22px}
+.dash-head h2{font-size:clamp(27px,4vw,42px);line-height:1.08;letter-spacing:-.6px}
+.dash-head h2 span{background:linear-gradient(90deg,#ff5cb8,#e6007e);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.dash-head p{color:var(--mut);margin-top:7px}
+.dash-search{position:relative;width:min(430px,100%);flex:0 1 430px}
+.dash-search svg{position:absolute;left:14px;top:14px;width:19px;height:19px;color:var(--pink);pointer-events:none}
+.dash-search input{width:100%;padding:13px 15px 13px 43px;border-radius:15px;background:rgba(16,12,15,.92);
+  border:1px solid var(--line);color:#fff;font-size:15px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.dash-search input:focus{outline:2px solid rgba(255,46,154,.65);border-color:transparent}
+.dash-results{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;display:none;overflow:hidden;
+  border:1px solid var(--line);border-radius:15px;background:#171116;box-shadow:0 22px 50px rgba(0,0,0,.55)}
+.dash-results.show{display:block}
+.dash-results button{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line2);
+  color:#fff;padding:12px 14px}
+.dash-results button:last-child{border-bottom:0}
+.dash-results button:hover{background:rgba(230,0,126,.14)}
+.dash-results small{display:block;color:var(--mut);margin-top:2px}
+.action-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.action-card{position:relative;overflow:hidden;text-align:left;color:#fff;border:1px solid var(--line);
+  border-radius:20px;padding:20px;min-height:164px;
+  background:linear-gradient(150deg,rgba(230,0,126,.34),rgba(255,46,154,.10) 55%,rgba(255,255,255,.035));
+  box-shadow:0 16px 38px rgba(0,0,0,.30);transition:transform .18s,border-color .18s}
+.action-card:hover{transform:translateY(-3px);border-color:rgba(255,92,184,.65)}
+.action-card:after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;right:-58px;top:-64px;
+  background:radial-gradient(circle,rgba(255,92,184,.48),transparent 68%)}
+.action-ico{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;margin-bottom:15px;
+  color:#fff;background:linear-gradient(145deg,#ff2e9a,#b80063);box-shadow:0 9px 24px rgba(230,0,126,.4)}
+.action-ico svg{width:24px;height:24px}
+.action-card h3{font-size:17px;margin-bottom:5px;position:relative;z-index:1}
+.action-card p{color:#f3dbe7;font-size:13.5px;position:relative;z-index:1}
+.action-card .go{display:inline-block;margin-top:14px;font-weight:800;font-size:13px;color:#fff;position:relative;z-index:1}
+.dash-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(300px,.9fr);gap:16px;align-items:start}
+.dash-col{display:grid;gap:16px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.section-title h3{font-size:17px}
+.section-title span{color:var(--mut);font-size:12.5px}
+.chart{display:flex;align-items:flex-end;gap:12px;height:168px;padding:18px 8px 0;
+  border-bottom:1px solid var(--line2);background:linear-gradient(180deg,transparent 24%,rgba(255,255,255,.045) 25%,transparent 26%,transparent 49%,rgba(255,255,255,.045) 50%,transparent 51%,transparent 74%,rgba(255,255,255,.045) 75%,transparent 76%)}
+.chart-col{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.chart-val{font-size:12px;font-weight:800;color:#ffd3e8}
+.chart-bar{width:min(38px,72%);min-height:4px;border-radius:9px 9px 3px 3px;
+  background:linear-gradient(180deg,#ff5cb8,#e6007e 62%,#7d0045);
+  box-shadow:0 0 22px rgba(230,0,126,.35);transition:height .6s ease}
+.chart-bar.zero{background:rgba(255,255,255,.13);box-shadow:none}
+.chart-labels{display:flex;gap:12px;padding:9px 8px 0}
+.chart-labels span{flex:1;text-align:center;color:var(--mut);font-size:12px;text-transform:capitalize}
+.ring-wrap{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:132px;height:132px;flex:0 0 132px}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{stroke:rgba(255,255,255,.10)}
+.ring .value{stroke:url(#ringGrad);stroke-linecap:round;transition:stroke-dashoffset .7s ease;
+  filter:drop-shadow(0 0 8px rgba(230,0,126,.55))}
+.ring-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring-center b{font-size:29px;line-height:1}
+.ring-center span{color:var(--mut);font-size:11.5px;margin-top:4px}
+.stat-list{display:grid;gap:9px;flex:1;min-width:0}
+.stat-list div{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--mut)}
+.stat-list b{color:#fff}
+.recent-list{display:grid}
+.recent-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;color:#fff;
+  border:0;border-bottom:1px solid var(--line2);padding:12px 2px}
+.recent-item:last-child{border-bottom:0}
+.recent-item:hover .recent-title{color:#ff8fc4}
+.recent-ico{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;
+  background:rgba(230,0,126,.16);border:1px solid var(--line);color:#ff8fc4}
+.recent-ico svg{width:19px;height:19px}
+.recent-title{display:block;font-weight:700;font-size:14px;transition:color .15s}
+.recent-sub{display:block;color:var(--mut);font-size:12.5px;margin-top:1px}
+.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.module-card{position:relative;overflow:hidden}
+.module-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;
+  background:linear-gradient(90deg,#e6007e,#ff5cb8,transparent)}
+.module-top{display:flex;gap:13px;align-items:flex-start}
+.module-num{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:14px;font-weight:900;
+  background:linear-gradient(145deg,#ff2e9a,#a8005c);box-shadow:0 9px 24px rgba(230,0,126,.34)}
+.module-card h3{font-size:16px;line-height:1.3}
+.mission-card{background:linear-gradient(145deg,rgba(230,0,126,.28),rgba(255,255,255,.035)),var(--card)}
+.empty-note{color:var(--mut);font-size:14px;padding:8px 0}
+@media(max-width:1080px){
+  .action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash-grid{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+  .shell,body.nav-collapsed .shell{display:block}
+  .sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;height:70px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+    border-right:0;border-top:1px solid var(--line);background:rgba(9,6,9,.94);overflow:visible}
+  .brand,.side-foot{display:none}
+  #nav{flex-direction:row;overflow-x:auto;overflow-y:hidden;gap:4px;scrollbar-width:none;padding-bottom:2px}
+  #nav::-webkit-scrollbar{display:none}
+  #nav button{flex:0 0 68px;width:68px;flex-direction:column;justify-content:center;gap:3px;padding:7px 2px;
+    border-radius:12px;font-size:9.5px;line-height:1.1;text-align:center}
+  #nav button svg{width:20px;height:20px;flex-basis:20px}
+  body.nav-collapsed #nav .nav-label{display:block}
+  body.nav-collapsed #nav button{padding:7px 2px}
+  .content{padding-bottom:78px}
+  .topbar{padding:11px 16px}
+  #collapse-btn{display:none}
+  main{padding:22px 16px 54px}
+  .dash-head{align-items:stretch;flex-direction:column;gap:16px}
+  .dash-search{flex:none;width:100%}
+  .top-chip{padding:6px 9px;font-size:12px}
+}
+@media(max-width:560px){
+  .action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .action-card{min-height:148px;padding:16px;border-radius:17px}
+  .action-card h3{font-size:15px}.action-card p{font-size:12.5px}
+  .module-grid{grid-template-columns:1fr}
+  .ring-wrap{align-items:flex-start}
+  .ring{width:112px;height:112px;flex-basis:112px}
+  .card{padding:17px}
+  .chart{gap:7px}.chart-labels{gap:7px}
+  #page-title{font-size:15px}
+  .top-chips .top-chip:first-child{display:none}
+}
+
 </style>
 
 </head>
 <body>
-<header>
-  <div class="hwrap">
-    <div class="logo">
-      <div class="logo-badge">🎓</div>
-      <div><h1>UNIVERSIDADE DIGITAL <span>— DATABASE &amp; AI</span></h1>
-      <small>Banco de dados • Programação • Engenharia de dados • IA</small></div>
+<div class="shell">
+  <aside class="sidebar" aria-label="Navegação principal">
+    <div class="brand">
+      <div class="brand-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg></div>
+      <div class="brand-text"><h1>UNIVERSIDADE DIGITAL <span>DATABASE &amp; AI</span></h1>
+      <small>Banco de dados • Programação • IA</small></div>
     </div>
     <nav id="nav">
-      <button data-view="home" class="on">Início</button>
-      <button data-view="biblio">Biblioteca</button>
-      <button data-view="quizzes">Quizzes</button>
-      <button data-view="tools">Ferramentas</button>
-      <button data-view="projects">Projetos</button>
-      <button data-view="cert">Certificado</button>
-      <button data-view="tutor">Tutor</button>
-      <button data-view="lab">Laboratório</button>
-      <button data-view="sim">Simuladores</button>
-      <button data-view="progresso">⭐ Progresso</button>
-      <button data-view="entrevistas">Entrevistas</button>
-      <button data-view="portfolio">Portfólio</button>
-      <button data-view="admin">Professor</button>
+      <button data-view="home" class="on" title="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span class="nav-label">Início</span></button>
+      <button data-view="biblio" title="Biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="nav-label">Biblioteca</span></button>
+      <button data-view="quizzes" title="Quizzes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.8-5.2"/></svg><span class="nav-label">Quizzes</span></button>
+      <button data-view="tools" title="Ferramentas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5L3 17.6V21h3.4l6.3-6.3a4 4 0 0 0 5-5.4l-2.8 2.8-2.4-.7-.7-2.4z"/></svg><span class="nav-label">Ferramentas</span></button>
+      <button data-view="projects" title="Projetos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="nav-label">Projetos</span></button>
+      <button data-view="cert" title="Certificado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-2 7 5.5-3 5.5 3-2-7"/></svg><span class="nav-label">Certificado</span></button>
+      <button data-view="tutor" title="Tutor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4"/></svg><span class="nav-label">Tutor</span></button>
+      <button data-view="lab" title="Laboratório"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg><span class="nav-label">Laboratório</span></button>
+      <button data-view="sim" title="Simuladores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h13M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="nav-label">Simuladores</span></button>
+      <button data-view="progresso" title="Progresso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span class="nav-label">Progresso</span></button>
+      <button data-view="entrevistas" title="Entrevistas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="nav-label">Entrevistas</span></button>
+      <button data-view="portfolio" title="Portfólio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span class="nav-label">Portfólio</span></button>
+      <button data-view="admin" title="Professor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="nav-label">Professor</span></button>
     </nav>
-  </div>
-</header>
+    <div class="side-foot"><b>Aprenda construindo</b>
+      Vídeos, prática em laboratório, tutor de conteúdo e projetos — do zero ao avançado.</div>
+  </aside>
+  <div class="content">
+    <div class="topbar">
+      <button class="icon-btn" id="collapse-btn" type="button" aria-label="Recolher ou expandir menu"
+        onclick="document.body.classList.toggle('nav-collapsed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div id="page-title">Painel de estudos</div>
+      <div class="top-chips">
+        <span class="top-chip" id="chip-streak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1.2-3.7C15.4 8 14 9 13.5 10 12.8 7.8 12.3 5.4 12 3z"/><path d="M7.5 13.5A5.5 5.5 0 1 0 18 18"/></svg><span>0 dias</span></span>
+        <span class="top-chip" id="chip-xp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7l-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z"/></svg><span>0 XP</span></span>
+      </div>
+    </div>
 <main>
   <section class="view on" id="view-home"></section>
   <section class="view" id="view-biblio"></section>
@@ -235,8 +424,10 @@ label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
   <section class="view" id="view-portfolio"></section>
   <section class="view" id="view-admin"></section>
 </main>
-<footer>Universidade Digital — Database &amp; AI • Microaulas de 60 segundos, do absoluto zero ao nível avançado.<br>
+<footer>Universidade Digital — Database &amp; AI • Do absoluto zero ao nível avançado.<br>
 Seu progresso fica salvo neste aparelho.</footer>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
@@ -469,6 +660,11 @@ function show(view){
   document.getElementById("view-"+view).classList.add("on");
   document.querySelectorAll("#nav button").forEach(b=>
     b.classList.toggle("on",b.dataset.view===view||(view==="lesson"&&b.dataset.view==="biblio")));
+  const titles={home:"Painel de estudos",biblio:"Biblioteca de aulas",lesson:"Videoaula",
+    quizzes:"Quizzes",tools:"Ferramentas",projects:"Projetos",cert:"Certificado",
+    tutor:"Tutor de conteúdo",lab:"Laboratório SQL",sim:"Simuladores",
+    progresso:"Meu progresso",entrevistas:"Entrevistas",portfolio:"Portfólio",admin:"Painel do professor"};
+  const pt=document.getElementById("page-title");if(pt)pt.textContent=titles[view]||"Universidade Digital";
   window.scrollTo({top:0,behavior:"smooth"});
   render();
 }
@@ -485,69 +681,205 @@ function render(){
 }
 
 /* ============ HOME / PAINEL ============ */
+function dashIcon(name){
+  const paths={
+    play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
+    tutor:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4"/>',
+    lab:'<ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+    quiz:'<circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.8-5.2"/>',
+    book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+    folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'
+  };
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.book)+'</svg>';
+}
+function dashSearch(q){
+  const box=document.getElementById("dash-results");if(!box)return;
+  const query=norm(q||"").trim();
+  if(query.length<2){box.className="dash-results";box.innerHTML="";return;}
+  const found=LESSONS.filter(l=>norm(l.title+" "+l.goal+" "+l.modTitle).includes(query)).slice(0,6);
+  box.innerHTML=found.length?found.map(l=>
+    `<button type="button" onclick="openLesson('${l.id}')"><b>M${l.modNum} • Aula ${l.num} — ${esc(l.title)}</b>
+     <small>${esc(l.modTitle)} • ${state.done[l.id]?"concluída":l.videoUrl?"disponível":"em produção"}</small></button>`).join("")
+    :'<button type="button" disabled><b>Nenhuma aula encontrada</b><small>Tente outra palavra, como SQL, JOIN ou IA.</small></button>';
+  box.className="dash-results show";
+}
 function renderHome(){
   const total=LESSONS.length,done=doneCount(),p=pct(done,total);
   const next=nextPending();
-  const favs=LESSONS.filter(l=>state.fav[l.id]);
-  const review=LESSONS.filter(l=>state.done[l.id]);
-  const pend=LESSONS.filter(l=>!state.done[l.id]).slice(0,5);
+  const li=levelInfo(state.xp||0),mp=missionProgress(),stk=streak();
+  const hour=new Date().getHours();
+  const greeting=hour<12?"Bom dia":hour<18?"Boa tarde":"Boa noite";
+  const firstName=(state.certName||"").trim().split(/\s+/)[0];
+  const favs=LESSONS.filter(l=>state.fav[l.id]).length;
+  const quizCount=Object.keys(state.quizScores||{}).length;
+  const badgeCount=Object.keys(state.badges||{}).length;
+  const circ=2*Math.PI*54,ringOffset=circ-(circ*p/100);
+
+  /* evolução real dos últimos 7 dias: contagem de atividades registradas */
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const acts=(state.dayActs&&state.dayActs[key])||{};
+    const count=Object.values(acts).reduce((a,b)=>a+(+b||0),0);
+    days.push({label:d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".",""),count});
+  }
+  const maxDay=Math.max(1,...days.map(d=>d.count));
+  const weekActivities=days.reduce((a,d)=>a+d.count,0);
+
+  /* atividade recente real, sem inventar histórico */
+  const recent=[];
+  if(state.last&&byId(state.last)){
+    const l=byId(state.last);
+    recent.push({icon:"play",title:"Última aula aberta",sub:"M"+l.modNum+" • Aula "+l.num+" — "+l.title,
+      action:"openLesson('"+l.id+"')"});
+  }
+  LESSONS.filter(l=>state.done[l.id]).slice(-2).reverse().forEach(l=>{
+    if(l.id!==state.last)recent.push({icon:"quiz",title:"Aula concluída",
+      sub:"M"+l.modNum+" • Aula "+l.num+" — "+l.title,action:"openLesson('"+l.id+"')"});
+  });
+  if(quizCount)recent.push({icon:"quiz",title:quizCount+" quiz(zes) respondido(s)",
+    sub:"Veja suas pontuações e explicações",action:"show('quizzes')"});
+  if(Object.keys(state.labDone||{}).length)recent.push({icon:"lab",
+    title:Object.keys(state.labDone).length+" exercício(s) de SQL resolvido(s)",
+    sub:"Continue praticando no laboratório",action:"show('lab')"});
+  if((state.portfolio||[]).length){
+    const proj=state.portfolio[state.portfolio.length-1];
+    recent.push({icon:"folder",title:"Projeto no portfólio",sub:proj.title||"Projeto salvo",
+      action:"show('portfolio')"});
+  }
+
   document.getElementById("view-home").innerHTML=`
-  <div class="hero">
-    <h2>Revele os <span>segredos da tecnologia</span></h2>
-    <p>Formação completa em banco de dados, programação, engenharia de dados e inteligência
-    artificial — em microaulas de <b>60 segundos</b>, do absoluto zero ao nível avançado,
-    uma de cada vez, sem pular etapa.</p>
-    <div class="chips">
-      <span class="chip">🎬 ${total} microaulas de 60s</span>
-      <span class="chip">📚 8 módulos</span>
-      <span class="chip">🧠 Quizzes a cada 5 aulas</span>
-      <span class="chip">🏆 Certificado interno</span>
+  <div class="dash-head">
+    <div>
+      <h2>${greeting}${firstName?", <span>"+esc(firstName)+"</span>":""}!</h2>
+      <p>O que você quer aprender hoje? Continue sua trilha em banco de dados, programação e IA.</p>
+    </div>
+    <div class="dash-search">
+      ${dashIcon("search")}
+      <input type="search" id="dash-search" placeholder="Buscar aulas, módulos e assuntos…"
+        aria-label="Buscar aulas" autocomplete="off"
+        oninput="dashSearch(this.value)"
+        onkeydown="if(event.key==='Enter'){bibQuery=this.value;show('biblio')}">
+      <div class="dash-results" id="dash-results"></div>
     </div>
   </div>
-  <div class="grid g3" style="margin-bottom:16px">
-    <div class="card"><div class="mut small">Seu progresso geral</div>
-      <div class="big">${p}%</div>
-      <div class="bar"><i style="width:${p}%"></i></div>
-      <div class="mut small">${done} de ${total} aulas concluídas •
-      ${available.length} disponíveis em vídeo</div></div>
-    <div class="card"><div class="mut small">Continuar de onde parou</div>
-      ${next?`<h3 style="margin:6px 0">Módulo ${next.modNum} • Aula ${next.num}</h3>
-      <p><b>${esc(next.title)}</b></p><p class="mut small">${esc(next.goal)}</p>
-      <p style="margin-top:12px"><button class="btn sm" onclick="openLesson('${next.id}')">
-      ${next.videoUrl?"▶ Assistir agora":"Ver prévia da aula"}</button></p>`
-      :`<h3 style="margin:6px 0">🎉 Trilha concluída!</h3><p class="mut small">Você terminou todas as aulas.</p>`}
-    </div>
-    <div class="card"><div class="mut small">Sua evolução</div>
-      <p style="margin-top:6px">⭐ <b>${favs.length}</b> favoritas<br>
-      🔁 <b>${review.length}</b> para revisar<br>
-      🧠 <b>${Object.keys(state.quizScores).length}</b> quizzes respondidos</p>
-      <p style="margin-top:12px"><button class="btn ghost sm" onclick="show('biblio')">Abrir biblioteca</button></p></div>
+
+  <div class="action-grid">
+    <button class="action-card" type="button" ${next?`onclick="openLesson('${next.id}')"`:`onclick="show('cert')"`}>
+      <span class="action-ico">${dashIcon("play")}</span>
+      <h3>${next?"Continuar aula":"Trilha concluída"}</h3>
+      <p>${next?"Módulo "+next.modNum+" • Aula "+next.num+" — "+esc(next.title):"Você concluiu todas as aulas da formação."}</p>
+      <span class="go">${next?(next.videoUrl?"Assistir agora →":"Ver prévia →"):"Ver certificado →"}</span>
+    </button>
+    <button class="action-card" type="button" onclick="show('tutor')">
+      <span class="action-ico">${dashIcon("tutor")}</span>
+      <h3>Tutor de conteúdo</h3>
+      <p>Tire dúvidas a partir do material da formação, com a aula relacionada.</p>
+      <span class="go">Perguntar →</span>
+    </button>
+    <button class="action-card" type="button" onclick="show('lab')">
+      <span class="action-ico">${dashIcon("lab")}</span>
+      <h3>Laboratório SQL</h3>
+      <p>Escreva e execute consultas reais em tabelas de teste isoladas.</p>
+      <span class="go">Praticar agora →</span>
+    </button>
+    <button class="action-card" type="button" onclick="show('quizzes')">
+      <span class="action-ico">${dashIcon("quiz")}</span>
+      <h3>Quiz e revisão</h3>
+      <p>Teste o que aprendeu e transforme erros em cartões de memória.</p>
+      <span class="go">Responder →</span>
+    </button>
   </div>
-  <h3 style="margin:8px 0 12px">🗺️ Trilha dos 8 módulos</h3>
-  <div class="grid g2">
-    ${MODULES.map(m=>{const pr=modProgress(m);const mp=pct(pr.done,pr.total);return `
-    <div class="card">
-      <h3>${m.icon} Módulo ${m.n} — ${esc(m.title)}</h3>
-      <p class="mut small">${esc(m.desc)}</p>
-      <div class="bar"><i style="width:${mp}%"></i></div>
-      <div class="mut small">${pr.done}/${pr.total} aulas • ${mp}% •
-        ${pr.avail?pr.avail+" em vídeo":"vídeos em produção"}</div>
-      <p style="margin-top:10px"><button class="btn ghost sm" onclick="openModule('${m.id}')">Ver aulas</button></p>
-    </div>`;}).join("")}
-  </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card"><h3>📌 Próximas pendentes</h3>
-      ${pend.length?pend.map(l=>`<p class="small" style="padding:6px 0;border-bottom:1px solid rgba(61,10,38,.5)">
-        <a href="#" onclick="openLesson('${l.id}');return false">M${l.modNum} • Aula ${l.num} — ${esc(l.title)}</a>
-        <span class="dur">60s</span></p>`).join(""):'<p class="mut small">Nenhuma pendência. 🎉</p>'}
+
+  <div class="dash-grid">
+    <div class="dash-col">
+      <section class="card">
+        <div class="section-title"><h3>Evolução dos últimos 7 dias</h3>
+          <span>${weekActivities} atividade(s) registrada(s)</span></div>
+        <div class="chart" role="img" aria-label="Gráfico de atividades dos últimos sete dias">
+          ${days.map(d=>`<div class="chart-col" title="${d.count} atividade(s)">
+            <span class="chart-val">${d.count||""}</span>
+            <div class="chart-bar ${d.count?"":"zero"}" style="height:${d.count?Math.max(10,Math.round(d.count/maxDay*112)):4}px"></div>
+          </div>`).join("")}
+        </div>
+        <div class="chart-labels">${days.map(d=>`<span>${esc(d.label)}</span>`).join("")}</div>
+        ${weekActivities?"":'<p class="empty-note">Nenhuma atividade registrada nesta semana ainda. Conclua uma aula, quiz ou exercício para o gráfico ganhar vida.</p>'}
+      </section>
+
+      <section>
+        <div class="section-title"><h3>Trilha dos 8 módulos</h3>
+          <span>${available.length} de ${total} aulas em vídeo</span></div>
+        <div class="module-grid">
+          ${MODULES.map(m=>{const pr=modProgress(m),mp2=pct(pr.done,pr.total);return `
+          <article class="card module-card">
+            <div class="module-top">
+              <span class="module-num">${m.n}</span>
+              <div><h3>${esc(m.title)}</h3><p class="mut small">${esc(m.desc)}</p></div>
+            </div>
+            <div class="bar"><i style="width:${mp2}%"></i></div>
+            <div class="mut small">${pr.done}/${pr.total} aulas concluídas • ${mp2}% •
+              ${pr.avail?pr.avail+" em vídeo":"vídeos em produção"}</div>
+            <p style="margin-top:12px"><button class="btn ghost sm" onclick="openModule('${m.id}')">Ver aulas</button></p>
+          </article>`;}).join("")}
+        </div>
+      </section>
     </div>
-    <div class="card"><h3>🔁 Revisão</h3>
-      ${review.length?review.slice(-5).reverse().map(l=>`<p class="small" style="padding:6px 0;border-bottom:1px solid rgba(61,10,38,.5)">
-        <a href="#" onclick="openLesson('${l.id}');return false">M${l.modNum} • Aula ${l.num} — ${esc(l.title)}</a></p>`).join("")
-        :'<p class="mut small">As aulas concluídas aparecem aqui para você reassistir e revisar.</p>'}
+
+    <div class="dash-col">
+      <section class="card">
+        <div class="section-title"><h3>Progresso de aprendizagem</h3><span>${done}/${total} aulas</span></div>
+        <div class="ring-wrap">
+          <div class="ring" role="img" aria-label="${p}% da formação concluída">
+            <svg width="132" height="132" viewBox="0 0 132 132">
+              <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ff5cb8"/><stop offset="1" stop-color="#e6007e"/>
+              </linearGradient></defs>
+              <circle class="track" cx="66" cy="66" r="54" fill="none" stroke-width="12"/>
+              <circle class="value" cx="66" cy="66" r="54" fill="none" stroke-width="12"
+                stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}"/>
+            </svg>
+            <div class="ring-center"><b>${p}%</b><span>concluído</span></div>
+          </div>
+          <div class="stat-list">
+            <div><span>Nível</span><b>${esc(li.name)}</b></div>
+            <div><span>Experiência</span><b>${li.xp} XP</b></div>
+            <div><span>Sequência</span><b>${stk} dia(s)</b></div>
+            <div><span>Medalhas</span><b>${badgeCount}</b></div>
+            <div><span>Favoritas</span><b>${favs}</b></div>
+          </div>
+        </div>
+        <div class="bar"><i style="width:${li.pct}%"></i></div>
+        <p class="mut small">${li.nextAt?"Faltam "+(li.nextAt-li.xp)+" XP para "+esc(li.nextName)+".":"Nível máximo alcançado."}</p>
+        <p style="margin-top:12px"><button class="btn ghost sm" onclick="show('progresso')">Ver progresso completo</button></p>
+      </section>
+
+      <section class="card mission-card">
+        <div class="section-title"><h3>Missão de hoje</h3>
+          <span>${state.missionDone[todayKey()]?"cumprida":"+"+mp.mission.xp+" XP"}</span></div>
+        <p><b>${esc(mp.mission.text)}</b></p>
+        <p class="mut small" style="margin-top:6px">Desafio semanal: ${mp.weekTotal}/${mp.weekGoal} atividades.</p>
+        <div class="bar"><i style="width:${Math.min(100,pct(mp.weekTotal,mp.weekGoal))}%"></i></div>
+        <p>${state.missionDone[todayKey()]?'<span class="tag done">missão cumprida ✓</span>'
+          :'<span class="tag soon">pendente</span>'}</p>
+      </section>
+
+      <section class="card">
+        <div class="section-title"><h3>Atividade recente</h3><span>seus registros reais</span></div>
+        ${recent.length?`<div class="recent-list">${recent.slice(0,5).map(r=>`
+          <button class="recent-item" type="button" onclick="${r.action}">
+            <span class="recent-ico">${dashIcon(r.icon)}</span>
+            <span><span class="recent-title">${esc(r.title)}</span>
+            <span class="recent-sub">${esc(r.sub)}</span></span>
+          </button>`).join("")}</div>`
+          :'<p class="empty-note">Nada por aqui ainda. Abra sua primeira aula ou pratique no laboratório e sua atividade aparece neste painel.</p>'}
+      </section>
     </div>
   </div>`;
 }
+
 function openModule(mid){show("biblio");setTimeout(()=>{
   const el=document.getElementById("mod-"+mid);
   if(el){el.classList.add("open");el.scrollIntoView({behavior:"smooth",block:"start"});}
@@ -2375,7 +2707,13 @@ function resetProgress(){
    GANCHOS NAS FUNÇÕES EXISTENTES (sem remover nada)
    ================================================================ */
 const _render=render;
+function updateChrome(){
+  const sx=document.querySelector("#chip-xp span"),ss=document.querySelector("#chip-streak span");
+  if(sx)sx.textContent=(state.xp||0)+" XP";
+  if(ss)ss.textContent=streak()+" dia(s)";
+}
 render=function(){
+  updateChrome();
   const extra={tutor:renderTutor,lab:renderLab,progresso:renderProgresso,
     sim:renderSim,entrevistas:renderEntrevistas,portfolio:renderPortfolio,admin:renderAdmin};
   if(extra[currentView]){extra[currentView]();return;}
@@ -2383,6 +2721,7 @@ render=function(){
   if(currentView==="home")injectHomeGamification();
 };
 function injectHomeGamification(){
+  return; /* dashboard novo já inclui nível, missão, streak e ações rápidas */
   const home=document.getElementById("view-home");
   if(!home||document.getElementById("home-game"))return;
   const li=levelInfo(state.xp),mp=missionProgress();
