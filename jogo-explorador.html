@@ -883,6 +883,12 @@ let pendingWin = null;   // { trophy, seconds } guardados na abertura do baú
 let bullets = [], enemyShots = [];
 let boss = null, bossTriggered = false;
 let bossIntroT = 0; // FASE 5: contagem da entrada cinematográfica do chefe (72 frames ≈ 1,2 s)
+// Efeito 3D (2.5D): câmera visual suavizada — só desenho, nunca física/colisão.
+let camZoom = 1, camLift = 0, camTilt = 0;
+// Qualidade adaptativa da profundidade: se o aparelho não sustenta o ritmo,
+// as camadas extras (névoa/meio-termo/frente) desligam sozinhas e voltam
+// quando há folga. Protege celular intermediário sem tirar o efeito de quem aguenta.
+let depthLite = false, depthSlowFrames = 0, depthFastFrames = 0;
 const deathFx = []; // FASE 5: animações de morte de inimigos comuns (achatamento + sumiço, só visual)
 let fireCd = 0, helmetBlock = 0, shieldBlock = 0;
 const particles = [];
@@ -921,10 +927,13 @@ function spawnWind(x, y, n) {
 }
 function spawnLeaf() {
   if (particles.length >= particleCap()) return;
+  // Profundidade 0,35 (longe, pequena/lenta) a 1,45 (perto, grande/rápida).
+  // x é guardado no espaço da camada: a tela usa x - camX * depth.
+  const depth = 0.35 + Math.random() * 1.1;
   particles.push({
-    kind: 'leaf', x: camX + Math.random() * VW, y: -12,
-    vx: 0, vy: 0.5 + Math.random() * 0.5,
-    life: 600, max: 600, r: 4 + Math.random() * 3,
+    kind: 'leaf', depth, x: camX * depth + Math.random() * VW, y: -16,
+    vx: 0, vy: (0.35 + Math.random() * 0.45) * depth,
+    life: 600, max: 600, r: (2.4 + Math.random() * 3.2) * depth,
     sway: Math.random() * Math.PI * 2
   });
 }
@@ -980,7 +989,7 @@ function updateParticles() {
       pt.r += 2.5; // anel que expande e some
     } else {
       pt.sway += 0.03;
-      pt.x += Math.sin(pt.sway) * 0.7;
+      pt.x += Math.sin(pt.sway) * 0.7 * (pt.depth || 1);
       pt.y += pt.vy;
       if (pt.y > VH + 20) { particles.splice(i, 1); continue; }
     }
@@ -1022,10 +1031,12 @@ function drawParticles() {
       ctx.beginPath(); ctx.arc(pt.x - camX, pt.y, Math.max(0.5, pt.r), 0, Math.PI * 2); ctx.stroke();
       ctx.globalAlpha = 1;
     } else {
+      const depth = pt.depth || 1;
       ctx.save();
-      ctx.translate(pt.x - camX, pt.y);
+      ctx.translate(pt.x - camX * depth, pt.y);
       ctx.rotate(Math.sin(pt.sway) * 0.6);
-      ctx.fillStyle = 'rgba(70,130,70,.75)';
+      // longe = folha lavada pela névoa; perto = mais escura e presente
+      ctx.fillStyle = depth > 1 ? 'rgba(24,72,34,.42)' : 'rgba(96,150,96,.58)';
       ctx.beginPath(); ctx.ellipse(0, 0, pt.r, pt.r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
@@ -1786,22 +1797,22 @@ const THEMES = [
   { // Fase 1 — Clareira Verde: verde vivo, sol alto, pólen e borboletas
     sky: ['#3f8a58', '#22603a', '#103d22'],
     sun: { x: 820, y: 105, r: 34, halo: 'rgba(255,190,90,.30)', core: '#ffcf6e' },
-    light: { c: '255,220,130', a: 0.20 },
+    light: { c: '255,220,130', a: 0.27 },
     rays: { color: '#ffe9a8', alpha: 0.12 },
     far: 'hills', trees: 'jungle',
     mist: 'rgba(200,220,200,.07)', bushes: 'green',
     ground: { top: '#2c6b34', grass: '#3a7d42', tuft: '#1e4d24' },
-    ambient: 'pollen', torches: []
+    ambient: 'pollen', torches: [], fog: '190,225,190', fogA: 0.20, fore: 'leaves', foreColor: '10,42,22', groundFace: ['#5a3a20', '#2c1a0c'], groundLine: 'rgba(255,225,160,.16)'
   },
   { // Fase 2 — Rio das Pedras: azul-acinzentado, névoa d'água, pedras
     sky: ['#4a6a7a', '#2c4a5c', '#16283a'],
     sun: { x: 760, y: 90, r: 26, halo: 'rgba(190,220,255,.22)', core: '#dceeff' },
-    light: { c: '140,190,255', a: 0.14 },
+    light: { c: '140,190,255', a: 0.20 },
     rays: { color: '#c8e1ff', alpha: 0.07 },
     far: 'mountains', trees: 'pines',
     mist: 'rgba(180,210,235,.10)', bushes: 'rocks',
     ground: { top: '#3d6b5c', grass: '#4c8570', tuft: '#2c5244' },
-    ambient: 'mist', torches: []
+    ambient: 'mist', torches: [], fog: '185,218,240', fogA: 0.24, fore: 'reeds', foreColor: '8,38,48', groundFace: ['#4d4438', '#211d18'], groundLine: 'rgba(190,230,255,.18)'
   },
   { // Fase 3 — Templo Perdido: dourado/ocre, tochas, colunas, poeira dourada
     sky: ['#8a6a2f', '#5c4218', '#2e1f0a'],
@@ -1811,7 +1822,7 @@ const THEMES = [
     far: 'temple', trees: 'dry',
     mist: 'rgba(255,210,130,.08)', bushes: 'dry',
     ground: { top: '#a8823c', grass: '#c9a24d', tuft: '#8a6a2a' },
-    ambient: 'dust', torches: [{ tx: 140, ty: 300 }, { tx: 1260, ty: 300 }]
+    ambient: 'dust', torches: [{ tx: 140, ty: 300 }, { tx: 1260, ty: 300 }], fog: '255,214,140', fogA: 0.08, fore: 'pillars', foreColor: '38,24,8', groundFace: ['#543a14', '#2a1c08'], groundLine: 'rgba(255,220,150,.20)'
   }
 ];
 // Relevo distante (período 1400, parallax 0.12): colinas / montanhas / templo.
@@ -1992,6 +2003,86 @@ function paintBushes(g, kind) {
     g.beginPath(); g.arc(bx + 48, 484, 8, 0, Math.PI * 2); g.fill();
   }
 }
+
+// Decoração de meio-termo (período 1000, parallax 0,82): elementos com
+// tamanhos bem variados para vender distância — longe menor, perto maior.
+// Fica atrás do chão/jogador e não interfere na leitura das plataformas.
+function paintMidDecor(g, kind) {
+  const sizes = [0.55, 1.15, 0.75, 1.35, 0.65, 1.0];
+  for (let i = 0; i < 6; i++) {
+    const x = i * 172 + 36;
+    const k = sizes[i];
+    if (kind === 'leaves') {
+      g.fillStyle = i % 2 ? '#123d22' : '#174a2a';
+      g.fillRect(x + 24 * k, 486 - 118 * k, 9 * k, 118 * k);
+      g.beginPath(); g.ellipse(x + 28 * k, 486 - 132 * k, 48 * k, 34 * k, -0.25, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(58,125,66,.72)';
+      g.beginPath(); g.ellipse(x + 12 * k, 486 - 118 * k, 30 * k, 20 * k, 0.35, 0, Math.PI * 2); g.fill();
+    } else if (kind === 'reeds') {
+      g.fillStyle = i % 2 ? '#40545e' : '#526874';
+      g.beginPath();
+      g.moveTo(x, 486); g.lineTo(x + 22 * k, 486 - 74 * k); g.lineTo(x + 58 * k, 486);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(76,133,112,.85)'; g.lineWidth = Math.max(2, 3 * k);
+      for (let r = 0; r < 4; r++) {
+        g.beginPath();
+        g.moveTo(x + (58 + r * 9) * k, 486);
+        g.quadraticCurveTo(x + (52 + r * 10) * k, 486 - 58 * k, x + (66 + r * 8) * k, 486 - (82 + (r % 2) * 22) * k);
+        g.stroke();
+      }
+    } else {
+      g.fillStyle = i % 2 ? '#4a3418' : '#5c421e';
+      g.fillRect(x, 486 - 104 * k, 30 * k, 104 * k);
+      g.fillStyle = '#6b5326';
+      g.fillRect(x - 5 * k, 486 - 112 * k, 40 * k, 9 * k);
+      g.fillRect(x - 3 * k, 486 - 12 * k, 36 * k, 8 * k);
+      g.strokeStyle = 'rgba(30,20,8,.55)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x + 8 * k, 486 - 92 * k); g.lineTo(x + 20 * k, 486 - 48 * k); g.stroke();
+    }
+  }
+}
+// Camada de FRENTE (período 900, parallax 1,35): silhuetas grandes,
+// translúcidas e “desfocadas” por camadas de alpha nas bordas inferior e
+// superior. É esparsa de propósito: passa rápido pela câmera, mas nunca
+// cobre o centro da ação nem esconde inimigos/plataformas.
+function paintForeground(g, T) {
+  const c = T.foreColor;
+  const blob = (x, y, rx, ry, a, rot) => {
+    for (let i = 3; i >= 1; i--) {
+      g.fillStyle = 'rgba(' + c + ',' + (a * (i === 1 ? 1 : 0.34)) + ')';
+      g.beginPath(); g.ellipse(x, y, rx * (0.82 + i * 0.16), ry * (0.82 + i * 0.16), rot || 0, 0, Math.PI * 2); g.fill();
+    }
+  };
+  if (T.fore === 'leaves') {
+    blob(70, 552, 150, 58, 0.34, -0.18); blob(520, 566, 190, 66, 0.28, 0.12);
+    blob(850, 548, 130, 52, 0.32, -0.1); blob(210, -34, 170, 54, 0.25, 0.2);
+    blob(760, -42, 210, 62, 0.22, -0.16);
+    g.strokeStyle = 'rgba(' + c + ',.30)'; g.lineWidth = 13; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-20, 548); g.quadraticCurveTo(150, 492, 310, 552); g.stroke();
+    g.beginPath(); g.moveTo(610, 560); g.quadraticCurveTo(760, 500, 930, 552); g.stroke();
+  } else if (T.fore === 'reeds') {
+    blob(90, 560, 170, 54, 0.30, 0.08); blob(590, 570, 210, 62, 0.26, -0.08);
+    blob(880, 552, 120, 48, 0.30, 0.14); blob(330, -48, 190, 50, 0.18, 0.1);
+    g.strokeStyle = 'rgba(' + c + ',.34)'; g.lineWidth = 9; g.lineCap = 'round';
+    for (const bx of [36, 72, 438, 474, 806, 842]) {
+      g.beginPath(); g.moveTo(bx, 548);
+      g.quadraticCurveTo(bx - 24, 470, bx + 18, 404 + (bx % 37)); g.stroke();
+    }
+  } else {
+    // pilares próximos nas laterais do azulejo + poeira de pedra embaixo
+    for (const bx of [-34, 842]) {
+      for (let i = 3; i >= 1; i--) {
+        g.fillStyle = 'rgba(' + c + ',' + (i === 1 ? 0.30 : 0.10) + ')';
+        g.fillRect(bx - i * 7, -30, 92 + i * 14, 600);
+      }
+      g.fillStyle = 'rgba(' + c + ',.24)';
+      g.fillRect(bx - 14, 52, 120, 22); g.fillRect(bx - 14, 452, 120, 24);
+    }
+    blob(300, 566, 210, 58, 0.28, 0.06); blob(680, 556, 160, 50, 0.24, -0.1);
+    blob(470, -46, 220, 54, 0.20, 0.08);
+  }
+}
+
 // Água do rio pré-renderizada (150x35): evita criar gradiente por frame.
 function makeWaterTile() {
   const c = document.createElement('canvas');
@@ -2007,36 +2098,65 @@ function makeWaterTile() {
   return c;
 }
 const bgCache = {};
-function makeTile(period, painter, top, height) {
+function makeTile(period, painter, top, height, scale) {
+  scale = scale || 1;
   const c = document.createElement('canvas');
-  c.width = period; c.height = height || VH;
+  c.width = Math.ceil(period * scale); c.height = Math.ceil((height || VH) * scale);
   const g = c.getContext('2d');
+  g.scale(scale, scale); // camadas desfocadas de profundidade podem ser meia resolução
   g.translate(0, -(top || 0)); // o pintor usa coordenadas absolutas (chão em y=480)
   for (const shift of [-period, 0, period]) { g.save(); g.translate(shift, 0); painter(g); g.restore(); }
   return c;
 }
-function drawTile(img, period, offset, y) {
+function drawTile(img, period, offset, y, scale) {
+  scale = scale || 1;
   const x = -(((offset % period) + period) % period);
-  ctx.drawImage(img, x, y || 0);
-  ctx.drawImage(img, x + period, y || 0);
+  const w = img.width / scale, h = img.height / scale;
+  ctx.drawImage(img, x, y || 0, w, h);
+  if (x + period < VW) ctx.drawImage(img, x + period, y || 0, w, h);
 }
-// Sombra suave sob jogador e inimigos (elipse escura no chão, FASE 2).
-function drawShadow(cx, feetY, rx) {
-  ctx.fillStyle = 'rgba(0,0,0,.28)';
+// Sombra 2.5D: fica na superfície abaixo da entidade (não acompanha o
+// pulo), encolhe e clareia conforme a altura — vende volume e distância.
+function supportYAt(worldX, feetY) {
+  if (!level) return feetY;
+  let best = null;
+  const scan = (arr) => {
+    for (const g of arr || []) {
+      if (worldX >= g.x - 4 && worldX <= g.x + g.w + 4 && g.y >= feetY - 3) {
+        if (best === null || g.y < best) best = g.y;
+      }
+    }
+  };
+  scan(level.ground); scan(level.platforms); scan(level.movers);
+  return best === null ? Math.max(feetY, 480) : best;
+}
+function drawShadow(cx, feetY, rx, worldX) {
+  const groundY = supportYAt(worldX === undefined ? cx + camX : worldX, feetY);
+  const height = Math.max(0, groundY - feetY);
+  const k = Math.max(0.42, 1 - height / 300);
+  ctx.fillStyle = 'rgba(0,0,0,' + (0.34 * k).toFixed(3) + ')';
   ctx.beginPath();
-  ctx.ellipse(cx, feetY + 2, rx, Math.max(3, rx * 0.22), 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, groundY + 3, Math.max(4, rx * k), Math.max(2.2, rx * 0.20 * k), 0, 0, Math.PI * 2);
   ctx.fill();
+  // núcleo mais escuro só quando está perto do chão
+  if (k > 0.72) {
+    ctx.fillStyle = 'rgba(0,0,0,.16)';
+    ctx.beginPath();
+    ctx.ellipse(cx, groundY + 3, rx * 0.58 * k, Math.max(1.6, rx * 0.11 * k), 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 // Poeira, borboletas e tochas do tema (animado com frameCount, sem gradiente).
 function drawAmbient(frame) {
   const amb = THEMES[levelIndex].ambient;
   if (amb === 'pollen') {
     // pólen dourado flutuando
-    ctx.fillStyle = 'rgba(255,230,140,.75)';
     for (let i = 0; i < 12; i++) {
-      const px = (((i * 97 + frame * 0.25 + Math.sin(frame / 50 + i) * 14) % 1000) + 1000) % 1000 - 20;
+      const depth = 0.45 + (i % 4) * 0.32; // longe pequeno/lento, perto maior/rápido
+      const px = (((i * 97 + frame * 0.25 * depth + Math.sin(frame / 50 + i) * 14) % 1000) + 1000) % 1000 - 20;
       const py = 90 + ((i * 53) % 300) + Math.sin(frame / 40 + i * 1.7) * 8;
-      ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,230,140,' + (0.34 + depth * 0.34).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(px, py, 2.3 * depth, 0, Math.PI * 2); ctx.fill();
     }
     // borboletas (3)
     for (let i = 0; i < 3; i++) {
@@ -2059,11 +2179,12 @@ function drawAmbient(frame) {
     }
   } else {
     // poeira dourada caindo devagar
-    ctx.fillStyle = 'rgba(255,205,110,.8)';
     for (let i = 0; i < 14; i++) {
-      const dx = (((i * 73 + Math.sin(frame / 60 + i) * 16) % 1000) + 1000) % 1000 - 20;
-      const dy = (((i * 61 + frame * 0.35) % 560) + 560) % 560 - 10;
-      ctx.beginPath(); ctx.arc(dx, dy, 1.8, 0, Math.PI * 2); ctx.fill();
+      const depth = 0.4 + (i % 5) * 0.3; // brasas/poeira em profundidade
+      const dx = (((i * 73 + Math.sin(frame / 60 + i) * 16 * depth) % 1000) + 1000) % 1000 - 20;
+      const dy = (((i * 61 + frame * 0.35 * depth) % 560) + 560) % 560 - 10;
+      ctx.fillStyle = 'rgba(255,205,110,' + (0.30 + depth * 0.36).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(dx, dy, 2.1 * depth, 0, Math.PI * 2); ctx.fill();
     }
     drawTorches(frame);
   }
@@ -2075,7 +2196,8 @@ function drawTorches(frame) {
       const flick = 0.45 + 0.25 * Math.sin(frame / 5 + t.tx);
       if (bgCache.glow) {
         ctx.globalAlpha = flick;
-        ctx.drawImage(bgCache.glow, sx - 28, t.ty - 44, 56, 56);
+        const gs = 56 + Math.sin(frame / 5 + t.tx) * 7;
+        ctx.drawImage(bgCache.glow, sx - gs / 2, t.ty - 16 - gs / 2, gs, gs);
         ctx.globalAlpha = 1;
       }
       ctx.fillStyle = '#ff7b24';
@@ -2092,7 +2214,7 @@ function drawTorches(frame) {
   }
 }
 function wrapTorchX(wx) {
-  const m = (wx - camX * 0.12) % 1400;
+  const m = (wx - camX * 0.08) % 1400;
   return m < 0 ? m + 1400 : m;
 }
 function buildBackgroundCache(idx) {
@@ -2170,6 +2292,22 @@ function buildBackgroundCache(idx) {
   bgCache.bushes = makeTile(1200, (g) => paintBushes(g, T.bushes), 430, 110);
   // relevo distante do tema (período 1400, parallax 0.12; recorte y 100..480)
   bgCache.far = makeTile(1400, (g) => paintFar(g, T.far), 100, 380);
+  // Névoa de profundidade: gradiente cacheado e reutilizado (sem blit)
+  const fgrad = s.createLinearGradient(0, 290, 0, 510);
+  fgrad.addColorStop(0, 'rgba(' + T.fog + ',0)');
+  fgrad.addColorStop(0.72, 'rgba(' + T.fog + ',' + (T.fogA * 0.55) + ')');
+  fgrad.addColorStop(1, 'rgba(' + T.fog + ',' + T.fogA + ')');
+  bgCache.fogGrad = fgrad;
+  // Luz direcional fundida no céu acima (sem overlay de tela cheia por frame)
+  // Gradientes da face do chão/plataforma (perspectiva sem custo por frame)
+  const gg = document.createElement('canvas'); gg.width = 2; gg.height = 64;
+  const gctx = gg.getContext('2d');
+  const ggrad = gctx.createLinearGradient(0, 0, 0, 64);
+  ggrad.addColorStop(0, T.groundFace[0]); ggrad.addColorStop(1, T.groundFace[1]);
+  gctx.fillStyle = ggrad; gctx.fillRect(0, 0, 2, 64);
+  bgCache.groundFace = gg;
+  // Meio-termo (0,82) e frente (1,35) são desenhados como vetores esparsos
+  // por frame: mais barato que copiar azulejos translúcidos grandes.
   // água do rio (só fase 2): pré-renderizada para não criar gradiente por frame
   bgCache.water = (idx === 1) ? makeWaterTile() : null;
   bgCache.theme = idx;
@@ -2179,16 +2317,27 @@ function drawBackground() {
   if (bgCache.theme !== levelIndex) buildBackgroundCache(levelIndex);
   // céu do tema com a luz do sol (pré-renderizado)
   ctx.drawImage(bgCache.sky, 0, 0);
-  // raios de luz pela copa (parallax 0.05)
-  drawTile(bgCache.rays, 1200, camX * 0.05, 0);
-  // relevo distante: colinas / montanhas / templo (parallax 0.12)
-  drawTile(bgCache.far, 1400, camX * 0.12, 100);
-  // névoa rasteira (parallax 0.15, deriva devagar)
-  drawTile(bgCache.mist, 1200, camX * 0.15 - frameCount * 0.3, 420);
-  // árvores ao fundo (parallax 0.3)
-  drawTile(bgCache.trees, 1300, camX * 0.3, 230);
-  // arbustos (parallax 0.6)
-  drawTile(bgCache.bushes, 1200, camX * 0.6, 430);
+  // raios de luz pela copa (parallax 0,03: quase parados, como o céu)
+  drawTile(bgCache.rays, 1200, camX * 0.03, 0);
+  // relevo distante: colinas / montanhas / templo (parallax 0,08)
+  drawTile(bgCache.far, 1400, camX * 0.08, 100);
+  // névoa de profundidade sobre o longe (perspectiva atmosférica)
+  if (bgCache.fogGrad && !depthLite) {
+    ctx.fillStyle = bgCache.fogGrad;
+    ctx.fillRect(0, 290, VW, 220);
+  }
+  // névoa rasteira (parallax 0,18, deriva devagar)
+  drawTile(bgCache.mist, 1200, camX * 0.18 - frameCount * 0.3, 420);
+  // árvores ao fundo (parallax 0,26)
+  drawTile(bgCache.trees, 1300, camX * 0.26, 230);
+  // arbustos (parallax 0,58)
+  drawTile(bgCache.bushes, 1200, camX * 0.58, 430);
+  // decoração de meio-termo em tamanhos variados (parallax 0,82)
+  if (!depthLite) {
+    const mo = -(((camX * 0.82) % 1000) + 1000) % 1000;
+    ctx.save(); ctx.translate(mo, 0); paintMidDecor(ctx, THEMES[levelIndex].fore); ctx.restore();
+    if (mo + 1000 < VW) { ctx.save(); ctx.translate(mo + 1000, 0); paintMidDecor(ctx, THEMES[levelIndex].fore); ctx.restore(); }
+  }
   // poeira, borboletas e tochas do tema (animado, barato)
   drawAmbient(frameCount);
 }
@@ -2196,24 +2345,46 @@ function drawBackground() {
 function drawGround(g) {
   const x = g.x - camX, y = g.y, w = g.w, h = g.h;
   if (x + w < 0 || x > VW) return;
-  ctx.fillStyle = '#4a2c14';
-  ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = '#3a2210';
-  ctx.fillRect(x, y + 26, w, 6);
-  // pedras e textura da terra
-  ctx.fillStyle = '#5d3a1e';
-  for (let sx = x + 12; sx < x + w - 8; sx += 34) {
-    ctx.beginPath(); ctx.arc(sx, y + 38, 4, 0, Math.PI * 2); ctx.fill();
+  const T = THEMES[levelIndex];
+  // Face frontal com gradiente pré-renderizado (topo claro, base escura)
+  if (bgCache.groundFace) ctx.drawImage(bgCache.groundFace, x, y, w, h);
+  else { ctx.fillStyle = '#4a2c14'; ctx.fillRect(x, y, w, h); }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  // Perspectiva do plano do chão: faixas horizontais com espaçamento
+  // crescente para baixo + juntas diagonais ancoradas no mundo (andam com
+  // a câmera na velocidade do chão, como um piso visto em ângulo).
+  ctx.strokeStyle = T.groundLine; ctx.lineWidth = 2;
+  for (const dy of [22, 32, 45]) {
+    ctx.beginPath(); ctx.moveTo(x, y + dy); ctx.lineTo(x + w, y + dy); ctx.stroke();
   }
-  ctx.fillStyle = THEMES[levelIndex].ground.top;
+  ctx.strokeStyle = 'rgba(0,0,0,.20)';
+  const firstSeam = Math.floor(g.x / 92) * 92;
+  for (let wx = firstSeam; wx < g.x + w + 92; wx += 92) {
+    const sx = wx - camX;
+    ctx.beginPath(); ctx.moveTo(sx + 16, y + 14); ctx.lineTo(sx - 10, y + h); ctx.stroke();
+  }
+  // pedras e textura da terra (posições ancoradas no mundo)
+  ctx.fillStyle = 'rgba(255,235,200,.13)';
+  for (let wx = Math.floor(g.x / 34) * 34 + 12; wx < g.x + w - 8; wx += 34) {
+    ctx.beginPath(); ctx.arc(wx - camX, y + 38, 4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  // Superfície superior: faixa clara + aresta frontal destacada (o “tampo”
+  // do bloco), mantendo a linha de colisão visual exatamente em y.
+  ctx.fillStyle = T.ground.top;
   ctx.fillRect(x, y, w, 16);
-  ctx.fillStyle = THEMES[levelIndex].ground.grass;
+  ctx.fillStyle = 'rgba(255,255,255,.20)';
+  ctx.fillRect(x, y, w, 3);
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.fillRect(x, y + 14, w, 3);
+  ctx.fillStyle = T.ground.grass;
   for (let gx = x + 8; gx < x + w; gx += 26) {
     ctx.beginPath();
     ctx.moveTo(gx, y + 16); ctx.lineTo(gx + 6, y + 4); ctx.lineTo(gx + 12, y + 16);
     ctx.closePath(); ctx.fill();
   }
-  ctx.fillStyle = THEMES[levelIndex].ground.tuft;
+  ctx.fillStyle = T.ground.tuft;
   for (let gx = x + 20; gx < x + w; gx += 44) {
     ctx.beginPath(); ctx.arc(gx, y + 8, 5, 0, Math.PI * 2); ctx.fill();
   }
@@ -2222,16 +2393,33 @@ function drawGround(g) {
 function drawPlatform(p) {
   const x = p.x - camX;
   if (x + p.w < 0 || x > VW) return;
-  ctx.fillStyle = '#6b4423';
-  ctx.fillRect(x, p.y, p.w, p.h);
-  ctx.fillStyle = THEMES[levelIndex].ground.top;
+  const T = THEMES[levelIndex];
+  // sombra projetada da plataforma no cenário abaixo (profundidade)
+  ctx.fillStyle = 'rgba(0,0,0,.18)';
+  ctx.beginPath(); ctx.ellipse(x + p.w / 2 + 7, p.y + p.h + 13, p.w * 0.46, 7, 0, 0, Math.PI * 2); ctx.fill();
+  // face frontal com o mesmo gradiente do chão + juntas diagonais
+  if (bgCache.groundFace) ctx.drawImage(bgCache.groundFace, x, p.y, p.w, p.h);
+  else { ctx.fillStyle = '#6b4423'; ctx.fillRect(x, p.y, p.w, p.h); }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, p.y, p.w, p.h); ctx.clip();
+  ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 2;
+  for (let sx = x + 18; sx < x + p.w; sx += 42) {
+    ctx.beginPath(); ctx.moveTo(sx + 6, p.y + 8); ctx.lineTo(sx - 5, p.y + p.h); ctx.stroke();
+  }
+  ctx.restore();
+  // tampo claro + aresta frontal (linha de pouso continua em p.y)
+  ctx.fillStyle = T.ground.top;
   ctx.fillRect(x, p.y, p.w, 9);
-  ctx.fillStyle = THEMES[levelIndex].ground.grass;
+  ctx.fillStyle = 'rgba(255,255,255,.22)';
+  ctx.fillRect(x, p.y, p.w, 2);
+  ctx.fillStyle = 'rgba(0,0,0,.30)';
+  ctx.fillRect(x, p.y + 8, p.w, 2);
+  ctx.fillStyle = T.ground.grass;
   for (let gx = x + 6; gx < x + p.w - 6; gx += 22) {
     ctx.beginPath(); ctx.arc(gx, p.y + 5, 3, 0, Math.PI * 2); ctx.fill();
   }
-  ctx.fillStyle = '#4e3018';
-  ctx.fillRect(x, p.y + p.h - 5, p.w, 5);
+  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.fillRect(x, p.y + p.h - 4, p.w, 4);
 }
 
 function drawCoin(c, frame) {
@@ -2239,6 +2427,7 @@ function drawCoin(c, frame) {
   const x = c.x - camX;
   if (x < -30 || x > VW + 30) return;
   const squish = Math.abs(Math.cos(frame / 18));
+  drawShadow(x, c.y + 13, 12, c.x);
   ctx.save();
   ctx.translate(x, c.y + Math.sin(frame / 22 + c.x) * 3);
   ctx.scale(0.4 + 0.6 * squish, 1);
@@ -2322,7 +2511,7 @@ function drawDeathFx(fx) {
 function drawSnake(e, frame) {
   const x = e.x - camX;
   if (x + e.w < -20 || x > VW + 20) return;
-  drawShadow(x + e.w / 2, e.y + e.h, e.w / 2);
+  drawShadow(x + e.w / 2, e.y + e.h, e.w / 2, e.x + e.w / 2);
   // FASE 5: a ondulação segue o andar (walkPhase), não o relógio — parada,
   // a cobra fica parada; andando, ondula e balança na vertical.
   const wp = e.walkPhase || 0;
@@ -2353,7 +2542,7 @@ function drawSnake(e, frame) {
 function drawSpider(e, frame) {
   const x = e.x - camX;
   if (x + e.w < -20 || x > VW + 20) return;
-  drawShadow(x + e.w / 2, e.y + e.h, e.w / 2);
+  drawShadow(x + e.w / 2, e.y + e.h, e.w / 2, e.x + e.w / 2);
   const bob = Math.sin(frame / 6 + e.x0) * 2;
   ctx.strokeStyle = '#222';
   ctx.lineWidth = 2;
@@ -2400,6 +2589,7 @@ function drawSpikes(s) {
 function drawGoal(g, frame) {
   const x = g.x - camX;
   if (x + g.w < -20 || x > VW + 20) return;
+  drawShadow(x + g.w / 2, g.y + g.h, g.w * 0.52, g.x + g.w / 2);
   const glow = 0.5 + 0.5 * Math.sin(frame / 20);
   ctx.fillStyle = 'rgba(255,215,0,' + (0.25 + glow * 0.25) + ')';
   ctx.beginPath(); ctx.arc(x + g.w / 2, g.y + 10, 44 + glow * 6, 0, Math.PI * 2); ctx.fill();
@@ -2430,7 +2620,7 @@ function drawPlayer(frame) {
   if (invincible > 0 && hurtT <= 0 && !dying && Math.floor(frame / 4) % 2 === 0) return;
   const x = p.x - camX + p.w / 2;
   const y = p.y + p.h;
-  drawShadow(x, y, 22);
+  drawShadow(x, y, 22, p.x + p.w / 2);
   if (hurtT > 0 && !dying) {
     // flash vermelho (FASE 3): o jogador é desenhado num canvas offscreen
     // (fundo transparente) e tingido de vermelho só nos pixels dele; depois
@@ -2777,7 +2967,7 @@ function drawBoss(b, frame) {
   const tele = b.state === 'tele';
   const x = b.x - camX + (chargeTele ? -b.dir * 4 : 0);
   if (x + b.w < -20 || x > VW + 20) return;
-  drawShadow(x + b.w / 2, b.y + b.h, b.w * 0.45);
+  drawShadow(x + b.w / 2, b.y + b.h, b.w * 0.45, b.x + b.w / 2);
   const charge = b.state === 'charge' && b.stateT <= 45;
   const shake = charge ? Math.sin(frame * 2) * 2 : 0;
   const rise = spitTele ? -2 - Math.sin(frame / 3) * 1 : 0;
@@ -2972,8 +3162,33 @@ function draw() {
     ox = (Math.random() * 2 - 1) * m;
     oy = (Math.random() * 2 - 1) * m;
   }
+  // Câmera 2.5D (só visual): punch-in suave na intro do chefe e leve
+  // lift/inclinação em pulo alto. Zoom sempre >= 1 (nunca revela borda).
+  // Respeita prefers-reduced-motion e a opção "Reduzir tremor".
+  const motionOk = !REDUCED_MOTION && !save.reduceShake;
+  let targetZoom = 1, targetLift = 0, targetTilt = 0;
+  if (motionOk && bossIntroT > 0 && boss && boss.alive) {
+    const bp = 1 - bossIntroT / 72;
+    targetZoom = 1 + 0.06 * Math.sin(Math.min(1, bp) * Math.PI); // entra e sai
+  } else if (motionOk && player && !player.onGround && state === 'playing') {
+    const airK = Math.min(1, Math.max(0, (430 - player.y) / 190));
+    targetZoom = 1 + 0.018 * airK;
+    targetLift = 9 * airK;
+    targetTilt = (player.vx || 0) * 0.0009 * airK;
+  }
+  camZoom += (targetZoom - camZoom) * 0.08;
+  camLift += (targetLift - camLift) * 0.08;
+  camTilt += (targetTilt - camTilt) * 0.08;
+  if (Math.abs(camZoom - 1) < 0.0004) camZoom = 1;
   ctx.save();
-  ctx.translate(ox, oy);
+  if (camZoom !== 1 || Math.abs(camLift) > 0.05 || Math.abs(camTilt) > 0.0002) {
+    ctx.translate(VW / 2 + ox, VH / 2 + oy + camLift);
+    ctx.rotate(camTilt);
+    ctx.scale(camZoom, camZoom);
+    ctx.translate(-VW / 2, -VH / 2);
+  } else if (ox !== 0 || oy !== 0) {
+    ctx.translate(ox, oy);
+  }
   drawBackground();
   // rio nas lacunas da fase 2 (água pré-renderizada, correnteza e pedras)
   if (levelIndex === 1) {
@@ -3028,6 +3243,15 @@ function draw() {
   drawPlayer(frameCount);
   drawMuzzleFlash(); // flash de disparo por cima do jogador (FASE 4)
   drawParticles();
+  // Camada de FRENTE (parallax 1,35): folhas/juncos/pilares translúcidos
+  // passando rápido pela câmera. Qualidade baixa reduz a presença.
+  if (!depthLite) {
+    ctx.globalAlpha = (save.quality === 'baixa') ? 0.55 : 1;
+    const fo = -(((camX * 1.35) % 900) + 900) % 900;
+    ctx.save(); ctx.translate(fo, 0); paintForeground(ctx, THEMES[levelIndex]); ctx.restore();
+    if (fo + 900 < VW) { ctx.save(); ctx.translate(fo + 900, 0); paintForeground(ctx, THEMES[levelIndex]); ctx.restore(); }
+    ctx.globalAlpha = 1;
+  }
   // FASE 7: a barra de vida do chefe agora é DOM (#bossBar, updateBossBar)
   ctx.restore();
   drawBossIntro(); // FASE 5: banner da entrada do chefe (em espaço de tela, sem tremor)
@@ -3623,6 +3847,16 @@ function loop(t) {
   if (lastT === null) { lastT = t; return; } // 1º tick: só sincroniza o relógio
   let dt = t - lastT;
   lastT = t;
+  // adaptação da profundidade pelo ritmo real de quadros (só jogando)
+  if (state === 'playing' && dt > 0 && dt < 250) {
+    if (!depthLite) {
+      depthSlowFrames = dt > 30 ? depthSlowFrames + 1 : 0;
+      if (depthSlowFrames >= 24) { depthLite = true; depthSlowFrames = 0; depthFastFrames = 0; }
+    } else {
+      depthFastFrames = dt < 19 ? depthFastFrames + 1 : 0;
+      if (depthFastFrames >= 300) { depthLite = false; depthFastFrames = 0; }
+    }
+  }
   if (dt < 0) dt = 0;
   if (dt > 250) dt = 250; // aba em 2º plano: não tenta recuperar o atraso
   acc += dt;
@@ -3658,6 +3892,8 @@ window.__game = {
   get bossIntroT() { return bossIntroT; }, // FASE 5
   get deathFx() { return deathFx; }, // FASE 5
   get camX() { return camX; }, // FASE 5
+  get cam3d() { return { zoom: camZoom, lift: camLift, tilt: camTilt, lite: depthLite }; }, // efeito 2.5D
+  supportYAt, // efeito 2.5D: superfície da sombra dinâmica
   eyeLook, // FASE 5
   get bullets() { return bullets; },
   get ammo() { return ammo; }, // FASE 7b
