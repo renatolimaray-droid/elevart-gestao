@@ -158,6 +158,42 @@
 </style>
 </head>
 <body>
+<!-- Trava de login: página direta também exige conta (fecha a porta lateral) -->
+<div id="mb-login-guard" style="position:fixed;inset:0;z-index:10000;background:#050505;color:#fff;font-family:system-ui,-apple-system,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px">
+  <div>
+    <img src="images/logo-matematica-v2.svg" alt="" style="width:96px;height:96px;border-radius:50%">
+    <p style="font-size:17px;font-weight:800;margin:16px 0 6px">Matemática <span style="color:#FF2E9A">Brutal</span></p>
+    <p id="mb-guard-msg" style="color:#c9c9c9;font-size:15px;line-height:1.5">Conferindo seu login…</p>
+  </div>
+</div>
+<script>
+(function () {
+  var guard = document.getElementById("mb-login-guard");
+  function liberar() { if (guard) guard.remove(); }
+  function irParaLogin() { location.replace("matematica.html?next=aluno"); }
+  var sessao = null;
+  try { sessao = JSON.parse(localStorage.getItem("sb-qpbrzruafinsktztwiax-auth-token") || "null"); } catch (e) {}
+  if (sessao && sessao.access_token && sessao.user) {
+    if (!sessao.expires_at || sessao.expires_at * 1000 > Date.now()) { liberar(); return; }
+    if (sessao.refresh_token) {
+      fetch('https://qpbrzruafinsktztwiax.supabase.co/auth/v1/token?grant_type=refresh_token', {
+        method: "POST",
+        headers: { "apikey": 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwYnJ6cnVhZmluc2t0enR3aWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDY5NzUsImV4cCI6MjExMjAyMjk3NX0.9MMBoKPUdkMnkXjJE5joNbiIs-yE19s4OB5UP0ymmeA', "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: sessao.refresh_token })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.access_token) {
+          d.expires_at = d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600);
+          try { localStorage.setItem("sb-qpbrzruafinsktztwiax-auth-token", JSON.stringify(d)); } catch (e) {}
+          liberar();
+        } else irParaLogin();
+      }).catch(function () { liberar(); /* sem conexão: aparelho já estava logado */ });
+      return;
+    }
+  }
+  irParaLogin();
+})();
+</script>
+
   <div class="logo"><img src="images/logo-matematica-v2.svg" alt="Matemática Inteligente"></div>
   <h1>MATEMÁTICA <span>BRUTAL</span></h1>
   <div class="subtitle">Desafio do dia · Solucionador</div>

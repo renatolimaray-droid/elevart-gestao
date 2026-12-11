@@ -167,6 +167,42 @@
 </style>
 </head>
 <body>
+<!-- Trava de login: página direta também exige conta (fecha a porta lateral) -->
+<div id="mb-login-guard" style="position:fixed;inset:0;z-index:10000;background:#050505;color:#fff;font-family:system-ui,-apple-system,Arial,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px">
+  <div>
+    <img src="images/logo-matematica-v2.svg" alt="" style="width:96px;height:96px;border-radius:50%">
+    <p style="font-size:17px;font-weight:800;margin:16px 0 6px">Matemática <span style="color:#FF2E9A">Brutal</span></p>
+    <p id="mb-guard-msg" style="color:#c9c9c9;font-size:15px;line-height:1.5">Conferindo seu login…</p>
+  </div>
+</div>
+<script>
+(function () {
+  var guard = document.getElementById("mb-login-guard");
+  function liberar() { if (guard) guard.remove(); }
+  function irParaLogin() { location.replace("matematica.html?next=escola"); }
+  var sessao = null;
+  try { sessao = JSON.parse(localStorage.getItem("sb-qpbrzruafinsktztwiax-auth-token") || "null"); } catch (e) {}
+  if (sessao && sessao.access_token && sessao.user) {
+    if (!sessao.expires_at || sessao.expires_at * 1000 > Date.now()) { liberar(); return; }
+    if (sessao.refresh_token) {
+      fetch('https://qpbrzruafinsktztwiax.supabase.co/auth/v1/token?grant_type=refresh_token', {
+        method: "POST",
+        headers: { "apikey": 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwYnJ6cnVhZmluc2t0enR3aWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDY5NzUsImV4cCI6MjExMjAyMjk3NX0.9MMBoKPUdkMnkXjJE5joNbiIs-yE19s4OB5UP0ymmeA', "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: sessao.refresh_token })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.access_token) {
+          d.expires_at = d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600);
+          try { localStorage.setItem("sb-qpbrzruafinsktztwiax-auth-token", JSON.stringify(d)); } catch (e) {}
+          liberar();
+        } else irParaLogin();
+      }).catch(function () { liberar(); /* sem conexão: aparelho já estava logado */ });
+      return;
+    }
+  }
+  irParaLogin();
+})();
+</script>
+
 <!-- Cole logo depois de <body> -->
 <div id="escola-lock" style="display:none;position:fixed;inset:0;z-index:9999;background:#0a0a0a;color:#fff;font-family:system-ui,-apple-system,Arial,sans-serif;overflow:auto">
   <div style="max-width:460px;margin:0 auto;padding:32px 18px;text-align:center">
@@ -2087,19 +2123,58 @@ document.querySelectorAll("#avalFilters .chip").forEach(function(c) {
     if (lock) lock.style.display = 'none';
   }
 
-  // 1. Já tem código salvo e ainda válido? Entra direto.
-  try {
-    var salvo = JSON.parse(localStorage.getItem('escola_license') || 'null');
-    if (salvo && salvo.code && salvo.expires_at && new Date(salvo.expires_at) > new Date()) {
-      return; // acesso liberado, não mostra a trava
-    }
-    if (salvo && salvo.expires_at) {
+  function usuarioAtualId() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && /^sb-.*-auth-token$/.test(k)) {
+          var v = JSON.parse(localStorage.getItem(k) || 'null');
+          if (v && v.user && v.user.id) return v.user.id;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  // 1. Código salvo: revalida no servidor a cada abertura (não confia só
+  // no aparelho) e confere se a licença é desta conta.
+  (function conferirSalvo() {
+    var salvo = null;
+    try { salvo = JSON.parse(localStorage.getItem('escola_license') || 'null'); } catch (e) {}
+    if (!salvo || !salvo.code) { mostrarTrava(); return; }
+    var uid = usuarioAtualId();
+    if (salvo.user_id && uid && salvo.user_id !== uid) {
       localStorage.removeItem('escola_license');
-      mostrarTrava('Seu acesso venceu. Renove para continuar usando o sistema.');
+      mostrarTrava('Este aparelho tinha um código de outra conta. Digite o código da sua escola.');
       return;
     }
-  } catch (e) { /* localStorage indisponível: mostra a trava */ }
-  mostrarTrava();
+    mostrarTrava('Conferindo seu acesso…');
+    fetch(SUPABASE_URL + '/functions/v1/validate-escola-license', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+      },
+      body: JSON.stringify({ code: salvo.code }),
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.valid) {
+        localStorage.setItem('escola_license', JSON.stringify({
+          code: salvo.code, expires_at: d.expires_at, user_id: uid || salvo.user_id || null
+        }));
+        esconderTrava();
+      } else {
+        localStorage.removeItem('escola_license');
+        mostrarTrava(d.reason === 'expired'
+          ? 'Seu acesso venceu. Renove para continuar usando o sistema.'
+          : 'Código não válido mais. Digite um código válido para entrar.');
+      }
+    }).catch(function () {
+      // Sem conexão: vale o prazo já salvo, se ainda não venceu.
+      if (salvo.expires_at && new Date(salvo.expires_at) > new Date()) esconderTrava();
+      else mostrarTrava('Sem conexão para conferir o acesso — tente de novo.');
+    });
+  })();
 
   // 2. Botão "Entrar no sistema": valida o código no Supabase.
   window.validarCodigoEscola = async function () {
@@ -2122,7 +2197,7 @@ document.querySelectorAll("#avalFilters .chip").forEach(function(c) {
       });
       var d = await r.json();
       if (d.valid) {
-        localStorage.setItem('escola_license', JSON.stringify({ code: code, expires_at: d.expires_at }));
+        localStorage.setItem('escola_license', JSON.stringify({ code: code, expires_at: d.expires_at, user_id: usuarioAtualId() }));
         esconderTrava();
       } else if (d.reason === 'expired') {
         msg.textContent = 'Este código venceu. Renove o acesso para continuar.';

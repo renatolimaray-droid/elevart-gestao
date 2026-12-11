@@ -83,6 +83,23 @@
   .porta .entrar { font-size: 14px; font-weight: 800; margin-top: 7px; }
   .porta.aluno .entrar { color: var(--yellow); }
   .porta.escola .entrar { color: var(--pink); }
+
+  /* ---------- tela de login ---------- */
+  #view-login { overflow-y: auto; padding: 22px 16px 32px; }
+  .login-card { width: 100%; background: var(--card); border: 2px solid var(--border); border-radius: 22px; padding: 20px 18px; margin-top: 14px; }
+  .login-card label { display: block; font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
+  .login-card input { width: 100%; padding: 14px; border-radius: 12px; border: 2px solid var(--border); background: #050505; color: #fff; font-size: 16px; font-family: inherit; }
+  .login-card input:focus { outline: none; border-color: var(--yellow); }
+  .btn-login { width: 100%; margin-top: 16px; padding: 15px; border: 0; border-radius: 12px; background: #E6007E; color: #fff; font-size: 17px; font-weight: 900; font-family: inherit; cursor: pointer; }
+  .btn-login:disabled { opacity: .55; }
+  .btn-criar { width: 100%; margin-top: 10px; padding: 14px; border: 2px solid var(--yellow); border-radius: 12px; background: transparent; color: var(--yellow); font-size: 16px; font-weight: 900; font-family: inherit; cursor: pointer; }
+  .btn-criar:disabled { opacity: .55; }
+  .link-esqueci { display: block; width: 100%; margin-top: 12px; background: none; border: 0; color: var(--muted); font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; text-decoration: underline; }
+  .login-msg { min-height: 22px; margin-top: 12px; font-size: 14.5px; line-height: 1.5; text-align: center; color: #ffb3ba; }
+  .login-msg.ok { color: #2EE66B; }
+  .conta-bar { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 14px; font-size: 13.5px; color: var(--muted); }
+  .conta-bar .quem { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn-sair { flex-shrink: 0; font-size: 13px; font-weight: 800; font-family: inherit; color: #fff; background: transparent; border: 2px solid var(--border); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
   .dica { font-size: 13px; color: var(--muted); line-height: 1.6; text-align: center; margin-top: 8px; }
 </style>
 </head>
@@ -90,15 +107,44 @@
   <header id="topbar">
     <div class="area-title" id="area-title">Matemática <span>Brutal</span></div>
     <button class="btn-trocar" onclick="voltarPortas()">⇄ Trocar de área</button>
+    <button class="btn-sair" onclick="sairConta()">Sair</button>
   </header>
 
   <main>
-    <!-- Tela inicial: as duas portas -->
-    <section class="view active" id="view-portas">
+    <!-- Tela de login: sem entrar na conta, nenhuma porta abre -->
+    <section class="view active" id="view-login">
       <div class="portas-wrap">
         <div class="logo"><img src="images/logo-matematica-v2.svg" alt="Matemática Brutal"></div>
         <h1>MATEMÁTICA <span>BRUTAL</span></h1>
         <div class="subtitle">Um aplicativo só</div>
+        <div class="pergunta" id="login-titulo">Entre na sua conta</div>
+        <div class="login-card">
+          <div id="login-campos">
+            <label for="login-email">E-mail</label>
+            <input id="login-email" type="email" autocomplete="email" placeholder="seu@email.com">
+            <label for="login-senha">Senha</label>
+            <input id="login-senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+          </div>
+          <div id="nova-senha-campos" style="display:none">
+            <label for="nova-senha">Nova senha</label>
+            <input id="nova-senha" type="password" autocomplete="new-password" placeholder="Pelo menos 6 caracteres">
+          </div>
+          <button class="btn-login" id="btn-entrar" onclick="entrarConta()">Entrar</button>
+          <button class="btn-criar" id="btn-criar" onclick="criarConta()">Criar conta grátis</button>
+          <button class="link-esqueci" id="btn-esqueci" onclick="esqueciSenha()">Esqueci minha senha</button>
+          <p class="login-msg" id="login-msg"></p>
+        </div>
+        <div class="dica">A conta é grátis e guarda o seu acesso neste aparelho. A área do aluno abre direto depois do login; a área da escola pede também o código de licença.</div>
+      </div>
+    </section>
+
+    <!-- As duas portas (só depois do login) -->
+    <section class="view" id="view-portas">
+      <div class="portas-wrap">
+        <div class="logo"><img src="images/logo-matematica-v2.svg" alt="Matemática Brutal"></div>
+        <h1>MATEMÁTICA <span>BRUTAL</span></h1>
+        <div class="subtitle">Um aplicativo só</div>
+        <div class="conta-bar"><span class="quem" id="conta-quem"></span><button class="btn-sair" onclick="sairConta()">Sair da conta</button></div>
         <div class="pergunta">Como você quer entrar?</div>
 
         <button class="porta aluno" onclick="abrirPorta('aluno')">
@@ -131,63 +177,315 @@
 <script>
 (function () {
   "use strict";
+  var SUPABASE_URL = 'https://qpbrzruafinsktztwiax.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwYnJ6cnVhZmluc2t0enR3aWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDY5NzUsImV4cCI6MjExMjAyMjk3NX0.9MMBoKPUdkMnkXjJE5joNbiIs-yE19s4OB5UP0ymmeA';
   var LS_KEY = "matematica-app-porta";
+  var AUTH_KEY = "sb-qpbrzruafinsktztwiax-auth-token";
   var TITULOS = {
     aluno: '🎓 Área do <span>aluno</span>',
     escola: '🏫 Área da <span>escola</span>'
   };
   var carregado = {};
-  var atual = "portas";
+  var usuario = null;
+  var recuperandoSenha = /type=recovery/.test(location.hash || "");
+
+  function $(id) { return document.getElementById(id); }
+  function msg(texto, ok) {
+    var m = $("login-msg");
+    m.textContent = texto || "";
+    m.className = "login-msg" + (ok ? " ok" : "");
+  }
+  function erroAmigavel(m) {
+    m = String(m || "");
+    if (/invalid login/i.test(m)) return "E-mail ou senha incorretos. Confira e tente de novo.";
+    if (/email not confirmed/i.test(m)) return "Confirme seu e-mail (veja a caixa de entrada) e depois entre.";
+    if (/already registered/i.test(m)) return "Já existe uma conta com esse e-mail. Toque em Entrar.";
+    if (/password/i.test(m)) return "A senha precisa ter pelo menos 6 caracteres.";
+    if (/valid email|invalid email/i.test(m)) return "Digite um e-mail válido.";
+    if (/fetch|network|failed/i.test(m)) return "Sem conexão agora — tente de novo.";
+    return "Não consegui agora. Tente de novo em instantes.";
+  }
+
+  // ---- Sessão (mesmo formato guardado pelo sistema de login) ----
+  function lerSessao() {
+    try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch (e) { return null; }
+  }
+  function salvarSessao(d) {
+    var sessao = {
+      access_token: d.access_token,
+      refresh_token: d.refresh_token,
+      token_type: d.token_type || "bearer",
+      expires_in: d.expires_in,
+      expires_at: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600),
+      user: d.user
+    };
+    try { localStorage.setItem(AUTH_KEY, JSON.stringify(sessao)); } catch (e) {}
+    return sessao;
+  }
+  function authFetch(caminho, opcoes) {
+    opcoes = opcoes || {};
+    opcoes.headers = Object.assign({
+      "apikey": SUPABASE_ANON_KEY,
+      "Content-Type": "application/json"
+    }, opcoes.headers || {});
+    return fetch(SUPABASE_URL + caminho, opcoes).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(d.msg || d.error_description || d.message || "erro");
+        return d;
+      });
+    });
+  }
+  function sessaoValida() {
+    var s = lerSessao();
+    if (!s || !s.access_token || !s.user) return Promise.resolve(null);
+    if (s.expires_at && s.expires_at * 1000 > Date.now() + 30000) return Promise.resolve(s);
+    if (!s.refresh_token) return Promise.resolve(null);
+    return authFetch("/auth/v1/token?grant_type=refresh_token", {
+      method: "POST", body: JSON.stringify({ refresh_token: s.refresh_token })
+    }).then(function (d) { return salvarSessao(d); })
+      .catch(function () {
+        // Sem conexão: mantém a sessão salva (o aparelho já estava logado).
+        return s;
+      });
+  }
 
   function mostrar(view) {
-    atual = view;
     var views = document.querySelectorAll(".view");
     for (var i = 0; i < views.length; i++) views[i].classList.remove("active");
-    document.getElementById("view-" + view).classList.add("active");
-    var topbar = document.getElementById("topbar");
-    if (view === "portas") {
-      topbar.classList.remove("on");
-    } else {
+    $("view-" + view).classList.add("active");
+    var topbar = $("topbar");
+    if (view === "aluno" || view === "escola") {
       topbar.classList.add("on");
-      document.getElementById("area-title").innerHTML = TITULOS[view];
+      $("area-title").innerHTML = TITULOS[view];
+    } else {
+      topbar.classList.remove("on");
     }
   }
 
-  // Abre uma porta: carrega o sistema na primeira vez e mantém vivo depois,
-  // para trocar de área sem recarregar nem perder o estado da tela.
+  // Conta nova nasce como aluno; ninguém vira escola/admin sem licença.
+  function garantirPerfil(user) {
+    var s = lerSessao();
+    if (!s || !user) return;
+    var headers = { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + s.access_token };
+    fetch(SUPABASE_URL + "/rest/v1/profiles?id=eq." + user.id + "&select=id", { headers: headers })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        if (Array.isArray(rows) && rows.length === 0) {
+          return fetch(SUPABASE_URL + "/rest/v1/profiles", {
+            method: "POST",
+            headers: Object.assign({ "Content-Type": "application/json", "Prefer": "return=minimal" }, headers),
+            body: JSON.stringify({ id: user.id, email: user.email, role: "student" })
+          });
+        }
+      }).catch(function () {});
+  }
+
+  function depoisDoLogin(user) {
+    usuario = user;
+    $("conta-quem").textContent = "👤 " + (user.email || "");
+    garantirPerfil(user);
+    var params = new URLSearchParams(location.search);
+    var destino = params.get("next");
+    var hash = (location.hash || "").replace("#", "");
+    var lembrada = null;
+    try { lembrada = localStorage.getItem(LS_KEY); } catch (e) {}
+    if (destino === "aluno" || destino === "escola") abrirPorta(destino);
+    else if (hash === "aluno" || hash === "escola") abrirPorta(hash);
+    else if (lembrada === "aluno" || lembrada === "escola") abrirPorta(lembrada);
+    else mostrar("portas");
+  }
+
+  function mostrarLogin() {
+    usuario = null;
+    mostrar("login");
+    if (recuperandoSenha) {
+      $("login-titulo").textContent = "Crie uma nova senha";
+      $("login-campos").style.display = "none";
+      $("nova-senha-campos").style.display = "block";
+      $("btn-entrar").textContent = "Salvar nova senha";
+      $("btn-criar").style.display = "none";
+      $("btn-esqueci").style.display = "none";
+    }
+  }
+
+  function ocupado(sim) {
+    $("btn-entrar").disabled = sim;
+    $("btn-criar").disabled = sim;
+  }
+
+  window.entrarConta = function () {
+    if (recuperandoSenha) {
+      var nova = $("nova-senha").value;
+      if (!nova || nova.length < 6) { msg("A senha precisa ter pelo menos 6 caracteres."); return; }
+      var s = lerSessao();
+      if (!s) { msg("Link vencido. Peça um novo em Esqueci minha senha."); return; }
+      ocupado(true); msg("");
+      authFetch("/auth/v1/user", {
+        method: "PUT",
+        headers: { "Authorization": "Bearer " + s.access_token },
+        body: JSON.stringify({ password: nova })
+      }).then(function () {
+        ocupado(false);
+        recuperandoSenha = false;
+        history.replaceState(null, "", location.pathname);
+        msg("Senha trocada! Entrando…", true);
+        if (s.user) depoisDoLogin(s.user); else location.reload();
+      }).catch(function (e) { ocupado(false); msg(erroAmigavel(e.message)); });
+      return;
+    }
+    var email = $("login-email").value.trim();
+    var senha = $("login-senha").value;
+    if (!email || !senha) { msg("Digite seu e-mail e sua senha."); return; }
+    ocupado(true); msg("");
+    authFetch("/auth/v1/token?grant_type=password", {
+      method: "POST", body: JSON.stringify({ email: email, password: senha })
+    }).then(function (d) {
+      ocupado(false);
+      depoisDoLogin(salvarSessao(d).user);
+    }).catch(function (e) { ocupado(false); msg(erroAmigavel(e.message)); });
+  };
+
+  window.criarConta = function () {
+    var email = $("login-email").value.trim();
+    var senha = $("login-senha").value;
+    if (!email || !senha) { msg("Digite seu e-mail e crie uma senha."); return; }
+    if (senha.length < 6) { msg("A senha precisa ter pelo menos 6 caracteres."); return; }
+    ocupado(true); msg("Criando sua conta…", true);
+    authFetch("/auth/v1/signup", {
+      method: "POST", body: JSON.stringify({ email: email, password: senha })
+    }).then(function (d) {
+      ocupado(false);
+      if (!d.access_token) {
+        msg("Conta criada! Confirme no seu e-mail e depois toque em Entrar.", true);
+        return;
+      }
+      depoisDoLogin(salvarSessao(d).user);
+    }).catch(function (e) { ocupado(false); msg(erroAmigavel(e.message)); });
+  };
+
+  window.esqueciSenha = function () {
+    var email = $("login-email").value.trim();
+    if (!email) { msg("Digite seu e-mail acima e toque de novo em Esqueci minha senha."); return; }
+    msg("Enviando e-mail…", true);
+    authFetch("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), {
+      method: "POST", body: JSON.stringify({ email: email })
+    }).then(function () {
+      msg("E-mail enviado! Veja sua caixa de entrada e siga o link para criar uma nova senha.", true);
+    }).catch(function (e) { msg(erroAmigavel(e.message)); });
+  };
+
+  window.sairConta = function () {
+    var s = lerSessao();
+    function limpar() {
+      try {
+        localStorage.removeItem(AUTH_KEY);
+        localStorage.removeItem(LS_KEY);
+      } catch (e) {}
+      carregado = {};
+      ["aluno", "escola"].forEach(function (p) {
+        var f = document.querySelector("#view-" + p + " iframe");
+        if (f) f.removeAttribute("src");
+      });
+      history.replaceState(null, "", location.pathname);
+      mostrarLogin();
+    }
+    if (s && s.access_token) {
+      authFetch("/auth/v1/logout", {
+        method: "POST", headers: { "Authorization": "Bearer " + s.access_token }
+      }).then(limpar).catch(limpar);
+    } else limpar();
+  };
+
+  // Área da escola: além do login, exige licença válida. Se já há código
+  // salvo nesta conta, revalida no servidor antes de abrir (não confia só
+  // no aparelho). Sem código válido, a própria área mostra a trava.
+  function revalidarLicenca() {
+    var salvo = null;
+    try { salvo = JSON.parse(localStorage.getItem("escola_license") || "null"); } catch (e) {}
+    if (!salvo || !salvo.code) return Promise.resolve();
+    if (salvo.user_id && usuario && salvo.user_id !== usuario.id) {
+      try { localStorage.removeItem("escola_license"); } catch (e) {}
+      return Promise.resolve();
+    }
+    return fetch(SUPABASE_URL + "/functions/v1/validate-escola-license", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({ code: salvo.code })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.valid) {
+        localStorage.setItem("escola_license", JSON.stringify({
+          code: salvo.code, expires_at: d.expires_at,
+          user_id: usuario ? usuario.id : (salvo.user_id || null)
+        }));
+      } else {
+        localStorage.removeItem("escola_license");
+      }
+    }).catch(function () { /* sem conexão: a área da escola decide pela validade salva */ });
+  }
+
   window.abrirPorta = function (porta) {
     if (porta !== "aluno" && porta !== "escola") return;
-    if (!carregado[porta]) {
-      var frame = document.querySelector("#view-" + porta + " iframe");
-      frame.src = frame.getAttribute("data-src");
-      carregado[porta] = true;
+    if (!usuario) { mostrarLogin(); return; }
+    function abrir() {
+      if (!carregado[porta]) {
+        var frame = document.querySelector("#view-" + porta + " iframe");
+        frame.src = frame.getAttribute("data-src");
+        carregado[porta] = true;
+      }
+      try { localStorage.setItem(LS_KEY, porta); } catch (e) {}
+      if (location.hash !== "#" + porta) {
+        history.replaceState(null, "", location.pathname + "#" + porta);
+      }
+      mostrar(porta);
     }
-    try { localStorage.setItem(LS_KEY, porta); } catch (e) {}
-    if (location.hash !== "#" + porta) {
-      history.replaceState(null, "", "#" + porta);
-    }
-    mostrar(porta);
+    if (porta === "escola") revalidarLicenca().then(abrir);
+    else abrir();
   };
 
   window.voltarPortas = function () {
-    history.replaceState(null, "", location.pathname + location.search);
+    if (!usuario) { mostrarLogin(); return; }
+    history.replaceState(null, "", location.pathname);
     mostrar("portas");
-    var portas = document.getElementById("view-portas");
+    var portas = $("view-portas");
     if (portas) portas.scrollTop = 0;
   };
 
-  // Entrada: #aluno / #escola no endereço manda; senão, lembra a última
-  // porta escolhida e entra direto nela (trocar continua fácil, no topo).
-  var hash = (location.hash || "").replace("#", "");
-  var lembrada = null;
-  try { lembrada = localStorage.getItem(LS_KEY); } catch (e) {}
-  if (hash === "aluno" || hash === "escola") {
-    abrirPorta(hash);
-  } else if (lembrada === "aluno" || lembrada === "escola") {
-    abrirPorta(lembrada);
+  ["login-email", "login-senha", "nova-senha"].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") window.entrarConta();
+    });
+  });
+
+  // Link de recuperação de senha chega com a sessão no endereço.
+  if (recuperandoSenha) {
+    var h = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+    if (h.get("access_token")) {
+      salvarSessao({
+        access_token: h.get("access_token"),
+        refresh_token: h.get("refresh_token"),
+        expires_in: Number(h.get("expires_in") || 3600),
+        user: null
+      });
+      authFetch("/auth/v1/user", {
+        headers: { "Authorization": "Bearer " + h.get("access_token") }
+      }).then(function (user) {
+        var s = lerSessao(); s.user = user;
+        try { localStorage.setItem(AUTH_KEY, JSON.stringify(s)); } catch (e) {}
+      }).catch(function () {});
+    }
+    mostrarLogin();
+  } else {
+    sessaoValida().then(function (s) {
+      if (s && s.user) depoisDoLogin(s.user);
+      else mostrarLogin();
+    });
   }
 
-  // Service worker do aplicativo unificado (offline após a primeira visita).
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw-matematica-app.js").catch(function () {});
