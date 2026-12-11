@@ -66,13 +66,13 @@ alter table public.escola_licenses enable row level security;
 
 -- ============================================================================
 -- LICENÇA PERMANENTE DO RENATO (dono — nunca pode ficar travado)
--- Código: ESCOLA-RENATO-1 (fácil de lembrar, só ele usa)
+-- Código: ESCOLA-XXXX-XXXX (fácil de lembrar, só ele usa)
 -- Validade: 10 anos. Se um dia quiser trocar o código, apague esta linha
 -- e crie outra com um código novo.
 -- ============================================================================
 insert into public.escola_licenses
   (code, buyer_name, buyer_whatsapp, buyer_email, status, expires_at, payment_id)
 values
-  ('ESCOLA-RENATO-1', 'Renato Lima (dono)', null, 'renatolimaray@gmail.com',
+  ('ESCOLA-XXXX-XXXX', 'Renato Lima (dono)', null, 'renatolimaray@gmail.com',
    'active', now() + interval '10 years', 'owner-permanent')
 on conflict (code) do nothing;

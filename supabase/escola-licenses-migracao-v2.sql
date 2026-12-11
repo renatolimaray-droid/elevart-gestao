@@ -342,7 +342,7 @@ begin
                and indexname = 'escola_licenses_code_key') then
     execute $q$ insert into public.escola_licenses
       (code, buyer_name, buyer_whatsapp, buyer_email, status, expires_at, payment_id)
-      values ('ESCOLA-RENATO-1', 'Renato Lima (dono)', null, 'renatolimaray@gmail.com',
+      values ('ESCOLA-XXXX-XXXX', 'Renato Lima (dono)', null, 'renatolimaray@gmail.com',
               'active', now() + interval '10 years', 'owner-permanent')
       on conflict (code) do nothing $q$;
   else
@@ -365,7 +365,7 @@ begin
     where table_schema = 'public' and table_name = 'escola_licenses';
   select relrowsecurity into o_rls from pg_class where relname = 'escola_orders';
   select relrowsecurity into l_rls from pg_class where relname = 'escola_licenses';
-  select count(*) into r_count from public.escola_licenses where code = 'ESCOLA-RENATO-1';
+  select count(*) into r_count from public.escola_licenses where code = 'ESCOLA-XXXX-XXXX';
   raise notice 'MIGRACAO v2 OK — escola_orders: %', o_cols;
   raise notice 'MIGRACAO v2 OK — escola_licenses: %', l_cols;
   raise notice 'MIGRACAO v2 OK — RLS orders=% licenses=% | licenca Renato=% linha(s)', o_rls, l_rls, r_count;
@@ -377,4 +377,4 @@ end $$;
 --   where table_schema = 'public'
 --     and table_name in ('escola_orders', 'escola_licenses')
 --   order by table_name, ordinal_position;
--- select * from public.escola_licenses where code = 'ESCOLA-RENATO-1';
+-- select * from public.escola_licenses where code = 'ESCOLA-XXXX-XXXX';
