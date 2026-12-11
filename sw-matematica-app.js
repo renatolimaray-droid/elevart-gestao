@@ -4,15 +4,13 @@
 // No activate, apaga SOMENTE caches antigos deste app (prefixo
 // "matematica-app-") — nunca os caches dos outros aplicativos.
 // Só intercepta GET da mesma origem — nada de API/Supabase é tocado.
-var CACHE = 'matematica-app-v2';
+var CACHE = 'matematica-app-v3';
 var FILES = [
   'matematica.html',
   'manifest-matematica-app.json',
   'matematica-brutal.html',
   'escola-matematica.html',
-  'images/icon-matematica.svg',
-  'images/icon-escola-192.png',
-  'images/icon-escola-512.png'
+  'images/logo-matematica-rosa.svg'
 ];
 
 self.addEventListener('install', function (event) {
