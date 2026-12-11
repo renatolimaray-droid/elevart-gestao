@@ -143,7 +143,56 @@ input[type=text]:focus{outline:2px solid var(--purple)}
 .toast.show{transform:translate(-50%,0)}
 footer{border-top:1px solid var(--line);color:var(--mut);text-align:center;padding:26px 16px;font-size:13.5px}
 @media(max-width:640px){.mod-meta{display:none}.lesson .lt span{display:none}nav{margin-left:0}}
+
+/* ===== EXPANSÃO PROFISSIONAL ===== */
+textarea,input[type=number],select{background:var(--card);border:1px solid var(--line);color:var(--txt);
+  border-radius:12px;padding:11px 14px;font-size:15px;font-family:inherit}
+textarea:focus,select:focus{outline:2px solid var(--purple)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(230,0,126,.14);
+  padding:1px 6px;border-radius:6px;font-size:.92em}
+pre.code{background:#050505;border:1px solid var(--line);border-radius:12px;padding:14px;
+  overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;white-space:pre}
+.sql-editor{width:100%;min-height:110px;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:14.5px;line-height:1.55;background:#050505;resize:vertical}
+table.res{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px;display:block;overflow-x:auto}
+table.res th,table.res td{border:1px solid var(--line);padding:7px 10px;text-align:left;white-space:nowrap}
+table.res th{background:rgba(230,0,126,.18)}
+table.res tr.hl td{background:rgba(255,46,154,.22)}
+.err-box{border:1px solid rgba(248,113,113,.5);background:rgba(248,113,113,.1);color:#fecaca;
+  border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
+.ok-box{border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.1);
+  border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto;padding:6px 2px}
+.msg{max-width:88%;padding:11px 14px;border-radius:16px;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.msg.me{align-self:flex-end;background:linear-gradient(90deg,rgba(230,0,126,.4),rgba(255,46,154,.35));
+  border:1px solid var(--purple);border-bottom-right-radius:4px}
+.msg.tutor{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg .src{display:block;margin-top:8px;font-size:12.5px;color:var(--cyan)}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.badge{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:var(--card)}
+.badge.locked{opacity:.42;filter:grayscale(.8)}
+.badge .bi{font-size:34px}
+.badge b{display:block;font-size:14px;margin:4px 0 2px}
+.xp-pop{position:fixed;right:18px;bottom:22px;z-index:100;background:linear-gradient(90deg,var(--blue),var(--purple));
+  color:#fff;font-weight:800;padding:10px 16px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(16px);transition:.35s;pointer-events:none}
+.xp-pop.show{opacity:1;transform:none}
+.sim-tables{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.sim-tables{grid-template-columns:1fr}}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0}
+.flow .node{flex:1;min-width:120px;border:1px solid var(--line);border-radius:14px;padding:12px;
+  background:var(--card);text-align:center;transition:.35s;opacity:.45}
+.flow .node.on{opacity:1;border-color:var(--cyan);box-shadow:0 0 0 2px rgba(255,46,154,.35);
+  background:rgba(230,0,126,.14)}
+.flow .arr{align-self:center;color:var(--cyan);font-weight:900}
+.flash{border:1px solid var(--purple);border-radius:18px;padding:26px 20px;text-align:center;
+  background:linear-gradient(160deg,var(--card2),var(--card));min-height:170px;display:grid;place-items:center}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(61,10,38,.5);font-size:14px}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+.w100{width:100%}
 </style>
+
 </head>
 <body>
 <header>
@@ -160,6 +209,13 @@ footer{border-top:1px solid var(--line);color:var(--mut);text-align:center;paddi
       <button data-view="tools">Ferramentas</button>
       <button data-view="projects">Projetos</button>
       <button data-view="cert">Certificado</button>
+      <button data-view="tutor">Tutor</button>
+      <button data-view="lab">Laboratório</button>
+      <button data-view="sim">Simuladores</button>
+      <button data-view="progresso">⭐ Progresso</button>
+      <button data-view="entrevistas">Entrevistas</button>
+      <button data-view="portfolio">Portfólio</button>
+      <button data-view="admin">Professor</button>
     </nav>
   </div>
 </header>
@@ -171,6 +227,13 @@ footer{border-top:1px solid var(--line);color:var(--mut);text-align:center;paddi
   <section class="view" id="view-tools"></section>
   <section class="view" id="view-projects"></section>
   <section class="view" id="view-cert"></section>
+  <section class="view" id="view-tutor"></section>
+  <section class="view" id="view-lab"></section>
+  <section class="view" id="view-sim"></section>
+  <section class="view" id="view-progresso"></section>
+  <section class="view" id="view-entrevistas"></section>
+  <section class="view" id="view-portfolio"></section>
+  <section class="view" id="view-admin"></section>
 </main>
 <footer>Universidade Digital — Database &amp; AI • Microaulas de 60 segundos, do absoluto zero ao nível avançado.<br>
 Seu progresso fica salvo neste aparelho.</footer>
@@ -756,6 +819,1661 @@ function renderCert(){
 function saveCertName(){
   state.certName=document.getElementById("cert-name").value.trim();save();
   renderCert();toast("🏆 Certificado gerado com seu nome.");
+}
+
+/* ================================================================
+   EXPANSÃO PROFISSIONAL — Universidade Digital
+   Tudo roda no navegador (GitHub Pages + localStorage).
+   Sem backend e sem chave de API: nada aqui finge ser o que não é.
+   ================================================================ */
+
+/* ---------- estado estendido ---------- */
+const EXP_DEFAULTS={xp:0,xpAwarded:{},activityDays:{},badges:{},labDone:{},
+  interviews:{},portfolio:[],cards:[],positions:{},speed:1,
+  missionDone:{},weekActs:{},quizWrong:{},tutorLog:[]};
+for(const k in EXP_DEFAULTS){if(state[k]===undefined)state[k]=JSON.parse(JSON.stringify(EXP_DEFAULTS[k]));}
+save();
+const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function weekKey(){const d=new Date();const onejan=new Date(d.getFullYear(),0,1);
+  const wk=Math.ceil((((d-onejan)/86400000)+onejan.getDay()+1)/7);
+  return d.getFullYear()+"-S"+String(wk).padStart(2,"0");}
+function touchActivity(kind){
+  state.activityDays[todayKey()]=true;
+  const wk=weekKey();state.weekActs[wk]=state.weekActs[wk]||{};
+  state.weekActs[wk][kind]=(state.weekActs[wk][kind]||0)+1;
+  save();checkBadges();
+}
+function streak(){
+  let n=0;const d=new Date();
+  const key=dt=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+  if(!state.activityDays[key(d)])d.setDate(d.getDate()-1);
+  while(state.activityDays[key(d)]){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+
+/* ---------- XP, níveis, medalhas ---------- */
+const LEVELS=[[0,"Iniciante"],[100,"Explorador de Dados"],[250,"Aprendiz de SQL"],
+ [500,"Analista Júnior"],[900,"Desenvolvedor de Dados"],[1400,"Engenheiro de Dados"],
+ [2100,"Especialista em IA e Dados"],[3000,"Arquiteto de Dados"]];
+function levelInfo(xp){let cur=LEVELS[0],next=null;
+  for(let i=0;i<LEVELS.length;i++){if(xp>=LEVELS[i][0])cur=LEVELS[i];
+    if(xp<LEVELS[i][0]){next=LEVELS[i];break;}}
+  const base=cur[0],top=next?next[0]:base+1;
+  return {name:cur[1],xp,nextAt:next?next[0]:null,nextName:next?next[1]:null,
+    pct:next?Math.min(100,Math.round((xp-base)/(top-base)*100)):100};}
+function xpPop(txt){let el=document.getElementById("xp-pop");
+  if(!el){el=document.createElement("div");el.id="xp-pop";el.className="xp-pop";document.body.appendChild(el);}
+  el.textContent=txt;el.classList.add("show");clearTimeout(el._h);
+  el._h=setTimeout(()=>el.classList.remove("show"),2600);}
+function awardXP(amount,onceKey,reason){
+  if(onceKey){if(state.xpAwarded[onceKey])return 0;state.xpAwarded[onceKey]=true;}
+  const before=levelInfo(state.xp).name;
+  state.xp+=amount;save();
+  xpPop("+"+amount+" XP"+(reason?" • "+reason:""));
+  const after=levelInfo(state.xp).name;
+  if(after!==before)setTimeout(()=>toast("🎉 Você subiu de nível: "+after+"!"),700);
+  checkBadges();return amount;
+}
+const BADGES=[
+ {id:"primeira-aula",icon:"🎬",name:"Primeira aula",desc:"Concluir a primeira videoaula",
+  test:()=>doneCount()>=1},
+ {id:"quiz-perfeito",icon:"🏆",name:"Quiz perfeito",desc:"Acertar 5/5 em um quiz",
+  test:()=>Object.values(state.quizScores).some(s=>s===5)},
+ {id:"lab-3",icon:"🧪",name:"Mão na massa",desc:"Resolver 3 exercícios do laboratório",
+  test:()=>Object.keys(state.labDone).length>=3},
+ {id:"lab-8",icon:"⚗️",name:"Cientista de dados",desc:"Resolver todos os exercícios do laboratório",
+  test:()=>Object.keys(state.labDone).length>=LAB_EXERCISES.length},
+ {id:"streak-3",icon:"🔥",name:"Constância",desc:"Estudar 3 dias seguidos",
+  test:()=>streak()>=3},
+ {id:"entrevista-1",icon:"🎤",name:"Pronto para entrevista",desc:"Concluir um simulador de entrevista",
+  test:()=>Object.keys(state.interviews).length>=1},
+ {id:"portfolio-1",icon:"💼",name:"Primeiro projeto",desc:"Salvar um projeto no portfólio",
+  test:()=>state.portfolio.length>=1},
+ {id:"xp-500",icon:"⭐",name:"500 XP",desc:"Alcançar 500 pontos de experiência",
+  test:()=>state.xp>=500},
+ {id:"modulo-1",icon:"🗄️",name:"Fundamentos sólidos",desc:"Concluir todas as aulas disponíveis do Módulo 1",
+  test:()=>{const a=LESSONS.filter(l=>l.module==="m1"&&l.videoUrl);
+    return a.length>0&&a.every(l=>state.done[l.id]);}},
+ {id:"revisao-10",icon:"🃏",name:"Memória afiada",desc:"Revisar 10 cartões de repetição espaçada",
+  test:()=>(state.cardsReviewed||0)>=10}
+];
+function checkBadges(){
+  let changed=false;
+  BADGES.forEach(b=>{try{if(!state.badges[b.id]&&b.test()){
+    state.badges[b.id]=todayKey();changed=true;
+    setTimeout(()=>toast("🏅 Medalha desbloqueada: "+b.icon+" "+b.name),400);
+  }}catch(e){}});
+  if(changed)save();
+}
+/* missões */
+function dailyMission(){
+  const kinds=[
+   {id:"aula",icon:"🎬",text:"Concluir 1 videoaula hoje",kind:"aula",goal:1,xp:15},
+   {id:"lab",icon:"🧪",text:"Resolver 1 exercício do laboratório hoje",kind:"lab",goal:1,xp:15},
+   {id:"quiz",icon:"🧠",text:"Responder 1 quiz hoje",kind:"quiz",goal:1,xp:15},
+   {id:"revisao",icon:"🃏",text:"Revisar cartões de memória hoje",kind:"revisao",goal:1,xp:15}];
+  const seed=todayKey().split("").reduce((a,c)=>a+c.charCodeAt(0),0);
+  return kinds[seed%kinds.length];
+}
+function missionProgress(){
+  const m=dailyMission();
+  const wk=state.weekActs[weekKey()]||{};
+  /* progresso do dia: derivado das atividades registradas hoje via xpAwarded datado não existe;
+     usamos contadores diários próprios */
+  const day=state.dayActs&&state.dayActs[todayKey()]||{};
+  return {mission:m,doneToday:(day[m.kind]||0)>=m.goal,
+    weekTotal:Object.values(wk).reduce((a,b)=>a+b,0),weekGoal:10};
+}
+const _touchActivity=touchActivity;
+touchActivity=function(kind){
+  state.dayActs=state.dayActs||{};
+  const t=todayKey();state.dayActs[t]=state.dayActs[t]||{};
+  state.dayActs[t][kind]=(state.dayActs[t][kind]||0)+1;
+  _touchActivity(kind);
+  const mp=missionProgress();
+  if(mp.doneToday&&!state.missionDone[t]){
+    state.missionDone[t]=true;save();
+    awardXP(mp.mission.xp,null,"Missão diária cumprida!");
+  }
+  const wk=weekKey();
+  if(mp.weekTotal>=mp.weekGoal&&!state.xpAwarded["semana-"+wk])
+    awardXP(50,"semana-"+wk,"Desafio semanal cumprido!");
+};
+
+/* ================================================================
+   MOTOR SQL REAL (JavaScript puro, na memória da página)
+   Subconjunto honesto: CREATE TABLE, INSERT, SELECT (WHERE com
+   =, <>, !=, >, <, >=, <=, AND, OR, LIKE, IS NULL, parênteses),
+   ORDER BY, LIMIT, JOIN/LEFT JOIN ... ON, GROUP BY com
+   COUNT/SUM/AVG/MIN/MAX, UPDATE, DELETE, DROP TABLE, SHOW TABLES.
+   ================================================================ */
+function sqlError(msg){const e=new Error(msg);e.isSql=true;throw e;}
+function tokenizeSQL(s){
+  const toks=[];let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue;}
+    if(c==="-"&&s[i+1]==="-"){while(i<s.length&&s[i]!=="\n")i++;continue;}
+    if(c==="'"){let j=i+1,out="";
+      while(j<s.length){if(s[j]==="'"){if(s[j+1]==="'"){out+="'";j+=2;}else break;}
+        else{out+=s[j];j++;}}
+      if(j>=s.length)sqlError("Texto sem fechar aspas simples. Exemplo: 'Maria'.");
+      toks.push({t:"str",v:out});i=j+1;continue;}
+    if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(s[i+1]||""))){
+      let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;
+      toks.push({t:"num",v:parseFloat(s.slice(i,j))});i=j;continue;}
+    if(/[A-Za-z_À-ÿ]/.test(c)){let j=i;
+      while(j<s.length&&/[A-Za-z0-9_À-ÿ]/.test(s[j]))j++;
+      toks.push({t:"id",v:s.slice(i,j)});i=j;continue;}
+    const two=s.slice(i,i+2);
+    if(["<>","!=" ,">=","<="].includes(two)){toks.push({t:"op",v:two});i+=2;continue;}
+    if("(),.;*=<>-".includes(c)){toks.push({t:"op",v:c});i++;continue;}
+    sqlError("Caractere não reconhecido: '"+c+"'.");
+  }
+  toks.push({t:"eof",v:""});
+  return toks;
+}
+class SQLParser{
+  constructor(toks){this.toks=toks;this.i=0;}
+  peek(){return this.toks[this.i];}
+  next(){return this.toks[this.i++];}
+  kw(word){const t=this.peek();return t.t==="id"&&t.v.toUpperCase()===word;}
+  eatKw(word){if(this.kw(word)){this.i++;return true;}return false;}
+  expectKw(word){if(!this.eatKw(word))sqlError("Esperava a palavra "+word+", mas encontrei '"+(this.peek().v||"fim do comando")+"'.");}
+  eatOp(op){const t=this.peek();if(t.t==="op"&&t.v===op){this.i++;return true;}return false;}
+  expectOp(op){if(!this.eatOp(op))sqlError("Esperava '"+op+"', mas encontrei '"+(this.peek().v||"fim do comando")+"'.");}
+  ident(what){const t=this.next();
+    if(t.t!=="id")sqlError("Esperava "+(what||"um nome")+", mas encontrei '"+(t.v||"fim do comando")+"'.");
+    return t.v;}
+}
+const AGGS=["COUNT","SUM","AVG","MIN","MAX"];
+function parseValue(p){
+  const t=p.peek();
+  if(t.t==="op"&&t.v==="-"){p.next();const n=p.next();
+    if(n.t!=="num")sqlError("Depois do sinal de menos deve vir um número.");
+    return {kind:"lit",value:-n.v};}
+  if(t.t==="num"||t.t==="str"){p.next();return {kind:"lit",value:t.v};}
+  if(p.kw("NULL")){p.next();return {kind:"lit",value:null};}
+  if(p.kw("TRUE")){p.next();return {kind:"lit",value:true};}
+  if(p.kw("FALSE")){p.next();return {kind:"lit",value:false};}
+  if(t.t==="id"){let name=p.next().v;
+    if(p.eatOp(".")){const col=p.ident("o nome da coluna depois do ponto");
+      return {kind:"col",table:name,name:col};}
+    return {kind:"col",table:null,name};}
+  sqlError("Valor não reconhecido perto de '"+(t.v||"fim do comando")+"'.");
+}
+function parseExpr(p){ /* OR */
+  let left=parseAnd(p);
+  while(p.eatKw("OR"))left={kind:"or",left,right:parseAnd(p)};
+  return left;
+}
+function parseAnd(p){
+  let left=parseCond(p);
+  while(p.eatKw("AND"))left={kind:"and",left,right:parseCond(p)};
+  return left;
+}
+function parseCond(p){
+  if(p.eatOp("(")){const e=parseExpr(p);p.expectOp(")");return e;}
+  const left=parseValue(p);
+  if(p.eatKw("IS")){const not=p.eatKw("NOT");p.expectKw("NULL");
+    return {kind:"isnull",left,not};}
+  if(p.eatKw("LIKE"))return {kind:"like",left,right:parseValue(p)};
+  const t=p.peek();
+  if(t.t==="op"&&["=","<>","!=",">","<",">=","<="].includes(t.v)){
+    p.next();return {kind:"cmp",op:t.v,left,right:parseValue(p)};}
+  sqlError("Condição incompleta: depois de um valor deve vir =, >, <, LIKE ou IS NULL.");
+}
+function evalValue(v,row){
+  if(v.kind==="lit")return v.value;
+  const key=v.table?v.table+"."+v.name.toLowerCase():null;
+  if(key&&key in row)return row[key];
+  const ln=v.name.toLowerCase();
+  const matches=Object.keys(row).filter(k=>k.endsWith("."+ln));
+  if(matches.length===1)return row[matches[0]];
+  if(matches.length>1)sqlError("Coluna '"+v.name+"' existe em mais de uma tabela. Use tabela.coluna, ex.: alunos.nome.");
+  sqlError("Coluna não encontrada: '"+v.name+"'. Confira o nome das colunas da tabela.");
+}
+function evalExpr(e,row){
+  switch(e.kind){
+    case "and":return evalExpr(e.left,row)&&evalExpr(e.right,row);
+    case "or":return evalExpr(e.left,row)||evalExpr(e.right,row);
+    case "isnull":{const v=evalValue(e.left,row);return e.not?v!==null&&v!==undefined:v===null||v===undefined;}
+    case "like":{const v=evalValue(e.left,row),pat=evalValue(e.right,row);
+      if(v===null||pat===null)return false;
+      const rx=new RegExp("^"+String(pat).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")
+        .replace(/%/g,".*").replace(/_/g,".")+"$","i");
+      return rx.test(String(v));}
+    case "cmp":{const a=evalValue(e.left,row),b=evalValue(e.right,row);
+      if(a===null||b===null||a===undefined||b===undefined)return false;
+      switch(e.op){case "=":return a==b;case "<>":case "!=":return a!=b;
+        case ">":return a>b;case "<":return a<b;case ">=":return a>=b;case "<=":return a<=b;}}
+  }
+  return false;
+}
+function seedLabDB(){
+  const db={tables:{}};
+  const mk=(name,cols,rows)=>{db.tables[name]={name,cols:cols.map(c=>({name:c})),rows};};
+  mk("alunos",["id","nome","idade","cidade"],[
+    {id:1,nome:"Maria Silva",idade:25,cidade:"Manaus"},
+    {id:2,nome:"João Pedro",idade:17,cidade:"Manacapuru"},
+    {id:3,nome:"Ana Beatriz",idade:31,cidade:"Manaus"},
+    {id:4,nome:"Carlos Eduardo",idade:19,cidade:"Itacoatiara"},
+    {id:5,nome:"Fernanda Lima",idade:22,cidade:"Manaus"},
+    {id:6,nome:"Lucas Santos",idade:16,cidade:"Manacapuru"}]);
+  mk("cursos",["id","nome","mensalidade"],[
+    {id:1,nome:"Violão",mensalidade:130.50},
+    {id:2,nome:"Guitarra",mensalidade:180.00},
+    {id:3,nome:"Teclado",mensalidade:150.00},
+    {id:4,nome:"Canto",mensalidade:120.00}]);
+  mk("matriculas",["id","aluno_id","curso_id","data_inicio"],[
+    {id:1,aluno_id:1,curso_id:2,data_inicio:"2026-01-10"},
+    {id:2,aluno_id:1,curso_id:4,data_inicio:"2026-02-01"},
+    {id:3,aluno_id:2,curso_id:1,data_inicio:"2026-01-15"},
+    {id:4,aluno_id:3,curso_id:3,data_inicio:"2026-03-05"},
+    {id:5,aluno_id:5,curso_id:2,data_inicio:"2026-01-20"},
+    {id:6,aluno_id:6,curso_id:1,data_inicio:"2026-04-02"}]);
+  return db;
+}
+function getTable(db,name){
+  const t=db.tables[name.toLowerCase()];
+  if(!t)sqlError("Tabela '"+name+"' não existe neste laboratório. Tabelas disponíveis: "+
+    (Object.keys(db.tables).join(", ")||"nenhuma")+".");
+  return t;
+}
+function qualifiedRow(alias,table,row){
+  const out={};
+  table.cols.forEach(c=>{out[alias.toLowerCase()+"."+c.name.toLowerCase()]=row?row[c.name]:null;});
+  return out;
+}
+function execSelect(db,p){
+  p.expectKw("SELECT");
+  const distinct=p.eatKw("DISTINCT");
+  const items=[];
+  if(p.eatOp("*"))items.push({star:true});
+  else{
+    do{
+      const t=p.peek();
+      if(t.t==="id"&&AGGS.includes(t.v.toUpperCase())){
+        const fn=p.next().v.toUpperCase();p.expectOp("(");
+        let arg;
+        if(p.eatOp("*")){if(fn!=="COUNT")sqlError(fn+"(*) não existe; use COUNT(*) ou "+fn+"(coluna).");arg="*";}
+        else arg=parseValue(p);
+        p.expectOp(")");
+        let alias=fn.toLowerCase()+"_"+(arg==="*"?"todos":arg.name);
+        if(p.eatKw("AS"))alias=p.ident("o apelido depois de AS");
+        items.push({agg:fn,arg,alias});
+      }else{
+        const v=parseValue(p);
+        if(v.kind!=="col")sqlError("No SELECT, liste colunas ou funções como COUNT(*).");
+        let alias=v.name;
+        if(p.eatKw("AS"))alias=p.ident("o apelido depois de AS");
+        items.push({col:v,alias});
+      }
+    }while(p.eatOp(","));
+  }
+  p.expectKw("FROM");
+  const fromName=p.ident("o nome da tabela depois de FROM");
+  let fromAlias=fromName;
+  if(p.peek().t==="id"&&!["WHERE","JOIN","LEFT","INNER","GROUP","ORDER","LIMIT"].includes(p.peek().v.toUpperCase()))
+    fromAlias=p.next().v;
+  const fromTable=getTable(db,fromName);
+  let rows=fromTable.rows.map(r=>qualifiedRow(fromAlias,fromTable,r));
+  /* JOINs */
+  while(p.kw("JOIN")||p.kw("INNER")||p.kw("LEFT")){
+    let type="INNER";
+    if(p.eatKw("LEFT")){type="LEFT";p.eatKw("OUTER");}
+    else p.eatKw("INNER");
+    p.expectKw("JOIN");
+    const jName=p.ident("o nome da tabela do JOIN");
+    let jAlias=jName;
+    if(p.peek().t==="id"&&!p.kw("ON"))jAlias=p.next().v;
+    p.expectKw("ON");
+    const onExpr=parseExpr(p);
+    const jTable=getTable(db,jName);
+    const out=[];
+    rows.forEach(left=>{
+      let matched=false;
+      jTable.rows.forEach(jr=>{
+        const merged=Object.assign({},left,qualifiedRow(jAlias,jTable,jr));
+        if(evalExpr(onExpr,merged)){out.push(merged);matched=true;}
+      });
+      if(!matched&&type==="LEFT")
+        out.push(Object.assign({},left,qualifiedRow(jAlias,jTable,null)));
+    });
+    rows=out;
+  }
+  if(p.eatKw("WHERE")){const w=parseExpr(p);rows=rows.filter(r=>evalExpr(w,r));}
+  let groupCols=null;
+  if(p.eatKw("GROUP")){p.expectKw("BY");groupCols=[];
+    do{groupCols.push(parseValue(p));}while(p.eatOp(","));}
+  let orderBy=null;
+  if(p.eatKw("ORDER")){p.expectKw("BY");orderBy=[];
+    do{const v=parseValue(p);let desc=false;
+      if(p.eatKw("DESC"))desc=true;else p.eatKw("ASC");
+      orderBy.push({v,desc});}while(p.eatOp(","));}
+  let limit=null;
+  if(p.eatKw("LIMIT")){const t=p.next();
+    if(t.t!=="num")sqlError("Depois de LIMIT deve vir um número, ex.: LIMIT 5.");
+    limit=Math.floor(t.v);}
+  const hasAgg=items.some(i=>i.agg);
+  let resultRows=[],columns=[];
+  const aggValue=(item,group)=>{
+    if(item.agg==="COUNT"){
+      if(item.arg==="*")return group.length;
+      return group.filter(r=>evalValue(item.arg,r)!==null&&evalValue(item.arg,r)!==undefined).length;}
+    const vals=group.map(r=>evalValue(item.arg,r)).filter(v=>v!==null&&v!==undefined&&typeof v==="number");
+    if(!vals.length)return null;
+    if(item.agg==="SUM")return Math.round(vals.reduce((a,b)=>a+b,0)*100)/100;
+    if(item.agg==="AVG")return Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*100)/100;
+    if(item.agg==="MIN")return Math.min.apply(null,vals);
+    if(item.agg==="MAX")return Math.max.apply(null,vals);
+    return null;
+  };
+  if(groupCols||hasAgg){
+    const groups=new Map();
+    if(groupCols){
+      rows.forEach(r=>{const key=groupCols.map(c=>String(evalValue(c,r))).join("");
+        if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
+    }else groups.set("all",rows);
+    columns=items.map(i=>i.alias);
+    groups.forEach(group=>{
+      const out={};
+      items.forEach(i=>{
+        if(i.star)sqlError("SELECT * não combina com GROUP BY/funções de agregação. Liste as colunas.");
+        out[i.alias]=i.agg?aggValue(i,group):(group.length?evalValue(i.col,group[0]):null);
+      });
+      resultRows.push({out,src:group[0]||{}});
+    });
+  }else{
+    if(items.length===1&&items[0].star){
+      columns=Object.keys(rows[0]||qualifiedRow(fromAlias,fromTable,null))
+        .map(k=>k.split(".")[1]);
+      resultRows=rows.map(r=>{const out={};
+        Object.keys(r).forEach(k=>{const cn=k.split(".")[1];
+          out[cn in out?k:cn]=r[k];});
+        if(Object.keys(out).some(k=>k.includes(".")))
+          columns=Object.keys(out);
+        return {out,src:r};});
+    }else{
+      columns=items.map(i=>i.alias);
+      resultRows=rows.map(r=>{const out={};
+        items.forEach(i=>{out[i.alias]=evalValue(i.col,r);});
+        return {out,src:r};});
+    }
+  }
+  if(distinct){
+    const seen=new Set();
+    resultRows=resultRows.filter(r=>{const k=JSON.stringify(r.out);
+      if(seen.has(k))return false;seen.add(k);return true;});
+  }
+  if(orderBy){
+    resultRows.sort((a,b)=>{
+      for(const o of orderBy){
+        let va,vb;
+        try{va=o.v.kind==="col"&&o.v.name in a.out?a.out[o.v.name]:evalValue(o.v,a.src);}catch(e){va=a.out[o.v.name];}
+        try{vb=o.v.kind==="col"&&o.v.name in b.out?b.out[o.v.name]:evalValue(o.v,b.src);}catch(e){vb=b.out[o.v.name];}
+        if(va===null||va===undefined)va="";
+        if(vb===null||vb===undefined)vb="";
+        if(va<vb)return o.desc?1:-1;
+        if(va>vb)return o.desc?-1:1;
+      }
+      return 0;});
+  }
+  if(limit!==null)resultRows=resultRows.slice(0,limit);
+  return {type:"select",columns,rows:resultRows.map(r=>r.out)};
+}
+function execStatement(db,p){
+  if(p.kw("SHOW")){p.next();p.expectKw("TABLES");
+    return {type:"select",columns:["tabela"],
+      rows:Object.keys(db.tables).map(n=>({tabela:n}))};}
+  if(p.eatKw("CREATE")){
+    p.expectKw("TABLE");
+    const ifNot=p.eatKw("IF")?(p.expectKw("NOT"),p.expectKw("EXISTS"),true):false;
+    const name=p.ident("o nome da tabela");
+    if(db.tables[name.toLowerCase()]){
+      if(ifNot)return {type:"msg",text:"Tabela '"+name+"' já existia; nada foi alterado."};
+      sqlError("A tabela '"+name+"' já existe. Use outro nome ou DROP TABLE "+name+"; antes.");}
+    p.expectOp("(");
+    const cols=[];
+    do{
+      if(p.kw("PRIMARY")||p.kw("FOREIGN")||p.kw("CONSTRAINT")){
+        /* restrições de tabela: aceita e ignora a declaração (laboratório) */
+        let depth=0;
+        while(!(p.peek().t==="op"&&(p.peek().v===","||p.peek().v===")")&&depth===0)){
+          if(p.peek().t==="eof")sqlError("CREATE TABLE sem fechar parênteses.");
+          if(p.peek().v==="(")depth++;if(p.peek().v===")")depth--;
+          p.next();}
+        continue;
+      }
+      const colName=p.ident("o nome da coluna");
+      /* tipo e restrições da coluna: consome até , ou ) */
+      let depth=0;
+      while(!(p.peek().t==="op"&&(p.peek().v===","||p.peek().v===")")&&depth===0)){
+        if(p.peek().t==="eof")sqlError("CREATE TABLE sem fechar parênteses.");
+        if(p.peek().v==="(")depth++;if(p.peek().v===")")depth--;
+        p.next();}
+      cols.push({name:colName});
+    }while(p.eatOp(","));
+    p.expectOp(")");
+    if(!cols.length)sqlError("A tabela precisa de pelo menos uma coluna.");
+    db.tables[name.toLowerCase()]={name,cols,rows:[]};
+    return {type:"msg",text:"✅ Tabela '"+name+"' criada com "+cols.length+" coluna(s): "+
+      cols.map(c=>c.name).join(", ")+"."};
+  }
+  if(p.eatKw("DROP")){
+    p.expectKw("TABLE");
+    const ifExists=p.eatKw("IF")?(p.expectKw("EXISTS"),true):false;
+    const name=p.ident("o nome da tabela");
+    if(!db.tables[name.toLowerCase()]){
+      if(ifExists)return {type:"msg",text:"Tabela '"+name+"' não existia; nada a apagar."};
+      sqlError("Tabela '"+name+"' não existe.");}
+    delete db.tables[name.toLowerCase()];
+    return {type:"msg",text:"🗑️ Tabela '"+name+"' apagada (só neste laboratório)."};
+  }
+  if(p.eatKw("INSERT")){
+    p.expectKw("INTO");
+    const name=p.ident("o nome da tabela");
+    const table=getTable(db,name);
+    let cols=table.cols.map(c=>c.name);
+    if(p.eatOp("(")){cols=[];
+      do{cols.push(p.ident("o nome da coluna"));}while(p.eatOp(","));
+      p.expectOp(")");}
+    cols.forEach(c=>{if(!table.cols.some(tc=>tc.name.toLowerCase()===c.toLowerCase()))
+      sqlError("A tabela '"+name+"' não tem a coluna '"+c+"'. Colunas: "+
+        table.cols.map(x=>x.name).join(", ")+".");});
+    p.expectKw("VALUES");
+    let count=0;
+    do{
+      p.expectOp("(");
+      const vals=[];
+      do{const v=parseValue(p);
+        if(v.kind!=="lit")sqlError("No VALUES entram valores fixos: números ou textos entre aspas simples.");
+        vals.push(v.value);}while(p.eatOp(","));
+      p.expectOp(")");
+      if(vals.length!==cols.length)
+        sqlError("Você listou "+cols.length+" coluna(s), mas passou "+vals.length+" valor(es). Os números precisam bater.");
+      const row={};table.cols.forEach(c=>row[c.name]=null);
+      cols.forEach((c,i)=>{const real=table.cols.find(tc=>tc.name.toLowerCase()===c.toLowerCase()).name;
+        row[real]=vals[i];});
+      table.rows.push(row);count++;
+    }while(p.eatOp(","));
+    return {type:"msg",text:"✅ "+count+" registro(s) inserido(s) em '"+name+"'. Total agora: "+table.rows.length+"."};
+  }
+  if(p.kw("SELECT"))return execSelect(db,p);
+  if(p.eatKw("UPDATE")){
+    const name=p.ident("o nome da tabela");
+    const table=getTable(db,name);
+    p.expectKw("SET");
+    const sets=[];
+    do{const col=p.ident("a coluna a atualizar");p.expectOp("=");
+      const v=parseValue(p);
+      if(v.kind!=="lit")sqlError("Neste laboratório, o SET aceita valores fixos (número ou texto).");
+      if(!table.cols.some(c=>c.name.toLowerCase()===col.toLowerCase()))
+        sqlError("A tabela '"+name+"' não tem a coluna '"+col+"'.");
+      sets.push({col,v:v.value});}while(p.eatOp(","));
+    let where=null;
+    if(p.eatKw("WHERE"))where=parseExpr(p);
+    let count=0;
+    table.rows.forEach(r=>{
+      const q=qualifiedRow(name,table,r);
+      if(!where||evalExpr(where,q)){count++;
+        sets.forEach(s=>{const real=table.cols.find(c=>c.name.toLowerCase()===s.col.toLowerCase()).name;
+          r[real]=s.v;});}});
+    return {type:"msg",text:"✅ "+count+" registro(s) atualizado(s) em '"+name+"'."+
+      (where?"":" ⚠️ Sem WHERE, o UPDATE mexe na tabela inteira!")};
+  }
+  if(p.eatKw("DELETE")){
+    p.expectKw("FROM");
+    const name=p.ident("o nome da tabela");
+    const table=getTable(db,name);
+    let where=null;
+    if(p.eatKw("WHERE"))where=parseExpr(p);
+    const before=table.rows.length;
+    table.rows=table.rows.filter(r=>where&&!evalExpr(where,qualifiedRow(name,table,r)));
+    if(!where)table.rows=[];
+    return {type:"msg",text:"🗑️ "+(before-table.rows.length)+" registro(s) apagado(s) de '"+name+"'."+
+      (where?"":" ⚠️ Sem WHERE, o DELETE apaga a tabela inteira!")};
+  }
+  const t=p.peek();
+  sqlError("Comando não reconhecido neste laboratório: '"+(t.v||"")+
+    "'. Comandos aceitos: CREATE TABLE, INSERT, SELECT, UPDATE, DELETE, DROP TABLE, SHOW TABLES.");
+}
+function runSQL(db,sql){
+  const p=new SQLParser(tokenizeSQL(sql));
+  const results=[];
+  while(p.peek().t!=="eof"){
+    if(p.eatOp(";"))continue;
+    results.push(execStatement(db,p));
+    if(p.peek().t!=="eof"&&!p.eatOp(";"))
+      sqlError("Sobrou texto depois do comando: '"+p.peek().v+"'. Separe comandos com ponto e vírgula (;).");
+  }
+  if(!results.length)sqlError("Escreva um comando SQL primeiro. Exemplo: SELECT * FROM alunos;");
+  return results;
+}
+
+/* ================================================================
+   TUTOR DE CONTEÚDO (honesto: busca nas fontes da formação)
+   Ponto de integração futuro: askTutor() — quando o dono ligar uma
+   chave de API de IA + Edge Function no Supabase, troque o corpo
+   desta função por uma chamada ao servidor. A chave NUNCA fica aqui.
+   ================================================================ */
+const GLOSSARY=[
+["dado","Um fato bruto isolado, como um nome, um número ou uma data solta. Sozinho, ele ainda não conta uma história.","m1-1"],
+["informação","Dados organizados com contexto, prontos para entender uma situação e tomar decisão. Ex.: 'a mensalidade da Maria é R$ 130,50 e vence dia 10'.","m1-2"],
+["banco de dados","Um sistema organizado para guardar, proteger e recuperar dados de forma rápida e segura, usado por praticamente todo aplicativo.","m1-3"],
+["banco relacional","Banco que organiza os dados em tabelas ligadas entre si por chaves, como alunos, cursos e matrículas. PostgreSQL e MySQL são exemplos.","m1-4"],
+["banco não relacional","Banco que guarda dados em formatos mais flexíveis, como documentos (JSON). Bom para dados que mudam muito de formato.","m1-4"],
+["tabela","Estrutura parecida com uma planilha: colunas são os campos e cada linha é um registro completo.","m1-5"],
+["campo","Uma coluna da tabela: o tipo de informação guardada, como nome, idade ou mensalidade.","m1-6"],
+["registro","Uma linha completa da tabela, com todos os campos de um item (por exemplo, todos os dados de um aluno).","m1-6"],
+["chave primária","O campo que identifica cada registro de forma única, sem repetir — como o CPF de uma pessoa. Geralmente é o id.","m1-7"],
+["chave estrangeira","Um campo que aponta para a chave primária de outra tabela, criando a ligação entre elas. Ex.: aluno_id dentro de matrículas.","m1-8"],
+["relacionamento","A ligação entre tabelas: um para um (1:1), um para muitos (1:N) ou muitos para muitos (N:N).","m1-9"],
+["sql","A linguagem padrão para conversar com bancos relacionais: criar tabelas, inserir, consultar, atualizar e apagar dados.","m2-1"],
+["select","Comando SQL de consulta: lista os dados guardados. Ex.: SELECT nome FROM alunos;","m2-4"],
+["where","Cláusula do SQL que filtra os resultados com uma condição. Ex.: WHERE idade >= 18.","m2-7"],
+["join","Comando que junta dados de duas tabelas numa consulta só, usando a ligação entre elas (geralmente chave estrangeira = chave primária).","m2-9"],
+["group by","Agrupa registros para resumir: por exemplo, contar quantos alunos há em cada cidade.","m2-10"],
+["índice","Estrutura que acelera buscas numa tabela, como o índice de um livro: em vez de ler tudo, o banco vai direto ao ponto.","m2-14"],
+["transação","Um conjunto de operações que acontece por completo ou não acontece: se algo falhar no meio, tudo volta atrás.","m2-15"],
+["postgresql","Banco de dados relacional profissional, gratuito e de código aberto, usado em toda esta formação.","m3-1"],
+["supabase","Plataforma que entrega PostgreSQL na nuvem com autenticação, APIs e armazenamento prontos.","m3-3"],
+["rls","Row Level Security: regras de segurança linha por linha no PostgreSQL — cada usuário só acessa as linhas permitidas para ele.","m3-8"],
+["autenticação","O processo de provar quem você é ao entrar num sistema, geralmente com e-mail e senha ou login social.","m3-7"],
+["api","Uma 'porta de atendimento' entre sistemas: um programa faz pedidos padronizados e o outro responde com dados.","m4-9"],
+["http","O protocolo da web: pedidos com métodos como GET (buscar), POST (criar), PUT (atualizar) e DELETE (apagar).","m4-10"],
+["json","Formato de texto para trocar dados entre sistemas, com pares de nome e valor. Ex.: {\"nome\":\"Maria\",\"idade\":25}.","m4-11"],
+["python","Linguagem de programação simples e poderosa, muito usada com dados, automação e inteligência artificial.","m4-7"],
+["variável","Um nome que guarda um valor para usar depois no programa, como nome = 'Maria'.","m4-2"],
+["llm","Large Language Model: modelo de IA treinado com enormes quantidades de texto, capaz de entender e gerar linguagem.","m5-2"],
+["token","O pedaço em que o texto é fatiado para a IA processar — pode ser uma palavra inteira ou parte dela.","m5-3"],
+["prompt","O pedido/instrução que você escreve para a IA. Prompts claros e específicos geram respostas melhores.","m5-4"],
+["embedding","Uma lista de números que representa o significado de um texto, permitindo comparar semelhanças.","m5-6"],
+["banco vetorial","Banco especializado em guardar embeddings e buscar os mais parecidos com uma pergunta.","m5-7"],
+["pgvector","Extensão do PostgreSQL que permite guardar embeddings e fazer busca por semelhança dentro do próprio banco.","m5-8"],
+["busca semântica","Busca pelo sentido do texto, não só pela palavra exata: 'carro' encontra 'automóvel'.","m5-9"],
+["rag","Retrieval-Augmented Generation: a IA busca trechos relevantes nos seus documentos e usa esse contexto para responder com base neles.","m5-10"],
+["agente","Sistema de IA que percebe, decide e executa ações em ciclos, usando ferramentas — vai além de só responder texto.","m6-1"],
+["chatbot","Programa que conversa respondendo mensagens. Diferente do agente, normalmente não executa tarefas no mundo real.","m6-2"],
+["tool calling","Recurso que permite à IA chamar ferramentas reais (consultar um banco, enviar um e-mail) durante a conversa.","m6-3"],
+["n8n","Ferramenta visual de automação que conecta serviços e APIs em fluxos, com pouco código.","m6-4"],
+["normalização","Organizar as tabelas para não repetir dados: cada fato guardado num lugar só, ligado por chaves.","m7-2"],
+["data warehouse","Um armazém de dados otimizado para análise e relatórios, separado do banco do dia a dia.","m7-3"],
+["etl","Extrair, Transformar e Carregar: o processo de tirar dados de uma fonte, arrumar e guardar em outro lugar.","m7-4"],
+["criptografia","Embaralhar dados com uma chave para que só quem tem a chave consiga ler.","m7-9"],
+["lgpd","Lei Geral de Proteção de Dados: a lei brasileira que protege os dados pessoais das pessoas.","m7-10"],
+["backup","Cópia de segurança dos dados, para restaurar tudo se algo der errado.","m3-12"],
+["docker","Ferramenta que empacota um programa com tudo que ele precisa, para rodar igual em qualquer computador.","m4-12"],
+["fastapi","Framework em Python para criar APIs rápidas e com documentação automática.","m4-12"]
+];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function askTutor(question){
+  const q=norm(question);
+  const words=q.split(/[^a-z0-9]+/).filter(w=>w.length>2&&
+    !["que","como","para","uma","uns","das","dos","com","sem","por","qual","quais","onde","quando","isso","esse","essa","este","esta","sao","ser","tem","mais","muito","sobre","explica","explique","entender","quero","saber","funciona","significa"].includes(w));
+  let best=null,bestScore=0;
+  GLOSSARY.forEach(g=>{
+    const term=norm(g[0]);let score=0;
+    if(new RegExp("(^|[^a-z0-9])"+term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)").test(q))score+=10;
+    words.forEach(w=>{if(term.includes(w))score+=4;
+      if(norm(g[1]).includes(w))score+=1;});
+    if(score>bestScore){bestScore=score;best={type:"gloss",term:g[0],text:g[1],lesson:g[2]};}
+  });
+  LESSONS.forEach(l=>{
+    let score=0;const title=norm(l.title),goal=norm(l.goal);
+    words.forEach(w=>{if(title.includes(w))score+=3;if(goal.includes(w))score+=1;});
+    if(score>bestScore){bestScore=score;
+      best={type:"lesson",text:"Isso é o tema da aula \""+l.title+"\" (Módulo "+l.modNum+
+        ", aula "+l.num+"). Objetivo dela: "+l.goal,lesson:l.id};}
+  });
+  QUIZZES.forEach(qz=>qz.questions.forEach(qq=>{
+    let score=0;const hay=norm(qq.q+" "+qq.why);
+    words.forEach(w=>{if(hay.includes(w))score+=1;});
+    if(score>bestScore&&score>=3){bestScore=score;
+      best={type:"quiz",text:qq.why,lesson:null};}
+  }));
+  if(!best||bestScore<3){
+    return {text:"Não encontrei isso no conteúdo da formação ainda — e eu não invento resposta técnica. "+
+      "Tente perguntar com o nome do conceito (ex.: \"o que é chave primária?\", \"para que serve o JOIN?\") "+
+      "ou navegue pela Biblioteca: são 97 aulas do zero ao avançado.",lesson:null,found:false};
+  }
+  return {text:(best.type==="gloss"?"**"+best.term+"** — ":"")+best.text,
+    lesson:best.lesson,found:true};
+}
+
+/* ================================================================
+   LABORATÓRIO SQL — exercícios guiados com verificação real
+   A verificação roda sua consulta e a consulta esperada numa cópia
+   nova das tabelas de teste e compara os resultados.
+   ================================================================ */
+let labDB=seedLabDB();
+const LAB_EXERCISES=[
+ {id:"lab1",title:"Listar todos os alunos",mod:"Módulo 2 • SELECT",
+  prompt:"Liste o nome e a cidade de todos os alunos da tabela alunos.",
+  hint:"SELECT coluna1, coluna2 FROM tabela;",
+  expected:"SELECT nome, cidade FROM alunos"},
+ {id:"lab2",title:"Filtrar com WHERE",mod:"Módulo 2 • WHERE",
+  prompt:"Liste o nome dos alunos que moram em Manaus.",
+  hint:"Use WHERE cidade = 'Manaus' (texto entre aspas simples).",
+  expected:"SELECT nome FROM alunos WHERE cidade = 'Manaus'"},
+ {id:"lab3",title:"Maiores de idade, ordenados",mod:"Módulo 2 • WHERE + ORDER BY",
+  prompt:"Liste nome e idade dos alunos com 18 anos ou mais, do mais velho para o mais novo.",
+  hint:"WHERE idade >= 18 e ORDER BY idade DESC.",
+  expected:"SELECT nome, idade FROM alunos WHERE idade >= 18 ORDER BY idade DESC"},
+ {id:"lab4",title:"Contar alunos",mod:"Módulo 2 • COUNT",
+  prompt:"Conte quantos alunos existem na tabela alunos.",
+  hint:"SELECT COUNT(*) FROM alunos;",
+  expected:"SELECT COUNT(*) FROM alunos"},
+ {id:"lab5",title:"Alunos por cidade",mod:"Módulo 2 • GROUP BY",
+  prompt:"Mostre cada cidade e quantos alunos moram nela.",
+  hint:"SELECT cidade, COUNT(*) FROM alunos GROUP BY cidade;",
+  expected:"SELECT cidade, COUNT(*) FROM alunos GROUP BY cidade"},
+ {id:"lab6",title:"JOIN: aluno e curso",mod:"Módulo 2 • JOIN",
+  prompt:"Liste o nome do aluno e o nome do curso de cada matrícula (junte alunos, matriculas e cursos).",
+  hint:"FROM matriculas JOIN alunos ON matriculas.aluno_id = alunos.id JOIN cursos ON matriculas.curso_id = cursos.id. Selecione alunos.nome e cursos.nome.",
+  expected:"SELECT alunos.nome, cursos.nome FROM matriculas JOIN alunos ON matriculas.aluno_id = alunos.id JOIN cursos ON matriculas.curso_id = cursos.id"},
+ {id:"lab7",title:"Mensalidade média",mod:"Módulo 2 • AVG",
+  prompt:"Calcule a mensalidade média dos cursos.",
+  hint:"SELECT AVG(mensalidade) FROM cursos;",
+  expected:"SELECT AVG(mensalidade) FROM cursos"},
+ {id:"lab8",title:"Busca com LIKE",mod:"Módulo 2 • LIKE",
+  prompt:"Liste o nome dos alunos cujo nome começa com a letra M.",
+  hint:"WHERE nome LIKE 'M%' — o % significa 'qualquer continuação'.",
+  expected:"SELECT nome FROM alunos WHERE nome LIKE 'M%'"},
+ {id:"lab9",title:"LEFT JOIN: todos os cursos",mod:"Módulo 2 • LEFT JOIN",
+  prompt:"Liste o nome de todos os cursos e o id da matrícula de cada um, incluindo cursos sem matrícula.",
+  hint:"FROM cursos LEFT JOIN matriculas ON matriculas.curso_id = cursos.id.",
+  expected:"SELECT cursos.nome, matriculas.id FROM cursos LEFT JOIN matriculas ON matriculas.curso_id = cursos.id"},
+ {id:"lab10",title:"Inserir um aluno novo",mod:"Módulo 2 • INSERT",
+  prompt:"Insira um aluno novo: nome 'Pedro Alves', idade 28, cidade 'Manaus' (id 7). Depois confira com um SELECT.",
+  hint:"INSERT INTO alunos (id, nome, idade, cidade) VALUES (7, 'Pedro Alves', 28, 'Manaus');",
+  check:"SELECT nome, idade, cidade FROM alunos WHERE id = 7",
+  checkExpected:[{nome:"Pedro Alves",idade:28,cidade:"Manaus"}]}
+];
+function resultTable(res){
+  if(res.type==="msg")return '<div class="ok-box">'+esc(res.text)+"</div>";
+  if(!res.rows.length)return '<div class="ok-box">Consulta executada: nenhuma linha encontrada.</div>';
+  return '<table class="res"><thead><tr>'+res.columns.map(c=>"<th>"+esc(c)+"</th>").join("")+
+    "</tr></thead><tbody>"+res.rows.map(r=>"<tr>"+res.columns.map(c=>{
+      const v=r[c];return "<td>"+(v===null||v===undefined?'<span class="mut">NULL</span>':esc(v))+"</td>";
+    }).join("")+"</tr>").join("")+"</tbody></table>"+
+    '<p class="mut small" style="margin-top:6px">'+res.rows.length+" linha(s) retornada(s).</p>";
+}
+function runLabSQL(){
+  const sql=document.getElementById("lab-sql").value;
+  const out=document.getElementById("lab-out");
+  try{
+    const results=runSQL(labDB,sql);
+    out.innerHTML=results.map(resultTable).join("");
+    renderLabTables();
+  }catch(e){
+    out.innerHTML='<div class="err-box">⚠️ '+esc(e.message)+"</div>";
+  }
+}
+function resetLab(){
+  labDB=seedLabDB();
+  document.getElementById("lab-out").innerHTML=
+    '<div class="ok-box">🔄 Laboratório reiniciado: tabelas de teste restauradas (alunos, cursos, matriculas).</div>';
+  renderLabTables();
+}
+function renderLabTables(){
+  const el=document.getElementById("lab-tables");if(!el)return;
+  el.innerHTML=Object.values(labDB.tables).map(t=>
+    '<div class="kv"><span>🗄️ <b>'+esc(t.name)+"</b></span><span class=\"mut\">"+
+    t.cols.map(c=>esc(c.name)).join(", ")+" • "+t.rows.length+" linha(s)</span></div>").join("")||
+    '<p class="mut small">Nenhuma tabela. Crie uma com CREATE TABLE.</p>';
+}
+function rowsEqual(a,b){
+  const normRows=rows=>rows.map(r=>JSON.stringify(Object.values(r))).sort();
+  return JSON.stringify(normRows(a))===JSON.stringify(normRows(b));
+}
+function checkLabExercise(id){
+  const ex=LAB_EXERCISES.find(e=>e.id===id);
+  const sql=document.getElementById("lab-ex-sql-"+id).value;
+  const out=document.getElementById("lab-ex-out-"+id);
+  try{
+    const fresh=seedLabDB();
+    const mine=runSQL(fresh,sql);
+    let ok=false;
+    if(ex.expected){
+      const lastSel=mine.filter(r=>r.type==="select").pop();
+      if(!lastSel)throw new Error("Sua resposta precisa terminar com um SELECT que mostra o resultado pedido.");
+      const exp=runSQL(seedLabDB(),ex.expected)[0];
+      ok=rowsEqual(lastSel.rows,exp.rows);
+    }else if(ex.check){
+      const got=runSQL(fresh,ex.check)[0];
+      ok=rowsEqual(got.rows,ex.checkExpected);
+    }
+    if(ok){
+      const first=!state.labDone[id];
+      state.labDone[id]=true;save();
+      out.innerHTML='<div class="ok-box">✅ <b>Correto!</b> Resultado conferido de verdade contra o esperado.'+
+        (first?" +15 XP":"")+"</div>";
+      if(first){awardXP(15,"lab-"+id,"Exercício do laboratório");touchActivity("lab");}
+      const tag=document.getElementById("lab-ex-tag-"+id);
+      if(tag){tag.className="tag done";tag.textContent="resolvido ✓";}
+    }else{
+      out.innerHTML='<div class="err-box">❌ Ainda não é o resultado esperado. Confira a dica e tente de novo — '+
+        "rode sua consulta no laboratório acima para ver o que ela retorna.</div>";
+    }
+  }catch(e){
+    out.innerHTML='<div class="err-box">⚠️ '+esc(e.message)+"</div>";
+  }
+}
+function renderLab(){
+  document.getElementById("view-lab").innerHTML=`
+  <h2 style="margin-bottom:6px">🧪 Laboratório de Programação</h2>
+  <p class="mut" style="margin-bottom:14px">SQL <b>de verdade</b>, executado aqui no seu navegador,
+  num ambiente isolado na memória da página — <b>sem acesso a nenhum banco real</b>.
+  Pode errar à vontade: nada quebra fora daqui.</p>
+  <div class="card" style="margin-bottom:16px">
+    <h3>🗄️ Tabelas de teste (dados fictícios de prática)</h3>
+    <div id="lab-tables" style="margin-top:8px"></div>
+    <p class="mut small" style="margin-top:8px">Comandos aceitos neste laboratório:
+    <code>CREATE TABLE</code>, <code>INSERT</code>, <code>SELECT</code> com <code>WHERE</code>
+    (=, &lt;&gt;, &gt;, &lt;, &gt;=, &lt;=, AND, OR, LIKE, IS NULL), <code>ORDER BY</code>,
+    <code>LIMIT</code>, <code>JOIN</code>/<code>LEFT JOIN</code>, <code>GROUP BY</code> com
+    COUNT/SUM/AVG/MIN/MAX, <code>UPDATE</code>, <code>DELETE</code>, <code>DROP TABLE</code>,
+    <code>SHOW TABLES</code>.</p>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3>⌨️ Console SQL</h3>
+    <textarea class="sql-editor" id="lab-sql" spellcheck="false"
+      placeholder="SELECT * FROM alunos;">SELECT * FROM alunos;</textarea>
+    <div class="pill-row">
+      <button class="btn" onclick="runLabSQL()">▶ Executar</button>
+      <button class="btn ghost" onclick="resetLab()">🔄 Reiniciar tabelas</button>
+      <button class="btn ghost sm" onclick="labExample(0)">Exemplo: JOIN</button>
+      <button class="btn ghost sm" onclick="labExample(1)">Exemplo: GROUP BY</button>
+      <button class="btn ghost sm" onclick="labExample(2)">Exemplo: criar tabela</button>
+    </div>
+    <div id="lab-out"></div>
+  </div>
+  <h3 style="margin:20px 0 6px">🎯 Exercícios guiados (${Object.keys(state.labDone).length}/${LAB_EXERCISES.length} resolvidos)</h3>
+  <p class="mut small" style="margin-bottom:14px">A verificação executa sua consulta e compara o resultado
+  com o esperado. Cada exercício resolvido pela primeira vez vale <b>15 XP</b>.</p>
+  ${LAB_EXERCISES.map((ex,i)=>`
+  <div class="card" style="margin-bottom:14px">
+    <h3>${i+1}. ${esc(ex.title)}
+      <span class="tag ${state.labDone[ex.id]?"done":"avail"}" id="lab-ex-tag-${ex.id}" style="margin-left:8px">
+      ${state.labDone[ex.id]?"resolvido ✓":"15 XP"}</span></h3>
+    <p class="mut small">${esc(ex.mod)}</p>
+    <p style="margin:8px 0">${esc(ex.prompt)}</p>
+    <textarea class="sql-editor" id="lab-ex-sql-${ex.id}" spellcheck="false"
+      placeholder="Escreva seu SQL aqui…"></textarea>
+    <div class="pill-row">
+      <button class="btn sm" onclick="checkLabExercise('${ex.id}')">✔ Verificar resposta</button>
+      <button class="btn ghost sm" onclick="document.getElementById('lab-ex-hint-${ex.id}').style.display='block'">💡 Dica</button>
+    </div>
+    <p class="mut small" id="lab-ex-hint-${ex.id}" style="display:none">💡 ${esc(ex.hint)}</p>
+    <div id="lab-ex-out-${ex.id}"></div>
+  </div>`).join("")}
+  <div class="card">
+    <h3>🐍 Laboratório Python</h3>
+    <p class="mut small">Executar Python de verdade no navegador exige um motor próprio
+    (como o Pyodide) que ainda não foi integrado — e aqui a gente <b>não simula execução</b>.
+    Por enquanto, pratique a lógica nos quizzes e entrevistas, e o código Python que você
+    escrever pode ser salvo no <a href="#" onclick="show('portfolio');return false">Portfólio</a>.
+    É a próxima etapa do laboratório.</p>
+  </div>`;
+  renderLabTables();
+}
+function labExample(i){
+  const ex=[
+   "SELECT alunos.nome, cursos.nome AS curso\nFROM matriculas\nJOIN alunos ON matriculas.aluno_id = alunos.id\nJOIN cursos ON matriculas.curso_id = cursos.id;",
+   "SELECT cidade, COUNT(*) AS total\nFROM alunos\nGROUP BY cidade\nORDER BY total DESC;",
+   "CREATE TABLE professores (id INT, nome TEXT, materia TEXT);\nINSERT INTO professores VALUES (1, 'Clara Souza', 'Piano');\nSELECT * FROM professores;"];
+  document.getElementById("lab-sql").value=ex[i];
+  runLabSQL();
+}
+
+/* ================================================================
+   TUTOR — interface
+   ================================================================ */
+function renderTutor(){
+  const hasVoice=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  document.getElementById("view-tutor").innerHTML=`
+  <h2 style="margin-bottom:6px">🤖 Tutor de Conteúdo</h2>
+  <p class="mut" style="margin-bottom:14px">Pergunte sobre os conceitos da formação. Este tutor responde
+  <b>buscando no conteúdo real das aulas e no glossário</b> — quando não encontra, ele admite,
+  em vez de inventar. A IA generativa (que explica código linha por linha e cria exercícios sob medida)
+  entra numa próxima etapa, com chave de API guardada no servidor.</p>
+  <div class="card">
+    <div class="chat" id="tutor-chat">
+      <div class="msg tutor">Olá! 👋 Sou o tutor da Universidade Digital. Pergunte, por exemplo:
+“o que é chave primária?”, “para que serve o JOIN?”, “o que é RAG?” ou “como funciona um embedding?”.</div>
+      ${(state.tutorLog||[]).slice(-20).map(m=>
+        '<div class="msg '+(m.who==="me"?"me":"tutor")+'">'+esc(m.text)+"</div>").join("")}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+      <input type="text" id="tutor-input" placeholder="Escreva sua dúvida…"
+        style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')sendTutor()">
+      ${hasVoice?'<button class="btn ghost" onclick="tutorVoice()" title="Perguntar por voz">🎙️ Voz</button>':""}
+      <button class="btn" onclick="sendTutor()">Perguntar</button>
+    </div>
+    <div class="pill-row">
+      ${["O que é chave primária?","Para que serve o JOIN?","O que é RAG?","O que é um embedding?","O que é RLS?"]
+        .map(q=>'<button class="fbtn" onclick="askQuick(this)">'+esc(q)+"</button>").join("")}
+    </div>
+  </div>`;
+  const chat=document.getElementById("tutor-chat");chat.scrollTop=chat.scrollHeight;
+}
+function askQuick(btn){document.getElementById("tutor-input").value=btn.textContent;sendTutor();}
+function tutorAppend(who,html){
+  const chat=document.getElementById("tutor-chat");
+  const div=document.createElement("div");div.className="msg "+who;div.innerHTML=html;
+  chat.appendChild(div);chat.scrollTop=chat.scrollHeight;return div;
+}
+function sendTutor(){
+  const input=document.getElementById("tutor-input");
+  const q=input.value.trim();if(!q)return;
+  input.value="";
+  tutorAppend("me",esc(q));
+  const ans=askTutor(q);
+  let html=esc(ans.text).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+  if(ans.lesson){const l=byId(ans.lesson);
+    if(l)html+='<span class="src">📚 Aula relacionada: Módulo '+l.modNum+" • Aula "+l.num+
+      ' — <a href="#" onclick="openLesson(\''+l.id+'\');return false">'+esc(l.title)+"</a></span>";}
+  if(window.speechSynthesis)
+    html+='<span class="src"><button class="fbtn" onclick="speakText(this)">🔊 Ouvir resposta</button></span>';
+  tutorAppend("tutor",html);
+  state.tutorLog=(state.tutorLog||[]).concat([{who:"me",text:q},{who:"tutor",text:ans.text}]).slice(-40);
+  save();
+}
+function speakText(btn){
+  const text=btn.closest(".msg").textContent.replace("🔊 Ouvir resposta","").trim();
+  const u=new SpeechSynthesisUtterance(text);u.lang="pt-BR";
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function tutorVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast("Seu navegador não suporta pergunta por voz.");return;}
+  const rec=new SR();rec.lang="pt-BR";rec.interimResults=false;
+  toast("🎙️ Ouvindo… fale sua pergunta.");
+  rec.onresult=e=>{document.getElementById("tutor-input").value=e.results[0][0].transcript;sendTutor();};
+  rec.onerror=()=>toast("Não consegui ouvir. Tente de novo ou escreva a pergunta.");
+  rec.start();
+}
+
+/* ================================================================
+   GAMIFICAÇÃO — tela "Meu progresso"
+   ================================================================ */
+function renderProgresso(){
+  const li=levelInfo(state.xp),mp=missionProgress(),st=streak();
+  const quizDone=Object.keys(state.quizScores).length;
+  const labDone=Object.keys(state.labDone).length;
+  document.getElementById("view-progresso").innerHTML=`
+  <h2 style="margin-bottom:14px">⭐ Meu progresso</h2>
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="card"><div class="mut small">Nível atual</div>
+      <div class="big" style="font-size:24px">${esc(li.name)}</div>
+      <div class="bar"><i style="width:${li.pct}%"></i></div>
+      <div class="mut small">${li.xp} XP${li.nextAt?" • faltam "+(li.nextAt-li.xp)+" XP para "+esc(li.nextName):" • nível máximo 🏆"}</div></div>
+    <div class="card"><div class="mut small">Sequência de estudos</div>
+      <div class="big">🔥 ${st}</div>
+      <div class="mut small">${st===1?"dia seguido":"dias seguidos"} estudando</div></div>
+    <div class="card"><div class="mut small">Atividades concluídas</div>
+      <p style="margin-top:6px">🎬 <b>${doneCount()}</b> aulas • 🧠 <b>${quizDone}</b> quizzes<br>
+      🧪 <b>${labDone}</b> exercícios de laboratório<br>
+      🎤 <b>${Object.keys(state.interviews).length}</b> entrevistas • 💼 <b>${state.portfolio.length}</b> projetos</p></div>
+  </div>
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card"><h3>${mp.mission.icon} Missão de hoje</h3>
+      <p style="margin:6px 0">${esc(mp.mission.text)} <b>(+${mp.mission.xp} XP)</b></p>
+      <p>${state.missionDone[todayKey()]?'<span class="tag done">cumprida ✓</span>'
+        :'<span class="tag soon">pendente</span>'}</p></div>
+    <div class="card"><h3>🏅 Desafio da semana</h3>
+      <p style="margin:6px 0">Completar ${mp.weekGoal} atividades na semana <b>(+50 XP)</b></p>
+      <div class="bar"><i style="width:${Math.min(100,mp.weekTotal/mp.weekGoal*100)}%"></i></div>
+      <div class="mut small">${mp.weekTotal} de ${mp.weekGoal} atividades esta semana</div></div>
+  </div>
+  <h3 style="margin:8px 0 12px">🏅 Medalhas e conquistas</h3>
+  <div class="badge-grid">
+    ${BADGES.map(b=>{const got=state.badges[b.id];return `
+    <div class="badge ${got?"":"locked"}"><div class="bi">${b.icon}</div>
+      <b>${esc(b.name)}</b><span class="mut small">${esc(b.desc)}</span>
+      ${got?'<div class="small" style="color:var(--ok);margin-top:6px">conquistada em '+esc(got)+"</div>":""}
+    </div>`;}).join("")}
+  </div>
+  <div class="card" style="margin-top:16px"><h3>🏆 Ranking</h3>
+    <p class="mut small">Por enquanto, seu desempenho é só seu, salvo neste aparelho.
+    Ranking entre alunos exige contas de usuário e servidor — é uma próxima etapa da plataforma.
+    Nada de aluno inventado aqui. 😉</p>
+    <div class="kv"><span>Seu XP total</span><b>${state.xp} XP</b></div>
+    <div class="kv"><span>Seu nível</span><b>${esc(li.name)}</b></div>
+    <div class="kv"><span>Medalhas</span><b>${Object.keys(state.badges).length} de ${BADGES.length}</b></div>
+  </div>
+  ${renderPerformanceHtml()}`;
+}
+/* desempenho por competência + revisão espaçada */
+function weakModules(){
+  const out=[];
+  MODULES.forEach(m=>{
+    const qs=QUIZZES.filter(q=>q.module===m.id&&q.questions.length&&state.quizScores[q.id]!==undefined);
+    if(qs.length){
+      const avg=qs.reduce((a,q)=>a+state.quizScores[q.id],0)/qs.length/5;
+      out.push({module:m,avg});
+    }
+  });
+  return out.sort((a,b)=>a.avg-b.avg);
+}
+function dueCards(){
+  const t=todayKey();
+  return (state.cards||[]).filter(c=>c.due<=t);
+}
+function renderPerformanceHtml(){
+  const weak=weakModules();
+  const due=dueCards();
+  return `
+  <h3 style="margin:22px 0 12px">📈 Desempenho por módulo</h3>
+  <div class="card">
+    ${MODULES.map(m=>{
+      const pr=modProgress(m);
+      const qs=QUIZZES.filter(q=>q.module===m.id&&q.questions.length&&state.quizScores[q.id]!==undefined);
+      const qavg=qs.length?Math.round(qs.reduce((a,q)=>a+state.quizScores[q.id],0)/qs.length/5*100):null;
+      return `<div class="kv"><span>${m.icon} Módulo ${m.n} — ${esc(m.title)}</span>
+        <span class="mut">${pr.done}/${pr.total} aulas${qavg!==null?" • quizzes: "+qavg+"%":""}</span></div>`;
+    }).join("")}
+    ${weak.length&&weak[0].avg<0.8?`<p style="margin-top:12px">🎯 <b>Recomendação:</b> seu ponto mais fraco
+      agora é o Módulo ${weak[0].module.n} (${esc(weak[0].module.title)}).
+      <a href="#" onclick="openModule('${weak[0].module.id}');return false">Revisar as aulas dele</a>
+      e refazer o quiz ajuda a fixar.</p>`
+      :'<p class="mut small" style="margin-top:12px">Responda quizzes para a plataforma identificar seus assuntos fracos e recomendar revisões.</p>'}
+  </div>
+  <h3 style="margin:22px 0 12px">🃏 Repetição espaçada</h3>
+  <div class="card">
+    <p class="mut small">Cartões de revisão gerados dos termos do glossário e dos seus erros em quizzes.
+    Acertou: o cartão volta em mais dias (1 → 3 → 7 → 15). Errou: volta amanhã.</p>
+    <p style="margin-top:10px"><b>${due.length}</b> cartão(ões) para revisar hoje •
+    ${(state.cards||[]).length} no total</p>
+    <div class="pill-row">
+      <button class="btn sm" ${due.length?"":"disabled"} onclick="startReview()">▶ Revisar agora</button>
+      <button class="btn ghost sm" onclick="seedCards()">➕ Gerar cartões do glossário</button>
+    </div>
+    <div id="review-area"></div>
+  </div>`;
+}
+function seedCards(){
+  state.cards=state.cards||[];
+  const have=new Set(state.cards.map(c=>c.term));
+  let added=0;
+  GLOSSARY.forEach(g=>{
+    if(!have.has(g[0])&&added<15){
+      state.cards.push({term:g[0],def:g[1],lesson:g[2],step:0,due:todayKey()});
+      added++;
+    }});
+  save();toast(added?("🃏 "+added+" cartões criados para revisão."):"Todos os termos já têm cartão.");
+  render();
+}
+let reviewQueue=[],reviewIdx=0;
+function startReview(){
+  reviewQueue=dueCards().slice();reviewIdx=0;showCard(false);
+}
+function showCard(revealed){
+  const area=document.getElementById("review-area");if(!area)return;
+  if(reviewIdx>=reviewQueue.length){
+    area.innerHTML='<div class="ok-box">🎉 Revisão de hoje concluída! Os próximos cartões já estão agendados.</div>';
+    return;
+  }
+  const c=reviewQueue[reviewIdx];
+  area.innerHTML=`
+  <div class="flash" style="margin-top:14px"><div>
+    <div class="mut small">Cartão ${reviewIdx+1} de ${reviewQueue.length}</div>
+    <h3 style="font-size:24px;margin:8px 0">${esc(c.term)}</h3>
+    ${revealed?'<p>'+esc(c.def)+"</p>":'<p class="mut small">Lembre a definição antes de revelar.</p>'}
+  </div></div>
+  <div class="pill-row" style="justify-content:center">
+    ${revealed?`<button class="btn ok sm" onclick="gradeCard(true)">✅ Lembrei</button>
+                <button class="btn ghost sm" onclick="gradeCard(false)">❌ Não lembrei</button>`
+              :'<button class="btn sm" onclick="showCard(true)">👁️ Revelar definição</button>'}
+  </div>`;
+}
+function gradeCard(ok){
+  const c=reviewQueue[reviewIdx];
+  const steps=[1,3,7,15];
+  c.step=ok?Math.min(c.step+1,steps.length-1):0;
+  const d=new Date();d.setDate(d.getDate()+steps[c.step]);
+  c.due=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  state.cardsReviewed=(state.cardsReviewed||0)+1;
+  save();touchActivity("revisao");
+  if(ok)awardXP(2,null,"Cartão revisado");
+  reviewIdx++;showCard(false);
+}
+
+/* ================================================================
+   SIMULADORES INTERATIVOS
+   ================================================================ */
+let simJoinType="INNER";
+function renderSim(){
+  document.getElementById("view-sim").innerHTML=`
+  <h2 style="margin-bottom:6px">🎛️ Visualização interativa</h2>
+  <p class="mut" style="margin-bottom:16px">Aprenda mexendo: os resultados abaixo são calculados
+  de verdade pelo mesmo motor SQL do laboratório.</p>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3>🔗 Simulador de JOIN</h3>
+    <p class="mut small">Quais cursos cada aluno faz? Junte <code>matriculas</code> com
+    <code>alunos</code> e <code>cursos</code>. Troque o tipo de JOIN e veja o que muda —
+    repare no curso <b>Canto</b> e nos alunos sem matrícula.</p>
+    <div class="pill-row">
+      <button class="fbtn ${simJoinType==="INNER"?"on":""}" onclick="simJoinType='INNER';renderSim()">INNER JOIN (só quem combina)</button>
+      <button class="fbtn ${simJoinType==="LEFT"?"on":""}" onclick="simJoinType='LEFT';renderSim()">LEFT JOIN (todos da esquerda)</button>
+    </div>
+    <div id="sim-join-out"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3>🧩 Relacionamentos entre tabelas</h3>
+    <p class="mut small">Clique num aluno para ver as matrículas dele destacadas (relação 1:N —
+    um aluno, várias matrículas). A tabela <code>matriculas</code> também resolve o N:N
+    entre alunos e cursos.</p>
+    <div class="sim-tables" style="margin-top:12px">
+      <div><b>alunos</b><div id="sim-alunos"></div></div>
+      <div><b>matriculas</b><div id="sim-matriculas"></div></div>
+    </div>
+    <p class="mut small" id="sim-rel-info" style="margin-top:10px">👆 Clique em um aluno.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3>🧠 Como funciona o RAG (passo a passo)</h3>
+    <p class="mut small">A IA responde usando os seus documentos como fonte. Avance os passos:</p>
+    <div class="flow" id="rag-flow">
+      ${[["❓","Pergunta","“Qual o horário da aula de violão?”"],
+         ["🔢","Embedding","A pergunta vira números que guardam o significado"],
+         ["🧭","Busca vetorial","O banco acha os trechos mais parecidos"],
+         ["📄","Contexto","Os trechos entram no pedido para a IA"],
+         ["💬","Resposta","A IA responde com base nos documentos"]]
+        .map((s,i)=>'<div class="node" id="rag-'+i+'"><div style="font-size:24px">'+s[0]+
+          "</div><b>"+s[1]+'</b><div class="mut small">'+s[2]+"</div></div>"+
+          (i<4?'<span class="arr">→</span>':"")).join("")}
+    </div>
+    <div class="pill-row">
+      <button class="btn sm" onclick="ragStep()">▶ Próximo passo</button>
+      <button class="btn ghost sm" onclick="ragReset()">↩ Recomeçar</button>
+    </div>
+    <p class="mut small" id="rag-info">Clique em “Próximo passo”.</p>
+  </div>
+
+  <div class="card">
+    <h3>🌐 Fluxo de uma API</h3>
+    <p class="mut small">Quando o aplicativo pede dados, o pedido viaja assim:</p>
+    <div class="flow" id="api-flow">
+      ${[["📱","Aplicativo","GET /alunos"],["🖥️","Servidor (API)","valida e monta a consulta"],
+         ["🗄️","Banco de dados","SELECT ... FROM alunos"],["📦","Resposta JSON","[{nome: Maria}, ...]"],
+         ["📱","Tela","lista de alunos aparece"]]
+        .map((s,i)=>'<div class="node" id="api-'+i+'"><div style="font-size:24px">'+s[0]+
+          "</div><b>"+s[1]+'</b><div class="mut small">'+s[2]+"</div></div>"+
+          (i<4?'<span class="arr">→</span>':"")).join("")}
+    </div>
+    <div class="pill-row">
+      <button class="btn sm" onclick="apiStep()">▶ Próximo passo</button>
+      <button class="btn ghost sm" onclick="apiReset()">↩ Recomeçar</button>
+    </div>
+    <p class="mut small" id="api-info">Clique em “Próximo passo”.</p>
+  </div>`;
+  simJoinRun();simRelRender(null);
+}
+function simJoinRun(){
+  const sql=simJoinType==="INNER"
+    ?"SELECT alunos.nome AS aluno, cursos.nome AS curso\nFROM matriculas\nJOIN alunos ON matriculas.aluno_id = alunos.id\nJOIN cursos ON matriculas.curso_id = cursos.id;"
+    :"SELECT cursos.nome AS curso, matriculas.id AS matricula\nFROM cursos\nLEFT JOIN matriculas ON matriculas.curso_id = cursos.id;";
+  const res=runSQL(seedLabDB(),sql)[0];
+  document.getElementById("sim-join-out").innerHTML=
+    '<pre class="code">'+esc(sql)+"</pre>"+resultTable(res)+
+    '<p class="mut small" style="margin-top:8px">'+
+    (simJoinType==="INNER"
+      ?"INNER JOIN: só aparecem combinações que existem dos dois lados. Aluno sem matrícula e curso sem aluno somem do resultado."
+      :"LEFT JOIN: todos os cursos aparecem, mesmo sem matrícula — onde não há combinação, vem NULL.")+"</p>";
+}
+function simRelRender(alunoId){
+  const db=seedLabDB();
+  const alunos=db.tables.alunos.rows, mats=db.tables.matriculas.rows;
+  document.getElementById("sim-alunos").innerHTML=
+    '<table class="res"><thead><tr><th>id</th><th>nome</th></tr></thead><tbody>'+
+    alunos.map(a=>'<tr class="'+(a.id===alunoId?"hl":"")+'" style="cursor:pointer" onclick="simRelRender('+a.id+')"><td>'+
+      a.id+"</td><td>"+esc(a.nome)+"</td></tr>").join("")+"</tbody></table>";
+  document.getElementById("sim-matriculas").innerHTML=
+    '<table class="res"><thead><tr><th>id</th><th>aluno_id</th><th>curso_id</th></tr></thead><tbody>'+
+    mats.map(m=>'<tr class="'+(m.aluno_id===alunoId?"hl":"")+'"><td>'+m.id+"</td><td>"+
+      m.aluno_id+"</td><td>"+m.curso_id+"</td></tr>").join("")+"</tbody></table>";
+  if(alunoId){
+    const a=alunos.find(x=>x.id===alunoId);
+    const n=mats.filter(m=>m.aluno_id===alunoId).length;
+    document.getElementById("sim-rel-info").innerHTML=
+      "👉 <b>"+esc(a.nome)+"</b> (id "+a.id+") tem <b>"+n+" matrícula(s)</b> — as linhas destacadas. "+
+      "Isso é o relacionamento <b>1:N</b>: um aluno, muitas matrículas. A chave estrangeira "+
+      "<code>aluno_id</code> é quem faz a ligação.";
+  }
+}
+let ragIdx=-1,apiIdx=-1;
+const RAG_TEXTS=[
+ "1️⃣ A pessoa faz uma pergunta em linguagem normal.",
+ "2️⃣ A pergunta é transformada em embedding: números que representam o significado dela.",
+ "3️⃣ O banco vetorial (ex.: pgvector) procura os trechos de documento com significado mais parecido.",
+ "4️⃣ Esses trechos são colocados no contexto do pedido enviado à IA.",
+ "5️⃣ A IA responde usando os trechos como fonte — por isso o RAG reduz respostas inventadas."];
+function ragStep(){ragIdx=Math.min(ragIdx+1,4);
+  for(let i=0;i<5;i++)document.getElementById("rag-"+i).classList.toggle("on",i<=ragIdx);
+  document.getElementById("rag-info").textContent=RAG_TEXTS[ragIdx];}
+function ragReset(){ragIdx=-1;
+  for(let i=0;i<5;i++)document.getElementById("rag-"+i).classList.remove("on");
+  document.getElementById("rag-info").textContent="Clique em “Próximo passo”.";}
+const API_TEXTS=[
+ "1️⃣ O aplicativo faz um pedido HTTP: GET /alunos (quero a lista de alunos).",
+ "2️⃣ O servidor da API recebe, confere permissões e monta a consulta.",
+ "3️⃣ O banco de dados executa o SELECT e devolve as linhas.",
+ "4️⃣ O servidor responde em JSON, o formato de troca de dados entre sistemas.",
+ "5️⃣ O aplicativo desenha a lista na tela. Tudo isso em frações de segundo."];
+function apiStep(){apiIdx=Math.min(apiIdx+1,4);
+  for(let i=0;i<5;i++)document.getElementById("api-"+i).classList.toggle("on",i<=apiIdx);
+  document.getElementById("api-info").textContent=API_TEXTS[apiIdx];}
+function apiReset(){apiIdx=-1;
+  for(let i=0;i<5;i++)document.getElementById("api-"+i).classList.remove("on");
+  document.getElementById("api-info").textContent="Clique em “Próximo passo”.";}
+
+/* ================================================================
+   ENTREVISTAS TÉCNICAS — simulador com gabarito comentado
+   ================================================================ */
+const INTERVIEWS={
+sql:{title:"SQL",icon:"🧾",questions:[
+ {q:"Qual comando lista apenas alunos com idade maior ou igual a 18?",
+  a:["SELECT * FROM alunos WHERE idade > 18","SELECT * FROM alunos WHERE idade >= 18","SELECT * FROM alunos HAVING idade >= 18","LIST alunos idade >= 18"],right:1,
+  why:">= inclui quem tem exatamente 18. HAVING é para filtrar depois do GROUP BY."},
+ {q:"O que o INNER JOIN faz?",
+  a:["Junta todas as linhas das duas tabelas, combinando ou não","Retorna só as linhas que combinam nas duas tabelas","Apaga linhas duplicadas","Ordena o resultado"],right:1,
+  why:"INNER JOIN mantém apenas combinações que existem dos dois lados. Para manter todos de um lado, use LEFT JOIN."},
+ {q:"Para contar quantos alunos há em cada cidade, você usa:",
+  a:["SELECT cidade, COUNT(*) FROM alunos GROUP BY cidade","SELECT COUNT(cidade) FROM alunos ORDER BY cidade","SELECT cidade FROM alunos WHERE COUNT(*) > 1","SELECT DISTINCT cidade, alunos FROM alunos"],right:0,
+  why:"GROUP BY cidade cria um grupo por cidade e COUNT(*) conta as linhas de cada grupo."},
+ {q:"Qual o perigo de um UPDATE sem WHERE?",
+  a:["Nenhum, é o jeito certo","Ele atualiza a tabela inteira","Ele apaga a tabela","Ele só atualiza a primeira linha"],right:1,
+  why:"Sem WHERE, o UPDATE mexe em todas as linhas. É um dos erros mais caros em produção."},
+ {q:"Explique com suas palavras: qual a diferença entre chave primária e chave estrangeira?",
+  open:true,
+  gabarito:"Chave primária identifica cada registro de forma única dentro da própria tabela (ex.: alunos.id). Chave estrangeira fica em outra tabela e aponta para essa chave primária, criando o relacionamento (ex.: matriculas.aluno_id → alunos.id)."},
+ {q:"Um relatório está lento numa tabela com milhões de linhas. O que você investigaria primeiro?",
+  open:true,
+  gabarito:"Se existe índice nas colunas usadas no WHERE/JOIN, se a consulta lê colunas demais (SELECT *), e o plano de execução (EXPLAIN). Índice bem colocado costuma ser a maior vitória."}]},
+postgres:{title:"PostgreSQL",icon:"🐘",questions:[
+ {q:"O que é o Row Level Security (RLS)?",
+  a:["Um backup automático","Regras que controlam quais linhas cada usuário pode ver/alterar","Um tipo de índice","Um formato de arquivo"],right:1,
+  why:"Com RLS, a própria tabela impõe políticas por linha — base da segurança no Supabase."},
+ {q:"No Supabase, onde deve ficar a chave service_role?",
+  a:["No código do site, visível para todos","Só no servidor, nunca no navegador","No nome da tabela","Não existe essa chave"],right:1,
+  why:"service_role ignora o RLS. Se vazar no navegador, qualquer pessoa acessa tudo. Ela vive só em funções servidor."},
+ {q:"Para que serve uma transação?",
+  a:["Para deixar o banco mais bonito","Para garantir que um conjunto de operações aconteça por completo ou não aconteça","Para criar usuários","Para exportar dados"],right:1,
+  why:"BEGIN/COMMIT/ROLLBACK: se algo falhar no meio, nada fica pela metade."},
+ {q:"Qual tipo é o mais indicado para guardar dinheiro no PostgreSQL?",
+  a:["FLOAT","TEXT","NUMERIC","BOOLEAN"],right:2,
+  why:"NUMERIC guarda decimais exatos. FLOAT pode gerar 0,1 + 0,2 ≠ 0,3 — inaceitável com dinheiro."},
+ {q:"Explique o que é um índice e qual o custo dele.",
+  open:true,
+  gabarito:"Índice é uma estrutura que acelera buscas (como o índice de um livro). Custo: ocupa espaço e deixa INSERT/UPDATE um pouco mais lentos, pois o índice também precisa ser atualizado."},
+ {q:"Como você faria backup e recuperação de um banco em produção?",
+  open:true,
+  gabarito:"Backups automáticos agendados (no Supabase, os do plano contratado), testar a restauração de verdade, e guardar cópia fora do provedor. Backup que nunca foi restaurado é só uma esperança."}]},
+python:{title:"Python",icon:"🐍",questions:[
+ {q:"O que este código imprime?  x = 5;  print(x * 2)",
+  a:["x * 2","10","52","Erro"],right:1,
+  why:"x guarda o número 5; x * 2 é 10. Variável é um nome que guarda um valor."},
+ {q:"Qual estrutura guarda uma lista de nomes em ordem?",
+  a:["{\"nome\": \"Maria\"}","['Maria', 'João', 'Ana']","nome = Maria","(Maria, João) sem colchetes"],right:1,
+  why:"Colchetes criam uma lista ordenada. Chaves com pares nome:valor criam um dicionário."},
+ {q:"Para repetir uma tarefa para cada aluno da lista, você usa:",
+  a:["if","for","print","import"],right:1,
+  why:"for percorre cada item da lista. if serve para decidir, não repetir."},
+ {q:"O que é uma função?",
+  a:["Um erro do programa","Um bloco de código com nome, reutilizável, que pode receber valores e devolver resultado","Um tipo de banco","Uma tela do aplicativo"],right:1,
+  why:"Funções organizam o código: você escreve uma vez e chama quantas vezes precisar."},
+ {q:"Explique a diferença entre lista e dicionário em Python, com um exemplo de cada.",
+  open:true,
+  gabarito:"Lista é uma sequência ordenada acessada por posição: nomes = ['Maria','João']. Dicionário guarda pares chave→valor: aluno = {'nome':'Maria','idade':25}, acessado por aluno['nome']."},
+ {q:"Seu programa quebra quando o banco está fora do ar. Como você trata isso?",
+  open:true,
+  gabarito:"Envolver a chamada em try/except, registrar o erro (log), avisar o usuário com mensagem clara e, quando fizer sentido, tentar de novo depois — nunca deixar o programa morrer sem explicação."}]},
+dados:{title:"Engenharia de Dados",icon:"🏗️",questions:[
+ {q:"O que significa ETL?",
+  a:["Extrair, Transformar e Carregar","Editar Tabelas Livres","Enviar Tudo Logo","Estrutura Total de Linhas"],right:0,
+  why:"ETL move dados entre sistemas: extrai da fonte, transforma (limpa/organiza) e carrega no destino."},
+ {q:"Normalização serve principalmente para:",
+  a:["Deixar as tabelas maiores","Evitar repetir o mesmo dado em vários lugares","Apagar dados antigos","Criar senhas"],right:1,
+  why:"Cada fato num lugar só, ligado por chaves: menos repetição, menos inconsistência."},
+ {q:"Um Data Warehouse é otimizado para:",
+  a:["Cadastro rápido de um registro por vez","Análise e relatórios sobre grandes volumes","Guardar senhas","Enviar e-mails"],right:1,
+  why:"Warehouse é para perguntas analíticas (somar, agrupar milhões de linhas), separado do banco operacional."},
+ {q:"Quando uma consulta fica lenta com o crescimento dos dados, uma causa comum é:",
+  a:["Excesso de cores na tela","Falta de índice nas colunas de filtro/junção","Nome da tabela muito curto","Usar SQL em vez de planilha"],right:1,
+  why:"Sem índice, o banco lê a tabela inteira a cada busca. Com milhões de linhas, isso pesa."},
+ {q:"Explique a diferença entre o banco operacional e o analítico.",
+  open:true,
+  gabarito:"Operacional (OLTP) atende o dia a dia: muitas operações pequenas e rápidas (matricular, pagar). Analítico (OLAP/warehouse) responde perguntas sobre o histórico: relatórios, tendências, somas grandes."},
+ {q:"Como você garante qualidade dos dados que entram no sistema?",
+  open:true,
+  gabarito:"Validação na entrada (tipos, obrigatoriedade, faixas), restrições no banco (NOT NULL, UNIQUE, chaves estrangeiras), testes automáticos no pipeline e monitoramento de anomalias."}]},
+ia:{title:"Inteligência Artificial",icon:"🤖",questions:[
+ {q:"O que é um embedding?",
+  a:["Um tipo de senha","Números que representam o significado de um texto","Um modelo de celular","Um comando SQL"],right:1,
+  why:"Embeddings permitem comparar textos por semelhança de sentido, base da busca semântica."},
+ {q:"Para que serve o RAG?",
+  a:["Para treinar um modelo do zero","Para a IA responder usando documentos seus como fonte","Para apagar dados","Para criar imagens"],right:1,
+  why:"RAG busca trechos relevantes e entrega como contexto: respostas fundamentadas nos seus documentos."},
+ {q:"O que é um token para um LLM?",
+  a:["Uma moeda digital","O pedaço em que o texto é fatiado para processamento","Um usuário do sistema","Uma chave primária"],right:1,
+  why:"O modelo lê e gera tokens; limites e custos das APIs são medidos neles."},
+ {q:"Qual a diferença entre chatbot e agente?",
+  a:["Nenhuma","Chatbot responde; agente também executa ações com ferramentas","Agente é só para jogos","Chatbot é mais inteligente"],right:1,
+  why:"Agentes percebem, decidem e agem em ciclos, chamando ferramentas reais (tool calling)."},
+ {q:"Explique como funciona uma busca semântica com pgvector.",
+  open:true,
+  gabarito:"Cada documento vira embedding guardado numa coluna vetorial. A pergunta também vira embedding, e o pgvector encontra os vetores mais próximos (menor distância), ou seja, os textos de significado mais parecido."},
+ {q:"Quais cuidados de segurança ao ligar uma IA ao banco da empresa?",
+  open:true,
+  gabarito:"Permissões mínimas (só leitura onde basta), nunca expor a chave de API no navegador, filtrar dados sensíveis antes de enviar ao modelo, registrar as consultas e validar o SQL gerado antes de executar."}]},
+seguranca:{title:"Segurança de Bancos",icon:"🛡️",questions:[
+ {q:"O que é SQL injection?",
+  a:["Um remédio para o banco","Ataque em que texto malicioso vira comando SQL executado","Um tipo de backup","Uma função de agregação"],right:1,
+  why:"Acontece quando entrada do usuário é colada direto na consulta. A defesa é usar consultas parametrizadas."},
+ {q:"Senhas de usuários devem ser guardadas como:",
+  a:["Texto puro, para lembrar depois","Hash com salt (ex.: bcrypt), nunca a senha original","Numa planilha compartilhada","No nome da tabela"],right:1,
+  why:"Hash é uma via de mão única: mesmo vazando o banco, a senha original não aparece."},
+ {q:"O princípio do menor privilégio significa:",
+  a:["Dar acesso total para facilitar","Cada usuário/sistema só tem o acesso mínimo necessário","Ninguém acessa nada","Só o dono usa o sistema"],right:1,
+  why:"Se uma conta vazar, o estrago fica limitado ao que ela podia fazer."},
+ {q:"A LGPD trata de:",
+  a:["Impostos de importação","Proteção de dados pessoais no Brasil","Regras de trânsito","Direitos autorais de música"],right:1,
+  why:"A LGPD regula coleta, uso e proteção de dados pessoais — afeta qualquer sistema com cadastro de pessoas."},
+ {q:"Explique por que a chave de API de IA nunca pode ficar no código do site.",
+  open:true,
+  gabarito:"Tudo que vai para o navegador é visível: qualquer visitante abre o código-fonte, copia a chave e usa na sua conta — gerando custo e acesso indevido. A chave fica no servidor (ex.: Edge Function), e o site chama o servidor."},
+ {q:"Um funcionário saiu da empresa. O que fazer com os acessos dele?",
+  open:true,
+  gabarito:"Revogar contas e sessões imediatamente, trocar segredos compartilhados que ele conhecia, revisar logs de acesso recente e registrar a ação (auditoria)."}]}
+};
+let interviewState=null;
+function renderEntrevistas(){
+  const tracks=Object.keys(INTERVIEWS);
+  document.getElementById("view-entrevistas").innerHTML=`
+  <h2 style="margin-bottom:6px">🎤 Simulador de entrevistas técnicas</h2>
+  <p class="mut" style="margin-bottom:16px">Perguntas reais de entrevista, com correção comentada.
+  Nas perguntas abertas, você escreve sua resposta e se autoavalia comparando com o gabarito —
+  honestidade aqui vale mais que nota. Concluir uma trilha vale <b>30 XP</b>.</p>
+  <div class="grid g3" style="margin-bottom:16px">
+    ${tracks.map(k=>{const t=INTERVIEWS[k];const done=state.interviews[k];return `
+    <div class="card"><div class="tool-ico">${t.icon}</div><h3>${esc(t.title)}</h3>
+      <p class="mut small">${t.questions.length} perguntas
+      ${done?" • sua nota: <b>"+done.score+"/"+done.total+"</b>":""}</p>
+      <p style="margin-top:10px"><button class="btn sm" onclick="startInterview('${k}')">
+      ${done?"Refazer entrevista":"Começar entrevista"}</button></p></div>`;}).join("")}
+  </div>
+  <div id="interview-area"></div>`;
+}
+function startInterview(key){
+  interviewState={key,answers:{},openGrades:{}};
+  const t=INTERVIEWS[key];
+  document.getElementById("interview-area").innerHTML=`
+  <div class="card"><h3>${t.icon} Entrevista — ${esc(t.title)}</h3>
+  <div style="margin-top:14px">
+  ${t.questions.map((q,qi)=>q.open?`
+    <div class="q"><h4>${qi+1}. ${esc(q.q)}</h4>
+      <textarea class="w100" id="iv-open-${qi}" rows="3" placeholder="Escreva sua resposta como falaria na entrevista…"></textarea>
+      <div class="pill-row">
+        <button class="btn ghost sm" onclick="showGabarito(${qi})">👁️ Ver gabarito comentado</button>
+      </div>
+      <div class="expl" id="iv-gab-${qi}"><b>Gabarito:</b> ${esc(q.gabarito)}
+        <div class="pill-row" style="margin-top:10px">
+          <span class="mut small">Sua autoavaliação:</span>
+          <button class="fbtn" onclick="gradeOpen(${qi},1,this)">✅ Acertei</button>
+          <button class="fbtn" onclick="gradeOpen(${qi},0.5,this)">🟡 Parcial</button>
+          <button class="fbtn" onclick="gradeOpen(${qi},0,this)">❌ Errei</button>
+        </div>
+      </div>
+    </div>`:`
+    <div class="q"><h4>${qi+1}. ${esc(q.q)}</h4>
+      ${q.a.map((alt,ai)=>`<button class="alt" id="iv-alt-${qi}-${ai}"
+        onclick="answerInterview(${qi},${ai})">${"ABCD"[ai]}) ${esc(alt)}</button>`).join("")}
+      <div class="expl" id="iv-expl-${qi}"></div>
+    </div>`).join("")}
+  </div>
+  <button class="btn" onclick="finishInterview()">Finalizar e ver pontuação</button>
+  <span id="iv-result" style="margin-left:12px;font-weight:700"></span>
+  </div>`;
+  document.getElementById("interview-area").scrollIntoView({behavior:"smooth"});
+}
+function answerInterview(qi,ai){
+  interviewState.answers[qi]=ai;
+  INTERVIEWS[interviewState.key].questions[qi].a.forEach((_,i)=>{
+    const el=document.getElementById("iv-alt-"+qi+"-"+i);
+    el.classList.toggle("sel",i===ai);el.classList.remove("right","wrong");
+  });
+}
+function showGabarito(qi){document.getElementById("iv-gab-"+qi).classList.add("show");}
+function gradeOpen(qi,grade,btn){
+  interviewState.openGrades[qi]=grade;
+  btn.parentElement.querySelectorAll(".fbtn").forEach(b=>b.classList.toggle("on",b===btn));
+}
+function finishInterview(){
+  const t=INTERVIEWS[interviewState.key];
+  let score=0,missing=0;
+  t.questions.forEach((q,qi)=>{
+    if(q.open){
+      if(interviewState.openGrades[qi]===undefined)missing++;
+      else score+=interviewState.openGrades[qi];
+    }else{
+      const ans=interviewState.answers[qi];
+      if(ans===undefined){missing++;return;}
+      const ok=ans===q.right;if(ok)score++;
+      q.a.forEach((_,ai)=>{
+        const el=document.getElementById("iv-alt-"+qi+"-"+ai);
+        el.classList.toggle("right",ai===q.right);
+        el.classList.toggle("wrong",ai===ans&&!ok);
+      });
+      const ex=document.getElementById("iv-expl-"+qi);
+      ex.innerHTML=(ok?"✅ <b>Correto!</b> ":"❌ <b>Não foi dessa vez.</b> ")+esc(q.why);
+      ex.classList.add("show");
+    }
+  });
+  if(missing){toast("Faltam "+missing+" pergunta(s): responda e se autoavalie nas abertas.");return;}
+  const total=t.questions.length;
+  const prev=state.interviews[interviewState.key];
+  state.interviews[interviewState.key]={score,total,date:todayKey()};
+  save();
+  document.getElementById("iv-result").textContent=
+    "Pontuação: "+score+"/"+total+(score>=total-1?" 🏆 Nível de contratação!":
+    score>=total/2?" 👏 Bom caminho — revise os comentários.":" — revise os gabaritos e tente de novo.");
+  if(!prev){awardXP(30,"entrevista-"+interviewState.key,"Entrevista concluída");
+    touchActivity("entrevista");}
+  toast("🎤 Entrevista de "+t.title+" concluída: "+score+"/"+total);
+}
+
+/* ================================================================
+   PORTFÓLIO DO ESTUDANTE
+   ================================================================ */
+let editingProject=null;
+function renderPortfolio(){
+  const comps=competencies();
+  document.getElementById("view-portfolio").innerHTML=`
+  <h2 style="margin-bottom:6px">💼 Portfólio do estudante</h2>
+  <p class="mut" style="margin-bottom:16px">Guarde seus projetos e códigos, acompanhe suas competências
+  e exporte tudo num arquivo para mostrar onde quiser.</p>
+  <div class="card" style="margin-bottom:16px"><h3>🎯 Suas competências (de atividades reais)</h3>
+    ${comps.length?comps.map(c=>'<div class="kv"><span>'+esc(c.name)+'</span><b>'+esc(c.level)+"</b></div>").join("")
+      :'<p class="mut small">Conclua aulas, quizzes, exercícios e entrevistas para suas competências aparecerem aqui.</p>'}
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <h3>${editingProject?"✏️ Editar projeto":"➕ Novo projeto"}</h3>
+    <label class="f">Título</label>
+    <input type="text" id="pf-title" class="w100" placeholder="Ex.: Consultas da escola de música">
+    <label class="f">Descrição</label>
+    <textarea id="pf-desc" class="w100" rows="2" placeholder="O que o projeto faz e o que você aprendeu"></textarea>
+    <label class="f">Competência</label>
+    <select id="pf-comp" class="w100">
+      ${["SQL","PostgreSQL / Supabase","Python","Engenharia de Dados","Inteligência Artificial","Segurança","Automação / Agentes"]
+        .map(c=>"<option>"+c+"</option>").join("")}
+    </select>
+    <label class="f">Código (SQL, Python…)</label>
+    <textarea id="pf-code" class="sql-editor" spellcheck="false" placeholder="Cole seu código aqui"></textarea>
+    <div class="pill-row">
+      <button class="btn" onclick="saveProject()">${editingProject?"Salvar alterações":"Salvar projeto (+10 XP)"}</button>
+      ${editingProject?'<button class="btn ghost" onclick="editingProject=null;renderPortfolio()">Cancelar edição</button>':""}
+      <button class="btn ghost" onclick="exportPortfolio()" ${state.portfolio.length?"":"disabled"}>⬇️ Exportar portfólio (.md)</button>
+    </div>
+  </div>
+  <div class="grid g2">
+    ${state.portfolio.length?state.portfolio.map((p,i)=>`
+    <div class="card"><h3>${esc(p.title)}</h3>
+      <p><span class="tag avail">${esc(p.comp)}</span>
+      <span class="mut small"> ${esc(p.date||"")}</span></p>
+      <p class="mut small" style="margin:8px 0">${esc(p.desc)}</p>
+      ${p.code?'<pre class="code">'+esc(p.code)+"</pre>":""}
+      <div class="pill-row">
+        <button class="btn ghost sm" onclick="editProject(${i})">✏️ Editar</button>
+        <button class="btn ghost sm" onclick="deleteProject(${i})">🗑️ Excluir</button>
+      </div>
+    </div>`).join("")
+    :'<div class="card"><p class="mut">Nenhum projeto ainda. Resolva um exercício do laboratório e salve a consulta aqui como primeiro projeto!</p></div>'}
+  </div>`;
+  if(editingProject!==null){
+    const p=state.portfolio[editingProject];
+    if(p){document.getElementById("pf-title").value=p.title;
+      document.getElementById("pf-desc").value=p.desc;
+      document.getElementById("pf-comp").value=p.comp;
+      document.getElementById("pf-code").value=p.code||"";}
+  }
+}
+function competencies(){
+  const out=[];
+  const quizAvg=mod=>{
+    const qs=QUIZZES.filter(q=>q.module===mod&&q.questions.length&&state.quizScores[q.id]!==undefined);
+    return qs.length?qs.reduce((a,q)=>a+state.quizScores[q.id],0)/qs.length/5:null;};
+  const lvl=v=>v===null?null:v>=0.8?"Avançado":v>=0.5?"Intermediário":"Em desenvolvimento";
+  const push=(name,v)=>{const l=lvl(v);if(l)out.push({name,level:l});};
+  push("Fundamentos de Banco de Dados",quizAvg("m1"));
+  const labN=Object.keys(state.labDone).length;
+  if(labN)out.push({name:"SQL prático (laboratório)",
+    level:labN>=8?"Avançado":labN>=4?"Intermediário":"Em desenvolvimento"});
+  Object.keys(state.interviews).forEach(k=>{
+    const iv=state.interviews[k];
+    out.push({name:"Entrevista: "+INTERVIEWS[k].title,level:lvl(iv.score/iv.total)||"Em desenvolvimento"});
+  });
+  const doneMods=MODULES.filter(m=>modProgress(m).done>0).length;
+  if(doneMods)out.push({name:"Videoaulas concluídas",level:doneCount()+" aula(s)"});
+  return out;
+}
+function saveProject(){
+  const title=document.getElementById("pf-title").value.trim();
+  if(!title){toast("Dê um título ao projeto.");return;}
+  const proj={title,
+    desc:document.getElementById("pf-desc").value.trim(),
+    comp:document.getElementById("pf-comp").value,
+    code:document.getElementById("pf-code").value,
+    date:todayKey()};
+  if(editingProject!==null){state.portfolio[editingProject]=proj;editingProject=null;
+    toast("💼 Projeto atualizado.");}
+  else{state.portfolio.push(proj);
+    awardXP(10,null,"Projeto salvo no portfólio");touchActivity("projeto");
+    toast("💼 Projeto salvo no portfólio!");}
+  save();renderPortfolio();
+}
+function editProject(i){editingProject=i;renderPortfolio();
+  window.scrollTo({top:0,behavior:"smooth"});}
+function deleteProject(i){
+  if(!confirm("Excluir o projeto \""+state.portfolio[i].title+"\"?"))return;
+  state.portfolio.splice(i,1);save();renderPortfolio();toast("Projeto excluído.");
+}
+function exportPortfolio(){
+  const li=levelInfo(state.xp);
+  let md="# Portfólio — Universidade Digital (Database & AI)\n\n";
+  md+="**Nível:** "+li.name+" ("+state.xp+" XP)  \n";
+  md+="**Aulas concluídas:** "+doneCount()+"  \n";
+  md+="**Medalhas:** "+Object.keys(state.badges).map(id=>{
+    const b=BADGES.find(x=>x.id===id);return b?b.icon+" "+b.name:id;}).join(", ")+"\n\n";
+  md+="## Competências\n\n";
+  competencies().forEach(c=>{md+="- "+c.name+": "+c.level+"\n";});
+  md+="\n## Projetos\n\n";
+  state.portfolio.forEach(p=>{
+    md+="### "+p.title+"\n\n**Competência:** "+p.comp+"  \n**Data:** "+(p.date||"")+"\n\n"+p.desc+"\n\n";
+    if(p.code)md+="```\n"+p.code+"\n```\n\n";
+  });
+  const blob=new Blob([md],{type:"text/markdown"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="portfolio-universidade-digital.md";
+  a.click();URL.revokeObjectURL(a.href);
+  toast("⬇️ Portfólio exportado.");
+}
+
+/* ================================================================
+   PAINEL DO PROFESSOR (local e honesto)
+   ================================================================ */
+function renderAdmin(){
+  const li=levelInfo(state.xp);
+  document.getElementById("view-admin").innerHTML=`
+  <h2 style="margin-bottom:6px">🧑‍🏫 Painel do professor</h2>
+  <p class="mut" style="margin-bottom:16px">Visão local deste aparelho. Gestão de vários alunos,
+  contas e relatórios da turma dependem de servidor com autenticação — próxima etapa.
+  Aqui você acompanha o progresso, faz backup e restaura.</p>
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="card"><div class="mut small">Aulas no currículo</div><div class="big">${LESSONS.length}</div>
+      <div class="mut small">${available.length} com vídeo • ${LESSONS.length-available.length} em produção</div></div>
+    <div class="card"><div class="mut small">Progresso do estudante</div><div class="big">${pct(doneCount(),LESSONS.length)}%</div>
+      <div class="mut small">${doneCount()} aulas • ${state.xp} XP • ${esc(li.name)}</div></div>
+    <div class="card"><div class="mut small">Atividades</div>
+      <p style="margin-top:6px">🧠 ${Object.keys(state.quizScores).length} quizzes •
+      🧪 ${Object.keys(state.labDone).length} exercícios<br>
+      🎤 ${Object.keys(state.interviews).length} entrevistas •
+      💼 ${state.portfolio.length} projetos</p></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><h3>📚 Módulos</h3>
+    ${MODULES.map(m=>{const pr=modProgress(m);return `
+    <div class="kv"><span>${m.icon} Módulo ${m.n} — ${esc(m.title)}</span>
+    <span class="mut">${pr.avail}/${pr.total} com vídeo • ${pr.done} concluídas</span></div>`;}).join("")}
+  </div>
+  <div class="card">
+    <h3>💾 Backup do progresso</h3>
+    <p class="mut small">Exporte um arquivo JSON com todo o progresso (aulas, XP, medalhas,
+    portfólio) e importe em outro aparelho ou depois de trocar de celular.</p>
+    <div class="pill-row">
+      <button class="btn sm" onclick="exportProgress()">⬇️ Exportar progresso (JSON)</button>
+      <label class="btn ghost sm" style="cursor:pointer">⬆️ Importar progresso
+        <input type="file" accept=".json,application/json" style="display:none"
+          onchange="importProgress(this)"></label>
+      <button class="btn ghost sm" onclick="resetProgress()">🗑️ Zerar progresso</button>
+    </div>
+    <p class="mut small">Para publicar uma videoaula, preencha o <code>videoUrl</code> da aula
+    no código da página (MP4 ou YouTube não listado) — ela passa a “disponível” automaticamente.</p>
+  </div>`;
+}
+function exportProgress(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="progresso-universidade-digital.json";
+  a.click();URL.revokeObjectURL(a.href);toast("⬇️ Progresso exportado.");
+}
+function importProgress(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(typeof data!=="object"||data===null||!("done" in data))
+        throw new Error("formato");
+      if(!confirm("Importar este progresso? Ele substitui o progresso atual deste aparelho."))return;
+      state=Object.assign({},EXP_DEFAULTS,data);save();
+      toast("⬆️ Progresso importado com sucesso.");render();
+    }catch(e){toast("⚠️ Arquivo inválido: não é um backup de progresso da Universidade Digital.");}
+  };
+  reader.readAsText(file);
+}
+function resetProgress(){
+  if(!confirm("Zerar TODO o progresso deste aparelho (aulas, XP, medalhas, portfólio)? Não tem volta."))return;
+  state={done:{},fav:{},last:null,quizScores:{},certName:""};
+  for(const k in EXP_DEFAULTS)state[k]=JSON.parse(JSON.stringify(EXP_DEFAULTS[k]));
+  save();toast("Progresso zerado.");render();
+}
+
+/* ================================================================
+   GANCHOS NAS FUNÇÕES EXISTENTES (sem remover nada)
+   ================================================================ */
+const _render=render;
+render=function(){
+  const extra={tutor:renderTutor,lab:renderLab,progresso:renderProgresso,
+    sim:renderSim,entrevistas:renderEntrevistas,portfolio:renderPortfolio,admin:renderAdmin};
+  if(extra[currentView]){extra[currentView]();return;}
+  _render();
+  if(currentView==="home")injectHomeGamification();
+};
+function injectHomeGamification(){
+  const home=document.getElementById("view-home");
+  if(!home||document.getElementById("home-game"))return;
+  const li=levelInfo(state.xp),mp=missionProgress();
+  const div=document.createElement("div");
+  div.id="home-game";div.className="grid g3";div.style.marginBottom="16px";
+  div.innerHTML=`
+    <div class="card"><div class="mut small">⭐ Seu nível</div>
+      <div class="big" style="font-size:22px">${esc(li.name)}</div>
+      <div class="bar"><i style="width:${li.pct}%"></i></div>
+      <div class="mut small">${li.xp} XP • 🔥 ${streak()} dia(s) seguidos •
+      🏅 ${Object.keys(state.badges).length} medalhas</div>
+      <p style="margin-top:10px"><button class="btn ghost sm" onclick="show('progresso')">Ver meu progresso</button></p></div>
+    <div class="card"><div class="mut small">${mp.mission.icon} Missão de hoje</div>
+      <p style="margin:6px 0"><b>${esc(mp.mission.text)}</b></p>
+      <p>${state.missionDone[todayKey()]?'<span class="tag done">cumprida ✓</span>'
+        :'<span class="tag soon">pendente • +'+mp.mission.xp+" XP</span>"}</p></div>
+    <div class="card"><div class="mut small">🧪 Pratique agora</div>
+      <p style="margin:6px 0">Laboratório SQL real, tutor de conteúdo e simuladores interativos.</p>
+      <div class="pill-row">
+        <button class="btn sm" onclick="show('lab')">Laboratório</button>
+        <button class="btn ghost sm" onclick="show('tutor')">Tutor</button>
+        <button class="btn ghost sm" onclick="show('sim')">Simuladores</button>
+      </div></div>`;
+  const hero=home.querySelector(".hero");
+  if(hero&&hero.nextSibling)home.insertBefore(div,hero.nextSibling);
+  else home.appendChild(div);
+}
+const _toggleDone=toggleDone;
+toggleDone=function(id){
+  const wasDone=!!state.done[id];
+  _toggleDone(id);
+  if(!wasDone&&state.done[id]){
+    awardXP(20,"aula-"+id,"Aula concluída");
+    touchActivity("aula");
+  }
+};
+const _finishQuiz=finishQuiz;
+finishQuiz=function(qid){
+  const before=state.quizScores[qid];
+  _finishQuiz(qid);
+  const after=state.quizScores[qid];
+  if(after!==undefined&&after!==before){
+    /* XP só pelo avanço: refazer sem melhorar não farm XP */
+    const gained=Math.max(0,after-(before||0));
+    if(gained>0)awardXP(gained*10,null,"Quiz: "+after+"/5");
+    touchActivity("quiz");
+    /* erros viram cartões de revisão */
+    const qz=QUIZZES.find(q=>q.id===qid);
+    const ans=quizAnswers[qid]||{};
+    qz.questions.forEach((q,qi)=>{
+      if(ans[qi]!==q.right){
+        const term="Quiz M"+(MODULES.find(m=>m.id===qz.module)||{}).n+": "+q.q.slice(0,60);
+        if(!(state.cards||[]).some(c=>c.term===term))
+          state.cards.push({term,def:q.why,lesson:null,step:0,due:todayKey()});
+      }
+    });
+    save();checkBadges();
+  }
+};
+const _openLesson=openLesson;
+openLesson=function(id){
+  _openLesson(id);
+  const video=document.querySelector("#view-lesson .player video");
+  if(!video)return;
+  video.playbackRate=state.speed||1;
+  const saved=state.positions[id];
+  if(saved&&saved>5)video.addEventListener("loadedmetadata",()=>{
+    if(saved<video.duration-3){video.currentTime=saved;
+      toast("⏩ Retomando de onde você parou ("+Math.floor(saved/60)+"min"+
+        String(Math.floor(saved%60)).padStart(2,"0")+"s).");}
+  },{once:true});
+  let lastSave=0;
+  video.addEventListener("timeupdate",()=>{
+    const now=Date.now();
+    if(now-lastSave>4000){lastSave=now;
+      state.positions[id]=video.currentTime;save();}
+  });
+  const bar=document.createElement("div");
+  bar.className="pill-row";bar.style.marginTop="12px";
+  bar.innerHTML='<span class="mut small" style="align-self:center">Velocidade:</span>'+
+    [0.5,0.75,1,1.25,1.5,2].map(s=>
+      '<button class="fbtn '+((state.speed||1)===s?"on":"")+
+      '" onclick="setSpeed('+s+',this)">'+s+"x</button>").join("");
+  const player=document.querySelector("#view-lesson .player");
+  player.parentNode.insertBefore(bar,player.nextSibling);
+};
+function setSpeed(s,btn){
+  state.speed=s;save();
+  const video=document.querySelector("#view-lesson .player video");
+  if(video)video.playbackRate=s;
+  btn.parentElement.querySelectorAll(".fbtn").forEach(b=>b.classList.toggle("on",b===btn));
 }
 
 /* ============ INÍCIO ============ */
