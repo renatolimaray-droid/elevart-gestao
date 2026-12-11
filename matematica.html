@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#14082B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="description" content="Matemática Brutal — um aplicativo só: desafio, simulado e videoaulas para o aluno; gestão completa para a escola.">
+<link rel="manifest" href="manifest-matematica-app.json">
+<link rel="icon" href="images/icon-matematica.svg" type="image/svg+xml">
+<title>Matemática Brutal — Aluno e Escola</title>
+<style>
+  :root {
+    --purple: #14082B;
+    --bg: #0d0518;
+    --card: #1a0b33;
+    --card2: #241344;
+    --border: #2d1a55;
+    --yellow: #FFD60A;
+    --pink: #FF2E9A;
+    --text: #ffffff;
+    --muted: #c9b8e8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
+  }
+
+  /* ---------- barra superior (dentro de uma área) ---------- */
+  header {
+    flex-shrink: 0; display: none; align-items: center; gap: 10px;
+    padding: 8px 12px; background: var(--purple); border-bottom: 1px solid var(--border);
+  }
+  header.on { display: flex; }
+  header .area-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .area-title span { color: var(--yellow); }
+  .btn-trocar {
+    flex-shrink: 0; font-size: 13px; font-weight: 800; font-family: inherit;
+    color: var(--purple); background: var(--yellow); border: 0; border-radius: 999px;
+    padding: 8px 14px; cursor: pointer;
+  }
+  .btn-trocar:active { background: var(--pink); color: #fff; }
+
+  /* ---------- conteúdo ---------- */
+  main { flex: 1; min-height: 0; position: relative; }
+  .view { position: absolute; inset: 0; display: none; }
+  .view.active { display: block; }
+  .view iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
+
+  /* ---------- tela das portas ---------- */
+  #view-portas { overflow-y: auto; padding: 22px 16px 32px; }
+  .portas-wrap { width: min(460px, 100%); margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+  .logo { width: min(120px, 38vw); margin: 4px 0 2px; }
+  .logo img { width: 100%; display: block; border-radius: 50%; border: 3px solid var(--yellow); background: var(--purple); }
+  h1 { font-size: 24px; font-weight: 900; letter-spacing: 1px; margin-top: 10px; text-align: center; }
+  h1 span { color: var(--yellow); }
+  .subtitle { font-size: 13px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; font-weight: 700; margin: 5px 0 6px; text-align: center; }
+  .pergunta { font-size: 16px; font-weight: 800; text-align: center; margin: 14px 0 16px; }
+  .porta {
+    display: flex; align-items: center; gap: 16px; width: 100%;
+    background: var(--card); border: 2px solid var(--border); border-radius: 22px;
+    padding: 20px 18px; color: #fff; cursor: pointer; text-align: left; font-family: inherit;
+    margin-bottom: 14px;
+  }
+  .porta:active { border-color: var(--yellow); }
+  .porta .ico {
+    flex-shrink: 0; width: 64px; height: 64px; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center; font-size: 34px;
+    background: var(--card2); border: 1px solid var(--border);
+  }
+  .porta.aluno .ico { border-color: var(--yellow); }
+  .porta.escola .ico { border-color: var(--pink); }
+  .porta .info { flex: 1; min-width: 0; }
+  .porta h2 { font-size: 20px; font-weight: 900; }
+  .porta.aluno h2 { color: var(--yellow); }
+  .porta.escola h2 { color: var(--pink); }
+  .porta p { font-size: 14px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+  .porta .entrar { font-size: 14px; font-weight: 800; margin-top: 7px; }
+  .porta.aluno .entrar { color: var(--yellow); }
+  .porta.escola .entrar { color: var(--pink); }
+  .dica { font-size: 13px; color: var(--muted); line-height: 1.6; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <header id="topbar">
+    <div class="area-title" id="area-title">Matemática <span>Brutal</span></div>
+    <button class="btn-trocar" onclick="voltarPortas()">⇄ Trocar de área</button>
+  </header>
+
+  <main>
+    <!-- Tela inicial: as duas portas -->
+    <section class="view active" id="view-portas">
+      <div class="portas-wrap">
+        <div class="logo"><img src="images/icon-matematica.svg" alt="Matemática Brutal"></div>
+        <h1>MATEMÁTICA <span>BRUTAL</span></h1>
+        <div class="subtitle">Um aplicativo só</div>
+        <div class="pergunta">Como você quer entrar?</div>
+
+        <button class="porta aluno" onclick="abrirPorta('aluno')">
+          <div class="ico">🎓</div>
+          <div class="info">
+            <h2>Sou aluno</h2>
+            <p>Desafio do dia, simulado, relatório de desempenho e videoaulas.</p>
+            <div class="entrar">Entrar para estudar →</div>
+          </div>
+        </button>
+
+        <button class="porta escola" onclick="abrirPorta('escola')">
+          <div class="ico">🏫</div>
+          <div class="info">
+            <h2>Sou escola</h2>
+            <p>Gestão completa: alunos, notas, frequência, boletins e mensalidades. Entra com o código de licença.</p>
+            <div class="entrar">Entrar na gestão →</div>
+          </div>
+        </button>
+
+        <div class="dica">Os dois lados ficam no mesmo aplicativo e nada se mistura: o progresso do aluno fica de um lado, os dados da escola do outro. Dá para trocar de área a qualquer momento, sem perder onde você estava.</div>
+      </div>
+    </section>
+
+    <!-- Áreas (iframes carregados na primeira abertura e mantidos vivos) -->
+    <section class="view" id="view-aluno"><iframe title="Matemática Brutal — área do aluno" data-src="matematica-brutal.html"></iframe></section>
+    <section class="view" id="view-escola"><iframe title="Escola Matemática Brutal — área da escola" data-src="escola-matematica.html"></iframe></section>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+  var LS_KEY = "matematica-app-porta";
+  var TITULOS = {
+    aluno: '🎓 Área do <span>aluno</span>',
+    escola: '🏫 Área da <span>escola</span>'
+  };
+  var carregado = {};
+  var atual = "portas";
+
+  function mostrar(view) {
+    atual = view;
+    var views = document.querySelectorAll(".view");
+    for (var i = 0; i < views.length; i++) views[i].classList.remove("active");
+    document.getElementById("view-" + view).classList.add("active");
+    var topbar = document.getElementById("topbar");
+    if (view === "portas") {
+      topbar.classList.remove("on");
+    } else {
+      topbar.classList.add("on");
+      document.getElementById("area-title").innerHTML = TITULOS[view];
+    }
+  }
+
+  // Abre uma porta: carrega o sistema na primeira vez e mantém vivo depois,
+  // para trocar de área sem recarregar nem perder o estado da tela.
+  window.abrirPorta = function (porta) {
+    if (porta !== "aluno" && porta !== "escola") return;
+    if (!carregado[porta]) {
+      var frame = document.querySelector("#view-" + porta + " iframe");
+      frame.src = frame.getAttribute("data-src");
+      carregado[porta] = true;
+    }
+    try { localStorage.setItem(LS_KEY, porta); } catch (e) {}
+    if (location.hash !== "#" + porta) {
+      history.replaceState(null, "", "#" + porta);
+    }
+    mostrar(porta);
+  };
+
+  window.voltarPortas = function () {
+    history.replaceState(null, "", location.pathname + location.search);
+    mostrar("portas");
+    var portas = document.getElementById("view-portas");
+    if (portas) portas.scrollTop = 0;
+  };
+
+  // Entrada: #aluno / #escola no endereço manda; senão, lembra a última
+  // porta escolhida e entra direto nela (trocar continua fácil, no topo).
+  var hash = (location.hash || "").replace("#", "");
+  var lembrada = null;
+  try { lembrada = localStorage.getItem(LS_KEY); } catch (e) {}
+  if (hash === "aluno" || hash === "escola") {
+    abrirPorta(hash);
+  } else if (lembrada === "aluno" || lembrada === "escola") {
+    abrirPorta(lembrada);
+  }
+
+  // Service worker do aplicativo unificado (offline após a primeira visita).
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw-matematica-app.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>

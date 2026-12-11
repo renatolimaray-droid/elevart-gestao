@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="description" content="App Elevart — Gestão, Afinador, Pelada, Matemática Brutal, Escola Matemática, Jogo e Editor de vídeo num único aplicativo.">
+<meta name="description" content="App Elevart — Gestão, Afinador, Pelada, Matemática Brutal (aluno e escola), Jogo, Editor de vídeo e Universidade Digital num único aplicativo.">
 <link rel="manifest" href="manifest-app.json">
 <link rel="icon" href="images/icon-elevart.svg" type="image/svg+xml">
 <title>Elevart — Tudo em um só lugar</title>
@@ -118,15 +118,7 @@
           <div class="mod-icon"><img src="images/icon-matematica.svg" alt="Matemática Brutal"></div>
           <div class="mod-info">
             <h2>Matemática Brutal</h2>
-            <p>Desafio do dia, simulado, relatório e solucionador passo a passo.</p>
-            <div class="open">Abrir →</div>
-          </div>
-        </button>
-        <button class="mod-card" onclick="showModule('escola')">
-          <div class="mod-icon"><img src="images/icon-escola-192.png" alt="Escola Matemática Brutal"></div>
-          <div class="mod-info">
-            <h2>Escola Matemática Brutal</h2>
-            <p>Alunos, notas, frequência, boletins, mensalidades e avaliações prontas.</p>
+            <p>Um aplicativo só, duas portas: 🎓 aluno (desafio, simulado e videoaulas) e 🏫 escola (gestão completa).</p>
             <div class="open">Abrir →</div>
           </div>
         </button>
@@ -150,7 +142,7 @@
           <div class="mod-icon"><img src="images/icon-universidade.svg" alt="Universidade Digital"></div>
           <div class="mod-info">
             <h2>Universidade Digital</h2>
-            <p>Banco de dados, programação e IA em microaulas de 60 segundos, do zero ao avançado.</p>
+            <p>Banco de dados, programação e IA em aulas de 4+ minutos, do zero ao avançado.</p>
             <div class="open">Abrir →</div>
           </div>
         </button>
@@ -162,8 +154,7 @@
     <section class="view" id="view-gestao"><iframe title="Elevart Gestão" data-src="index.html"></iframe></section>
     <section class="view" id="view-afinador"><iframe title="Afinador Elevart" data-src="afinador.html" allow="microphone"></iframe></section>
     <section class="view" id="view-pelada"><iframe title="Pelada Evolução Norte" data-src="evolucao-norte.html"></iframe></section>
-    <section class="view" id="view-matematica"><iframe title="Matemática Brutal" data-src="matematica-brutal.html"></iframe></section>
-    <section class="view" id="view-escola"><iframe title="Escola Matemática Brutal" data-src="escola-matematica.html"></iframe></section>
+    <section class="view" id="view-matematica"><iframe title="Matemática Brutal — aluno e escola" data-src="matematica.html"></iframe></section>
     <section class="view" id="view-jogo"><iframe title="Aventura do Explorador" data-src="jogo-explorador.html"></iframe></section>
     <section class="view" id="view-editor"><iframe title="Editor Elevart" data-src="editor.html"></iframe></section>
     <section class="view" id="view-universidade"><iframe title="Universidade Digital — Database &amp; AI" data-src="universidade-digital.html"></iframe></section>
@@ -175,7 +166,6 @@
     <button data-mod="afinador" onclick="showModule('afinador')"><span class="ico">🎵</span>Afinador</button>
     <button data-mod="pelada" onclick="showModule('pelada')"><span class="ico">⚽</span>Pelada</button>
     <button data-mod="matematica" class="math" onclick="showModule('matematica')"><span class="ico">📐</span>Matemática</button>
-    <button data-mod="escola" class="math" onclick="showModule('escola')"><span class="ico">🏫</span>Escola</button>
     <button data-mod="jogo" onclick="showModule('jogo')"><span class="ico">🎮</span>Jogo</button>
     <button data-mod="editor" onclick="showModule('editor')"><span class="ico">🎬</span>Editor</button>
     <button data-mod="universidade" onclick="showModule('universidade')"><span class="ico">🏛️</span>Universidade</button>
@@ -189,7 +179,6 @@
     afinador: 'Afinador <span>Elevart</span>',
     pelada: 'Pelada <span>Evolução Norte</span>',
     matematica: 'Matemática <span>Brutal</span>',
-    escola: 'Escola <span>Matemática Brutal</span>',
     jogo: 'Aventura do <span>Explorador</span>',
     editor: 'Editor <span>Elevart</span>',
     universidade: 'Universidade <span>Digital</span>'
@@ -198,8 +187,7 @@
     gestao: 'index.html',
     afinador: 'afinador.html',
     pelada: 'evolucao-norte.html',
-    matematica: 'matematica-brutal.html',
-    escola: 'escola-matematica.html',
+    matematica: 'matematica.html',
     jogo: 'jogo-explorador.html',
     editor: 'editor.html',
     universidade: 'universidade-digital.html'

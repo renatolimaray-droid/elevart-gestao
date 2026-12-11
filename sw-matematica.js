@@ -7,10 +7,11 @@ self.addEventListener("install", (e) => {
   self.skipWaiting();
 });
 
+// Apaga somente caches antigos DESTE app — nunca os dos outros.
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE && k.indexOf("matematica-brutal-") === 0).map((k) => caches.delete(k)))
     )
   );
 });
