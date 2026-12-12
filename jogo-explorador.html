@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Ryuji Aventura — Invasão Alienígena</title>
-<meta name="description" content="Arcade de plataforma: Ryuji combatente enfrenta a invasão alienígena em 6 fases, com 8 armas, granadas, alienígenas originais e chefões com fase 2.">
+<meta name="description" content="Arcade de plataforma: Ryuji combatente enfrenta a invasão alienígena em 25 fases e 5 mundos, com 8 armas, granadas, alienígenas originais e chefões com fase 2.">
 <meta name="theme-color" content="#0D0D0D">
 <link rel="manifest" href="manifest-jogo.json">
 <link rel="icon" href="%C3%8Dcone%20do%20jogo%20192.png">
@@ -237,6 +237,15 @@
     display: flex; align-items: center; justify-content: center;
   }
   .lvl.locked .num { background: #444; }
+  /* ETAPA 2: mapa de mundos */
+  .world-head { text-align: left; margin: 16px 0 4px; padding: 10px 14px; border-radius: 14px;
+    background: linear-gradient(160deg, rgba(42,42,42,.95), rgba(16,16,16,.95)); border: 2px solid #FF2E9A; }
+  .world-head b { font-size: 17px; display: block; }
+  .world-head span { font-size: 12.5px; color: #cfcfcf; display: block; margin-top: 2px; }
+  .world-head .dots { font-size: 15px; letter-spacing: 4px; }
+  .world-head.locked { opacity: .55; }
+  .lvl.current { border-color: #ffd54f; box-shadow: 0 0 16px rgba(255,213,79,.55); }
+  .lvl .num { width: 40px; height: 40px; font-size: 17px; }
   .lvl .info { flex: 1; }
   .lvl .info b { font-size: 16px; display: block; color: #f5f5f5; }
   .lvl .info span { font-size: 13px; color: #cfcfcf; }
@@ -245,7 +254,7 @@
     border-radius: 6px; padding: 1px 8px; font-weight: 800; font-size: 13px;
   }
   .stats { display: flex; justify-content: center; gap: 18px; margin: 10px 0; font-size: 17px; font-weight: 800; }
-  .stats span { background: #2a2a2a; border: 1.5px solid #FF2E9A; border-radius: 999px; padding: 6px 12px; }
+  .stats > span { background: #2a2a2a; border: 1.5px solid #FF2E9A; border-radius: 999px; padding: 6px 12px; }
   #rotateHint { display: none; text-align: center; color: #FF2E9A; font-size: 13px; padding: 6px; }
   @media (max-width: 520px) and (orientation: portrait) {
     #rotateHint { display: block; }
@@ -572,7 +581,7 @@
       <div class="card">
         <img class="hero-ryuji" src="%C3%8Dcone%20do%20jogo%20512.png" alt="Ryuji Aventureiro" onerror="this.style.display='none'">
         <div class="elevart-tag">✦ ELEVART ✦</div><h1 class="game-title"><span class="t-white">RYUJI</span><br><span class="t-yellow">AVENTURA</span></h1><p class="invasion-tag">👽 INVASÃO ALIENÍGENA 👽</p>
-        <p>Os alienígenas invadiram! Guie <b>Ryuji combatente</b> por <b>6 fases</b>: corra (toque 2× na direção), atire em todas as direções, jogue <b>granadas 💣</b>, ache áreas secretas, derrote o chefão de cada fase e abra o baú.</p>
+        <p>Os alienígenas invadiram! Guie <b>Ryuji combatente</b> por <b>5 mundos e 25 fases</b> (Selva, Cidade Destruída, Laboratório, Nave Mãe e Planeta dos Invasores): corra (toque 2× na direção), atire em todas as direções, jogue <b>granadas 💣</b>, ache áreas secretas, derrote o chefão de cada fase e abra o baú.</p>
         <p>🏆 Troféus de bronze, prata e ouro aguardam em cada fase.</p>
         <p class="balance" id="menuCoins">🪙 0 moedas</p>
         <button class="btn amber" id="btnPlay">▶ Continuar — Fase 1</button><br>
@@ -592,7 +601,7 @@
         <h2>🛒 Arsenal da Resistência</h2>
         <p class="balance" id="shopBalance">🪙 0 moedas</p>
         <div id="shopList"></div>
-        <p style="font-size:13px;color:#cfcfcf">Armas e equipamentos ficam guardados e valem para todas as fases. A Vida Extra é usada no início da próxima fase.</p>
+        <p style="font-size:13px;color:#cfcfcf">Armas e equipamentos ficam guardados e valem para todas as fases. Melhoria de arma (+1 dano/nível) fica no 🎒 Inventário. A Vida Extra é usada no início da próxima fase.</p>
         <button class="btn ghost" id="btnShopBack">⬅ Voltar</button>
       </div>
     </div>
@@ -622,7 +631,7 @@
     <!-- Level select -->
     <div class="screen" id="scrLevels">
       <div class="card">
-        <h2>🗺 Escolha a fase</h2>
+        <h2>🗺 Mapa de Mundos</h2>
         <p id="levelProgress" style="font-weight:800;color:#FF2E9A"></p>
         <div id="levelList"></div>
         <button class="btn ghost" id="btnLevelsBack">⬅ Voltar</button>
@@ -636,10 +645,10 @@
         <p><b>Objetivo:</b> repele a invasão alienígena 👽, derrote o chefe 👹 no fim da fase, alcance o baú 🏆 e colete moedas 🪙.</p>
         <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">X</span> para atirar &nbsp;•&nbsp; <span class="kbd">W</span>/<span class="kbd">↑</span> segurado + atirar = tiro diagonal para cima &nbsp;•&nbsp; <span class="kbd">S</span>/<span class="kbd">↓</span> no ar + atirar = diagonal para baixo (no chão, agacha) &nbsp;•&nbsp; <span class="kbd">F</span> especial ★ &nbsp;•&nbsp; <span class="kbd">G</span> granada 💣 &nbsp;•&nbsp; <span class="kbd">Shift</span> correr &nbsp;•&nbsp; <span class="kbd">R</span> recarregar &nbsp;•&nbsp; <span class="kbd">Q</span> troca de arma &nbsp;•&nbsp; <span class="kbd">P</span> pausa. No ar sem direção: ▲+atirar = reto p/ cima, ▼+atirar = reto p/ baixo.</p>
         <p><b>No celular:</b> ◀ ▶ andar (toque 2× ou segure 🏃 CORRIDA para correr), ▲ pular, ▼ agachar (desvia dos tiros; no ar mira p/ baixo), ATIRAR atira em 5 direções, 💣 GRANADA explode em área, FUNÇÃO ARMA troca entre 8 armas — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar. 10 vidas + corações ❤️ pelo caminho. Armas e itens no 🎒 Inventário.</p>
-        <p>👽 Invasores: soldado (rajada), rastejante (avanço rápido), voador (mergulha), aranha extraterrestre (salta), robô de combate (tanque, não pise!), criatura de energia (teleporta, não pise!) e o divisor (vira 2 minis). Pise nos outros ou atire!</p>
+        <p>👽 Invasores: soldado (rajada), rastejante (avanço rápido), voador (mergulha), aranha extraterrestre (salta), robô de combate (tanque, não pise!), criatura de energia (teleporta, não pise!) e o divisor (vira 2 minis) — e 1 inimigo novo por mundo: Fera da Selva, Drone de Guerra, Mutante, Caçador da Nave e Titã Invasor. Pise nos outros ou atire!</p>
         <p>🛒 No <b>Arsenal</b>: metralhadora, espingarda de combate, lança-chamas, lança-foguetes, energia, canhão laser, plasma especial e granadas. Capacete e escudo bloqueiam golpes!</p>
         <p>▲ Pula (segurar ▲ + ATIRAR mira diagonal para cima; ▼ agacha e, no ar, mira diagonal para baixo). ★ ESPECIAL é a Rajada Estelar. FUNÇÃO ARMA troca de arma — no chefão, use a arma da fraqueza dele (dano triplo)!</p>
-        <p>🗺 São 6 fases com chefões próprios. Abaixo de 40% de vida o chefão entra na <b>FASE 2</b>: fica mais rápido e usa ataque novo. Plataformas rachadas caem se ficar em cima; plataformas com ▲▼ sobem e descem carregando você; procure o brilho ✦ das <b>áreas secretas</b> no alto. Seu progresso, moedas e itens ficam no 🎒 Inventário.</p>
+        <p>🗺 São 5 mundos × 5 fases = 25 fases, cada uma com chefão próprio (o fim de cada mundo tem chefão maior). No mapa 🗺 você vê mundos, troféus e recordes. Melhore suas armas no 🎒 Inventário (+1 de dano por nível, até o Nv. 3). Abaixo de 40% de vida o chefão entra na <b>FASE 2</b>: fica mais rápido e usa ataque novo. Plataformas rachadas caem se ficar em cima; plataformas com ▲▼ sobem e descem carregando você; procure o brilho ✦ das <b>áreas secretas</b> no alto. Seu progresso, moedas e itens ficam no 🎒 Inventário.</p>
         <button class="btn" id="btnHowBack">Entendi, vamos jogar!</button>
       </div>
     </div>
@@ -718,7 +727,7 @@
       <div class="card">
         <div class="big">🏆</div>
         <h2>Você venceu a aventura!</h2>
-        <p>Ryuji atravessou as 6 fases, derrotou o Dragão de Lava e repeliu a invasão alienígena. A Terra está a salvo — você é um verdadeiro combatente.</p>
+        <p>Ryuji atravessou os 5 mundos e as 25 fases, derrotou o Imperador Alienígena no planeta dos invasores e repeliu a invasão. A Terra está a salvo — você é um verdadeiro combatente.</p>
         <p id="winTrophies"></p>
         <p id="winSecrets"></p>
         <p id="winPerf" style="font-weight:900;color:#ffd54f"></p>
@@ -943,7 +952,7 @@ function defaultSave() {
     unlocked: 1, trophies: {}, best: {}, totalCoins: 0, coins: 0, sound: true,
     owned: { pistol: true }, weapon: 'pistol',
     gear: {}, equippedGear: {}, tools: { life: 0, grenades: 0 }, musicStopped: false, alienVersion: 1,
-    achievements: {}, kills: 0, bosses: {},
+    achievements: {}, kills: 0, bosses: {}, worldsVersion: 2, weaponUp: {}, totalScore: 0, worldRewards: {},
     volMaster: 1, volSfx: 1, volMusic: 0.8, musicTrack: 0, // FASE 6: volumes + faixa salva (padrão: a música do Renato)
     reduceShake: false, quality: 'alta' // FASE 7: reduzir tremor + qualidade dos efeitos
   };
@@ -970,10 +979,18 @@ function loadSave() {
     // FASE B1: arma liberada só no chefão nunca vira permanente — se o save
     // guardou uma arma não comprada (fechou no meio da luta), volta p/ Pistola.
     if (!merged.owned[merged.weapon]) merged.weapon = 'pistol';
-    // FASE B2: 6 fases — troféu numa fase libera a seguinte (quem venceu a
-    // Fase 3 no teto antigo já entra com a Fase 4 aberta); progresso nunca some.
-    merged.unlocked = Math.max(1, Math.min(6, merged.unlocked || 1));
-    for (let i = 0; i < 5; i++) if (merged.trophies && merged.trophies[i]) merged.unlocked = Math.max(merged.unlocked, i + 2);
+    // ETAPA 2 (migração 6 -> 25 fases): os índices antigos 0–5 continuam os
+    // mesmos (Fases 1–5 = Mundo 1, Fase 6 = 1ª do Mundo 2), então troféu,
+    // recorde, chefão e desbloqueio de quem já jogava valem igual — quem
+    // venceu a Fase 6 antiga já entra com a Fase 7 aberta. Nada é apagado.
+    merged.unlocked = Math.max(1, Math.min(25, merged.unlocked || 1));
+    for (let i = 0; i < 24; i++) if (merged.trophies && merged.trophies[i]) merged.unlocked = Math.max(merged.unlocked, i + 2);
+    if (!merged.weaponUp || typeof merged.weaponUp !== 'object') merged.weaponUp = {};
+    for (const wid in merged.weaponUp) merged.weaponUp[wid] = Math.max(0, Math.min(3, merged.weaponUp[wid] | 0));
+    if (!merged.worldRewards) merged.worldRewards = {};
+    merged.worldsVersion = 2;
+    // pontuação total = soma dos recordes por fase (recalculada, nunca some)
+    merged.totalScore = Object.values(merged.best || {}).reduce((a, b) => a + ((b && b.score) || 0), 0);
     return merged;
   } catch (e) { return defaultSave(); }
 }
@@ -1072,15 +1089,25 @@ const ACHIEVEMENTS = [
   { id: 'first-level', icon: '🥾', name: 'Primeiro passo', desc: 'Complete a Fase 1' },
   { id: 'coins-100', icon: '🪙', name: 'Caçador de moedas', desc: 'Colete 100 moedas no total' },
   { id: 'boss-1', icon: '🐍', name: 'Caçador de cobras', desc: 'Derrote o primeiro chefe' },
-  { id: 'boss-all', icon: '👑', name: 'Caçador de chefes', desc: 'Derrote os 6 chefes' },
+  { id: 'boss-all', icon: '👑', name: 'Caçador de chefes', desc: 'Derrote os 25 chefões' },
   { id: 'no-damage', icon: '🛡', name: 'Sem um arranhão', desc: 'Complete uma fase sem perder vida' },
   { id: 'first-buy', icon: '🛒', name: 'Primeira compra', desc: 'Compre um item na loja' },
   { id: 'arsenal', icon: '🔫', name: 'Arsenal completo', desc: 'Tenha todas as 8 armas' },
-  { id: 'gold-all', icon: '🏆', name: 'Lenda da selva', desc: 'Troféu de ouro nas 6 fases' },
+  { id: 'gold-all', icon: '🏆', name: 'Lenda dos 5 mundos', desc: 'Troféu de ouro nas 25 fases' },
   { id: 'kills-20', icon: '💥', name: 'Exterminador', desc: 'Derrote 20 inimigos' },
   { id: 'rich', icon: '💰', name: 'Explorador rico', desc: 'Junte 200 moedas de uma vez' },
   { id: 'secret-area', icon: '✦', name: 'Caçador de segredos', desc: 'Ache uma área secreta no alto' },
-  { id: 'phase2', icon: '🔥', name: 'Sem medo da fase 2', desc: 'Derrote um chefão depois da fase 2 dele' }
+  { id: 'phase2', icon: '🔥', name: 'Sem medo da fase 2', desc: 'Derrote um chefão depois da fase 2 dele' },
+  { id: 'world-1', icon: '🌴', name: 'Selva libertada', desc: 'Complete o Mundo 1 — Selva da Invasão' },
+  { id: 'world-2', icon: '🏙️', name: 'Cidade retomada', desc: 'Complete o Mundo 2 — Cidade Destruída' },
+  { id: 'world-3', icon: '🧪', name: 'Laboratório destruído', desc: 'Complete o Mundo 3 — Laboratório Alienígena' },
+  { id: 'world-4', icon: '🛸', name: 'Nave Mãe caída', desc: 'Complete o Mundo 4 — Nave Mãe' },
+  { id: 'world-5', icon: '🪐', name: 'Planeta conquistado', desc: 'Complete o Mundo 5 — Planeta dos Invasores' },
+  { id: 'levels-25', icon: '🗺', name: 'Cartógrafo da invasão', desc: 'Desbloqueie as 25 fases' },
+  { id: 'upgrade-1', icon: '⬆️', name: 'Arma melhorada', desc: 'Melhore uma arma no Inventário' },
+  { id: 'upgrade-max', icon: '🌟', name: 'Arsenal lendário', desc: 'Leve uma arma ao nível máximo (Nv. 3)' },
+  { id: 'kills-100', icon: '💀', name: 'Pesadelo dos invasores', desc: 'Derrote 100 inimigos' },
+  { id: 'coins-500', icon: '👑', name: 'Tesouro da resistência', desc: 'Colete 500 moedas no total' }
 ];
 const BOSSES = [
   { name: 'Cobra Gigante', icon: '🐍', hp: 6, w: 96, h: 64, speed: 1.2, chargeSpeed: 4, spitEvery: 130, kind: 'snake', weak: 'flame' },
@@ -1419,9 +1446,10 @@ const ALIEN_TYPES = {
   alienMini:    { hp: 1, w: 28, h: 24, name: 'Mini Alienígena' }
 };
 function _alien(kind, x, minX, maxX, speed, y) {
-  const t = ALIEN_TYPES[kind];
-  const gy = (kind === 'flyer') ? 285 : (kind === 'energy') ? 330 : 480 - t.h;
-  return { kind, x, y: (y === undefined ? gy : y), w: t.w, h: t.h, minX, maxX, speed };
+  const t = ALIEN_TYPES[kind] || WORLD_TYPES[kind]; // ETAPA 2: tipos por mundo
+  const beh = t.beh || kind;
+  const gy = (beh === 'flyer') ? 285 : (beh === 'energy') ? 330 : 480 - t.h;
+  return { kind, beh, x, y: (y === undefined ? gy : y), w: t.w, h: t.h, minX, maxX, speed };
 }
 const ALIEN_SPAWNS = [
   [_alien('alienSoldier', 1050, 920, 1180, 1.0), _alien('crawler', 1950, 1780, 2180, 1.7), _alien('flyer', 2280, 2150, 2450, 1.6)],
@@ -1431,9 +1459,179 @@ const ALIEN_SPAWNS = [
   [_alien('alienSoldier', 900, 760, 1100, 1.3), _alien('splitter', 1550, 1400, 1780, 1.4), _alien('flyer', 2280, 2120, 2500, 2.0), _alien('robot', 2950, 2780, 3160, 0.85), _alien('energy', 3620, 3460, 3860, 1.4)],
   [_alien('crawler', 880, 740, 1080, 2.1), _alien('alienSoldier', 1550, 1400, 1760, 1.4), _alien('alienSpider', 2200, 2040, 2420, 1.9), _alien('robot', 2900, 2740, 3080, 0.9), _alien('splitter', 3500, 3360, 3740, 1.6), _alien('energy', 4120, 3980, 4380, 1.5)]
 ];
+
+/* ---------------- ETAPA 2: 5 mundos × 5 fases = 25 ----------------
+   As 6 fases atuais são a base: índices 0–4 = Mundo 1 (Selva) e índice 5
+   (Vulcão) abre o Mundo 2 (Cidade em chamas) — progresso antigo vale igual.
+   As Fases 7–25 são geradas de forma determinística (semente por fase) com
+   o mesmo motor: chão y=480, vãos ≤152px (pulo normal atravessa), baú após
+   o chefão, segredos, corações, checkpoint em chão seguro. Dificuldade
+   cresce por mundo/fase: largura, inimigos, velocidade, espinhos móveis,
+   plataformas rachadas/móveis e HP do chefão. Fim de cada mundo (5/10/15/
+   20/25) tem chefão maior — conclusão jogável, sem beco sem saída. */
+const WORLDS = [
+  { name: 'Selva da Invasão', icon: '🌴', color: '#2ecc71', desc: 'Onde os primeiros invasores pousaram' },
+  { name: 'Cidade Destruída', icon: '🏙️', color: '#ff9800', desc: 'Ruas em chamas sob a frota alienígena' },
+  { name: 'Laboratório Alienígena', icon: '🧪', color: '#40c4ff', desc: 'Tanques de mutação e energia viva' },
+  { name: 'Nave Mãe', icon: '🛸', color: '#b388ff', desc: 'Dentro da nave que comanda a invasão' },
+  { name: 'Planeta dos Invasores', icon: '🪐', color: '#FF2E9A', desc: 'A batalha final no mundo deles' }
+];
+function worldOf(i) { return Math.floor(i / 5); }
+// 1 inimigo específico por mundo (comportamento reaproveitado, arte própria)
+const WORLD_TYPES = {
+  vineBeast: { hp: 4, w: 46, h: 44, name: 'Fera da Selva', beh: 'splitter' },
+  drone:     { hp: 3, w: 44, h: 32, name: 'Drone de Guerra', beh: 'flyer' },
+  mutant:    { hp: 5, w: 46, h: 50, name: 'Mutante de Laboratório', beh: 'alienSpider' },
+  hunter:    { hp: 5, w: 42, h: 52, name: 'Caçador da Nave', beh: 'alienSoldier' },
+  titan:     { hp: 10, w: 54, h: 62, name: 'Titã Invasor', beh: 'robot' }
+};
+function isAlienKind(kind) { return !!(ALIEN_TYPES[kind] || WORLD_TYPES[kind]); }
+function chestBonus() { return CHEST_COIN_BONUS + worldOf(levelIndex) * 10; } // baú rende mais nos mundos finais
+const _WORLD_ENEMY = ['vineBeast', 'drone', 'mutant', 'hunter', 'titan'];
+const _CLASSIC_POOL = [
+  ['snake', 'spider', 'plant', 'bat'],
+  ['spider', 'bat', 'snake', 'plant'],
+  ['plant', 'spider', 'bat', 'snake'],
+  ['bat', 'spider', 'plant', 'snake'],
+  ['spider', 'bat', 'plant', 'snake']
+];
+const _ALIEN_POOL = [
+  ['alienSoldier', 'crawler', 'flyer', 'splitter'],
+  ['alienSoldier', 'robot', 'crawler', 'flyer'],
+  ['energy', 'splitter', 'alienSpider', 'robot'],
+  ['hunter', 'energy', 'flyer', 'robot'],
+  ['titan', 'energy', 'alienSpider', 'splitter', 'robot']
+];
+const _NEW_PHASES = { // índice -> [nome, sub, chefão, ícone, tipoChefão, fraqueza]
+  6:  ['Avenida Quebrada', 'Carros virados e drones sobre a avenida. Avance!', 'Robô de Demolição', '🤖', 'guardian', 'rocket'],
+  7:  ['Metrô Inundado', 'Túneis alagados cheios de rastejantes.', 'Rainha do Esgoto', '🕷️', 'spider', 'laser'],
+  8:  ['Torre em Chamas', 'Suba pelos escombros da torre incendiada.', 'Morcego de Cinzas', '🦇', 'bat', 'energy'],
+  9:  ['Praça da Resistência', 'O chefão da cidade guarda a praça. Liberte-a!', 'Colosso da Cidade', '🗿', 'guardian', 'plasma'],
+  10: ['Portão do Laboratório', 'A entrada do laboratório é vigiada por mutantes.', 'Sentinela Mutante', '🧬', 'spider', 'flame'],
+  11: ['Tanques de Mutação', 'Criaturas escapam dos tanques. Não pise nas plantas!', 'Fera dos Tanques', '🐍', 'snake', 'spread'],
+  12: ['Corredor de Energia', 'Criaturas de energia teleportam pelo corredor.', 'Núcleo Vivo', '⚡', 'guardian', 'laser'],
+  13: ['Núcleo de Experimentos', 'O coração do laboratório pulsa energia.', 'Escorpião de Laboratório', '🦂', 'scorpion', 'rocket'],
+  14: ['Câmara do Mutante Alfa', 'O Mutante Alfa comanda o laboratório!', 'Mutante Alfa', '👹', 'dragon', 'plasma'],
+  15: ['Hangar da Nave Mãe', 'Você entrou na Nave Mãe. Caçadores à espreita!', 'Capitão do Hangar', '🛸', 'guardian', 'energy'],
+  16: ['Corredores de Plasma', 'Plasma vaza das paredes da nave.', 'Morcego de Plasma', '🦇', 'bat', 'laser'],
+  17: ['Reator Gravitacional', 'A gravidade do reator muda o ritmo da luta.', 'Guardião do Reator', '🗿', 'guardian', 'rocket'],
+  18: ['Ponte de Comando', 'A ponte de comando está logo ali.', 'Aranha Comandante', '🕷️', 'spider', 'spread'],
+  19: ['Coração da Nave Mãe', 'Destrua o coração da nave e derrube a frota!', 'Coração da Nave', '💜', 'dragon', 'plasma'],
+  20: ['Pouso no Planeta', 'Solo alienígena! Titãs guardam a zona de pouso.', 'Titã da Guarda', '👾', 'guardian', 'rocket'],
+  21: ['Floresta Cristalina', 'Cristais vivos e feras do planeta.', 'Fera Cristalina', '🐍', 'snake', 'flame'],
+  22: ['Cidade dos Invasores', 'As ruas da capital alienígena.', 'Escorpião Real', '🦂', 'scorpion', 'laser'],
+  23: ['Fortaleza do Imperador', 'A última fortaleza antes do trono.', 'Morcego Imperial', '🦇', 'bat', 'energy'],
+  24: ['Trono do Imperador', 'A batalha final: o Imperador Alienígena!', 'Imperador Alienígena', '👑', 'dragon', 'plasma']
+};
+function _rng(seed) { let a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function _genLevel(idx) {
+  const world = worldOf(idx), inWorld = idx % 5;
+  const rnd = _rng(12345 + idx * 7919);
+  const width = 3600 + idx * 70;
+  const ground = [];
+  let x = 0;
+  while (x < width - 1420) { // garante arena final larga p/ chefão+baú
+    const w = Math.max(460, 520 + Math.floor(rnd() * 130) - world * 12);
+    ground.push({ x, y: 480, w, h: 60 });
+    x += w + Math.min(152, 118 + Math.floor(rnd() * 30) + world * 4);
+  }
+  ground.push({ x, y: 480, w: width - x, h: 60 }); // arena do chefão + baú
+  const platforms = [], coins = [], enemies = [], spikes = [], movers = [];
+  ground.forEach((g, gi) => {
+    const nPlat = gi === ground.length - 1 ? 1 : (rnd() < 0.55 ? 2 : 1);
+    for (let k = 0; k < nPlat; k++) {
+      const px = g.x + 70 + Math.floor(rnd() * Math.max(60, g.w - 230));
+      const py = (gi + k) % 2 === 0 ? 360 : 272;
+      platforms.push({ x: px, y: py, w: 112 + Math.floor(rnd() * 20), h: 20, crumble: world >= 1 && rnd() < 0.3 });
+      coins.push({ x: px + 34, y: py - 38 }, { x: px + 74, y: py - 38 });
+    }
+    coins.push({ x: g.x + Math.floor(g.w * 0.35), y: 440 }, { x: g.x + Math.floor(g.w * 0.72), y: 440 });
+    if (gi > 0 && gi < ground.length - 1 && rnd() < 0.75) {
+      const gapX = g.x - 118;
+      const axis = ['x', 'y', 'xy'][Math.floor(rnd() * 3)];
+      const mv = { x: gapX, y: 388, w: 108, h: 18, axis, speed: 1.2 + world * 0.18, dir: rnd() < 0.5 ? 1 : -1 };
+      if (axis !== 'y') { mv.minX = gapX - 26; mv.maxX = gapX + 40; }
+      if (axis !== 'x') { mv.minY = 258; mv.maxY = 402; }
+      movers.push(mv);
+    }
+  });
+  const midSegs = ground.slice(1, -1);
+  const segAt = (t) => midSegs[Math.min(midSegs.length - 1, Math.floor(t * midSegs.length))];
+  const speedBase = 1.15 + world * 0.22 + inWorld * 0.07;
+  const nClassic = Math.min(8, 3 + world + inWorld);
+  for (let k = 0; k < nClassic; k++) {
+    const g = segAt((k + 0.5) / nClassic);
+    const kind = _CLASSIC_POOL[world][k % 4];
+    const ex = g.x + 90 + Math.floor(rnd() * Math.max(50, g.w - 200));
+    if (kind === 'plant') enemies.push({ kind, x: ex, y: 428, w: 40, h: 52, minX: ex, maxX: ex, speed: 0 });
+    else if (kind === 'bat') enemies.push({ kind, x: ex, y: 288, w: 44, h: 36, minX: g.x + 30, maxX: g.x + g.w - 70, speed: speedBase + 0.5 });
+    else enemies.push({ kind, x: ex, y: 440, w: kind === 'snake' ? 44 : 40, h: kind === 'snake' ? 40 : 36, minX: g.x + 36, maxX: g.x + g.w - 80, speed: speedBase + rnd() * 0.4 });
+  }
+  const aliens = [];
+  const nAlien = Math.min(9, 4 + world + inWorld);
+  for (let k = 0; k < nAlien; k++) {
+    const g = segAt((k + 0.25) / nAlien);
+    const kind = k === 0 ? _WORLD_ENEMY[world] : _ALIEN_POOL[world][k % _ALIEN_POOL[world].length];
+    const ex = g.x + 80 + Math.floor(rnd() * Math.max(50, g.w - 190));
+    aliens.push(_alien(kind, ex, g.x + 30, g.x + g.w - 76, speedBase * (kind === 'crawler' ? 1.35 : kind === 'robot' || kind === 'titan' ? 0.55 : 0.95)));
+  }
+  const nSpikes = 2 + world + (inWorld >= 3 ? 1 : 0);
+  for (let k = 0; k < nSpikes; k++) {
+    const g = segAt((k + 0.8) / nSpikes);
+    const sp = { x: g.x + 56, y: 452, w: 60, h: 28 };
+    if (world >= 2 && k % 2 === 0) sp.move = { minX: g.x + 40, maxX: g.x + Math.min(g.w - 110, 300), speed: 1.1 + world * 0.2, dir: 1 };
+    spikes.push(sp);
+  }
+  const hearts = [0.18, 0.42, 0.66, 0.88].map((t) => { const g = segAt(t); return { x: g.x + Math.floor(g.w / 2), y: 440 }; });
+  const highPlat = platforms.reduce((a, b) => (b.y < a.y ? b : a), platforms[0]);
+  const meta = _NEW_PHASES[idx];
+  return {
+    level: {
+      name: 'Fase ' + (idx + 1) + ' — ' + meta[0], sub: meta[1],
+      width, par: 95 + idx * 6, start: { x: 60, y: 400 },
+      ground, platforms, coins, enemies, spikes, movers,
+      goal: { x: width - 150, y: 420, w: 64, h: 60 }
+    },
+    aliens, hearts,
+    shield: [{ x: segAt(0.5).x + 120, y: 440 }],
+    gold: [{ x: highPlat.x + 56, y: highPlat.y - 40 }],
+    secrets: [0.12, 0.52, 0.92].map((t) => { const g = segAt(t); return { x: g.x + Math.floor(g.w * 0.55), y: 440 }; }),
+    secretArea: [{ x: highPlat.x - 40, y: Math.max(150, highPlat.y - 118), w: 210, h: 100 }],
+    checkpoint: segAt(0.5).x + Math.floor(segAt(0.5).w / 2),
+    boss: {
+      name: meta[2], icon: meta[3],
+      hp: Math.round(18 + idx * 1.6) + (inWorld === 4 ? 10 : 0),
+      w: meta[4] === 'dragon' ? 116 : 100, h: meta[4] === 'dragon' ? 84 : 78,
+      speed: 1.3 + world * 0.14, chargeSpeed: 5 + world * 0.2,
+      spitEvery: Math.max(62, 94 - idx), kind: meta[4], weak: meta[5],
+      fly: meta[4] === 'dragon' || meta[4] === 'bat'
+    },
+    reward: 85 + (idx - 6) * 5
+  };
+}
+// Fases 1–6 atuais ganham mundo (sem mudar layout/progressão)
+LEVELS.forEach((lv, i) => { lv.world = worldOf(i); });
+LEVELS[4].sub = 'Última fase da Selva: o Escorpião guarda a saída para a cidade!';
+LEVELS[5].sub = 'A cidade arde como um vulcão sob a frota. O Dragão de Lava guarda a rua!';
+ALIEN_SPAWNS[4].push(_alien('vineBeast', 2050, 1900, 2300, 1.1)); // inimigo do Mundo 1 na final da selva
+for (let idx = 6; idx < 25; idx++) {
+  const g = _genLevel(idx);
+  g.level.world = worldOf(idx);
+  LEVELS.push(g.level);
+  BOSSES.push(g.boss);
+  ALIEN_SPAWNS.push(g.aliens);
+  HEARTS.push(g.hearts);
+  SHIELD_PICKUPS.push(g.shield);
+  GOLD_HEARTS.push(g.gold);
+  SECRET_COINS.push(g.secrets);
+  SECRET_AREAS.push(g.secretArea);
+  CHECKPOINT_X.push(g.checkpoint);
+  BOSS_COIN_REWARD.push(g.reward);
+}
+
 // Pontuação de desempenho (B2): nota da corrida a partir dos pontos da fase.
 function performanceGrade(scoreVal, idx) {
-  const ratio = scoreVal / (550 + idx * 120);
+  const ratio = scoreVal / (550 + idx * 90);
   if (ratio >= 1.5) return 'S';
   if (ratio >= 1.15) return 'A';
   if (ratio >= 0.8) return 'B';
@@ -1685,7 +1883,7 @@ function loadLevel(i) {
   // ETAPA ALIEN: invasores entram nas fases existentes (cópia própria)
   (ALIEN_SPAWNS[i] || []).forEach((a) => level.enemies.push(JSON.parse(JSON.stringify(a))));
   level.enemies.forEach((e, idx) => { e.alive = true; e.dir = 1; e.x0 = e.x; e.baseY = e.y;
-    e.hp = (e.kind === 'plant') ? 2 : (ALIEN_TYPES[e.kind] ? ALIEN_TYPES[e.kind].hp : 1);
+    e.hp = ((e.kind === 'plant') ? 2 : (isAlienKind(e.kind) ? (ALIEN_TYPES[e.kind] || WORLD_TYPES[e.kind]).hp : 1)) + (isAlienKind(e.kind) ? Math.floor(i / 12) : 0); // ETAPA 2: invasores mais resistentes nos mundos finais
     e.maxHp = e.hp; e.walkPhase = 0; e.shootCd = 110 + idx * 45;
     e.burst = 0; e.hopT = 0; e.vy = 0; e.teleT = 200 + idx * 37; e.flashT = 0; });
   level.hearts = JSON.parse(JSON.stringify(HEARTS[i])); level.hearts.forEach((h) => { h.got = false; });
@@ -1755,6 +1953,17 @@ function unlockAch(id) {
 }
 function checkAchievements() {
   if (save.totalCoins >= 100) unlockAch('coins-100');
+  if (save.totalCoins >= 500) unlockAch('coins-500');
+  if (save.kills >= 100) unlockAch('kills-100');
+  if (save.unlocked >= LEVELS.length) unlockAch('levels-25');
+  for (let w = 0; w < 5; w++) {
+    let done = true;
+    for (let k = 0; k < 5; k++) if (!save.trophies[w * 5 + k]) done = false;
+    if (done) unlockAch('world-' + (w + 1));
+  }
+  const ups = Object.values(save.weaponUp || {});
+  if (ups.some((u) => u >= 1)) unlockAch('upgrade-1');
+  if (ups.some((u) => u >= 3)) unlockAch('upgrade-max');
   if (save.coins >= 200) unlockAch('rich');
   if (save.kills >= 20) unlockAch('kills-20');
   const bossCount = Object.keys(save.bosses).length;
@@ -1777,8 +1986,8 @@ function killEnemy(e, byStomp) {
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
   spawnExplosion(cx, cy, e.kind === 'robot' ? 1.5 : byStomp ? 0.6 : 1);
   if (e.kind === 'robot') { Sound.synth('robot'); addShake(4, 10); }
-  else if (ALIEN_TYPES[e.kind]) Sound.synth('alien');
-  if (e.kind === 'splitter') {
+  else if (isAlienKind(e.kind)) Sound.synth('alien');
+  if (e.kind === 'splitter' || e.beh === 'splitter') {
     for (let k = 0; k < 2; k++) {
       const mx = clamp(cx + (k === 0 ? -34 : 10), 20, level.width - 50);
       const mini = _alien('alienMini', mx, Math.max(0, mx - 170), mx + 170, 2.3);
@@ -1906,7 +2115,7 @@ function fireWeapon() {
     const ang = baseAng + off;
     const sp = w.speed * (save.weapon === 'flame' ? 0.85 + Math.random() * 0.35 : 1);
     bullets.push({ x: bx, y: by, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
-      dmg: w.dmg, life: w.life || 90, w: save.weapon,
+      dmg: w.dmg + ((save.weaponUp && save.weaponUp[save.weapon]) || 0), life: w.life || 90, w: save.weapon, // ETAPA 2: melhoria +1 dano/nível
       aoe: w.aoe || 0, pierce: w.pierce || 0, hit: [] });
   }
   if (save.weapon === 'rocket' || save.weapon === 'plasma') addShake(2.5, 7);
@@ -2542,10 +2751,10 @@ function step() {
     e.walkPhase += Math.abs(e.speed) + 0.6;
     const edx = (player.x + player.w / 2) - (e.x + e.w / 2);
     const adx = Math.abs(edx);
-    const alien = !!ALIEN_TYPES[e.kind];
+    const alien = isAlienKind(e.kind); const bk = e.beh || e.kind; // ETAPA 2: comportamento do tipo de mundo
     // --- movimento por tipo ---
-    if (e.kind === 'plant') { /* fixa */ }
-    else if (e.kind === 'alienSpider') {
+    if (bk === 'plant') { /* fixa */ }
+    else if (bk === 'alienSpider') {
       // salta em arco na direção do herói quando ele está perto
       if (e.hopT > 0) {
         e.hopT -= 1; e.vy += 0.55; e.y += e.vy; e.x += e.dir * 2.6;
@@ -2559,7 +2768,7 @@ function step() {
       e.x = clamp(e.x, e.minX - 60, e.maxX + 60);
       if (e.x <= e.minX - 60) e.dir = 1;
       if (e.x >= e.maxX + 60) e.dir = -1;
-    } else if (e.kind === 'energy') {
+    } else if (bk === 'energy') {
       // paira, pulsa e teleporta perto da patrulha
       e.x += e.dir * e.speed;
       if (e.x <= e.minX) { e.x = e.minX; e.dir = 1; }
@@ -2572,22 +2781,22 @@ function step() {
         e.teleT = 260; Sound.synth('energy');
         spawnSpark(e.x + e.w / 2, e.y + e.h / 2, 8);
       }
-    } else if (e.kind === 'flyer' || e.kind === 'bat') {
+    } else if (bk === 'flyer' || bk === 'bat') {
       e.x += e.dir * e.speed;
       if (e.x <= e.minX) { e.x = e.minX; e.dir = 1; }
       if (e.x >= e.maxX) { e.x = e.maxX; e.dir = -1; }
       const base = e.baseY || 300;
       let ty = base + Math.sin((timeFrames + e.x0) / 16) * 26;
-      if (e.kind === 'flyer' && adx < 300) ty = Math.max(ty, player.y - 30); // mergulho
+      if (bk === 'flyer' && adx < 300) ty = Math.max(ty, player.y - 30); // mergulho
       e.y += (ty - e.y) * 0.05;
-    } else if (e.kind === 'crawler' || e.kind === 'alienMini') {
+    } else if (bk === 'crawler' || bk === 'alienMini') {
       // rastejante/mini: patrulha e avança rápido se o herói estiver no chão perto
       let sp = e.speed;
       if (adx < 280 && player.onGround) { e.dir = edx > 0 ? 1 : -1; sp = e.speed * 1.9; }
       e.x += e.dir * sp;
       if (e.x <= e.minX) { e.x = e.minX; e.dir = 1; }
       if (e.x >= e.maxX) { e.x = e.maxX; e.dir = -1; }
-    } else if (e.kind === 'alienSoldier' || e.kind === 'robot') {
+    } else if (bk === 'alienSoldier' || bk === 'robot') {
       // soldado/robô: para p/ atirar em rajada; senão patrulha devagar
       const firing = adx < 500 && adx > 70 && (e.burst > 0 || e.shootCd < 26);
       if (!firing) {
@@ -2601,25 +2810,25 @@ function step() {
       if (e.x >= e.maxX) { e.x = e.maxX; e.dir = -1; }
     }
     // --- tiro por tipo ---
-    const canShoot = e.kind !== 'crawler' && e.kind !== 'alienMini' && e.kind !== 'splitter';
+    const canShoot = bk !== 'crawler' && bk !== 'alienMini' && bk !== 'splitter';
     if (canShoot && adx < 540 && adx > 60 && !dying && !celebrating) {
       e.shootCd -= 1;
       if (e.shootCd <= 0) {
         const sx = e.x + e.w / 2, sy = e.y + Math.min(20, e.h / 2);
-        if (e.kind === 'alienSoldier' || e.kind === 'robot') {
+        if (bk === 'alienSoldier' || bk === 'robot') {
           // rajada na altura da cabeça em pé: agachar desvia
           e.burst = (e.burst || 0) + 1;
           enemyShots.push({ x: sx + e.dir * 20, y: 480 - 44, vx: Math.sign(edx) * 5.2, vy: 0, r: 5, kind: e.kind, life: 170 });
-          Sound.synth(e.kind === 'robot' ? 'robot' : 'alien');
-          const burstMax = e.kind === 'robot' ? 3 : 3;
-          if (e.burst >= burstMax) { e.burst = 0; e.shootCd = e.kind === 'robot' ? 190 : 165; }
+          Sound.synth(bk === 'robot' ? 'robot' : 'alien');
+          const burstMax = 3;
+          if (e.burst >= burstMax) { e.burst = 0; e.shootCd = bk === 'robot' ? 190 : 165; }
           else e.shootCd = 13;
-        } else if (e.kind === 'energy' || e.kind === 'flyer' || e.kind === 'plant' || e.kind === 'bat' || e.kind === 'alienSpider') {
+        } else if (bk === 'energy' || bk === 'flyer' || bk === 'plant' || bk === 'bat' || bk === 'alienSpider') {
           const dx = (player.x + player.w / 2) - sx, dy = (player.y + 20) - sy;
           const d = Math.max(1, Math.hypot(dx, dy));
-          const sp = e.kind === 'energy' ? 4.6 : e.kind === 'alienSpider' ? 3.6 : 4.2;
-          enemyShots.push({ x: sx, y: sy, vx: dx / d * sp, vy: dy / d * sp, r: e.kind === 'energy' ? 8 : 6, kind: e.kind, life: 190 });
-          e.shootCd = e.kind === 'energy' ? 175 : e.kind === 'flyer' ? 200 : e.kind === 'alienSpider' ? 210 : e.kind === 'plant' ? 150 : 190;
+          const sp = bk === 'energy' ? 4.6 : bk === 'alienSpider' ? 3.6 : 4.2;
+          enemyShots.push({ x: sx, y: sy, vx: dx / d * sp, vy: dy / d * sp, r: bk === 'energy' ? 8 : 6, kind: bk, life: 190 });
+          e.shootCd = bk === 'energy' ? 175 : bk === 'flyer' ? 200 : bk === 'alienSpider' ? 210 : bk === 'plant' ? 150 : 190;
           Sound.hiss();
         } else {
           enemyShots.push({ x: sx, y: 480 - 44, vx: Math.sign(edx) * 4.4, vy: 0, r: 6, kind: e.kind, life: 180 });
@@ -2630,7 +2839,7 @@ function step() {
     }
     // --- contato / pisada ---
     if (overlap(player, e)) {
-      const noStomp = e.kind === 'plant' || e.kind === 'robot' || e.kind === 'energy';
+      const noStomp = bk === 'plant' || bk === 'robot' || bk === 'energy';
       const stomp = player.vy > 0 && (player.y + player.h) - e.y < 24 && !noStomp;
       if (stomp) {
         stomps += 1;
@@ -2779,7 +2988,7 @@ function step() {
     const seconds = Math.floor(timeFrames / 60);
     const timeBonus = Math.max(0, 120 - seconds) * 2;
     score += 50 + timeBonus;
-    save.coins += CHEST_COIN_BONUS; save.totalCoins += CHEST_COIN_BONUS; // B2: baú rende moedas
+    save.coins += chestBonus(); save.totalCoins += chestBonus(); // ETAPA 2: baú rende mais nos mundos finais
     const perfBonus = Math.max(0, lives) * 15; // B2: desempenho = vidas que sobraram
     score += perfBonus;
     // FASE 8: bônus por concluir a fase sem perder vida (nem golpe, nem
@@ -2792,9 +3001,16 @@ function step() {
     const trophy = trophyFor(coinsGot, level.coins.length, seconds, level.par);
     const prev = save.trophies[levelIndex];
     if (!prev || TROPHY_ORDER[trophy] > TROPHY_ORDER[prev]) save.trophies[levelIndex] = trophy;
-    const best = save.best[levelIndex];
-    if (!best || seconds < best.time || coinsGot > best.coins) {
-      save.best[levelIndex] = { time: seconds, coins: coinsGot, score };
+    const best = save.best[levelIndex] || { time: 99999, coins: 0, score: 0 };
+    save.best[levelIndex] = { // recorde por campo: nenhum número regride
+      time: Math.min(best.time, seconds), coins: Math.max(best.coins, coinsGot), score: Math.max(best.score || 0, score)
+    };
+    save.totalScore = Object.values(save.best).reduce((a, b) => a + ((b && b.score) || 0), 0);
+    // ETAPA 2: fechar um mundo rende 1 Vida Extra guardada (uma vez por mundo)
+    if (levelIndex % 5 === 4 && !save.worldRewards[worldOf(levelIndex)]) {
+      save.worldRewards[worldOf(levelIndex)] = true;
+      save.tools.life = (save.tools.life || 0) + 1;
+      setTimeout(() => showToast('🌍 Mundo completo! +1 ❤️ Vida Extra guardada'), 900);
     }
     if (save.unlocked < LEVELS.length && levelIndex + 1 >= save.unlocked) {
       save.unlocked = levelIndex + 2;
@@ -2809,6 +3025,7 @@ function step() {
     // apresentação da tela espera a pose terminar (~0,83 s).
     pendingWin = { trophy, seconds, noDamageBonus, perfBonus, grade: performanceGrade(score, levelIndex) }; // B2
     spawnSpark(level.goal.x + level.goal.w / 2, level.goal.y + 10, 8);
+    if (levelIndex % 5 === 4) { spawnExplosion(level.goal.x + 32, level.goal.y - 30, 1.8); spawnSpark(level.goal.x + 32, level.goal.y - 60, 22); addShake(6, 14); } // ETAPA 2: conclusão marcante de mundo
     winT = 50;
     celebrating = true;
   }
@@ -2817,6 +3034,7 @@ function step() {
 // Tela de fim de fase, chamada após a comemoração (FASE 3).
 // Só a apresentação mudou: troféu/recorde já foram salvos na abertura do baú.
 function doLevelCompleteScreen() {
+  const _b = $('levelBanner'); if (_b) _b.classList.remove('show');
   const { trophy, seconds, noDamageBonus = 0, perfBonus = 0, grade = 'C' } = pendingWin || { trophy: '🥉', seconds: 0 };
   pendingWin = null;
   // FASE 8: secretas e bônus sem dano nas duas telas de fim de fase
@@ -2830,7 +3048,7 @@ function doLevelCompleteScreen() {
     $('winTrophies').textContent = 'Troféus: ' +
       LEVELS.map((l, i) => (save.trophies[i] || '—')).join('  ');
     $('winSecrets').textContent = secretsLine;
-    $('winPerf').textContent = '⭐ Pontos: ' + score + ' • Desempenho: nota ' + grade + ' (vidas restantes +' + perfBonus + ' ⭐) • 🪙 +' + CHEST_COIN_BONUS + ' do baú';
+    $('winPerf').textContent = '⭐ Pontos: ' + score + ' • Desempenho: nota ' + grade + ' (vidas restantes +' + perfBonus + ' ⭐) • 🪙 +' + chestBonus() + ' do baú • ⭐ Pontuação total: ' + (save.totalScore || 0);
     const wnd = $('winNoDamage');
     if (noDamageBonus > 0) { wnd.textContent = noDamageLine; wnd.style.display = ''; } else wnd.style.display = 'none';
     showScreen('scrWin');
@@ -2838,17 +3056,23 @@ function doLevelCompleteScreen() {
     state = 'complete';
     Music.setBossMode(false);
     Music.pauseAll(); // FASE 6: música pausa no fim da fase
-    $('completeTitle').textContent = 'Fase completa!';
-    $('completeText').textContent = 'Você abriu o baú do tesouro da ' + level.name + '!';
+    const worldDone = levelIndex % 5 === 4;
+    $('completeTitle').textContent = worldDone
+      ? WORLDS[worldOf(levelIndex)].icon + ' Mundo ' + (worldOf(levelIndex) + 1) + ' completo!'
+      : 'Fase completa!';
+    $('completeText').textContent = worldDone
+      ? 'Você libertou ' + WORLDS[worldOf(levelIndex)].name + ' e abriu o baú! Próximo: ' + WORLDS[worldOf(levelIndex) + 1].icon + ' ' + WORLDS[worldOf(levelIndex) + 1].name + '.'
+      : 'Você abriu o baú do tesouro da ' + level.name + '!';
     $('cCoins').textContent = coinsGot + ' / ' + level.coins.length;
     $('cScore').textContent = score;
     $('cTime').textContent = fmtTime(seconds * 60);
     $('cTrophy').textContent = trophy;
     $('cSecrets').textContent = secretsLine;
-    $('cPerf').textContent = '🏅 Desempenho: nota ' + grade + ' • vidas restantes +' + perfBonus + ' ⭐ • baú +' + CHEST_COIN_BONUS + ' 🪙';
+    $('cPerf').textContent = '🏅 Desempenho: nota ' + grade + ' • vidas restantes +' + perfBonus + ' ⭐ • baú +' + chestBonus() + ' 🪙 • recorde ⭐ ' + ((save.best[levelIndex] || {}).score || score);
     const cnd = $('cNoDamage');
     if (noDamageBonus > 0) { cnd.textContent = noDamageLine; cnd.style.display = ''; } else cnd.style.display = 'none';
     $('btnNext').style.display = '';
+    $('btnNext').textContent = (levelIndex % 5 === 4) ? '➡ Entrar no Mundo ' + (worldOf(levelIndex) + 2) : '➡ Próxima fase';
     showScreen('scrComplete');
   }
 }
@@ -2926,8 +3150,55 @@ THEMES.push(
     foreColor: '20,5,5', groundFace: ['#3d1a12', '#180806'], groundLine: 'rgba(255,170,120,.22)'
   }
 );
+
+/* ETAPA 2: paletas/parallax próprios por mundo (Fases 7–25). Cada mundo tem
+   céu, luz, relevo, vegetação/estrutura e chão próprios; a fase dentro do
+   mundo varia o tom do céu/sol. Cache continua 1 tema por vez (Android). */
+const _WORLD_THEMES = [
+  null, // Mundo 1: temas originais das Fases 1–5
+  { sky: ['#2b1a3e', '#241430', '#170d08'], sun: '#ffb347', light: '255,170,80', far: 'city', trees: 'ruins', bushes: 'rubble', fore: 'ruinsmid',
+    ground: { top: '#5c4a3a', grass: '#7a6250', tuft: '#3d2f24' }, ambient: 'dust', fog: '255,190,130', foreColor: '26,16,10', groundFace: ['#4a3826', '#1e140a'], groundLine: 'rgba(255,200,140,.18)' },
+  { sky: ['#0d2b3e', '#0a2033', '#061820'], sun: '#5ee7ff', light: '94,231,255', far: 'lab', trees: 'tubes', bushes: 'pods', fore: 'tubemid',
+    ground: { top: '#1d4a5c', grass: '#2a6b82', tuft: '#123240' }, ambient: 'mist', fog: '140,230,255', foreColor: '6,24,34', groundFace: ['#173d4d', '#081c26'], groundLine: 'rgba(140,230,255,.22)' },
+  { sky: ['#1a1033', '#120a26', '#08041a'], sun: '#b388ff', light: '179,136,255', far: 'ship', trees: 'panels', bushes: 'metal', fore: 'panelmid',
+    ground: { top: '#37245f', grass: '#4a2d82', tuft: '#241243' }, ambient: 'mist', fog: '190,160,255', foreColor: '12,6,28', groundFace: ['#2a1a4a', '#0d0620'], groundLine: 'rgba(200,170,255,.24)' },
+  { sky: ['#330a2e', '#26082b', '#14041c'], sun: '#FF2E9A', light: '255,46,154', far: 'planet', trees: 'crystals', bushes: 'alienplants', fore: 'crystalmid',
+    ground: { top: '#5c1a4a', grass: '#82266b', tuft: '#3d1030' }, ambient: 'pollen', fog: '255,150,210', foreColor: '34,6,26', groundFace: ['#451238', '#1c0616'], groundLine: 'rgba(255,170,220,.22)' }
+];
+for (let idx = 6; idx < 25; idx++) {
+  const w = _WORLD_THEMES[worldOf(idx)], k = idx % 5;
+  THEMES.push({
+    sky: w.sky, sun: { x: 700 + k * 40, y: 92 + k * 12, r: 34 + k * 3, halo: 'rgba(' + w.light + ',.32)', core: w.sun },
+    light: { c: w.light, a: 0.22 + k * 0.012 }, rays: { color: w.sun, alpha: 0.09 + k * 0.012 },
+    far: w.far, trees: w.trees, mist: 'rgba(' + w.fog + ',.09)', bushes: w.bushes,
+    ground: w.ground, ambient: w.ambient, torches: k === 4 ? [{ tx: 140, ty: 300 }, { tx: 1260, ty: 300 }] : [],
+    fog: w.fog, fogA: 0.14, fore: w.fore, foreColor: w.foreColor,
+    groundFace: w.groundFace, groundLine: w.groundLine
+  });
+}
 // Relevo distante (período 1400, parallax 0.12): colinas / montanhas / templo.
 function paintFar(g, kind) {
+  if (kind === 'city' || kind === 'lab' || kind === 'ship' || kind === 'planet') {
+    // ETAPA 2: silhuetas próprias por mundo (prédios quebrados / cúpulas do
+    // laboratório / corredores da nave / montanhas-cristal do planeta)
+    const base = { city: '#241a2e', lab: '#0d2b3e', ship: '#1c1033', planet: '#2e0a2e' }[kind];
+    const lit = { city: 'rgba(255,180,90,.85)', lab: 'rgba(94,231,255,.9)', ship: 'rgba(179,136,255,.9)', planet: 'rgba(255,46,154,.9)' }[kind];
+    g.fillStyle = base;
+    const towers = [[40, 250, 110], [190, 170, 90], [330, 290, 130], [520, 200, 100], [680, 310, 120], [850, 180, 95], [990, 270, 125], [1170, 210, 105], [1320, 300, 90]];
+    towers.forEach(([tx, top, tw], i) => {
+      g.fillRect(tx, top, tw, 480 - top);
+      if (kind === 'city') { g.beginPath(); g.moveTo(tx, top); g.lineTo(tx + tw * 0.55, top - 26 - (i % 3) * 12); g.lineTo(tx + tw, top + 14); g.closePath(); g.fill(); }
+      else if (kind === 'lab') { g.beginPath(); g.ellipse(tx + tw / 2, top, tw / 2, 34, 0, Math.PI, 0); g.fill(); }
+      else if (kind === 'ship') { g.fillRect(tx + tw * 0.3, top - 30, tw * 0.4, 30); }
+      else { g.beginPath(); g.moveTo(tx, top + 40); g.lineTo(tx + tw / 2, top - 70 - (i % 3) * 22); g.lineTo(tx + tw, top + 40); g.closePath(); g.fill(); }
+    });
+    g.fillStyle = lit;
+    for (let i = 0; i < 34; i++) {
+      const wx = 60 + (i * 83) % 1300, wy = 240 + (i * 47) % 200;
+      if (i % 4 !== 0) g.fillRect(wx, wy, kind === 'planet' ? 4 : 7, kind === 'planet' ? 10 : 9);
+    }
+    return;
+  }
   if (kind === 'hills') {
     g.fillStyle = '#1c4a2c';
     g.beginPath(); g.ellipse(300, 520, 520, 130, 0, Math.PI, 0); g.fill();
@@ -2992,6 +3263,29 @@ function paintFar(g, kind) {
 }
 // Árvores ao fundo (período 1300, parallax 0.3): selva / pinheiros / secas.
 function paintTrees(g, kind) {
+  if (kind === 'ruins' || kind === 'tubes' || kind === 'panels' || kind === 'crystals') {
+    // ETAPA 2: camada média por mundo (escombros / tubos / painéis / cristais)
+    const col = { ruins: '#33241c', tubes: '#123a4a', panels: '#241243', crystals: '#4a1038' }[kind];
+    const acc = { ruins: '#ff9800', tubes: '#5ee7ff', panels: '#b388ff', crystals: '#FF2E9A' }[kind];
+    for (let i = 0; i < 9; i++) {
+      const tx = ((i * 300) % 1300 + 1300) % 1300 - 100;
+      const th = 120 + (i % 3) * 42;
+      g.fillStyle = col;
+      if (kind === 'crystals') {
+        g.beginPath(); g.moveTo(tx, 480); g.lineTo(tx + 26, 480 - th); g.lineTo(tx + 52, 480); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(tx + 34, 480); g.lineTo(tx + 52, 480 - th * 0.62); g.lineTo(tx + 70, 480); g.closePath(); g.fill();
+      } else if (kind === 'tubes') {
+        g.fillRect(tx + 14, 480 - th, 30, th);
+        g.beginPath(); g.ellipse(tx + 29, 480 - th, 22, 12, 0, Math.PI, 0); g.fill();
+      } else {
+        g.fillRect(tx, 480 - th, 56, th);
+        if (kind === 'ruins') { g.beginPath(); g.moveTo(tx, 480 - th); g.lineTo(tx + 56, 480 - th + 30); g.lineTo(tx + 56, 480 - th); g.closePath(); g.fillStyle = '#241a12'; g.fill(); g.fillStyle = col; }
+      }
+      g.fillStyle = acc;
+      for (let wn = 0; wn < 3; wn++) if ((i + wn) % 3 !== 0) g.fillRect(tx + 10 + wn * 15, 480 - th + 26 + wn * 34, 7, 10);
+    }
+    return;
+  }
   if (kind === 'jungle') {
     // As 14 árvores originais se sobrepõem nas mesmas posições com alturas
     // diferentes (i%3), por isso o azulejo precisa das 14, não só de 5.
@@ -3065,6 +3359,23 @@ function paintTrees(g, kind) {
 }
 // Arbustos e pedras (período 1200, parallax 0.6): verdes / rochosos / secos.
 function paintBushes(g, kind) {
+  if (kind === 'rubble' || kind === 'pods' || kind === 'metal' || kind === 'alienplants') {
+    const col = { rubble: '#4a3826', pods: '#1d5c6b', metal: '#37245f', alienplants: '#6b1a52' }[kind];
+    const acc = { rubble: '#8a6a4a', pods: '#69f0ae', metal: '#b388ff', alienplants: '#FF2E9A' }[kind];
+    for (let i = 0; i < 9; i++) {
+      const bx = ((i * 300) % 1200 + 1200) % 1200 - 100;
+      g.fillStyle = col;
+      g.beginPath(); g.arc(bx, 486, 42, Math.PI, 0); g.fill();
+      g.beginPath(); g.arc(bx + 26, 486, 27, Math.PI, 0); g.fill();
+      g.fillStyle = acc;
+      if (kind === 'alienplants' || kind === 'pods') {
+        for (let t = 0; t < 3; t++) { g.beginPath(); g.ellipse(bx - 14 + t * 20, 452 - (t % 2) * 12, 6, 11, 0.3, 0, Math.PI * 2); g.fill(); }
+      } else {
+        g.fillRect(bx - 18, 462, 30, 7); g.fillRect(bx + 8, 450, 8, 22);
+      }
+    }
+    return;
+  }
   if (kind === 'green') {
     for (let i = 0; i < 10; i++) {
       const bx = ((i * 300) % 1200 + 1200) % 1200 - 100;
@@ -3109,6 +3420,28 @@ function paintBushes(g, kind) {
 // tamanhos bem variados para vender distância — longe menor, perto maior.
 // Fica atrás do chão/jogador e não interfere na leitura das plataformas.
 function paintMidDecor(g, kind) {
+  if (kind === 'ruinsmid' || kind === 'tubemid' || kind === 'panelmid' || kind === 'crystalmid') {
+    // ETAPA 2: meio-termo próprio por mundo
+    const col = { ruinsmid: '#2e2018', tubemid: '#0f3442', panelmid: '#1c1033', crystalmid: '#3d0f30' }[kind];
+    const acc = { ruinsmid: '#ff9800', tubemid: '#69f0ae', panelmid: '#b388ff', crystalmid: '#FF2E9A' }[kind];
+    const sizes2 = [0.6, 1.2, 0.8, 1.4, 0.7, 1.05];
+    for (let i = 0; i < 6; i++) {
+      const x = i * 172 + 30, k = sizes2[i];
+      g.fillStyle = col;
+      if (kind === 'crystalmid') {
+        g.beginPath(); g.moveTo(x, 486); g.lineTo(x + 24 * k, 486 - 130 * k); g.lineTo(x + 48 * k, 486); g.closePath(); g.fill();
+      } else if (kind === 'tubemid') {
+        g.fillRect(x + 8 * k, 486 - 118 * k, 30 * k, 118 * k);
+        g.beginPath(); g.ellipse(x + 23 * k, 486 - 118 * k, 20 * k, 10 * k, 0, Math.PI, 0); g.fill();
+      } else {
+        g.fillRect(x, 486 - 112 * k, 44 * k, 112 * k);
+        if (kind === 'ruinsmid') { g.beginPath(); g.moveTo(x, 486 - 112 * k); g.lineTo(x + 44 * k, 486 - 82 * k); g.lineTo(x + 44 * k, 486 - 112 * k); g.closePath(); g.fillStyle = '#170f0a'; g.fill(); }
+      }
+      g.fillStyle = acc;
+      g.fillRect(x + 14 * k, 486 - 84 * k, 6, 9); g.fillRect(x + 28 * k, 486 - 52 * k, 6, 9);
+    }
+    return;
+  }
   const sizes = [0.55, 1.15, 0.75, 1.35, 0.65, 1.0];
   for (let i = 0; i < 6; i++) {
     const x = i * 172 + 36;
@@ -3419,6 +3752,7 @@ function buildBackgroundCache(idx) {
    longe e brilho de incêndio no horizonte. Parallax lento, custo baixo. */
 function drawAlienSky() {
   const t = frameCount;
+  const beamCol = ['#b388ff', '#ff9800', '#5ee7ff', '#b388ff', '#FF2E9A'][worldOf(levelIndex)]; // ETAPA 2
   // estrelas determinísticas
   ctx.fillStyle = 'rgba(255,255,255,.75)';
   for (let i = 0; i < 42; i++) {
@@ -3440,7 +3774,7 @@ function drawAlienSky() {
   const ux = 560 - (camX * 0.07 % 520), uy = 118 + Math.sin(t / 55) * 6;
   ctx.save();
   ctx.globalAlpha = 0.16 + 0.05 * Math.sin(t / 18);
-  ctx.fillStyle = '#b388ff';
+  ctx.fillStyle = beamCol;
   [-95, -32, 32, 95].forEach((ox) => {
     ctx.beginPath();
     ctx.moveTo(ux + ox - 7, uy + 26); ctx.lineTo(ux + ox + 7, uy + 26);
@@ -3909,6 +4243,49 @@ function drawAlien(e, frame) {
       ctx.stroke();
     }
     px(3, -27, 6, 6, '#0d2b45'); // olho
+  } else if (e.kind === 'drone') {
+    const bob = Math.sin(frame / 4 + e.x0) * 3;
+    px(-24, -30 + bob, 48, 16, '#37474f'); px(-14, -38 + bob, 28, 10, '#546e7a');
+    const rot = Math.sin(frame * 1.4 + e.x0) * 16;
+    px(-34 - Math.abs(rot) * 0.4, -42 + bob, 26, 3, '#b0bec5'); px(10, -42 + bob, 26, 3, '#b0bec5');
+    px(2, -26 + bob, 9, 9, '#ff1744'); px(5, -23 + bob, 3, 3, '#fff');
+    px(16, -16 + bob, 18, 5, '#14141c'); px(31, -15 + bob, 5, 3, '#ff9800');
+    px(-6, -12 + bob, 12, 5, '#ff9800');
+  } else if (e.kind === 'mutant') {
+    const bob = Math.sin(wp / 4) * 2;
+    px(-14 + legSwing * 0.4, -18, 11, 18, '#1b4d20'); px(4 - legSwing * 0.4, -18, 11, 18, '#1b4d20');
+    px(-19, -46 + bob, 38, 30, '#2e7d32'); px(-19, -46 + bob, 38, 8, '#43a047');
+    px(-27, -42 + bob, 9, 24, '#256b2a'); px(18, -42 + bob, 9, 24, '#256b2a'); // braços extras
+    px(-12, -58 + bob, 24, 14, '#388e3c');
+    px(-8, -53 + bob, 6, 6, '#ffeb3b'); px(4, -53 + bob, 6, 6, '#ff1744'); px(-2, -62 + bob, 5, 5, '#b9f6ca');
+    px(-9, -24 + bob, 18, 5, '#c8e6c9');
+  } else if (e.kind === 'hunter') {
+    px(-12 + legSwing * 0.5, -20, 9, 18, '#12081f'); px(4 - legSwing * 0.5, -20, 9, 18, '#12081f');
+    px(-14, -42, 28, 24, '#1c1033'); px(-14, -42, 28, 6, '#FF2E9A');
+    px(-4, -34, 9, 9, '#5ee7ff');
+    px(6, -38, 18, 6, '#12081f'); px(14, -40, 28, 5, '#05050a'); px(38, -39, 7, 3, '#FF2E9A');
+    px(-11, -56, 22, 15, '#241243'); px(1, -51, 11, 4, '#ff1744');
+    px(-16, -60, 4, 12, '#FF2E9A'); // crista
+  } else if (e.kind === 'titan') {
+    const stompY = Math.abs(Math.sin(wp / 5)) * 2;
+    px(-20, -24, 15, 22, '#263238'); px(6, -24, 15, 22, '#263238');
+    px(-24, -5, 21, 6, '#0d1518'); px(4, -5, 21, 6, '#0d1518');
+    px(-26, -56 - stompY, 52, 34, '#37474f'); px(-26, -56 - stompY, 52, 9, '#FF2E9A');
+    px(-9, -44 - stompY, 18, 15, '#ff1744'); px(-4, -40 - stompY, 8, 7, '#ffcdd2');
+    px(-34, -58 - stompY, 11, 28, '#263238'); px(23, -52 - stompY, 26, 10, '#141c20'); px(45, -50 - stompY, 9, 7, '#ff5252');
+    px(-15, -72 - stompY, 30, 16, '#455a64'); px(0, -66 - stompY, 13, 5, '#ff1744');
+    px(-20, -80 - stompY, 5, 10, '#FF2E9A'); px(15, -80 - stompY, 5, 10, '#FF2E9A');
+  } else if (e.kind === 'vineBeast') {
+    const squash = 1 + Math.sin(wp / 4) * 0.08;
+    ctx.save(); ctx.scale(squash, 1 / squash);
+    px(-20, -38, 40, 34, '#1e5c2e'); px(-16, -44, 32, 10, '#2e7d32');
+    ctx.strokeStyle = C('#57a047'); ctx.lineWidth = 4;
+    for (let v = 0; v < 3; v++) { ctx.beginPath(); ctx.moveTo(-14 + v * 13, -42); ctx.quadraticCurveTo(-20 + v * 16, -58, -8 + v * 12, -64); ctx.stroke(); }
+    px(-14, -30, 8, 8, '#ffeb3b'); px(7, -30, 8, 8, '#ffeb3b');
+    px(-11, -27, 3, 3, '#111'); px(10, -27, 3, 3, '#111');
+    px(-12, -14, 24, 4, '#e8f5e9');
+    ctx.restore();
+    px(-16 + legSwing * 0.4, -6, 10, 6, '#143d1e'); px(7 - legSwing * 0.4, -6, 10, 6, '#143d1e');
   } else if (e.kind === 'splitter') {
     const squash = 1 + Math.sin(wp / 4) * 0.08;
     ctx.save(); ctx.scale(squash, 2 - squash > 1.2 ? 1 : 1 / squash);
@@ -3929,7 +4306,7 @@ function drawAlien(e, frame) {
   }
 }
 function drawEnemy(e, frame) { // dispatch por tipo
-  if (ALIEN_TYPES[e.kind]) drawAlien(e, frame);
+  if (isAlienKind(e.kind)) drawAlien(e, frame);
   else if (e.kind === 'snake') drawSnake(e, frame);
   else if (e.kind === 'bat') drawBat(e, frame);
   else if (e.kind === 'plant') drawPlant(e, frame);
@@ -4812,7 +5189,7 @@ function updateMenuCoins() {
   if (el) el.textContent = '🪙 ' + save.coins + ' moedas';
   // FASE 7: o botão principal mostra que continua na última fase desbloqueada
   const btn = $('btnPlay');
-  if (btn) btn.textContent = '▶ Continuar — Fase ' + Math.min(save.unlocked, LEVELS.length);
+  if (btn) btn.textContent = '▶ Continuar — Fase ' + Math.min(save.unlocked, LEVELS.length) + ' (' + WORLDS[worldOf(Math.min(save.unlocked, LEVELS.length) - 1)].name + ')';
 }
 // HUD (FASE 1): só reescreve o DOM quando o valor muda — antes escrevia
 // os 6 campos a cada frame, mesmo sem mudança.
@@ -4821,7 +5198,7 @@ const hudCache = { level: null, coins: null, secrets: null, score: null, lives: 
 let hudCoinsPrev = 0, hudLivesPrev = null, hudPulseTimer = null, hudHurtTimer = null; // FASE 7: detecção de mudança p/ animações do HUD
 function hudEl(id) { return hudEls[id] || (hudEls[id] = $(id)); }
 function updateHUD() {
-  const vLevel = level ? ('Fase ' + (levelIndex + 1)) : ''; // B2: chip curto (nome completo no banner/painel)
+  const vLevel = level ? (WORLDS[worldOf(levelIndex)].icon + ' ' + (worldOf(levelIndex) + 1) + '-' + (levelIndex % 5 + 1) + ' · Fase ' + (levelIndex + 1)) : ''; // B2: chip curto (nome completo no banner/painel)
   if (hudCache.level !== vLevel) { hudCache.level = vLevel; hudEl('hudLevel').textContent = vLevel; }
   const vCoins = coinsGot + '/' + (level ? level.coins.length : 0);
   if (hudCache.coins !== vCoins) {
@@ -4929,7 +5306,7 @@ function startLevel(i) {
   const banner = $('levelBanner');
   if (banner) {
     $('levelBannerTitle').textContent = LEVELS[i].name;
-    $('levelBannerSub').textContent = LEVELS[i].sub;
+    $('levelBannerSub').textContent = WORLDS[worldOf(i)].icon + ' Mundo ' + (worldOf(i) + 1) + ' — ' + WORLDS[worldOf(i)].name + ' · ' + LEVELS[i].sub;
     banner.classList.add('show');
     clearTimeout(banner._t);
     banner._t = setTimeout(() => banner.classList.remove('show'), 1600);
@@ -4942,7 +5319,7 @@ function updatePortraitPanel() { // FASE B2: objetivo visível no retrato
   const el = $('portraitPanel');
   if (!el || !level) return;
   const def = BOSSES[levelIndex];
-  el.innerHTML = '<b>' + level.name + '</b><br>' + level.sub +
+  el.innerHTML = '<b>' + WORLDS[worldOf(levelIndex)].icon + ' Mundo ' + (worldOf(levelIndex) + 1) + ' — ' + WORLDS[worldOf(levelIndex)].name + '</b><br><b>' + level.name + '</b><br>' + level.sub +
     '<br>👹 Chefão: ' + def.icon + ' ' + def.name + ' • fraqueza: <b>' + WEAPONS[def.weak].name + '</b>' +
     '<br>▲ pula • ▼ agacha • ★ especial • 💣 granada • FUNÇÃO ARMA troca • toque 2× ◀▶ corre';
 }
@@ -4955,27 +5332,49 @@ function goMenu() {
   Music.ensurePlaying();
 }
 function renderLevels() {
-  const prog = $('levelProgress'); // B2: progresso das 6 fases
-  if (prog) prog.textContent = 'Fases desbloqueadas: ' + Math.min(save.unlocked, LEVELS.length) + '/' + LEVELS.length +
-    ' • 👹 Chefes: ' + Object.keys(save.bosses).length + '/' + LEVELS.length;
+  const prog = $('levelProgress'); // ETAPA 2: mapa de mundos + recordes + pontuação
+  const doneCount = LEVELS.filter((l, i) => save.trophies[i]).length;
+  if (prog) prog.textContent = '🗺 ' + doneCount + '/' + LEVELS.length + ' fases vencidas • 🔓 ' +
+    Math.min(save.unlocked, LEVELS.length) + '/' + LEVELS.length + ' desbloqueadas • 👹 Chefões: ' +
+    Object.keys(save.bosses).length + '/' + LEVELS.length + ' • ⭐ Pontuação: ' + (save.totalScore || 0) +
+    ' • 🪙 ' + save.coins;
   const list = $('levelList');
   list.innerHTML = '';
-  LEVELS.forEach((lv, i) => {
-    const locked = i >= save.unlocked;
-    const best = save.best[i];
-    const div = document.createElement('div');
-    div.className = 'lvl' + (locked ? ' locked' : '');
-    div.innerHTML =
-      '<div class="num">' + (locked ? '🔒' : (i + 1)) + '</div>' +
-      '<div class="info"><b>' + lv.name + '</b><span>' + lv.sub + '<br>' +
-        (best ? ('🏆 Recorde: ' + fmtTime(best.time * 60) + ' • ' + best.coins + '/' + lv.coins.length + ' 🪙') : 'Sem recorde ainda') + '</span></div>' +
-      '<div class="trophy">' + (save.trophies[i] || (locked ? '' : '—')) + '</div>';
-    div.title = best ? ('Melhor tempo: ' + fmtTime(best.time * 60) + ' • Moedas: ' + best.coins) : '';
-    div.addEventListener('click', () => {
-      if (!locked) startLevel(i);
-    });
-    list.appendChild(div);
+  WORLDS.forEach((world, w) => {
+    const first = w * 5;
+    const worldLocked = first >= save.unlocked;
+    const worldDone = [0, 1, 2, 3, 4].filter((k) => save.trophies[first + k]).length;
+    const head = document.createElement('div');
+    head.className = 'world-head' + (worldLocked ? ' locked' : '');
+    head.style.borderColor = world.color;
+    head.innerHTML = '<b>' + (worldLocked ? '🔒 ' : world.icon + ' ') + 'Mundo ' + (w + 1) + ' — ' + world.name + '</b>' +
+      '<span>' + world.desc + ' • ' + worldDone + '/5 fases' + (worldDone === 5 ? ' ✓ COMPLETO' : '') + '</span>' +
+      '<span class="dots" style="color:' + world.color + '">' +
+      [0, 1, 2, 3, 4].map((k) => save.trophies[first + k] ? '●' : (first + k < save.unlocked ? '◐' : '○')).join('') + '</span>';
+    list.appendChild(head);
+    for (let k = 0; k < 5; k++) {
+      const i = first + k, lv = LEVELS[i];
+      const locked = i >= save.unlocked;
+      const best = save.best[i];
+      const div = document.createElement('div');
+      div.className = 'lvl' + (locked ? ' locked' : '') + (i === Math.min(save.unlocked, LEVELS.length) - 1 && !save.trophies[i] ? ' current' : '');
+      div.setAttribute('data-level', i);
+      div.innerHTML =
+        '<div class="num" style="background:' + (locked ? '#444' : world.color) + '">' + (locked ? '🔒' : (k + 1)) + '</div>' +
+        '<div class="info"><b>Fase ' + (i + 1) + ' — ' + lv.name.replace(/^Fase \d+ — /, '') + (k === 4 ? ' 👑' : '') + '</b><span>' +
+          '👹 ' + BOSSES[i].icon + ' ' + BOSSES[i].name + '<br>' +
+          (best ? ('⭐ Recorde: ' + (best.score || 0) + ' • ⏱ ' + fmtTime(best.time * 60) + ' • ' + best.coins + '/' + lv.coins.length + ' 🪙') : (locked ? 'Complete a fase anterior para abrir' : 'Sem recorde ainda — boa sorte!')) +
+          '</span></div>' +
+        '<div class="trophy">' + (save.trophies[i] || (locked ? '' : '—')) + '</div>';
+      div.addEventListener('click', () => {
+        if (!locked) startLevel(i);
+        else { Sound.click(); showToast('🔒 Fase ' + (i + 1) + ' bloqueada — complete a Fase ' + i + ' primeiro!'); }
+      });
+      list.appendChild(div);
+    }
   });
+  const cur = list.querySelector('.lvl.current');
+  if (cur) setTimeout(() => { try { cur.scrollIntoView({ block: 'center' }); } catch (e) { /* ok */ } }, 60);
 }
 function updateSoundBtn() {
   $('btnSound').textContent = Sound.enabled ? '🔊' : '🔇';
@@ -5118,14 +5517,17 @@ function renderInventory() {
     const w = WEAPONS[id];
     const item = SHOP_ITEMS.find((x) => x.id === id);
     const owned = !!save.owned[id];
-    const desc = (w.desc || '') + ' Dano ' + w.dmg + (w.spread > 1 ? ' × ' + w.spread : '') +
+    const up = (save.weaponUp && save.weaponUp[id]) || 0; // ETAPA 2: melhoria
+    const desc = (w.desc || '') + ' Dano ' + (w.dmg + up) + (up ? ' (Nv. ' + up + ')' : '') + (w.spread > 1 ? ' × ' + w.spread : '') +
       (ammo[id] ? ' • munição ' + ammo[id].mag + '/' + ammo[id].res : ' • munição infinita');
     let right;
     if (owned && save.weapon === id) right = '<span class="owned-tag">✓ Equipada</span>';
     else if (owned) right = '<button class="btn buy" data-inv="weapon" data-id="' + id + '">Equipar</button>';
     else if (save.weapon === id) right = '<span class="owned-tag">Só no chefão</span>';
     else right = '<span class="price">🔒 Loja 🪙 ' + (item ? item.price : w.price) + '</span>';
-    html += invRow(item ? item.icon : '🔫', w.name, desc, right);
+    if (owned && up < 3) right += '<button class="btn buy amber" data-inv="upgrade" data-id="' + id + '">⬆ Nv.' + (up + 1) + ' 🪙' + UPGRADE_PRICES[up] + '</button>';
+    else if (owned) right += '<span class="owned-tag">🌟 Nv. MÁX</span>';
+    html += invRow(item ? item.icon : '🔫', w.name + (up ? ' Nv.' + up : ''), desc, right);
   });
   html += invRow('💣', 'Granadas × ' + grenadeCount, 'Botão GRANADA (ou tecla G): arco explosivo dano 4 em área. Pacotes guardados: ' + (save.tools.grenades || 0) + '.',
     '<span class="owned-tag">💣×' + grenadeCount + '</span>');
@@ -5154,17 +5556,33 @@ function renderInventory() {
     inPause ? 'Use agora para ganhar +1 vida nesta fase.' : 'Entra automaticamente no início da próxima fase (+1 vida).', lifeRight);
   html += invRow('🛡', 'Escudo temporário', 'Pegável na fase: protege de 3 tiros.',
     '<span class="owned-tag">' + (tempShield > 0 ? 'Ativo × ' + tempShield : '—') + '</span>');
-  html += invRow('🪙', 'Moedas', 'Banco da loja. Chefões rendem 25–75 🪙, o baú +' + CHEST_COIN_BONUS + ' e a área secreta +' + SECRET_AREA_COINS + '.',
+  html += invRow('🪙', 'Moedas', 'Banco da loja. Chefões rendem 25–175 🪙, o baú +' + CHEST_COIN_BONUS + '–60 (por mundo) e a área secreta +' + SECRET_AREA_COINS + '. Melhorar arma: ⬆ nos botões acima.',
     '<span class="price">🪙 ' + save.coins + '</span>');
   $('invList').innerHTML = html;
   $('invList').querySelectorAll('[data-inv]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const kind = btn.getAttribute('data-inv'), id = btn.getAttribute('data-id');
       if (kind === 'weapon') equipWeaponInv(id);
+      else if (kind === 'upgrade') upgradeWeapon(id);
       else if (kind === 'gear') toggleGearInv(id);
       else if (kind === 'life') useLifeInv();
     });
   });
+}
+const UPGRADE_PRICES = [80, 140, 220]; // ETAPA 2: melhoria de arma (+1 dano/nível, máx. Nv. 3)
+function upgradeWeapon(id) {
+  if (!save.owned[id]) { showToast('🔒 Compre a arma na Loja primeiro'); return false; }
+  if (!save.weaponUp) save.weaponUp = {};
+  const up = save.weaponUp[id] || 0;
+  if (up >= 3) { showToast('🌟 ' + WEAPONS[id].name + ' já está no nível máximo'); return false; }
+  const price = UPGRADE_PRICES[up];
+  if (save.coins < price) { showToast('🪙 Faltam moedas! Melhorar custa ' + price + ' 🪙'); return false; }
+  save.coins -= price;
+  save.weaponUp[id] = up + 1;
+  persist(); Sound.buy();
+  showToast('⬆️ ' + WEAPONS[id].name + ' Nv.' + (up + 1) + '! Dano agora ' + (WEAPONS[id].dmg + up + 1));
+  checkAchievements(); renderInventory(); updateHUD();
+  return true;
 }
 function equipWeaponInv(id) {
   if (!save.owned[id]) { showToast('🔒 Compre na Loja primeiro'); return false; }
@@ -5194,8 +5612,10 @@ function useLifeInv() {
 /* ---------------- prêmios ---------------- */
 function renderPrizes() {
   const tr = $('prizeTrophies');
-  tr.innerHTML = '<p style="margin:4px 0">Troféus: ' +
-    LEVELS.map((l, i) => 'Fase ' + (i + 1) + ' ' + (save.trophies[i] || '—')).join(' &nbsp;•&nbsp; ') + '</p>';
+  tr.innerHTML = WORLDS.map((world, w) =>
+    '<p style="margin:4px 0"><b>' + world.icon + ' Mundo ' + (w + 1) + ' ' + world.name + ':</b> ' +
+    [0, 1, 2, 3, 4].map((k) => (w * 5 + k + 1) + ' ' + (save.trophies[w * 5 + k] || '—')).join(' &nbsp;•&nbsp; ') + '</p>').join('') +
+    '<p style="margin:6px 0;font-weight:900;color:#ffd54f">⭐ Pontuação total (recordes): ' + (save.totalScore || 0) + '</p>';
   const bossCount = Object.keys(save.bosses).length;
   $('prizeStats').innerHTML =
     '🪙 Moedas coletadas: <b>' + save.totalCoins + '</b> &nbsp;•&nbsp; 💥 Inimigos derrotados: <b>' + save.kills + '</b> &nbsp;•&nbsp; 👹 Chefes: <b>' + bossCount + '/' + LEVELS.length + '</b><br>' +
@@ -5707,7 +6127,11 @@ window.__game = {
   setGrenadeCount(n) { grenadeCount = n; updateHUD(); },
   throwGrenade, damageEnemy, killEnemy, explodeArea,
   get running() { return isRunning(); },
-  drawAlien, drawAlienSky
+  drawAlien, drawAlienSky,
+  // ETAPA 2
+  get worlds() { return WORLDS; },
+  get worldTypes() { return WORLD_TYPES; },
+  worldOf, upgradeWeapon, chestBonus, renderLevels, isAlienKind
 };
 
 // FASE 9: registra o service worker do jogo (offline: HTML + ícones + música).
