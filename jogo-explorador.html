@@ -357,6 +357,7 @@
   }
   .lvl, .shop-item, .ach, .track { background: linear-gradient(160deg, rgba(42,42,42,.95), rgba(20,20,20,.95)); border-width: 2px; }
   .lvl:active, .track:active { transform: scale(.98); }
+
   @media (prefers-reduced-motion: reduce) {
     .screen::before, .screen::after, .hero-ryuji { animation: none; }
   }
@@ -555,6 +556,56 @@
   @media (prefers-reduced-motion: reduce) {
     #fadeFx.go, .screen.show, #bossBar.phase2 #bossBarTrack { animation: none; }
   }
+  /* ===== CONTROLES CLAROS 2026-12-12 (Renato no A54) =====
+     PULAR grande/dourado no topo do direcional; ações à direita em grade.
+     Nenhum botão pequeno ou espremido; rótulos legíveis. */
+  #touch { gap: 10px; }
+  #touch .tbtn { flex: none; flex-direction: column; gap: 1px; line-height: 1.05; }
+  #touch .tbtn small { font-size: 9px; font-weight: 900; letter-spacing: .4px; }
+  #touch .dpad { gap: 7px; padding: 12px; }
+  #touch .dpad-row { gap: 10px; }
+  #touch .dpad #tAimUp.jump-main {
+    width: 76px; height: 76px; font-size: 27px; color: #fff;
+    background: radial-gradient(120% 140% at 50% 0%, #8a5a00 0%, #4a2c00 58%, #1c1000 100%);
+    border: 4px solid #ffd60a;
+    box-shadow: 0 0 0 2px #000, 0 0 26px rgba(255,214,10,.95), inset 0 0 18px rgba(255,214,10,.35), 0 6px 0 #5c3d00;
+  }
+  #touch .dpad #tAimUp.jump-main small { font-size: 12px; color: #ffd60a; letter-spacing: 1px; }
+  #touch .dpad #tLeft, #touch .dpad #tRight { width: 60px; height: 60px; font-size: 27px; }
+  #touch .dpad #tAimDown { width: 68px; height: 52px; border-radius: 999px; font-size: 19px; }
+  #touch .dpad #tAimDown small { font-size: 9px; }
+  #touch .actions { display: grid; grid-template-columns: repeat(3, auto); gap: 9px; align-items: end; justify-items: center; }
+  #tSpecial { grid-column: 1; grid-row: 1; }
+  #tGrenade { grid-column: 2; grid-row: 1; }
+  #tFunc { grid-column: 3; grid-row: 1; }
+  #tRun { grid-column: 1; grid-row: 2; }
+  #tVehicle { grid-column: 2; grid-row: 2; }
+  #touch .actions #tFire { grid-column: 3; grid-row: 2; }
+  #touch .actions .tbtn { width: 62px; height: 62px; font-size: 21px; }
+  #touch .actions .tbtn small { font-size: 8px; letter-spacing: 0; }
+  #touch .actions #tFire { width: 78px; height: 78px; font-size: 25px; }
+  #touch .actions #tFire small { font-size: 11px; }
+  #tFunc { font-size: 20px; }
+  @media (max-width: 560px) and (orientation: portrait) {
+    #touch { margin-top: 10px; padding: 6px 8px; }
+    #touch .dpad { padding: 9px; gap: 6px; }
+    #touch .dpad #tAimUp.jump-main { width: 68px; height: 68px; font-size: 24px; }
+    #touch .dpad #tLeft, #touch .dpad #tRight { width: 54px; height: 54px; font-size: 24px; }
+    #touch .dpad #tAimDown { width: 62px; height: 48px; }
+    #touch .actions { gap: 7px; }
+    #touch .actions .tbtn { width: 56px; height: 56px; font-size: 19px; }
+    #touch .actions #tFire { width: 68px; height: 68px; font-size: 23px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #touch { padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+    #touch .dpad { padding: 8px 10px; gap: 5px; }
+    #touch .dpad #tAimUp.jump-main { width: 64px; height: 64px; font-size: 23px; }
+    #touch .dpad #tLeft, #touch .dpad #tRight { width: 54px; height: 54px; font-size: 24px; }
+    #touch .dpad #tAimDown { width: 62px; height: 46px; }
+    #touch .actions { gap: 7px; }
+    #touch .actions .tbtn { width: 54px; height: 54px; font-size: 18px; }
+    #touch .actions #tFire { width: 68px; height: 68px; font-size: 22px; }
+  }
 </style>
 </head>
 <body>
@@ -651,7 +702,7 @@
         <h2>❓ Como jogar</h2>
         <p><b>Objetivo:</b> repele a invasão alienígena 👽, derrote o chefe 👹 no fim da fase, alcance o baú 🏆 e colete moedas 🪙.</p>
         <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">X</span> para atirar &nbsp;•&nbsp; <span class="kbd">W</span>/<span class="kbd">↑</span> segurado + atirar = tiro diagonal para cima &nbsp;•&nbsp; <span class="kbd">S</span>/<span class="kbd">↓</span> no ar + atirar = diagonal para baixo (no chão, agacha) &nbsp;•&nbsp; <span class="kbd">F</span> especial ★ &nbsp;•&nbsp; <span class="kbd">G</span> granada 💣 &nbsp;•&nbsp; <span class="kbd">Shift</span> correr &nbsp;•&nbsp; <span class="kbd">R</span> recarregar &nbsp;•&nbsp; <span class="kbd">Q</span> troca de arma &nbsp;•&nbsp; <span class="kbd">P</span> pausa. No ar sem direção: ▲+atirar = reto p/ cima, ▼+atirar = reto p/ baixo.</p>
-        <p><b>No celular:</b> ◀ ▶ andar (toque 2× ou segure 🏃 CORRIDA para correr), ▲ pular, ▼ agachar (desvia dos tiros; no ar mira p/ baixo), ATIRAR atira em 5 direções, 💣 GRANADA explode em área, FUNÇÃO ARMA troca entre 8 armas — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar. 10 vidas + corações ❤️ pelo caminho. Armas e itens no 🎒 Inventário.</p>
+        <p><b>No celular:</b> segure ◀ ou ▶ para andar e, sem soltar a seta, toque <b>⬆ PULAR</b> com o outro dedo para pular andando. Segurando a direção, a velocidade aumenta aos poucos; 🏃 CORRER acelera mais. ▼ AGACHAR desvia dos tiros (no ar mira p/ baixo), ATIRAR atira em 5 direções, 💣 GRANADA explode em área, FUNÇÃO ARMA troca entre 8 armas — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar. 10 vidas + corações ❤️ pelo caminho. Armas e itens no 🎒 Inventário.</p>
         <p>👽 Invasores: soldado (rajada), rastejante (avanço rápido), voador (mergulha), aranha extraterrestre (salta), robô de combate (tanque, não pise!), criatura de energia (teleporta, não pise!) e o divisor (vira 2 minis) — e 1 inimigo novo por mundo: Fera da Selva, Drone de Guerra, Mutante, Caçador da Nave e Titã Invasor. Pise nos outros ou atire!</p>
         <p>🛒 No <b>Arsenal</b>: metralhadora, espingarda de combate, lança-chamas, lança-foguetes, energia, canhão laser, plasma especial e granadas. Capacete e escudo bloqueiam golpes!</p>
         <p>▲ Pula (segurar ▲ + ATIRAR mira diagonal para cima; ▼ agacha e, no ar, mira diagonal para baixo). ★ ESPECIAL é a Rajada Estelar. FUNÇÃO ARMA troca de arma — no chefão, use a arma da fraqueza dele (dano triplo)!</p>
@@ -752,23 +803,21 @@
 
   <!-- Touch controls -->
   <div id="touch">
-    <div class="group dpad" aria-label="Direcional">
+    <div class="group dpad" aria-label="Direcional e pulo">
+      <button class="tbtn jump-main" id="tAimUp" aria-label="Pular">⬆<small>PULAR</small></button>
       <div class="dpad-row">
-        <button class="tbtn" id="tLeft" aria-label="Esquerda">◀</button>
-        <button class="tbtn" id="tRight" aria-label="Direita">▶</button>
+        <button class="tbtn" id="tLeft" aria-label="Andar para a esquerda">◀</button>
+        <button class="tbtn" id="tRight" aria-label="Andar para a direita">▶</button>
       </div>
-      <button class="tbtn aim" id="tAimDown" aria-label="Agachar">▼<br><small>AGACHA</small></button>
+      <button class="tbtn aim" id="tAimDown" aria-label="Agachar">▼<small>AGACHAR</small></button>
     </div>
-    <div class="group">
-      <div class="aimcol">
-        <button class="tbtn aim" id="tAimUp" aria-label="Pular">▲<br><small>PULO</small></button>
-        <button class="tbtn aim" id="tRun" aria-label="Correr (segurar)">🏃<br>CORRIDA</button>
-      </div>
-      <button class="tbtn special" id="tVehicle" aria-label="Entrar ou sair do veículo">🚀<br>VEÍCULO</button>
-      <button class="tbtn special ready" id="tSpecial" aria-label="Ataque especial">★<br>ESPECIAL</button>
-      <button class="tbtn special" id="tGrenade" aria-label="Jogar granada">💣<br>GRANADA</button>
-      <button class="tbtn jump" id="tFunc" aria-label="Trocar de arma">⇄<br>FUNÇÃO ARMA</button>
-      <button class="tbtn fire" id="tFire" aria-label="Atirar">🔫<br>ATIRAR</button>
+    <div class="group actions" aria-label="Ações">
+      <button class="tbtn special ready" id="tSpecial" aria-label="Ataque especial">★<small>ESPECIAL</small></button>
+      <button class="tbtn special" id="tGrenade" aria-label="Jogar granada">💣<small>GRANADA</small></button>
+      <button class="tbtn jump" id="tFunc" aria-label="Função arma: trocar de arma">⇄<small>FUNÇÃO ARMA</small></button>
+      <button class="tbtn aim" id="tRun" aria-label="Correr (segurar)">🏃<small>CORRER</small></button>
+      <button class="tbtn special" id="tVehicle" aria-label="Entrar ou sair do veículo">🚀<small>VEÍCULO</small></button>
+      <button class="tbtn fire" id="tFire" aria-label="Atirar">🔫<small>ATIRAR</small></button>
     </div>
   </div>
 
@@ -1712,7 +1761,7 @@ const playerCanvas = document.createElement('canvas');
 playerCanvas.width = 140; playerCanvas.height = 140;
 const playerCtx = playerCanvas.getContext('2d');
 const VW = 960, VH = 540;
-const GRAV = 0.6, SPEED = 3.4, JUMP_V = -13.5, MAX_FALL = 14;
+const GRAV = 0.68, SPEED = 3.4, JUMP_V = -18, MAX_FALL = 15; // pulo ~238px: acima de pilares (96), plataformas e da maior subida das 25 fases (208)
 
 let state = 'menu';           // menu | levels | howto | shop | prizes | music | playing | paused | complete | gameover | victory
 let levelIndex = 0;
@@ -1724,6 +1773,7 @@ let runTouchDir = 0, lastTapDir = 0, lastTapTime = 0; // ETAPA ALIEN: corrida (S
 let grenades = [], grenadeCount = 6, grenadeCd = 0; // granadas em voo / estoque da fase / cadência
 function isRunning() { return !!(keys.run || runTouchDir !== 0); }
 let jumpBuffer = 0, coyote = 0, airJumps = 0;
+let moveMomentum = 1, momentumDir = 0; // velocidade progressiva segurando a direção (teto suave)
 let coinsGot = 0, score = 0, lives = 10, livesMax = 10, timeFrames = 0, stomps = 0, livesLost = 0;
 let secretsGot = 0, secretsScore = 0; // FASE 8: secretas coletadas na fase + pontos delas
 let invincible = 0, walkCycle = 0, chestOpen = false;
@@ -1979,7 +2029,7 @@ function loadLevel(i) {
   boss = null; bossTriggered = false; bossDeath = null;
   setupEtapa3(i); // ETAPA 3: veículo/gigante/destrutíveis da fase
   bossIntroT = 0; deathFx.length = 0; // FASE 5: reseta a intro do chefe e as mortes em curso
-  fireCd = 0; airJumps = 0;
+  fireCd = 0; airJumps = 0; moveMomentum = 1; momentumDir = 0; jumpBuffer = 0; coyote = 0;
   // FASE 7b: munição cheia no início da fase (pente + reserva)
   for (const id in ammo) { ammo[id].mag = WEAPONS[id].mag; ammo[id].res = WEAPONS[id].reserve; }
   reloadT = 0; reloadFor = null;
@@ -2419,7 +2469,7 @@ function updateVehicle() {
     if (Math.abs(v.vx) > 1 && frameCount % 4 === 0) spawnDust(v.x + v.w / 2 - v.dir * 30, 480, 1);
   } else { // robô: anda e pula de verdade
     if (jumpBuffer > 0 && v.onGround) {
-      v.vy = -13; v.onGround = false; jumpBuffer = 0; Sound.jump();
+      v.vy = -16.5; v.onGround = false; jumpBuffer = 0; Sound.jump();
       spawnDust(v.x + v.w / 2, 480, 6);
     }
     v.vy = Math.min(v.vy + GRAV, MAX_FALL);
@@ -2793,7 +2843,7 @@ function updateBossFx() {
 
 /* ---------------- entrada ---------------- */
 function pressJump() {
-  if (state === 'playing') jumpBuffer = 7;
+  if (state === 'playing') jumpBuffer = 12; // janela maior: toque junto da seta nunca se perde
 }
 window.addEventListener('keydown', (e) => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; e.preventDefault(); }
@@ -2820,19 +2870,41 @@ window.addEventListener('keyup', (e) => {
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.run = false;
 });
 // FASE B1: nenhuma tecla fica "presa" ao perder o foco ou pausar
+const touchResets = [];
 function clearKeys() {
   keys.left = keys.right = keys.jump = keys.fire = keys.aimUp = keys.aimDown = keys.crouch = keys.run = false; runTouchDir = 0;
+  touchResets.forEach((fn) => fn());
   document.querySelectorAll('.tbtn.pressed').forEach((el) => el.classList.remove('pressed'));
 }
 window.addEventListener('blur', clearKeys);
+// Multi-touch de verdade: cada botão rastreia os pointerId dos dedos nele.
+// Segurar ▶ com um dedo e tocar PULAR com outro funciona; deslizar o dedo
+// para fora do botão NÃO cancela (captura do ponteiro, sem pointerleave);
+// soltar um dedo só desliga o botão dele.
 function bindHold(id, on, off) {
   const el = $(id);
-  const start = (e) => { e.preventDefault(); Sound.init(); el.classList.add('pressed'); on(); };
-  const end = (e) => { e.preventDefault(); el.classList.remove('pressed'); off(); };
+  const active = new Set();
+  touchResets.push(() => active.clear());
+  const start = (e) => {
+    e.preventDefault();
+    if (active.has(e.pointerId)) return;
+    const first = active.size === 0;
+    active.add(e.pointerId);
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    Sound.init();
+    el.classList.add('pressed');
+    if (first) on();
+  };
+  const end = (e) => {
+    e.preventDefault();
+    if (!active.has(e.pointerId)) return;
+    active.delete(e.pointerId);
+    if (active.size === 0) { el.classList.remove('pressed'); off(); }
+  };
   el.addEventListener('pointerdown', start);
   el.addEventListener('pointerup', end);
-  el.addEventListener('pointerleave', end);
   el.addEventListener('pointercancel', end);
+  el.addEventListener('lostpointercapture', end);
   el.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 function tapDir(dir) {
@@ -3113,10 +3185,21 @@ function step() {
   let move = 0;
   if (keys.left) move -= 1;
   if (keys.right) move += 1;
-  const running = isRunning() && move !== 0 && player.h >= 54; // ETAPA ALIEN: corrida 1,6×
-  player.vx = move * SPEED * (player.h < 54 ? 0.45 : running ? 1.6 : 1);
+  const running = isRunning() && move !== 0 && player.h >= 54;
+  // velocidade progressiva: segurando a mesma direção acelera suave até
+  // ~1,5x andando (CORRER empurra o teto p/ ~1,75x); parar/inverter/agachar
+  // desacelera sem tranco — controle sempre na mão do jogador.
+  if (move !== 0 && player.h >= 54) {
+    if (momentumDir !== move) { momentumDir = move; moveMomentum = Math.min(moveMomentum, 1.08); }
+    else moveMomentum = Math.min(1.5, moveMomentum + (running ? 0.0045 : 0.0032));
+  } else {
+    moveMomentum = Math.max(1, moveMomentum - 0.012);
+    if (moveMomentum <= 1.001) momentumDir = 0;
+  }
+  const speedFactor = player.h < 54 ? 0.45 : Math.min(1.75, moveMomentum * (running ? 1.22 : 1));
+  player.vx = move * SPEED * speedFactor;
   if (move !== 0) {
-    player.dir = move; walkCycle += running ? 2 : 1;
+    player.dir = move; walkCycle += speedFactor > 1.25 ? 2 : 1;
     // FASE 6: passo a cada ~14 frames de walkCycle (só andando no chão)
     if (player.onGround && walkCycle % 14 === 0) Sound.step();
     // poeira nos pés ao correr (FASE 3)
@@ -5933,7 +6016,7 @@ function updateHUD() {
     if (chip) { chip.textContent = vSpecial; chip.classList.toggle('ready', specialCd <= 0); }
     const btn = $('tSpecial');
     if (btn) {
-      btn.innerHTML = specialCd <= 0 ? '★<br>ESPECIAL' : '★ ' + specialCharge() + '%<br>ESPECIAL';
+      btn.innerHTML = specialCd <= 0 ? '★<small>ESPECIAL</small>' : '★ ' + specialCharge() + '%<small>ESPECIAL</small>';
       btn.classList.toggle('ready', specialCd <= 0);
       btn.classList.toggle('charging', specialCd > 0);
     }
@@ -5946,7 +6029,7 @@ function updateHUD() {
   if (hudCache.grenade !== vGren) {
     hudCache.grenade = vGren;
     const chipG = hudEl('hudGrenade'); if (chipG) chipG.textContent = vGren;
-    const btnG = $('tGrenade'); if (btnG) btnG.innerHTML = '💣×' + grenadeCount + '<br>GRANADA';
+    const btnG = $('tGrenade'); if (btnG) btnG.innerHTML = '💣×' + grenadeCount + '<small>GRANADA</small>';
   }
   // ETAPA 3: chip + botão de veículo (só aparece onde há veículo)
   const vNear = riding || nearestVehicle();
@@ -5960,7 +6043,7 @@ function updateHUD() {
     if (btnV) {
       const hasVeh = !!(level && level.vehicles && level.vehicles.length);
       btnV.style.display = hasVeh ? 'flex' : 'none';
-      btnV.innerHTML = riding ? '⬇<br>SAIR' : (vNear ? '🚀<br>ENTRAR' : '🚀<br>VEÍCULO');
+      btnV.innerHTML = riding ? '⬇<small>SAIR</small>' : (vNear ? '🚀<small>ENTRAR</small>' : '🚀<small>VEÍCULO</small>');
     }
   }
   updateBossBar(); // FASE 7: barra de vida do chefe no HUD
@@ -6034,7 +6117,7 @@ function updatePortraitPanel() { // FASE B2: objetivo visível no retrato
     '<br>👹 Chefão: ' + def.icon + ' ' + def.name + ' • fraqueza: <b>' + WEAPONS[def.weak].name + '</b>' +
     (VEHICLE_SPOTS[levelIndex] ? '<br>' + VEHICLE_TYPES[VEHICLE_SPOTS[levelIndex]].icon + ' <b>' + VEHICLE_TYPES[VEHICLE_SPOTS[levelIndex]].name + '</b> nesta fase — botão VEÍCULO (V) entra/sai' : '') +
     (CHASE_LEVELS[levelIndex] ? '<br>⚠ <b>Perseguição:</b> o gigante destrói o cenário atrás de você!' : '') +
-    '<br>▲ pula • ▼ agacha • ★ especial • 💣 granada • FUNÇÃO ARMA troca • toque 2× ◀▶ corre';
+    '<br>Segure ◀▶ e toque ⬆ PULAR junto • velocidade aumenta segurando a direção • ▼ agacha • ★ especial • 💣 granada • FUNÇÃO ARMA troca';
 }
 function goMenu() {
   revertBossArsenal(); // FASE B1
@@ -6855,7 +6938,8 @@ window.__game = {
   get giant() { return level ? level.giant : null; },
   get destructibles() { return level ? level.destructibles : []; },
   enterExitVehicle, nearestVehicle, damageVehicle, vehicleFire, damageGiant,
-  bossCorePos, bossPatternAttack, checkBossStage, isWorldBossLevel
+  bossCorePos, bossPatternAttack, checkBossStage, isWorldBossLevel,
+  get physics() { return { grav: GRAV, speed: SPEED, jumpV: JUMP_V, momentum: moveMomentum, momentumDir }; }
 };
 
 // FASE 9: registra o service worker do jogo (offline: HTML + ícones + música).
