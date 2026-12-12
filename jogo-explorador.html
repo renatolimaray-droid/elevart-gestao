@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Aventura do Explorador — Jogo de fases</title>
-<meta name="description" content="Jogo de plataforma: o explorador Ryuji atravessa a selva, coleta moedas e abre baús do tesouro em 3 fases.">
+<title>Ryuji Aventura — Aventura do Explorador</title>
+<meta name="description" content="Jogo de plataforma: o explorador Ryuji atravessa 6 fases, coleta moedas, acha áreas secretas e derrota chefões com fase 2.">
 <meta name="theme-color" content="#0D0D0D">
 <link rel="manifest" href="manifest-jogo.json">
 <link rel="icon" href="%C3%8Dcone%20do%20jogo%20192.png">
@@ -433,6 +433,69 @@
   .inv-sec { text-align: left; font-weight: 900; color: #FF2E9A; margin: 12px 0 2px; letter-spacing: .5px; }
   .inv-note { font-size: 12.5px; color: #cfcfcf; }
   body:has(#musicBar.show) #touch { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+
+  /* ===== FASE B2: transições, HUD completo, retrato aproveitado ===== */
+  #fadeFx { position: fixed; inset: 0; z-index: 85; pointer-events: none; background: #0D0D0D; opacity: 0; }
+  #fadeFx.go { animation: fadeFx .45s ease; }
+  @keyframes fadeFx { 0% { opacity: .85; } 100% { opacity: 0; } }
+  .screen.show { animation: screenIn .28s ease; }
+  @keyframes screenIn { from { opacity: 0; } to { opacity: 1; } }
+  #levelBanner {
+    position: fixed; top: 21%; left: 50%; transform: translateX(-50%) translateY(-16px);
+    z-index: 70; pointer-events: none; text-align: center; opacity: 0;
+    background: rgba(13,13,13,.88); border: 2.5px solid #FF2E9A; border-radius: 18px;
+    padding: 12px 26px; box-shadow: 0 0 26px rgba(255,46,154,.65); max-width: 92vw;
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  #levelBanner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #levelBanner b { display: block; font-size: 24px; font-weight: 900; color: #FF2E9A; letter-spacing: .5px; }
+  #levelBanner span { display: block; font-size: 14px; font-weight: 700; color: #f5f5f5; margin-top: 2px; }
+  /* animação de toque em todos os botões/cartões */
+  .btn, .tbtn, .lvl, .shop-item, .track { transition: transform .1s ease, filter .1s ease, box-shadow .1s ease; }
+  .btn:active, .lvl:active, .track:active { transform: scale(.94); filter: brightness(1.35); }
+  .shop-item:active { transform: scale(.985); }
+  .tbtn.pressed { transform: scale(.88); }
+  /* chefão em FASE 2: barra vermelha pulsante */
+  #bossBar.phase2 #bossBarFill { background: linear-gradient(90deg, #ff1744, #ff9100); }
+  #bossBar.phase2 #bossBarName { color: #ff8a80; }
+  #bossBar.phase2 #bossBarTrack { animation: bossPhase2 .6s ease-in-out infinite alternate; }
+  @keyframes bossPhase2 { from { box-shadow: 0 0 4px rgba(255,23,68,.6); } to { box-shadow: 0 0 16px rgba(255,145,0,.95); } }
+  #portraitPanel { display: none; }
+  /* paisagem baixa: arma/munição e especial SEMPRE visíveis (só some o supérfluo) */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #hud #hudWeapon, #hud #hudSpecial { display: inline-block !important; }
+    #hud #hudScoreChip, #hud #hudTimeChip, #hud #hudSecretsChip { display: none; }
+    #hud { font-size: 11.5px; gap: 3px; }
+  }
+  /* retrato: palco no topo em largura total, controles logo abaixo (grandes)
+     e painel de objetivo preenchendo a tela — nada escondido */
+  @media (max-width: 560px) and (orientation: portrait) {
+    #wrap { justify-content: flex-start; padding-top: 4px; }
+    #stage { width: 100%; }
+    #hud #hudWeapon, #hud #hudSpecial { display: inline-block !important; }
+    #hud #hudScoreChip, #hud #hudSecretsChip { display: none; }
+    #hud { font-size: 11px; }
+    #touch { position: relative; margin-top: 16px; padding: 6px 6px; }
+    #touch .group { gap: 6px; }
+    #touch .tbtn { width: 54px; height: 54px; }
+    #touch .tbtn.jump, #touch .tbtn.fire { width: 64px; height: 64px; }
+    #touch .tbtn.aim { width: 46px; height: 46px; }
+    #touch .tbtn.special { width: 54px; height: 54px; }
+    #levelBanner { top: 58px; padding: 9px 16px; max-width: 94vw; }
+    #levelBanner b { font-size: 19px; }
+    #levelBanner span { font-size: 13px; }
+    #portraitPanel {
+      display: block; margin: 16px 12px 8px; padding: 14px 16px; text-align: center;
+      background: linear-gradient(160deg, rgba(42,42,42,.95), rgba(16,16,16,.95));
+      border: 2px solid rgba(255,46,154,.8); border-radius: 18px;
+      font-weight: 800; font-size: 15px; line-height: 1.5; color: #f5f5f5;
+      box-shadow: 0 0 22px rgba(230,0,126,.35);
+    }
+    #portraitPanel b { color: #FF2E9A; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #fadeFx.go, .screen.show, #bossBar.phase2 #bossBarTrack { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -463,7 +526,7 @@
       <div class="card">
         <img class="hero-ryuji" src="%C3%8Dcone%20do%20jogo%20512.png" alt="Ryuji Aventureiro" onerror="this.style.display='none'">
         <div class="elevart-tag">✦ ELEVART ✦</div><h1>AVENTURA DO<br>EXPLORADOR</h1>
-        <p>Guie o explorador <b>Ryuji</b> pela selva: salte plataformas, desvie das cobras, colete moedas e abra o baú do tesouro no fim de cada fase.</p>
+        <p>Guie o explorador <b>Ryuji</b> por <b>6 fases</b>: salte plataformas (inclusive as que sobem e descem!), ache áreas secretas, derrote o chefão de cada fase e abra o baú do tesouro.</p>
         <p>🏆 Troféus de bronze, prata e ouro aguardam em cada fase.</p>
         <p class="balance" id="menuCoins">🪙 0 moedas</p>
         <button class="btn amber" id="btnPlay">▶ Continuar — Fase 1</button><br>
@@ -514,6 +577,7 @@
     <div class="screen" id="scrLevels">
       <div class="card">
         <h2>🗺 Escolha a fase</h2>
+        <p id="levelProgress" style="font-weight:800;color:#FF2E9A"></p>
         <div id="levelList"></div>
         <button class="btn ghost" id="btnLevelsBack">⬅ Voltar</button>
       </div>
@@ -528,6 +592,8 @@
         <p><b>No celular:</b> ◀ ▶ andar, ▲ pular (segure ▲ e ATIRAR para tiro diagonal para cima), ▼ agachar (desvia dos tiros dos bichinhos; no ar, ▼ + ATIRAR mira diagonal para baixo), ATIRAR atira, FUNÇÃO ARMA troca de arma — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar quando estiver PRONTO (recarrega com o tempo, moedas e abates). Você começa com 10 vidas e pega corações ❤️ pelo caminho. Armas e itens ficam no 🎒 Inventário (menu e pausa).</p>
         <p>🐍 Salte sobre as cobras e aranhas para eliminá-las — ou atire nelas! Se encostar nelas, nos espinhos ou cair no buraco, você perde 1 vida. Sem vidas, a expedição termina — tente de novo.</p>
         <p>🛒 Compre armas, capacete, escudo e ferramentas na <b>Loja</b> com as moedas que coletar. O capacete e o escudo bloqueiam golpes!</p>
+        <p>▲ Pula (segurar ▲ + ATIRAR mira diagonal para cima; ▼ agacha e, no ar, mira diagonal para baixo). ★ ESPECIAL é a Rajada Estelar. FUNÇÃO ARMA troca de arma — no chefão, use a arma da fraqueza dele (dano triplo)!</p>
+        <p>🗺 São 6 fases com chefões próprios. Abaixo de 40% de vida o chefão entra na <b>FASE 2</b>: fica mais rápido e usa ataque novo. Plataformas rachadas caem se ficar em cima; plataformas com ▲▼ sobem e descem carregando você; procure o brilho ✦ das <b>áreas secretas</b> no alto. Seu progresso, moedas e itens ficam no 🎒 Inventário.</p>
         <button class="btn" id="btnHowBack">Entendi, vamos jogar!</button>
       </div>
     </div>
@@ -582,6 +648,7 @@
         </div>
         <p>Troféu da fase: <span class="trophy" id="cTrophy">🥉</span></p>
         <p id="cSecrets">✦ Moedas secretas: 0/3</p>
+        <p id="cPerf" style="font-weight:900;color:#ffd54f"></p>
         <p id="cNoDamage" style="display:none">🛡 Sem dano! Bônus +150 ⭐</p>
         <button class="btn amber" id="btnNext">➡ Próxima fase</button><br>
         <button class="btn" id="btnReplay">↻ Jogar de novo</button>
@@ -605,9 +672,10 @@
       <div class="card">
         <div class="big">🏆</div>
         <h2>Você venceu a aventura!</h2>
-        <p>Ryuji encontrou todos os tesouros da selva. Expedição cumprida — você é um verdadeiro aventureiro.</p>
+        <p>Ryuji atravessou as 6 fases e derrotou o Dragão de Lava. Expedição cumprida — você é um verdadeiro aventureiro.</p>
         <p id="winTrophies"></p>
         <p id="winSecrets"></p>
+        <p id="winPerf" style="font-weight:900;color:#ffd54f"></p>
         <p id="winNoDamage" style="display:none"></p>
         <button class="btn amber" id="btnWinLevels">🗺 Ver fases e troféus</button><br>
         <button class="btn ghost" id="btnWinMenu">🏠 Menu</button>
@@ -615,6 +683,8 @@
     </div>
   </div>
 
+  <div id="levelBanner"><b id="levelBannerTitle"></b><span id="levelBannerSub"></span></div>
+  <div id="fadeFx"></div>
   <button id="btnFull" title="Tela cheia (gira livre)" aria-label="Tela cheia, girar livre">⛶</button>
 
   <!-- Touch controls -->
@@ -634,6 +704,7 @@
     </div>
   </div>
 
+  <div id="portraitPanel"></div>
   <!-- Barra de música do YouTube (player visível enquanto toca) -->
   <div id="musicBar">
     <div class="ytbox"><div id="ytPlayer"></div></div>
@@ -795,6 +866,10 @@ function loadSave() {
     // FASE B1: arma liberada só no chefão nunca vira permanente — se o save
     // guardou uma arma não comprada (fechou no meio da luta), volta p/ Pistola.
     if (!merged.owned[merged.weapon]) merged.weapon = 'pistol';
+    // FASE B2: 6 fases — troféu numa fase libera a seguinte (quem venceu a
+    // Fase 3 no teto antigo já entra com a Fase 4 aberta); progresso nunca some.
+    merged.unlocked = Math.max(1, Math.min(6, merged.unlocked || 1));
+    for (let i = 0; i < 5; i++) if (merged.trophies && merged.trophies[i]) merged.unlocked = Math.max(merged.unlocked, i + 2);
     return merged;
   } catch (e) { return defaultSave(); }
 }
@@ -825,8 +900,8 @@ Sound.volMusic = (save.volMusic === undefined ? 0.8 : save.volMusic);
 /* ---------------- armas, loja, conquistas, chefes, música ---------------- */
 const WEAPONS = {
   pistol: { name: 'Pistola', short: '🔫 Pistola', dmg: 1, rate: 22, speed: 9, spread: 1, price: 0 },
-  rifle: { name: 'Rifle', short: '🔫 Rifle', dmg: 2, rate: 12, speed: 12, spread: 1, price: 120, mag: 12, reserve: 36 },
-  spread: { name: 'Espingarda', short: '💥 Espingarda', dmg: 1, rate: 30, speed: 8, spread: 3, price: 180, mag: 6, reserve: 18 }
+  rifle: { name: 'Rifle', short: '🔫 Rifle', dmg: 2, rate: 12, speed: 12, spread: 1, price: 60, mag: 12, reserve: 36 },
+  spread: { name: 'Espingarda', short: '💥 Espingarda', dmg: 1, rate: 30, speed: 8, spread: 3, price: 90, mag: 6, reserve: 18 }
 };
 /* ---------------- munição (FASE 7b) ----------------
    Rifle e Espingarda usam pente + reserva; a Pistola é infinita.
@@ -867,25 +942,27 @@ function weaponHudText() {
   return w.short + ' ' + a.mag + '/' + a.res;
 }
 const SHOP_ITEMS = [
-  { id: 'rifle', kind: 'weapon', icon: '🔫', name: 'Rifle', price: 120, desc: 'Tiro rápido e forte. Dano 2 por bala.' },
-  { id: 'spread', kind: 'weapon', icon: '💥', name: 'Espingarda', price: 180, desc: 'Dispara 3 balas de uma vez.' },
-  { id: 'helmet', kind: 'gear', icon: '⛑', name: 'Capacete', price: 60, desc: 'Bloqueia 1 golpe por fase. Aparece na cabeça do Ryuji.' },
-  { id: 'shield', kind: 'gear', icon: '🛡', name: 'Escudo', price: 100, desc: 'Bloqueia 2 golpes por fase. Aparece nas costas do Ryuji.' },
-  { id: 'boots', kind: 'gear', icon: '🥾', name: 'Bota Dupla', price: 150, desc: 'Pulo duplo: pule de novo no ar.' },
-  { id: 'magnet', kind: 'gear', icon: '🧲', name: 'Ímã de Moedas', price: 90, desc: 'Atrai moedas de longe.' },
-  { id: 'life', kind: 'tool', icon: '❤️', name: 'Vida Extra', price: 40, desc: 'Começa a próxima fase com +1 vida. Pode comprar várias.' }
+  { id: 'rifle', kind: 'weapon', icon: '🔫', name: 'Rifle', price: 60, desc: 'Tiro rápido e forte. Dano 2 por bala.' },
+  { id: 'spread', kind: 'weapon', icon: '💥', name: 'Espingarda', price: 90, desc: 'Dispara 3 balas de uma vez.' },
+  { id: 'helmet', kind: 'gear', icon: '⛑', name: 'Capacete', price: 30, desc: 'Bloqueia 1 golpe por fase. Aparece na cabeça do Ryuji.' },
+  { id: 'shield', kind: 'gear', icon: '🛡', name: 'Escudo', price: 55, desc: 'Bloqueia 2 golpes por fase. Aparece nas costas do Ryuji.' },
+  { id: 'boots', kind: 'gear', icon: '🥾', name: 'Bota Dupla', price: 70, desc: 'Pulo duplo: pule de novo no ar.' },
+  { id: 'magnet', kind: 'gear', icon: '🧲', name: 'Ímã de Moedas', price: 45, desc: 'Atrai moedas de longe.' },
+  { id: 'life', kind: 'tool', icon: '❤️', name: 'Vida Extra', price: 25, desc: 'Começa a próxima fase com +1 vida. Pode comprar várias.' }
 ];
 const ACHIEVEMENTS = [
   { id: 'first-level', icon: '🥾', name: 'Primeiro passo', desc: 'Complete a Fase 1' },
   { id: 'coins-100', icon: '🪙', name: 'Caçador de moedas', desc: 'Colete 100 moedas no total' },
   { id: 'boss-1', icon: '🐍', name: 'Caçador de cobras', desc: 'Derrote o primeiro chefe' },
-  { id: 'boss-all', icon: '👑', name: 'Caçador de chefes', desc: 'Derrote os 3 chefes' },
+  { id: 'boss-all', icon: '👑', name: 'Caçador de chefes', desc: 'Derrote os 6 chefes' },
   { id: 'no-damage', icon: '🛡', name: 'Sem um arranhão', desc: 'Complete uma fase sem perder vida' },
   { id: 'first-buy', icon: '🛒', name: 'Primeira compra', desc: 'Compre um item na loja' },
   { id: 'arsenal', icon: '🔫', name: 'Arsenal completo', desc: 'Tenha as 3 armas' },
-  { id: 'gold-all', icon: '🏆', name: 'Lenda da selva', desc: 'Troféu de ouro nas 3 fases' },
+  { id: 'gold-all', icon: '🏆', name: 'Lenda da selva', desc: 'Troféu de ouro nas 6 fases' },
   { id: 'kills-20', icon: '💥', name: 'Exterminador', desc: 'Derrote 20 inimigos' },
-  { id: 'rich', icon: '💰', name: 'Explorador rico', desc: 'Junte 200 moedas de uma vez' }
+  { id: 'rich', icon: '💰', name: 'Explorador rico', desc: 'Junte 200 moedas de uma vez' },
+  { id: 'secret-area', icon: '✦', name: 'Caçador de segredos', desc: 'Ache uma área secreta no alto' },
+  { id: 'phase2', icon: '🔥', name: 'Sem medo da fase 2', desc: 'Derrote um chefão depois da fase 2 dele' }
 ];
 const BOSSES = [
   { name: 'Cobra Gigante', icon: '🐍', hp: 6, w: 96, h: 64, speed: 1.2, chargeSpeed: 4, spitEvery: 130, kind: 'snake', weak: 'spread' },
@@ -1064,6 +1141,158 @@ const HEARTS = [
   [{x:550,y:440},{x:1400,y:440},{x:2200,y:440},{x:3000,y:440}],
   [{x:500,y:440},{x:1300,y:440},{x:2050,y:440},{x:2750,y:440},{x:3450,y:440}]
 ]; // pontos por moeda secreta (moeda normal vale 10)
+
+/* ---------------- FASE B2: fases 4–6, chefões, segredos maiores ----------------
+   Mesmo motor das fases 1–3 (chão y=480, baú após o chefão, desbloqueio
+   gradual). Novidades: plataformas móveis verticais/diagonais (axis 'y'/'xy',
+   carregam o herói), plataformas rachadas que caem (crumble), espinhos que
+   se movem, morcego voador e planta que cospe. Vãos ≤ 150 px (pulo normal
+   atravessa; a plataforma vertical é caminho/atalho, não obrigação cega). */
+const BOSS_COIN_REWARD = [25, 35, 45, 55, 65, 75]; // moedas por chefão (B2)
+const CHEST_COIN_BONUS = 20;                        // moedas ao abrir o baú (B2)
+const SECRET_AREA_COINS = 12;                       // moedas da área secreta (B2)
+// Área secreta maior por fase: alcova no alto (brilho ✦ discreto); entrar
+// nela rende moedas de loja + pontos — recompensa de verdade, não só +25.
+const SECRET_AREAS = [
+  [{ x: 1170, y: 200, w: 200, h: 95 }],
+  [{ x: 1070, y: 200, w: 200, h: 95 }],
+  [{ x: 2520, y: 190, w: 200, h: 95 }],
+  [{ x: 1760, y: 180, w: 210, h: 100 }],
+  [{ x: 2380, y: 180, w: 210, h: 100 }],
+  [{ x: 2900, y: 170, w: 210, h: 100 }]
+];
+function _ground(segs) { return segs.map(([x, w]) => ({ x, y: 480, w, h: 60 })); }
+function _coins(list) { return list.map(([x, y]) => ({ x, y })); }
+function _plat(list) { return list.map(([x, y, w, crumble]) => ({ x, y, w: w || 120, h: 20, crumble: !!crumble })); }
+LEVELS.push(
+  {
+    name: 'Fase 4 — Caverna de Cristal',
+    sub: 'Cristais, morcegos e plataformas que sobem e descem. Cuidado com as rachadas!',
+    width: 4200, par: 135, start: { x: 60, y: 400 },
+    ground: _ground([[0, 560], [700, 520], [1360, 560], [2060, 560], [2760, 560], [3460, 740]]),
+    platforms: _plat([[300, 370], [780, 340], [1080, 270], [1240, 360, 110, 1], [1560, 350],
+      [1830, 260], [2280, 350], [2560, 270, 110, 1], [2980, 350], [3260, 270], [3620, 370]]),
+    coins: _coins([[330, 330], [810, 300], [1110, 230], [1270, 320], [640, 440], [1590, 310],
+      [1860, 220], [1990, 440], [2310, 310], [2590, 230], [2690, 440], [3010, 310], [3290, 230],
+      [3390, 440], [3650, 330], [900, 440], [1700, 440], [2400, 440], [3100, 440], [3850, 440],
+      [450, 440], [1450, 440]]),
+    enemies: [
+      { kind: 'snake', x: 880, y: 440, w: 44, h: 40, minX: 800, maxX: 1100, speed: 1.8 },
+      { kind: 'bat', x: 1500, y: 300, w: 44, h: 36, minX: 1420, maxX: 1780, speed: 1.9 },
+      { kind: 'plant', x: 2380, y: 428, w: 40, h: 52, minX: 2380, maxX: 2380, speed: 0 },
+      { kind: 'spider', x: 3050, y: 440, w: 40, h: 36, minX: 2980, maxX: 3280, speed: 2.2 },
+      { kind: 'bat', x: 3550, y: 290, w: 44, h: 36, minX: 3500, maxX: 3800, speed: 2.0 },
+      { kind: 'snake', x: 3700, y: 440, w: 44, h: 40, minX: 3620, maxX: 3880, speed: 1.9 }
+    ],
+    spikes: [
+      { x: 1000, y: 452, w: 60, h: 28 },
+      { x: 2150, y: 452, w: 60, h: 28, move: { minX: 2100, maxX: 2320, speed: 1.1, dir: 1 } },
+      { x: 2900, y: 452, w: 60, h: 28 }
+    ],
+    movers: [
+      { x: 585, y: 400, w: 100, h: 18, axis: 'y', minY: 250, maxY: 405, speed: 1.3, dir: -1 },
+      { x: 1930, y: 390, w: 110, h: 18, axis: 'xy', minX: 1900, maxX: 1985, minY: 295, maxY: 400, speed: 1.1, dir: 1 },
+      { x: 3330, y: 380, w: 110, h: 18, axis: 'x', minX: 3300, maxX: 3440, speed: 1.5, dir: 1 }
+    ],
+    goal: { x: 4050, y: 420, w: 64, h: 60 }
+  },
+  {
+    name: 'Fase 5 — Deserto Escaldante',
+    sub: 'Areia, espinhos que andam e o Escorpião gigante. Não pise nas plantas!',
+    width: 4400, par: 150, start: { x: 60, y: 400 },
+    ground: _ground([[0, 540], [680, 500], [1320, 540], [2000, 540], [2680, 540], [3360, 540], [4020, 380]]),
+    platforms: _plat([[290, 370], [760, 340], [1040, 270, 110, 1], [1520, 350], [1800, 260],
+      [2200, 350, 110, 1], [2480, 260], [2880, 350], [3160, 260, 110, 1], [3560, 350], [3820, 270]]),
+    coins: _coins([[320, 330], [790, 300], [1070, 230], [610, 440], [1550, 310], [1830, 220],
+      [1930, 440], [2230, 310], [2510, 220], [2610, 440], [2910, 310], [3190, 220], [3290, 440],
+      [3590, 310], [3850, 230], [3950, 440], [900, 440], [1650, 440], [2350, 440], [3050, 440],
+      [3700, 440], [420, 440], [1400, 440], [4100, 440]]),
+    enemies: [
+      { kind: 'snake', x: 850, y: 440, w: 44, h: 40, minX: 780, maxX: 1080, speed: 1.9 },
+      { kind: 'plant', x: 1600, y: 428, w: 40, h: 52, minX: 1600, maxX: 1600, speed: 0 },
+      { kind: 'bat', x: 2150, y: 295, w: 44, h: 36, minX: 2060, maxX: 2420, speed: 2.1 },
+      { kind: 'spider', x: 2950, y: 440, w: 40, h: 36, minX: 2880, maxX: 3180, speed: 2.3 },
+      { kind: 'plant', x: 3650, y: 428, w: 40, h: 52, minX: 3650, maxX: 3650, speed: 0 },
+      { kind: 'bat', x: 3750, y: 285, w: 44, h: 36, minX: 3680, maxX: 3960, speed: 2.2 },
+      { kind: 'snake', x: 3450, y: 440, w: 44, h: 40, minX: 3400, maxX: 3620, speed: 2.0 }
+    ],
+    spikes: [
+      { x: 950, y: 452, w: 60, h: 28, move: { minX: 900, maxX: 1120, speed: 1.2, dir: 1 } },
+      { x: 2100, y: 452, w: 60, h: 28 },
+      { x: 2780, y: 452, w: 60, h: 28, move: { minX: 2720, maxX: 2980, speed: 1.4, dir: -1 } },
+      { x: 3500, y: 452, w: 60, h: 28 }
+    ],
+    movers: [
+      { x: 565, y: 400, w: 100, h: 18, axis: 'y', minY: 245, maxY: 405, speed: 1.45, dir: -1 },
+      { x: 1230, y: 390, w: 110, h: 18, axis: 'xy', minX: 1200, maxX: 1285, minY: 290, maxY: 400, speed: 1.2, dir: 1 },
+      { x: 2560, y: 400, w: 100, h: 18, axis: 'y', minY: 250, maxY: 405, speed: 1.6, dir: 1 },
+      { x: 3905, y: 380, w: 110, h: 18, axis: 'x', minX: 3880, maxX: 4010, speed: 1.6, dir: -1 }
+    ],
+    goal: { x: 4250, y: 420, w: 64, h: 60 }
+  },
+  {
+    name: 'Fase 6 — Vulcão de Lava',
+    sub: 'A fase final: tudo mais rápido — e o Dragão de Lava guarda o grande tesouro!',
+    width: 4600, par: 165, start: { x: 60, y: 400 },
+    ground: _ground([[0, 520], [660, 500], [1300, 520], [1960, 520], [2620, 520], [3280, 520], [3940, 660]]),
+    platforms: _plat([[280, 370], [740, 340], [1020, 260, 110, 1], [1500, 350], [1780, 260],
+      [2160, 350, 110, 1], [2440, 260], [2820, 350], [3100, 250, 110, 1], [3480, 350], [3760, 260], [4080, 360]]),
+    coins: _coins([[310, 330], [770, 300], [1050, 220], [590, 440], [1530, 310], [1810, 220],
+      [1890, 440], [2190, 310], [2470, 220], [2550, 440], [2850, 310], [3130, 210], [3210, 440],
+      [3510, 310], [3790, 220], [3870, 440], [4110, 320], [880, 440], [1650, 440], [2300, 440],
+      [2980, 440], [3650, 440], [4300, 440], [400, 440], [1400, 440], [4050, 440]]),
+    enemies: [
+      { kind: 'spider', x: 820, y: 440, w: 40, h: 36, minX: 760, maxX: 1060, speed: 2.3 },
+      { kind: 'bat', x: 1450, y: 290, w: 44, h: 36, minX: 1360, maxX: 1720, speed: 2.2 },
+      { kind: 'plant', x: 2250, y: 428, w: 40, h: 52, minX: 2250, maxX: 2250, speed: 0 },
+      { kind: 'snake', x: 2900, y: 440, w: 44, h: 40, minX: 2820, maxX: 3120, speed: 2.1 },
+      { kind: 'bat', x: 3450, y: 280, w: 44, h: 36, minX: 3360, maxX: 3720, speed: 2.4 },
+      { kind: 'plant', x: 3600, y: 428, w: 40, h: 52, minX: 3600, maxX: 3600, speed: 0 },
+      { kind: 'spider', x: 4050, y: 440, w: 40, h: 36, minX: 3980, maxX: 4220, speed: 2.4 }
+    ],
+    spikes: [
+      { x: 920, y: 452, w: 60, h: 28, move: { minX: 860, maxX: 1080, speed: 1.4, dir: 1 } },
+      { x: 2050, y: 452, w: 60, h: 28 },
+      { x: 2720, y: 452, w: 60, h: 28, move: { minX: 2660, maxX: 2920, speed: 1.6, dir: -1 } },
+      { x: 3380, y: 452, w: 60, h: 28 },
+      { x: 4000, y: 452, w: 60, h: 28 }
+    ],
+    movers: [
+      { x: 545, y: 400, w: 100, h: 18, axis: 'y', minY: 240, maxY: 405, speed: 1.6, dir: -1 },
+      { x: 1210, y: 390, w: 110, h: 18, axis: 'xy', minX: 1180, maxX: 1265, minY: 285, maxY: 400, speed: 1.3, dir: 1 },
+      { x: 2530, y: 400, w: 100, h: 18, axis: 'y', minY: 245, maxY: 405, speed: 1.75, dir: 1 },
+      { x: 3810, y: 390, w: 110, h: 18, axis: 'xy', minX: 3780, maxX: 3865, minY: 290, maxY: 400, speed: 1.4, dir: -1 }
+    ],
+    goal: { x: 4450, y: 420, w: 64, h: 60 }
+  }
+);
+BOSSES.push(
+  { name: 'Morcego Vampiro', icon: '🦇', hp: 18, w: 92, h: 64, speed: 1.7, chargeSpeed: 5, spitEvery: 95, kind: 'bat', weak: 'spread', fly: true },
+  { name: 'Escorpião do Deserto', icon: '🦂', hp: 22, w: 104, h: 70, speed: 1.4, chargeSpeed: 5.2, spitEvery: 90, kind: 'scorpion', weak: 'rifle' },
+  { name: 'Dragão de Lava', icon: '🐉', hp: 28, w: 116, h: 84, speed: 1.5, chargeSpeed: 5.5, spitEvery: 85, kind: 'dragon', weak: 'spread', fly: true }
+);
+SECRET_COINS.push(
+  [{ x: 250, y: 440 }, { x: 2200, y: 440 }, { x: 3550, y: 440 }],
+  [{ x: 220, y: 440 }, { x: 2750, y: 440 }, { x: 4080, y: 440 }],
+  [{ x: 200, y: 440 }, { x: 2650, y: 440 }, { x: 4300, y: 440 }]
+);
+HEARTS.push(
+  [{ x: 500, y: 440 }, { x: 1450, y: 440 }, { x: 2450, y: 440 }, { x: 3150, y: 440 }, { x: 3750, y: 440 }],
+  [{ x: 480, y: 440 }, { x: 1400, y: 440 }, { x: 2300, y: 440 }, { x: 3000, y: 440 }, { x: 3800, y: 440 }],
+  [{ x: 460, y: 440 }, { x: 1380, y: 440 }, { x: 2350, y: 440 }, { x: 3050, y: 440 }, { x: 3850, y: 440 }]
+);
+SHIELD_PICKUPS.push([{ x: 1750, y: 440 }], [{ x: 2400, y: 440 }], [{ x: 2500, y: 440 }]);
+GOLD_HEARTS.push([{ x: 1860, y: 220 }], [{ x: 2510, y: 220 }], [{ x: 3130, y: 210 }]);
+CHECKPOINT_X.push(2150, 2300, 2400);
+// Pontuação de desempenho (B2): nota da corrida a partir dos pontos da fase.
+function performanceGrade(scoreVal, idx) {
+  const ratio = scoreVal / (550 + idx * 120);
+  if (ratio >= 1.5) return 'S';
+  if (ratio >= 1.15) return 'A';
+  if (ratio >= 0.8) return 'B';
+  return 'C';
+}
+
 const NO_DAMAGE_BONUS = 150; // FASE 8: concluir a fase sem perder vida
 // (nem golpe, nem queda — mesmo critério da conquista 'no-damage').
 // Escala de pontos hoje: moeda +10, inimigo +100, chefe +500, baú +50
@@ -1115,6 +1344,7 @@ let celebrating = false; // true entre abrir o baú e a tela de fase completa
 let pendingWin = null;   // { trophy, seconds } guardados na abertura do baú
 let bullets = [], enemyShots = [];
 let boss = null, bossTriggered = false;
+let bossDeath = null; // FASE B2: animação de derrota do chefão {x,y,w,h,kind,t}
 let bossIntroT = 0; // FASE 5: contagem da entrada cinematográfica do chefe (72 frames ≈ 1,2 s)
 // Efeito 3D (2.5D): câmera visual suavizada — só desenho, nunca física/colisão.
 let camZoom = 1, camLift = 0, camTilt = 0;
@@ -1288,7 +1518,7 @@ function loadLevel(i) {
   levelIndex = i;
   const def = LEVELS[i];
   level = JSON.parse(JSON.stringify(def));
-  level.enemies.forEach((e, idx) => { e.alive = true; e.dir = 1; e.x0 = e.x; e.hp = 1; e.walkPhase = 0; e.shootCd = 110 + idx * 45; });
+  level.enemies.forEach((e, idx) => { e.alive = true; e.dir = 1; e.x0 = e.x; e.baseY = e.y; e.hp = (e.kind === 'plant') ? 2 : 1; e.walkPhase = 0; e.shootCd = 110 + idx * 45; }); // B2: planta aguenta 2 tiros
   level.hearts = JSON.parse(JSON.stringify(HEARTS[i])); level.hearts.forEach((h) => { h.got = false; });
   level.shields = JSON.parse(JSON.stringify(SHIELD_PICKUPS[i])); level.shields.forEach((h) => { h.got = false; });
   level.goldHearts = JSON.parse(JSON.stringify(GOLD_HEARTS[i])); level.goldHearts.forEach((h) => { h.got = false; });
@@ -1297,7 +1527,11 @@ function loadLevel(i) {
   // FASE 8: moedas secretas da fase (cópia própria, fora de LEVELS)
   level.secrets = JSON.parse(JSON.stringify(SECRET_COINS[i]));
   level.secrets.forEach((s) => { s.got = false; });
-  level.movers.forEach((m) => { m.dx = 0; });
+  level.movers.forEach((m) => { m.dx = 0; m.dy = 0; if (!m.axis) m.axis = 'x'; }); // B2: eixo x/y/xy
+  level.platforms.forEach((p) => { p.standT = 0; p.gone = false; p.respawnT = 0; }); // B2: rachadas
+  level.spikes.forEach((sp) => { if (sp.move) sp.x0 = sp.x; }); // B2: espinhos móveis
+  level.secretAreas = JSON.parse(JSON.stringify(SECRET_AREAS[i] || []));
+  level.secretAreas.forEach((a) => { a.found = false; });
   player = newPlayer(def.start.x, def.start.y);
   camX = 0;
   coinsGot = 0; score = 0; timeFrames = 0; stomps = 0; livesLost = 0;
@@ -1313,7 +1547,7 @@ function loadLevel(i) {
   hurtT = 0; deathT = 0; winT = 0; djT = 0; shootT = 0; runDustCd = 0;
   dying = false; celebrating = false; pendingWin = null;
   bullets = []; enemyShots = [];
-  boss = null; bossTriggered = false;
+  boss = null; bossTriggered = false; bossDeath = null;
   bossIntroT = 0; deathFx.length = 0; // FASE 5: reseta a intro do chefe e as mortes em curso
   fireCd = 0; airJumps = 0;
   // FASE 7b: munição cheia no início da fase (pente + reserva)
@@ -1356,7 +1590,7 @@ function checkAchievements() {
   if (save.kills >= 20) unlockAch('kills-20');
   const bossCount = Object.keys(save.bosses).length;
   if (bossCount >= 1) unlockAch('boss-1');
-  if (bossCount >= 3) unlockAch('boss-all');
+  if (bossCount >= LEVELS.length) unlockAch('boss-all');
   if (Object.keys(WEAPONS).every((w) => save.owned[w])) unlockAch('arsenal');
   if (LEVELS.every((l, i) => save.trophies[i] === '🥇')) unlockAch('gold-all');
 }
@@ -1465,7 +1699,8 @@ function spawnBoss() {
     x: level.goal.x - 90, y: 480 - def.h, w: def.w, h: def.h,
     hp: def.hp, maxHp: def.hp, dir: -1, state: 'walk', stateT: 90,
     vx: 0, vy: 0, onGround: true, spitCd: def.spitEvery, speed: def.speed,
-    chargeSpeed: def.chargeSpeed, alive: true, weak: def.weak
+    chargeSpeed: def.chargeSpeed, alive: true, weak: def.weak,
+    phase2: false, fly: !!def.fly, reward: BOSS_COIN_REWARD[levelIndex] || 25 // FASE B2
   };
   // FASE 5: entrada cinematográfica — 72 frames com o jogador congelado,
   // a câmera indo para o chefe e o banner com o nome dele; a barra de vida
@@ -1479,7 +1714,8 @@ function spawnBoss() {
   const toastEl = $('toast');
   if (toastEl) toastEl.classList.add('below-boss');
   refillAmmo();
-  showToast('⚠ CHEFE: ' + def.name + '! Fraqueza: ' + WEAPONS[def.weak].name + ' (FUNÇÃO ARMA)');
+  updateHUD(); // B2: barra do chefão aparece já no spawn
+  showToast('⚠ CHEFE: ' + def.name + '! Fraqueza: ' + WEAPONS[def.weak].name + ' (FUNÇÃO ARMA) — abaixo de 40% ele entra na FASE 2!');
 }
 function killBoss() {
   if (!boss) return;
@@ -1487,8 +1723,12 @@ function killBoss() {
   save.kills += 1;
   save.bosses[levelIndex] = true;
   score += 500;
-  save.coins += 20;
-  save.totalCoins += 20;
+  const reward = boss.reward || 25; // FASE B2: recompensa cresce por fase
+  save.coins += reward;
+  save.totalCoins += reward;
+  if (boss.phase2) unlockAch('phase2');
+  bossDeath = { x: boss.x, y: boss.y, w: boss.w, h: boss.h, kind: boss.kind, t: 75 }; // B2: derrota animada
+  specialCd = 0; // B2: especial pronto como recompensa
   persist();
   Sound.chest();
   Sound.explosion(); // FASE 6: explosão ao matar o chefe
@@ -1500,9 +1740,42 @@ function killBoss() {
   const toastEl2 = $('toast');
   if (toastEl2) toastEl2.classList.remove('below-boss');
   revertBossArsenal(); // FASE B1: volta p/ a arma comprada ao fim da luta
-  showToast('👹 Chefe derrotado! +20 🪙');
+  showToast('👹 Chefe derrotado! +' + reward + ' 🪙 e ★ Especial pronto!');
   checkAchievements();
   updateHUD();
+}
+// FASE B2: abaixo de ~40% de vida o chefão entra na FASE 2 — aviso visual
+// (toast + barra pulsante + aura), rugido, mais rápido, cuspe triplo e um
+// ataque novo na virada (ajudantes ou chuva de projéteis sobre o herói).
+function checkBossPhase2() {
+  if (!boss || !boss.alive || boss.phase2) return false;
+  if (boss.hp > boss.maxHp * 0.4) return false;
+  boss.phase2 = true;
+  boss.speed *= 1.35;
+  boss.chargeSpeed *= 1.2;
+  boss.spitCd = Math.min(boss.spitCd, 30);
+  Sound.roarFor(boss.kind);
+  addShake(7, 16);
+  spawnExplosion(boss.x + boss.w / 2, boss.y + boss.h / 2, 1.2);
+  showToast('🔥 FASE 2: ' + boss.name + ' enfureceu! Ataque novo — cuidado!');
+  if (boss.kind === 'snake' || boss.kind === 'spider' || boss.kind === 'scorpion') {
+    // invoca 2 ajudantes (teto: não empilha se já houver muitos vivos)
+    const aliveMinions = level.enemies.filter((e) => e.alive).length;
+    if (aliveMinions < 4) {
+      const mk = boss.kind === 'spider' ? 'spider' : 'snake';
+      for (let k = 0; k < 2; k++) {
+        const mx = clamp(boss.x + (k === 0 ? -90 : boss.w + 40), 40, level.width - 90);
+        level.enemies.push({ kind: mk, x: mx, y: 440, w: 44, h: 40, minX: Math.max(0, mx - 140), maxX: mx + 140, speed: 1.9, alive: true, dir: k === 0 ? 1 : -1, x0: mx, baseY: 440, hp: 1, walkPhase: 0, shootCd: 160 });
+      }
+    }
+  } else {
+    // chuva de projéteis sobre o herói (guardião/morcego/dragão)
+    for (let k = 0; k < 4; k++) {
+      enemyShots.push({ x: player.x + player.w / 2 + (k - 1.5) * 70, y: Math.max(30, player.y - 260), vx: (k - 1.5) * 0.5, vy: 2.6, r: 8, kind: 'guardian', life: 240 });
+    }
+  }
+  updateHUD();
+  return true;
 }
 function updateBoss() {
   if (!boss || !boss.alive) return;
@@ -1517,9 +1790,9 @@ function updateBoss() {
     if (boss.spitCd <= 0 && Math.abs(pcx - bcx) < 520) {
       boss.state = 'spit';
       boss.stateT = 34;
-      boss.spitCd = def.spitEvery;
+      boss.spitCd = boss.phase2 ? Math.round(def.spitEvery * 0.62) : def.spitEvery; // B2: fase 2 cospe mais rápido
     } else if (boss.stateT <= 0) {
-      if (boss.kind === 'spider' || boss.kind === 'guardian') {
+      if (boss.kind === 'spider' || boss.kind === 'guardian' || boss.kind === 'scorpion') {
         // FASE 5: telegrafia do pulo — agacha 14 frames ('tele') antes de pular
         boss.state = 'tele';
         boss.stateT = 14;
@@ -1548,7 +1821,13 @@ function updateBoss() {
       const d = Math.max(1, Math.hypot(dx, dy));
       const sp = boss.kind === 'guardian' ? 5 : 3.6;
       enemyShots.push({ x: bcx, y: sy, vx: dx / d * sp, vy: dy / d * sp, r: boss.kind === 'guardian' ? 9 : 7, kind: boss.kind, life: 240 });
-      if (boss.kind === 'guardian') {
+      if (boss.phase2) { // FASE B2: cuspe triplo em leque na fase 2
+        for (const off of [-0.35, 0.35]) {
+          const ca = Math.cos(off), sa = Math.sin(off);
+          enemyShots.push({ x: bcx, y: sy, vx: (dx / d * ca - dy / d * sa) * sp, vy: (dx / d * sa + dy / d * ca) * sp, r: 7, kind: boss.kind, life: 240 });
+        }
+      }
+      if (boss.kind === 'guardian' || boss.kind === 'dragon') {
         enemyShots.push({ x: bcx, y: sy, vx: dx / d * sp - 0.8, vy: dy / d * sp - 1.6, r: 8, kind: 'guardian', life: 240 });
       }
       Sound.hiss();
@@ -1563,7 +1842,21 @@ function updateBoss() {
     // abaixo — antes ela era aplicada aqui E lá, e o chefe caía 2x rápido.
     if (boss.onGround && boss.vy >= 0) { boss.state = 'walk'; boss.stateT = 90; }
   }
-  // física do chefe (chão em y=480)
+  // física do chefe (chão em y=480; voadores pairam e mergulham — B2)
+  if (boss.fly) {
+    boss.x += boss.vx;
+    boss.x = clamp(boss.x, 0, level.width - boss.w);
+    if (boss.state === 'charge' && boss.stateT <= 45) {
+      const ty = clamp(player.y - 6, 120, 480 - boss.h);
+      boss.y += clamp(ty - boss.y, -4.2, 4.2); // mergulho na investida
+    } else {
+      const hoverY = 300 + Math.sin(frameCount / 22) * 28;
+      boss.y += (hoverY - boss.y) * 0.045;
+    }
+    boss.vy = 0; boss.onGround = false;
+    if (overlap(player, boss)) loseLife();
+    return;
+  }
   if (boss.state === 'jump' || !boss.onGround) {
     boss.vy = Math.min(boss.vy + GRAV, MAX_FALL);
   }
@@ -1641,7 +1934,7 @@ bindHold('tSpecial', () => { fireSpecial(); }, () => {});
 
 /* ---------------- física e regras ---------------- */
 function solids() {
-  const list = level.ground.concat(level.platforms);
+  const list = level.ground.concat(level.platforms.filter((p) => !p.gone)); // B2
   level.movers.forEach((m) => list.push(m));
   return list;
 }
@@ -1725,6 +2018,8 @@ function updateBullets() {
     if (consumed) { spawnImpact(b.x, b.y, '#ffd54f'); bullets.splice(i, 1); continue; } // impacto na parede (FASE 4)
     for (const e of level.enemies) {
       if (e.alive && b.x > e.x && b.x < e.x + e.w && b.y > e.y && b.y < e.y + e.h) {
+        e.hp = (e.hp === undefined ? 1 : e.hp) - b.dmg; // B2: planta aguenta 2
+        if (e.hp > 0) { spawnImpact(b.x, b.y, '#8fd694'); Sound.hit(); bullets.splice(i, 1); consumed = true; break; }
         e.alive = false;
         addDeathFx(e); // FASE 5: achatamento + sumiço (só visual; a morte/score já aconteceram)
         save.kills += 1;
@@ -1747,7 +2042,7 @@ function updateBullets() {
       spawnImpact(b.x, b.y, '#ffca28'); // impacto pequeno no chefe (FASE 4)
       Sound.bossHit();
       bullets.splice(i, 1);
-      if (boss.hp <= 0) killBoss();
+      if (boss.hp <= 0) killBoss(); else checkBossPhase2(); // B2
     }
   }
 }
@@ -1757,6 +2052,11 @@ function step() {
   timeFrames += 1;
   updateParticles();
   updateDeathFx(); // FASE 5: animações de morte de inimigos comuns
+  if (bossDeath) { // FASE B2: derrota animada (faíscas enquanto some)
+    bossDeath.t -= 1;
+    if (bossDeath.t % 6 === 0) spawnSpark(bossDeath.x + bossDeath.w / 2, bossDeath.y + bossDeath.h / 2, 3);
+    if (bossDeath.t <= 0) bossDeath = null;
+  }
   if (landSquash > 0) landSquash -= 1;
   if (invincible > 0) invincible -= 1;
   if (jumpBuffer > 0) jumpBuffer -= 1;
@@ -1826,13 +2126,29 @@ function step() {
   }
   if (keys.fire) fireWeapon();
 
-  // plataformas móveis
+  // plataformas móveis (B2: horizontal, vertical e diagonal)
   level.movers.forEach((m) => {
-    const oldX = m.x;
-    m.x += m.dir * m.speed;
-    if (m.x <= m.minX) { m.x = m.minX; m.dir = 1; }
-    if (m.x + m.w >= m.maxX + m.w) { m.x = m.maxX; m.dir = -1; }
-    m.dx = m.x - oldX;
+    const oldX = m.x, oldY = m.y;
+    if (m.axis === 'x' || m.axis === 'xy') {
+      m.x += m.dir * m.speed;
+      if (m.x <= m.minX) { m.x = m.minX; m.dir = 1; }
+      if (m.x >= m.maxX) { m.x = m.maxX; m.dir = -1; }
+    }
+    if (m.axis === 'y' || m.axis === 'xy') {
+      m.y += m.dir * m.speed;
+      if (m.y <= m.minY) { m.y = m.minY; m.dir = 1; }
+      if (m.y >= m.maxY) { m.y = m.maxY; m.dir = -1; }
+    }
+    m.dx = m.x - oldX; m.dy = m.y - oldY;
+  });
+  // quem está em cima é carregado também no eixo Y (B2)
+  if (player.standingOn && player.standingOn.dy) player.y += player.standingOn.dy;
+  // espinhos móveis (B2)
+  level.spikes.forEach((sp) => {
+    if (!sp.move) return;
+    sp.x += sp.move.dir * sp.move.speed;
+    if (sp.x <= sp.move.minX) { sp.x = sp.move.minX; sp.move.dir = 1; }
+    if (sp.x >= sp.move.maxX) { sp.x = sp.move.maxX; sp.move.dir = -1; }
   });
 
   // agachar (▼): hitbox baixa de verdade — tiro na altura da cabeça passa por cima
@@ -1894,6 +2210,7 @@ function step() {
         player.y = s.y - player.h;
         player.vy = 0;
         player.onGround = true;
+        player.groundSolid = s; // B2: p/ plataforma rachada saber quem pisa
         if (level.movers.indexOf(s) >= 0) player.standingOn = s;
       } else if (player.vy < 0) {
         player.y = s.y + s.h;
@@ -1909,6 +2226,20 @@ function step() {
     Sound.land();
   }
   if (player.onGround) airJumps = 0;
+  // plataformas rachadas (B2): treme sob os pés e cai; volta depois de 4 s
+  level.platforms.forEach((p) => {
+    if (!p.crumble) return;
+    if (p.gone) { p.respawnT -= 1; if (p.respawnT <= 0) { p.gone = false; p.standT = 0; } return; }
+    if (player.onGround && player.groundSolid === p) {
+      p.standT += 1;
+      if (p.standT === 30) Sound.click();
+      if (p.standT > 48) {
+        p.gone = true; p.respawnT = 240; p.standT = 0;
+        spawnDust(p.x + p.w / 2, p.y + p.h, 8); Sound.land();
+        if (player.groundSolid === p) { player.onGround = false; player.groundSolid = null; }
+      }
+    } else if (p.standT > 0) p.standT = Math.max(0, p.standT - 2);
+  });
 
   // câmera
   const target = clamp(player.x + player.w / 2 - VW / 2, 0, level.width - VW);
@@ -1917,22 +2248,32 @@ function step() {
   // inimigos
   level.enemies.forEach((e) => {
     if (!e.alive) return;
-    e.walkPhase += Math.abs(e.speed); // FASE 5: anima o andar (cobra ondula, aranha move as pernas)
-    e.x += e.dir * e.speed;
-    if (e.x <= e.minX) { e.x = e.minX; e.dir = 1; }
-    if (e.x + e.w >= e.maxX + e.w) { e.x = e.maxX; e.dir = -1; }
+    e.walkPhase += Math.abs(e.speed) + 0.6; // FASE 5: anima o andar (cobra ondula, aranha move as pernas)
+    if (e.kind !== 'plant') { // B2: planta é fixa; morcego patrulha voando
+      e.x += e.dir * e.speed;
+      if (e.x <= e.minX) { e.x = e.minX; e.dir = 1; }
+      if (e.x >= e.maxX) { e.x = e.maxX; e.dir = -1; }
+    }
+    if (e.kind === 'bat') e.y = (e.baseY || 300) + Math.sin((timeFrames + e.x0) / 16) * 26; // B2: voo senoidal (relógio da lógica)
     // bichinhos atiram no herói: projétil na altura da cabeça em pé (agachar desvia)
     const edx = (player.x + player.w / 2) - (e.x + e.w / 2);
     if (Math.abs(edx) < 520 && Math.abs(edx) > 80 && !dying && !celebrating) {
       e.shootCd -= 1;
       if (e.shootCd <= 0) {
-        e.shootCd = 170;
-        enemyShots.push({ x: e.x + e.w / 2, y: 480 - 44, vx: Math.sign(edx) * 4.4, vy: 0, r: 6, kind: e.kind, life: 180 });
+        e.shootCd = e.kind === 'plant' ? 150 : (e.kind === 'bat' ? 190 : 170);
+        if (e.kind === 'plant' || e.kind === 'bat') { // B2: tiro mirado no herói
+          const sx = e.x + e.w / 2, sy = e.y + 14;
+          const dx = (player.x + player.w / 2) - sx, dy = (player.y + 20) - sy;
+          const d = Math.max(1, Math.hypot(dx, dy));
+          enemyShots.push({ x: sx, y: sy, vx: dx / d * 4.2, vy: dy / d * 4.2, r: 6, kind: e.kind, life: 180 });
+        } else {
+          enemyShots.push({ x: e.x + e.w / 2, y: 480 - 44, vx: Math.sign(edx) * 4.4, vy: 0, r: 6, kind: e.kind, life: 180 });
+        }
         Sound.hiss();
       }
     }
     if (overlap(player, e)) {
-      const stomp = player.vy > 0 && (player.y + player.h) - e.y < 22;
+      const stomp = player.vy > 0 && (player.y + player.h) - e.y < 22 && e.kind !== 'plant'; // B2: planta tem espinhos
       if (stomp) {
         e.alive = false;
         addDeathFx(e); // FASE 5: achatamento + sumiço (só visual; a morte/score já aconteceram)
@@ -2020,6 +2361,20 @@ function step() {
     }
   });
 
+  // área secreta maior (B2): alcova no alto com moedas de loja + pontos
+  if (level.secretAreas) level.secretAreas.forEach((a) => {
+    if (a.found) return;
+    if (overlap(player, a)) {
+      a.found = true;
+      save.coins += SECRET_AREA_COINS; save.totalCoins += SECRET_AREA_COINS;
+      score += 150; chargeSpecial(120);
+      spawnSpark(a.x + a.w / 2, a.y + a.h / 2, 12);
+      Sound.coinSpecial();
+      showToast('✦ ÁREA SECRETA! +' + SECRET_AREA_COINS + ' 🪙 +150 ⭐');
+      unlockAch('secret-area');
+      persist(); checkAchievements(); updateHUD();
+    }
+  });
   // checkpoint: bandeira no meio da fase
   if (checkpoint && !checkpoint.active && player.x >= checkpoint.x) {
     checkpoint.active = true; Sound.coinSpecial(); showToast('🚩 Checkpoint! Se cair, volta daqui');
@@ -2071,6 +2426,9 @@ function step() {
     const seconds = Math.floor(timeFrames / 60);
     const timeBonus = Math.max(0, 120 - seconds) * 2;
     score += 50 + timeBonus;
+    save.coins += CHEST_COIN_BONUS; save.totalCoins += CHEST_COIN_BONUS; // B2: baú rende moedas
+    const perfBonus = Math.max(0, lives) * 15; // B2: desempenho = vidas que sobraram
+    score += perfBonus;
     // FASE 8: bônus por concluir a fase sem perder vida (nem golpe, nem
     // queda — mesmo critério da conquista 'no-damage'). Vai para o score
     // antes de salvar o recorde; não muda o troféu.
@@ -2096,7 +2454,7 @@ function step() {
     // FASE 3: comemoração (agachar + pose de vitória com faíscas) antes da
     // tela de fim de fase. Os números já foram salvos acima; só a
     // apresentação da tela espera a pose terminar (~0,83 s).
-    pendingWin = { trophy, seconds, noDamageBonus };
+    pendingWin = { trophy, seconds, noDamageBonus, perfBonus, grade: performanceGrade(score, levelIndex) }; // B2
     spawnSpark(level.goal.x + level.goal.w / 2, level.goal.y + 10, 8);
     winT = 50;
     celebrating = true;
@@ -2106,7 +2464,7 @@ function step() {
 // Tela de fim de fase, chamada após a comemoração (FASE 3).
 // Só a apresentação mudou: troféu/recorde já foram salvos na abertura do baú.
 function doLevelCompleteScreen() {
-  const { trophy, seconds, noDamageBonus = 0 } = pendingWin || { trophy: '🥉', seconds: 0 };
+  const { trophy, seconds, noDamageBonus = 0, perfBonus = 0, grade = 'C' } = pendingWin || { trophy: '🥉', seconds: 0 };
   pendingWin = null;
   // FASE 8: secretas e bônus sem dano nas duas telas de fim de fase
   const secretsLine = '✦ Moedas secretas: ' + secretsGot + '/' + (level.secrets ? level.secrets.length : 0) + ' (+' + secretsScore + ' ⭐)';
@@ -2119,6 +2477,7 @@ function doLevelCompleteScreen() {
     $('winTrophies').textContent = 'Troféus: ' +
       LEVELS.map((l, i) => (save.trophies[i] || '—')).join('  ');
     $('winSecrets').textContent = secretsLine;
+    $('winPerf').textContent = '⭐ Pontos: ' + score + ' • Desempenho: nota ' + grade + ' (vidas restantes +' + perfBonus + ' ⭐) • 🪙 +' + CHEST_COIN_BONUS + ' do baú';
     const wnd = $('winNoDamage');
     if (noDamageBonus > 0) { wnd.textContent = noDamageLine; wnd.style.display = ''; } else wnd.style.display = 'none';
     showScreen('scrWin');
@@ -2133,6 +2492,7 @@ function doLevelCompleteScreen() {
     $('cTime').textContent = fmtTime(seconds * 60);
     $('cTrophy').textContent = trophy;
     $('cSecrets').textContent = secretsLine;
+    $('cPerf').textContent = '🏅 Desempenho: nota ' + grade + ' • vidas restantes +' + perfBonus + ' ⭐ • baú +' + CHEST_COIN_BONUS + ' 🪙';
     const cnd = $('cNoDamage');
     if (noDamageBonus > 0) { cnd.textContent = noDamageLine; cnd.style.display = ''; } else cnd.style.display = 'none';
     $('btnNext').style.display = '';
@@ -2183,6 +2543,36 @@ const THEMES = [
     ambient: 'dust', torches: [{ tx: 140, ty: 300 }, { tx: 1260, ty: 300 }], fog: '255,214,140', fogA: 0.08, fore: 'pillars', foreColor: '38,24,8', groundFace: ['#543a14', '#2a1c08'], groundLine: 'rgba(255,220,150,.20)'
   }
 ];
+
+THEMES.push(
+  { // Fase 4 — Caverna de Cristal: roxo/azul escuro, cristais e névoa fria
+    sky: ['#2a1a4a', '#1a1033', '#0b0620'],
+    sun: { x: 780, y: 110, r: 30, halo: 'rgba(160,120,255,.30)', core: '#c9a8ff' },
+    light: { c: '170,140,255', a: 0.22 }, rays: { color: '#b79cff', alpha: 0.10 },
+    far: 'mountains', trees: 'pines', mist: 'rgba(170,150,255,.10)', bushes: 'rocks',
+    ground: { top: '#4a3a7a', grass: '#6a55b0', tuft: '#35265e' },
+    ambient: 'mist', torches: [], fog: '170,150,255', fogA: 0.16, fore: 'pillars',
+    foreColor: '14,8,34', groundFace: ['#33245c', '#140b2e'], groundLine: 'rgba(200,170,255,.20)'
+  },
+  { // Fase 5 — Deserto Escaldante: laranja/areia, sol forte, poeira
+    sky: ['#c96a2a', '#9a4a18', '#5c2a0c'],
+    sun: { x: 800, y: 95, r: 44, halo: 'rgba(255,200,110,.40)', core: '#ffd54f' },
+    light: { c: '255,205,120', a: 0.26 }, rays: { color: '#ffd98a', alpha: 0.13 },
+    far: 'hills', trees: 'dry', mist: 'rgba(255,215,160,.09)', bushes: 'dry',
+    ground: { top: '#c98d3c', grass: '#e0aa52', tuft: '#a8742c' },
+    ambient: 'dust', torches: [{ tx: 140, ty: 300 }, { tx: 1260, ty: 300 }], fog: '255,220,170', fogA: 0.10, fore: 'pillars',
+    foreColor: '52,28,8', groundFace: ['#8a5a24', '#452a0e'], groundLine: 'rgba(255,230,180,.20)'
+  },
+  { // Fase 6 — Vulcão de Lava: preto/vermelho, brasas, rocha escura
+    sky: ['#4a0f0f', '#2c0808', '#120303'],
+    sun: { x: 720, y: 130, r: 40, halo: 'rgba(255,90,40,.38)', core: '#ff7b3c' },
+    light: { c: '255,120,70', a: 0.24 }, rays: { color: '#ff9a5c', alpha: 0.11 },
+    far: 'mountains', trees: 'dry', mist: 'rgba(255,140,90,.08)', bushes: 'rocks',
+    ground: { top: '#5c2a20', grass: '#8a3a26', tuft: '#3d1a12' },
+    ambient: 'dust', torches: [{ tx: 140, ty: 300 }, { tx: 1260, ty: 300 }], fog: '255,150,100', fogA: 0.10, fore: 'pillars',
+    foreColor: '20,5,5', groundFace: ['#3d1a12', '#180806'], groundLine: 'rgba(255,170,120,.22)'
+  }
+);
 // Relevo distante (período 1400, parallax 0.12): colinas / montanhas / templo.
 function paintFar(g, kind) {
   if (kind === 'hills') {
@@ -2549,7 +2939,7 @@ function drawAmbient(frame) {
 }
 // Chamas das tochas do templo (só fase 3): brilho pré-renderizado + chama.
 function drawTorches(frame) {
-  for (const t of THEMES[2].torches) {
+  for (const t of (THEMES[levelIndex].torches || [])) {
     for (const sx of [wrapTorchX(t.tx), wrapTorchX(t.tx) - 1400]) {
       const flick = 0.45 + 0.25 * Math.sin(frame / 5 + t.tx);
       if (bgCache.glow) {
@@ -2749,7 +3139,9 @@ function drawGround(g) {
 }
 
 function drawPlatform(p) {
-  const x = p.x - camX;
+  if (p.gone) return; // B2: rachada caiu (volta em 4 s)
+  let x = p.x - camX;
+  if (p.crumble && p.standT > 8) x += Math.sin(frameCount * 1.7) * Math.min(3, p.standT / 12); // B2: treme antes de cair
   if (x + p.w < 0 || x > VW) return;
   const T = THEMES[levelIndex];
   // sombra projetada da plataforma no cenário abaixo (profundidade)
@@ -2778,6 +3170,14 @@ function drawPlatform(p) {
   }
   ctx.fillStyle = 'rgba(0,0,0,.35)';
   ctx.fillRect(x, p.y + p.h - 4, p.w, 4);
+  if (p.crumble) { // B2: rachaduras visíveis = aviso justo
+    ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x + p.w * 0.25, p.y + 2); ctx.lineTo(x + p.w * 0.38, p.y + p.h - 3);
+    ctx.moveTo(x + p.w * 0.62, p.y + 2); ctx.lineTo(x + p.w * 0.52, p.y + p.h - 3);
+    ctx.moveTo(x + p.w * 0.82, p.y + 3); ctx.lineTo(x + p.w * 0.9, p.y + p.h - 4);
+    ctx.stroke();
+  }
 }
 
 function drawCoin(c, frame) {
@@ -2862,7 +3262,7 @@ function drawDeathFx(fx) {
   ctx.scale(1, sy);
   ctx.translate(-(fx.x - camX + fx.w / 2), -(fx.y + fx.h));
   const fake = { x: fx.x, y: fx.y, w: fx.w, h: fx.h, x0: fx.x0, dir: fx.dir, walkPhase: fx.walkPhase, kind: fx.kind };
-  (fx.kind === 'snake' ? drawSnake : drawSpider)(fake, frameCount);
+  drawEnemy(fake, frameCount); // B2
   ctx.restore();
 }
 
@@ -2930,6 +3330,51 @@ function drawSpider(e, frame) {
   ctx.beginPath(); ctx.arc(x + 25 + look.x, e.y + 14 + bob + look.y, 1.5, 0, Math.PI * 2); ctx.fill();
 }
 
+function drawBat(e, frame) { // FASE B2
+  const x = e.x - camX;
+  if (x + e.w < -30 || x > VW + 30) return;
+  const flap = Math.sin(frame / 4 + e.x0) * 10;
+  ctx.fillStyle = '#2a1a4a';
+  ctx.beginPath();
+  ctx.moveTo(x + 22, e.y + 18); ctx.lineTo(x - 8, e.y + 4 - flap); ctx.lineTo(x + 6, e.y + 24); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x + 22, e.y + 18); ctx.lineTo(x + 52, e.y + 4 - flap); ctx.lineTo(x + 38, e.y + 24); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#3d2a66';
+  ctx.beginPath(); ctx.ellipse(x + 22, e.y + 20, 13, 11, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ff3b30';
+  ctx.beginPath(); ctx.arc(x + 17, e.y + 17, 2.6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 27, e.y + 17, 2.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.moveTo(x + 18, e.y + 26); ctx.lineTo(x + 20, e.y + 32); ctx.lineTo(x + 22, e.y + 26); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x + 23, e.y + 26); ctx.lineTo(x + 25, e.y + 32); ctx.lineTo(x + 27, e.y + 26); ctx.closePath(); ctx.fill();
+}
+function drawPlant(e, frame) { // FASE B2: planta carnívora (não pise!)
+  const x = e.x - camX;
+  if (x + e.w < -30 || x > VW + 30) return;
+  drawShadow(x + e.w / 2, e.y + e.h, e.w / 2, e.x + e.w / 2);
+  const sway = Math.sin(frame / 18 + e.x0) * 3;
+  ctx.strokeStyle = '#1e6b34'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(x + 20, e.y + e.h); ctx.quadraticCurveTo(x + 20 + sway, e.y + 34, x + 20 + sway, e.y + 24); ctx.stroke();
+  ctx.fillStyle = '#2c9440';
+  ctx.beginPath(); ctx.ellipse(x + 8, e.y + e.h - 6, 12, 5, -0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 32, e.y + e.h - 6, 12, 5, 0.5, 0, Math.PI * 2); ctx.fill();
+  const open = 0.35 + 0.3 * Math.sin(frame / 10 + e.x0);
+  ctx.fillStyle = '#c2185b';
+  ctx.beginPath(); ctx.ellipse(x + 20 + sway, e.y + 14, 17, 12 * open + 4, 0, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 20 + sway, e.y + 16, 17, 10 * open + 3, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = '#fff';
+  for (let t = 0; t < 4; t++) {
+    const tx = x + 9 + sway + t * 8;
+    ctx.beginPath(); ctx.moveTo(tx, e.y + 14); ctx.lineTo(tx + 3, e.y + 20); ctx.lineTo(tx + 6, e.y + 14); ctx.closePath(); ctx.fill();
+  }
+  if ((e.hp || 2) < 2) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(x + 28 + sway, e.y + 8, 4, 0, Math.PI * 2); ctx.fill(); }
+}
+function drawEnemy(e, frame) { // FASE B2: dispatch por tipo
+  if (e.kind === 'snake') drawSnake(e, frame);
+  else if (e.kind === 'bat') drawBat(e, frame);
+  else if (e.kind === 'plant') drawPlant(e, frame);
+  else drawSpider(e, frame);
+}
 function drawSpikes(s) {
   const x = s.x - camX;
   if (x + s.w < 0 || x > VW) return;
@@ -3392,6 +3837,73 @@ function drawBoss(b, frame) {
     ctx.beginPath();
     ctx.moveTo(x + b.w / 2 - 8, b.y + 8); ctx.lineTo(x + b.w / 2, b.y - 8); ctx.lineTo(x + b.w / 2 + 8, b.y + 8);
     ctx.closePath(); ctx.fill();
+  } else if (b.kind === 'bat') {
+    // Morcego Vampiro (B2): asas enormes batendo, presas e olhos vermelhos
+    const flap = Math.sin(frame / 4) * 16;
+    ctx.fillStyle = '#241243';
+    ctx.beginPath(); ctx.moveTo(x + b.w / 2, b.y + 34); ctx.lineTo(x - 26, b.y + 6 - flap); ctx.lineTo(x + 8, b.y + 52); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + b.w / 2, b.y + 34); ctx.lineTo(x + b.w + 26, b.y + 6 - flap); ctx.lineTo(x + b.w - 8, b.y + 52); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3d2a66';
+    ctx.beginPath(); ctx.ellipse(x + b.w / 2, b.y + 36, 26, 24, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + b.w / 2 - 18, b.y + 18); ctx.lineTo(x + b.w / 2 - 12, b.y - 4); ctx.lineTo(x + b.w / 2 - 4, b.y + 16); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + b.w / 2 + 18, b.y + 18); ctx.lineTo(x + b.w / 2 + 12, b.y - 4); ctx.lineTo(x + b.w / 2 + 4, b.y + 16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ff3b30';
+    ctx.beginPath(); ctx.arc(x + b.w / 2 - 10, b.y + 30, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + b.w / 2 + 10, b.y + 30, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(x + b.w / 2 - 8, b.y + 46); ctx.lineTo(x + b.w / 2 - 4, b.y + 58); ctx.lineTo(x + b.w / 2, b.y + 46); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + b.w / 2 + 2, b.y + 46); ctx.lineTo(x + b.w / 2 + 6, b.y + 58); ctx.lineTo(x + b.w / 2 + 10, b.y + 46); ctx.closePath(); ctx.fill();
+  } else if (b.kind === 'scorpion') {
+    // Escorpião do Deserto (B2): cauda erguida com ferrão, garras e patas
+    ctx.strokeStyle = '#5c2a0c'; ctx.lineWidth = 5;
+    for (let l = 0; l < 3; l++) {
+      ctx.beginPath(); ctx.moveTo(x + 24 + l * 22, b.y + 48); ctx.lineTo(x + 12 + l * 24, b.y + b.h - 2); ctx.stroke();
+    }
+    ctx.fillStyle = '#8a4a16';
+    ctx.beginPath(); ctx.ellipse(x + b.w / 2, b.y + 44, 42, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#a85e20';
+    ctx.beginPath(); ctx.ellipse(x + b.w / 2 + 18, b.y + 38, 24, 15, 0, 0, Math.PI * 2); ctx.fill();
+    // cauda segmentada subindo atrás
+    ctx.strokeStyle = '#8a4a16'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x + 14, b.y + 44);
+    ctx.quadraticCurveTo(x - 18, b.y + 10, x + 16, b.y - 12 + Math.sin(frame / 9) * 4); ctx.stroke();
+    ctx.fillStyle = '#ffd54f';
+    ctx.beginPath(); ctx.moveTo(x + 16, b.y - 22 + Math.sin(frame / 9) * 4); ctx.lineTo(x + 24, b.y - 6); ctx.lineTo(x + 8, b.y - 6); ctx.closePath(); ctx.fill();
+    // garras
+    ctx.fillStyle = '#6e3a10';
+    ctx.beginPath(); ctx.arc(x + b.w - 8, b.y + 52, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + b.w + 4, b.y + 40, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff3b30';
+    ctx.beginPath(); ctx.arc(x + b.w - 26, b.y + 32, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + b.w - 14, b.y + 32, 4, 0, Math.PI * 2); ctx.fill();
+  } else if (b.kind === 'dragon') {
+    // Dragão de Lava (B2): corpo escuro com veios de lava, asas e chifres
+    const flap = Math.sin(frame / 5) * 14;
+    ctx.fillStyle = '#3d0d0d';
+    ctx.beginPath(); ctx.moveTo(x + b.w / 2, b.y + 40); ctx.lineTo(x - 20, b.y + 2 - flap); ctx.lineTo(x + 16, b.y + 60); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + b.w / 2, b.y + 40); ctx.lineTo(x + b.w + 20, b.y + 2 - flap); ctx.lineTo(x + b.w - 16, b.y + 60); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#571616';
+    ctx.beginPath(); ctx.ellipse(x + b.w / 2, b.y + 48, 44, 28, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ff6d00'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x + 22, b.y + 44); ctx.lineTo(x + 46, b.y + 58); ctx.lineTo(x + 70, b.y + 46); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 34, b.y + 64); ctx.lineTo(x + 58, b.y + 70); ctx.stroke();
+    ctx.fillStyle = '#6e1d1d';
+    ctx.beginPath(); ctx.arc(x + b.w - 20, b.y + 30 + shake, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e8dcc8';
+    ctx.beginPath(); ctx.moveTo(x + b.w - 40, b.y + 14); ctx.lineTo(x + b.w - 48, b.y - 8); ctx.lineTo(x + b.w - 30, b.y + 10); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + b.w - 14, b.y + 10); ctx.lineTo(x + b.w - 12, b.y - 12); ctx.lineTo(x + b.w - 2, b.y + 12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffb300';
+    ctx.beginPath(); ctx.arc(x + b.w - 28, b.y + 26 + shake, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + b.w - 12, b.y + 26 + shake, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    for (let t = 0; t < 3; t++) {
+      const tx = x + b.w - 34 + t * 12;
+      ctx.beginPath(); ctx.moveTo(tx, b.y + 44); ctx.lineTo(tx + 4, b.y + 54); ctx.lineTo(tx + 8, b.y + 44); ctx.closePath(); ctx.fill();
+    }
+    if (spitTele) { // baforada se formando
+      ctx.fillStyle = 'rgba(255,109,0,.75)';
+      ctx.beginPath(); ctx.arc(x + b.w + 6, b.y + 42, 9 + Math.sin(frame / 2) * 3, 0, Math.PI * 2); ctx.fill();
+    }
   } else {
     // Guardião de Pedra: jaguar de pedra, corpo cinza com olhos verdes brilhantes
     ctx.fillStyle = '#6e6e6e';
@@ -3422,6 +3934,14 @@ function drawBoss(b, frame) {
     ctx.stroke();
     ctx.fillStyle = 'rgba(57,255,136,.35)';
     ctx.fillRect(x + 20, b.y + 46, b.w - 40, 3);
+  }
+  if (b.phase2) { // FASE B2: aura vermelha pulsante da fase 2
+    const pulse = 0.5 + 0.5 * Math.sin(frame / 5);
+    ctx.strokeStyle = 'rgba(255,60,40,' + (0.45 + pulse * 0.5) + ')';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.ellipse(x + b.w / 2, b.y + b.h / 2, b.w / 2 + 9, b.h / 2 + 9, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🔥', x + b.w / 2, b.y - 14 - pulse * 4);
   }
   // FASE 5: flashes e telegrafia (só visual, por cima do corpo do chefe)
   const flashA = (b.hitT > 0) ? 0.45 * b.hitT / 6 : 0;
@@ -3585,9 +4105,27 @@ function draw() {
     ctx.fillStyle = '#ffd54f';
     ctx.font = 'bold 13px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('▲', m.x - camX + m.w / 2, m.y + 13);
+    ctx.fillText(m.axis === 'y' ? '▲▼' : (m.axis === 'xy' ? '⤢' : '◀▶'), m.x - camX + m.w / 2, m.y + 13); // B2
   });
   level.spikes.forEach(drawSpikes);
+  // área secreta maior (B2): brilho ✦ discreto; depois de achada, arco dourado
+  if (level.secretAreas) level.secretAreas.forEach((a) => {
+    const ax = a.x - camX;
+    if (ax + a.w < 0 || ax > VW) return;
+    ctx.save();
+    if (a.found) {
+      ctx.strokeStyle = 'rgba(255,213,79,.9)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(ax + a.w / 2, a.y + a.h, a.w / 2, Math.PI, 0); ctx.stroke();
+      ctx.font = '26px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('✦', ax + a.w / 2, a.y + 34);
+    } else {
+      const tw = 0.35 + 0.3 * Math.sin(frameCount / 16);
+      ctx.globalAlpha = tw;
+      ctx.fillStyle = '#FF2E9A'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('✦', ax + a.w / 2, a.y + 30 + Math.sin(frameCount / 20) * 4);
+    }
+    ctx.restore();
+  });
   level.coins.forEach((c) => drawCoin(c, frameCount));
   if (level.hearts) level.hearts.forEach((h) => {
     if (h.got) return;
@@ -3616,11 +4154,20 @@ function draw() {
   };
   if (level.shields) level.shields.forEach((h) => drawPickup(h, '🛡'));
   if (level.goldHearts) level.goldHearts.forEach((h) => drawPickup(h, '💛'));
-  level.enemies.forEach((e) => {
-    if (e.alive) (e.kind === 'snake' ? drawSnake : drawSpider)(e, frameCount);
-  });
+  level.enemies.forEach((e) => { if (e.alive) drawEnemy(e, frameCount); }); // B2
   deathFx.forEach(drawDeathFx); // FASE 5: mortes em curso (achatamento + sumiço)
   drawBoss(boss, frameCount);
+  if (bossDeath) { // FASE B2: chefão derrotado some girando/afundando
+    const d = bossDeath, k = Math.max(0, d.t / 75);
+    ctx.save();
+    ctx.globalAlpha = k;
+    ctx.translate(d.x - camX + d.w / 2, d.y + d.h / 2 + (1 - k) * 46);
+    ctx.rotate((1 - k) * 0.7);
+    ctx.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k);
+    ctx.font = Math.round(d.h * 0.8) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText((BOSSES[levelIndex] || {}).icon || '👹', 0, 0);
+    ctx.restore();
+  }
   drawBullets();
   drawEnemyShots();
   drawGoal(level.goal, frameCount);
@@ -3660,6 +4207,8 @@ function draw() {
 const SCREENS = ['scrMenu', 'scrLevels', 'scrHow', 'scrShop', 'scrPrizes', 'scrMusic', 'scrSettings', 'scrInventory', 'scrPause', 'scrComplete', 'scrOver', 'scrWin'];
 function showScreen(id) {
   SCREENS.forEach((s) => $(s).classList.toggle('show', s === id));
+  const fx = $('fadeFx'); // B2: transição suave entre telas
+  if (fx) { fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go'); }
   $('hud').style.display = (state === 'playing' || state === 'paused') ? 'flex' : 'none';
   $('touch').style.display = (state === 'playing') ? 'flex' : 'none';
   if (id === 'scrMenu') updateMenuCoins();
@@ -3678,7 +4227,7 @@ const hudCache = { level: null, coins: null, secrets: null, score: null, lives: 
 let hudCoinsPrev = 0, hudLivesPrev = null, hudPulseTimer = null, hudHurtTimer = null; // FASE 7: detecção de mudança p/ animações do HUD
 function hudEl(id) { return hudEls[id] || (hudEls[id] = $(id)); }
 function updateHUD() {
-  const vLevel = level ? level.name : '';
+  const vLevel = level ? ('Fase ' + (levelIndex + 1)) : ''; // B2: chip curto (nome completo no banner/painel)
   if (hudCache.level !== vLevel) { hudCache.level = vLevel; hudEl('hudLevel').textContent = vLevel; }
   const vCoins = coinsGot + '/' + (level ? level.coins.length : 0);
   if (hudCache.coins !== vCoins) {
@@ -3740,7 +4289,9 @@ function updateBossBar() {
   const toast = hudEl('toast');
   if (toast) toast.classList.toggle('below-boss', show);
   if (!show) return;
-  const name = boss.icon + ' ' + boss.name;
+  bar.classList.toggle('phase2', !!boss.phase2); // B2
+  const name = boss.icon + ' ' + boss.name + (boss.phase2 ? ' 🔥 FASE 2' : '') +
+    ' • fraqueza: ' + WEAPONS[boss.weak].name; // B2: fraqueza sempre visível
   if (hudEl('bossBarName').textContent !== name) hudEl('bossBarName').textContent = name;
   const hpShown = (boss.hpShown === undefined) ? boss.hp : boss.hpShown;
   const hpFrac = Math.max(0, boss.hp / boss.maxHp);
@@ -3769,8 +4320,26 @@ function startLevel(i) {
   if (save.tools.life > 0) { save.tools.life -= 1; livesMax = 11; lives = 11; persist(); }
   state = 'playing';
   showScreen(null);
+  // FASE B2: banner de entrada da fase + painel de objetivo (retrato)
+  const banner = $('levelBanner');
+  if (banner) {
+    $('levelBannerTitle').textContent = LEVELS[i].name;
+    $('levelBannerSub').textContent = LEVELS[i].sub;
+    banner.classList.add('show');
+    clearTimeout(banner._t);
+    banner._t = setTimeout(() => banner.classList.remove('show'), 1600);
+  }
+  updatePortraitPanel();
   Music.resumeAll(); // FASE 6: volta a música se ela estava tocando
   Music.ensurePlaying(); // FASE 6: 1ª vez após um gesto, toca a faixa salva (a do Renato)
+}
+function updatePortraitPanel() { // FASE B2: objetivo visível no retrato
+  const el = $('portraitPanel');
+  if (!el || !level) return;
+  const def = BOSSES[levelIndex];
+  el.innerHTML = '<b>' + level.name + '</b><br>' + level.sub +
+    '<br>👹 Chefão: ' + def.icon + ' ' + def.name + ' • fraqueza: <b>' + WEAPONS[def.weak].name + '</b>' +
+    '<br>▲ pula • ▼ agacha • ★ especial • FUNÇÃO ARMA troca de arma';
 }
 function goMenu() {
   revertBossArsenal(); // FASE B1
@@ -3781,6 +4350,9 @@ function goMenu() {
   Music.ensurePlaying();
 }
 function renderLevels() {
+  const prog = $('levelProgress'); // B2: progresso das 6 fases
+  if (prog) prog.textContent = 'Fases desbloqueadas: ' + Math.min(save.unlocked, LEVELS.length) + '/' + LEVELS.length +
+    ' • 👹 Chefes: ' + Object.keys(save.bosses).length + '/' + LEVELS.length;
   const list = $('levelList');
   list.innerHTML = '';
   LEVELS.forEach((lv, i) => {
@@ -3969,12 +4541,12 @@ function renderInventory() {
     ? (inPause
         ? '<button class="btn buy amber" data-inv="life">Usar agora (+1 ❤️)</button>'
         : '<span class="owned-tag">Vale na próxima fase</span>')
-    : '<span class="price">🔒 Loja 🪙 40</span>';
+    : '<span class="price">🔒 Loja 🪙 ' + SHOP_ITEMS.find((x) => x.id === 'life').price + '</span>';
   html += invRow('❤️', 'Vida Extra guardada × ' + (save.tools.life || 0),
     inPause ? 'Use agora para ganhar +1 vida nesta fase.' : 'Entra automaticamente no início da próxima fase (+1 vida).', lifeRight);
   html += invRow('🛡', 'Escudo temporário', 'Pegável na fase: protege de 3 tiros.',
     '<span class="owned-tag">' + (tempShield > 0 ? 'Ativo × ' + tempShield : '—') + '</span>');
-  html += invRow('🪙', 'Moedas', 'Banco da loja. Colete nas fases e derrote chefões (+20).',
+  html += invRow('🪙', 'Moedas', 'Banco da loja. Chefões rendem 25–75 🪙, o baú +' + CHEST_COIN_BONUS + ' e a área secreta +' + SECRET_AREA_COINS + '.',
     '<span class="price">🪙 ' + save.coins + '</span>');
   $('invList').innerHTML = html;
   $('invList').querySelectorAll('[data-inv]').forEach((btn) => {
@@ -4018,7 +4590,7 @@ function renderPrizes() {
     LEVELS.map((l, i) => 'Fase ' + (i + 1) + ' ' + (save.trophies[i] || '—')).join(' &nbsp;•&nbsp; ') + '</p>';
   const bossCount = Object.keys(save.bosses).length;
   $('prizeStats').innerHTML =
-    '🪙 Moedas coletadas: <b>' + save.totalCoins + '</b> &nbsp;•&nbsp; 💥 Inimigos derrotados: <b>' + save.kills + '</b> &nbsp;•&nbsp; 👹 Chefes: <b>' + bossCount + '/3</b><br>' +
+    '🪙 Moedas coletadas: <b>' + save.totalCoins + '</b> &nbsp;•&nbsp; 💥 Inimigos derrotados: <b>' + save.kills + '</b> &nbsp;•&nbsp; 👹 Chefes: <b>' + bossCount + '/' + LEVELS.length + '</b><br>' +
     'Arma: <b>' + (WEAPONS[save.weapon] || WEAPONS.pistol).name + '</b> &nbsp;•&nbsp; Equipamento: <b>' +
     (['helmet', 'shield', 'boots', 'magnet'].filter((g) => save.gear[g]).map((g) => SHOP_ITEMS.find((x) => x.id === g).name).join(', ') || 'nenhum') + '</b>';
   const list = $('achList');
@@ -4508,7 +5080,16 @@ window.__game = {
   stopMusic, playTrack,
   get ytState() { return { retries: ytRetries, gen: ytGen, currentTrack, retryPending: !!ytRetryTimer, failed: ytFailed, ready: ytReady }; },
   clearKeys,
-  draw
+  draw,
+  // FASE B2
+  get levels() { return LEVELS; },
+  get bosses() { return BOSSES; },
+  get themes() { return THEMES; },
+  get shopItems() { return SHOP_ITEMS; },
+  get secretAreas() { return SECRET_AREAS; },
+  get bossDeath() { return bossDeath; },
+  get economy() { return { BOSS_COIN_REWARD, CHEST_COIN_BONUS, SECRET_AREA_COINS }; },
+  checkBossPhase2, performanceGrade, updatePortraitPanel, spawnBoss
 };
 
 // FASE 9: registra o service worker do jogo (offline: HTML + ícones + música).
