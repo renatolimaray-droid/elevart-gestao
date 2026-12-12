@@ -459,6 +459,13 @@
   #tFire { border-color: #ff8a00; box-shadow: 0 0 0 2px #000, 0 0 22px rgba(255,120,0,1), inset 0 0 16px rgba(255,90,0,.5), 0 5px 0 #5c2400; }
   #tGrenade { border-color: #e8f5e9; box-shadow: 0 0 0 2px #000, 0 0 16px rgba(180,255,190,.85), inset 0 0 12px rgba(120,255,150,.35), 0 5px 0 #12351c; }
   #tRun { border-color: #5ee7ff; font-size: 10px; line-height: 1.1; }
+  /* CORRER ativo: acende ciano cheio — o jogador VÊ que pegou */
+  #tRun.pressed, #tRun.running {
+    background: radial-gradient(120% 140% at 50% 0%, #bffcff 0%, #19c8e8 55%, #047a9e 100%);
+    color: #03222e; border-color: #fff;
+    box-shadow: 0 0 0 2px #000, 0 0 30px rgba(94,231,255,1), inset 0 0 16px rgba(255,255,255,.65), 0 3px 0 #034a5e;
+  }
+  #tRun.pressed small, #tRun.running small { color: #03222e; }
   /* direcional circular azul neon (referência): aro + miolo escuro */
   #touch .dpad { position: relative; padding: 14px 12px; border-radius: 50%;
     background: radial-gradient(circle at 50% 42%, rgba(20,60,110,.55), rgba(4,12,30,.88) 68%);
@@ -702,7 +709,7 @@
         <h2>❓ Como jogar</h2>
         <p><b>Objetivo:</b> repele a invasão alienígena 👽, derrote o chefe 👹 no fim da fase, alcance o baú 🏆 e colete moedas 🪙.</p>
         <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">X</span> para atirar &nbsp;•&nbsp; <span class="kbd">W</span>/<span class="kbd">↑</span> segurado + atirar = tiro diagonal para cima &nbsp;•&nbsp; <span class="kbd">S</span>/<span class="kbd">↓</span> no ar + atirar = diagonal para baixo (no chão, agacha) &nbsp;•&nbsp; <span class="kbd">F</span> especial ★ &nbsp;•&nbsp; <span class="kbd">G</span> granada 💣 &nbsp;•&nbsp; <span class="kbd">Shift</span> correr &nbsp;•&nbsp; <span class="kbd">R</span> recarregar &nbsp;•&nbsp; <span class="kbd">Q</span> troca de arma &nbsp;•&nbsp; <span class="kbd">P</span> pausa. No ar sem direção: ▲+atirar = reto p/ cima, ▼+atirar = reto p/ baixo.</p>
-        <p><b>No celular:</b> segure ◀ ou ▶ para andar e, sem soltar a seta, toque <b>⬆ PULAR</b> com o outro dedo para pular andando. Segurando a direção, a velocidade aumenta aos poucos; 🏃 CORRER acelera mais. ▼ AGACHAR desvia dos tiros (no ar mira p/ baixo), ATIRAR atira em 5 direções, 💣 GRANADA explode em área, FUNÇÃO ARMA troca entre 8 armas — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar. 10 vidas + corações ❤️ pelo caminho. Armas e itens no 🎒 Inventário.</p>
+        <p><b>No celular:</b> segure ◀ ou ▶ para andar e, sem soltar a seta, toque <b>⬆ PULAR</b> com o outro dedo para pular andando. Segurando a direção, a velocidade aumenta aos poucos; 🏃 CORRER segurado junto da seta corre bem mais rápido (o botão acende ciano). ▼ AGACHAR desvia dos tiros (no ar mira p/ baixo), ATIRAR atira em 5 direções, 💣 GRANADA explode em área, FUNÇÃO ARMA troca entre 8 armas — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar. 10 vidas + corações ❤️ pelo caminho. Armas e itens no 🎒 Inventário.</p>
         <p>👽 Invasores: soldado (rajada), rastejante (avanço rápido), voador (mergulha), aranha extraterrestre (salta), robô de combate (tanque, não pise!), criatura de energia (teleporta, não pise!) e o divisor (vira 2 minis) — e 1 inimigo novo por mundo: Fera da Selva, Drone de Guerra, Mutante, Caçador da Nave e Titã Invasor. Pise nos outros ou atire!</p>
         <p>🛒 No <b>Arsenal</b>: metralhadora, espingarda de combate, lança-chamas, lança-foguetes, energia, canhão laser, plasma especial e granadas. Capacete e escudo bloqueiam golpes!</p>
         <p>▲ Pula (segurar ▲ + ATIRAR mira diagonal para cima; ▼ agacha e, no ar, mira diagonal para baixo). ★ ESPECIAL é a Rajada Estelar. FUNÇÃO ARMA troca de arma — no chefão, use a arma da fraqueza dele (dano triplo)!</p>
@@ -2857,7 +2864,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyF' || e.code === 'KeyL') { if (!e.repeat) fireSpecial(); e.preventDefault(); }
   if (e.code === 'KeyG') { if (!e.repeat) throwGrenade(); e.preventDefault(); }
   if (e.code === 'KeyR') { if (!e.repeat) startReload(); e.preventDefault(); }
-  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { keys.run = true; }
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { keys.run = true; const rb = $('tRun'); if (rb) rb.classList.add('running'); }
   if (e.code === 'KeyP' && !e.repeat) { togglePause(); }
   if (e.code === 'KeyV' && !e.repeat) { enterExitVehicle(); e.preventDefault(); } // ETAPA 3
 });
@@ -2867,7 +2874,7 @@ window.addEventListener('keyup', (e) => {
   if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.aimUp = false;
   if (e.code === 'KeyS' || e.code === 'ArrowDown') { keys.crouch = false; keys.aimDown = false; }
   if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') keys.fire = false;
-  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.run = false;
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { keys.run = false; const rb = $('tRun'); if (rb) rb.classList.remove('running'); }
 });
 // FASE B1: nenhuma tecla fica "presa" ao perder o foco ou pausar
 const touchResets = [];
@@ -2875,6 +2882,7 @@ function clearKeys() {
   keys.left = keys.right = keys.jump = keys.fire = keys.aimUp = keys.aimDown = keys.crouch = keys.run = false; runTouchDir = 0;
   touchResets.forEach((fn) => fn());
   document.querySelectorAll('.tbtn.pressed').forEach((el) => el.classList.remove('pressed'));
+  const runBtn = $('tRun'); if (runBtn) runBtn.classList.remove('running');
 }
 window.addEventListener('blur', clearKeys);
 // Multi-touch de verdade: cada botão rastreia os pointerId dos dedos nele.
@@ -2921,7 +2929,8 @@ bindHold('tFire', () => { keys.fire = true; fireWeapon(); }, () => { keys.fire =
 bindHold('tSpecial', () => { fireSpecial(); }, () => {});
 bindHold('tGrenade', () => { throwGrenade(); }, () => {});
 bindHold('tVehicle', () => { enterExitVehicle(); }, () => {}); // ETAPA 3
-bindHold('tRun', () => { keys.run = true; }, () => { keys.run = false; });
+bindHold('tRun', () => { keys.run = true; $('tRun').classList.add('running'); },
+  () => { keys.run = false; $('tRun').classList.remove('running'); });
 
 /* ---------------- física e regras ---------------- */
 function solids() {
@@ -3186,17 +3195,20 @@ function step() {
   if (keys.left) move -= 1;
   if (keys.right) move += 1;
   const running = isRunning() && move !== 0 && player.h >= 54;
-  // velocidade progressiva: segurando a mesma direção acelera suave até
-  // ~1,5x andando (CORRER empurra o teto p/ ~1,75x); parar/inverter/agachar
-  // desacelera sem tranco — controle sempre na mão do jogador.
+  // velocidade progressiva: segurando a direção acelera suave até ~1,5x
+  // andando. CORRER (Renato 2026-12-12: "não pega") precisa ser ÓBVIO:
+  // entra forte na hora (1,45x já no primeiro frame), sobe rápido e o teto
+  // vai a ~2,05x (≈7,0 vs ≈5,1 andando no máximo) — parar/inverter/agachar
+  // desacelera sem tranco, controle sempre na mão do jogador.
   if (move !== 0 && player.h >= 54) {
     if (momentumDir !== move) { momentumDir = move; moveMomentum = Math.min(moveMomentum, 1.08); }
-    else moveMomentum = Math.min(1.5, moveMomentum + (running ? 0.0045 : 0.0032));
+    else moveMomentum = Math.min(running ? 1.42 : 1.5, moveMomentum + (running ? 0.02 : 0.0032));
+    if (!running && moveMomentum > 1.5) moveMomentum = Math.max(1.5, moveMomentum - 0.03);
   } else {
     moveMomentum = Math.max(1, moveMomentum - 0.012);
     if (moveMomentum <= 1.001) momentumDir = 0;
   }
-  const speedFactor = player.h < 54 ? 0.45 : Math.min(1.75, moveMomentum * (running ? 1.22 : 1));
+  const speedFactor = player.h < 54 ? 0.45 : Math.min(2.05, moveMomentum * (running ? 1.45 : 1));
   player.vx = move * SPEED * speedFactor;
   if (move !== 0) {
     player.dir = move; walkCycle += speedFactor > 1.25 ? 2 : 1;
