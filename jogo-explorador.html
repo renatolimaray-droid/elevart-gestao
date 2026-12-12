@@ -100,7 +100,7 @@
     display: flex; align-items: center; justify-content: center;
     touch-action: none;
   }
-  .tbtn.jump { background: #E6007E; color: #fff; border-color: #fff; width: 76px; height: 76px; font-size: 15px; }
+  .tbtn.jump { background: #E6007E; color: #fff; border-color: #fff; width: 76px; height: 76px; font-size: 12px; line-height: 1.15; text-align: center; }
   .tbtn.fire { background: #FF2E9A; color: #fff; width: 76px; height: 76px; font-size: 14px; border-color: #fff; }
   .tbtn.aim { width: 46px; height: 46px; font-size: 18px; background: rgba(13,13,13,.85); }
   .tbtn.pressed { background: #FF2E9A; color: #fff; transform: scale(.92); box-shadow: 0 0 0 3px #fff, 0 0 18px #FF2E9A; }
@@ -362,7 +362,7 @@
       <span class="chip" id="hudCoinsChip">🪙 <span id="hudCoins">0</span></span>
       <span class="chip" id="hudSecretsChip">✦ <span id="hudSecrets">0/3</span></span>
       <span class="chip" id="hudScoreChip">⭐ <span id="hudScore">0</span></span>
-      <span class="chip hearts" id="hudLives">♥♥♥</span>
+      <span class="chip hearts" id="hudLives">♥×10</span>
       <span class="chip" id="hudWeapon">🔫 Pistola</span>
       <span class="chip" id="hudTimeChip">⏱ <span id="hudTime">0:00</span></span>
       <button id="btnSound" title="Som">🔊</button>
@@ -440,7 +440,7 @@
         <h2>❓ Como jogar</h2>
         <p><b>Objetivo:</b> derrote o chefe 👹 no fim da fase, alcance o baú do tesouro 🏆 e colete o máximo de moedas 🪙.</p>
         <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">X</span> para atirar &nbsp;•&nbsp; <span class="kbd">W</span>/<span class="kbd">S</span> mira para cima/baixo &nbsp;•&nbsp; <span class="kbd">P</span> pausa.</p>
-        <p><b>No celular:</b> botões ◀ ▶ para andar, segure ▲ para mirar para cima ou ▼ para agachar e mirar para baixo (a mira rosa aparece na tela) e toque ATIRAR para disparar nessa direção. PULAR pula. Vire para o lado do inimigo para atirar para trás.</p>
+        <p><b>No celular:</b> ◀ ▶ andar, ▲ pular, ▼ agachar (desvia dos tiros dos bichinhos), ATIRAR atira e FUNÇÃO ARMA troca de arma — no chefão o arsenal completo é liberado. Você começa com 10 vidas e pega corações ❤️ pelo caminho.</p>
         <p>🐍 Salte sobre as cobras e aranhas para eliminá-las — ou atire nelas! Se encostar nelas, nos espinhos ou cair no buraco, você perde 1 vida. Sem vidas, a expedição termina — tente de novo.</p>
         <p>🛒 Compre armas, capacete, escudo e ferramentas na <b>Loja</b> com as moedas que coletar. O capacete e o escudo bloqueiam golpes!</p>
         <button class="btn" id="btnHowBack">Entendi, vamos jogar!</button>
@@ -529,10 +529,10 @@
     </div>
     <div class="group">
       <div class="aimcol">
-        <button class="tbtn aim" id="tAimUp" aria-label="Mirar para cima">▲</button>
-        <button class="tbtn aim" id="tAimDown" aria-label="Mirar para baixo">▼</button>
+        <button class="tbtn aim" id="tAimUp" aria-label="Pular">▲</button>
+        <button class="tbtn aim" id="tAimDown" aria-label="Agachar">▼</button>
       </div>
-      <button class="tbtn jump" id="tJump">PULAR</button>
+      <button class="tbtn jump" id="tFunc" aria-label="Trocar de arma">FUNÇÃO<br>ARMA</button>
       <button class="tbtn fire" id="tFire">ATIRAR</button>
     </div>
   </div>
@@ -932,7 +932,13 @@ const SECRET_COINS = [
   [{ x: 200, y: 440 }, { x: 1650, y: 440 }, { x: 3100, y: 440 }],
   [{ x: 150, y: 440 }, { x: 1900, y: 440 }, { x: 3300, y: 440 }]
 ];
-const SECRET_POINTS = 25; // pontos por moeda secreta (moeda normal vale 10)
+const SECRET_POINTS = 25;
+// Corações coletáveis pelo caminho até o chefão: +1 vida cada.
+const HEARTS = [
+  [{x:650,y:440},{x:1500,y:440},{x:2400,y:440}],
+  [{x:550,y:440},{x:1400,y:440},{x:2200,y:440},{x:3000,y:440}],
+  [{x:500,y:440},{x:1300,y:440},{x:2050,y:440},{x:2750,y:440},{x:3450,y:440}]
+]; // pontos por moeda secreta (moeda normal vale 10)
 const NO_DAMAGE_BONUS = 150; // FASE 8: concluir a fase sem perder vida
 // (nem golpe, nem queda — mesmo critério da conquista 'no-damage').
 // Escala de pontos hoje: moeda +10, inimigo +100, chefe +500, baú +50
@@ -954,9 +960,9 @@ let levelIndex = 0;
 let level = null;             // cópia ativa da fase (com estado dos inimigos/moedas)
 let player = null;
 let camX = 0;
-let keys = { left: false, right: false, jump: false, fire: false, aimUp: false, aimDown: false };
+let keys = { left: false, right: false, jump: false, fire: false, aimUp: false, aimDown: false, crouch: false };
 let jumpBuffer = 0, coyote = 0, airJumps = 0;
-let coinsGot = 0, score = 0, lives = 3, livesMax = 3, timeFrames = 0, stomps = 0, livesLost = 0;
+let coinsGot = 0, score = 0, lives = 10, livesMax = 10, timeFrames = 0, stomps = 0, livesLost = 0;
 let secretsGot = 0, secretsScore = 0; // FASE 8: secretas coletadas na fase + pontos delas
 let invincible = 0, walkCycle = 0, chestOpen = false;
 let landSquash = 0;
@@ -1154,7 +1160,8 @@ function loadLevel(i) {
   levelIndex = i;
   const def = LEVELS[i];
   level = JSON.parse(JSON.stringify(def));
-  level.enemies.forEach((e) => { e.alive = true; e.dir = 1; e.x0 = e.x; e.hp = 1; e.walkPhase = 0; }); // FASE 5: walkPhase anima o andar
+  level.enemies.forEach((e, idx) => { e.alive = true; e.dir = 1; e.x0 = e.x; e.hp = 1; e.walkPhase = 0; e.shootCd = 110 + idx * 45; });
+  level.hearts = JSON.parse(JSON.stringify(HEARTS[i])); level.hearts.forEach((h) => { h.got = false; }); // FASE 5: walkPhase anima o andar
   level.coins.forEach((c) => { c.got = false; });
   // FASE 8: moedas secretas da fase (cópia própria, fora de LEVELS)
   level.secrets = JSON.parse(JSON.stringify(SECRET_COINS[i]));
@@ -1169,7 +1176,7 @@ function loadLevel(i) {
   // FASE 9: o consumo acontece no startLevel, não aqui — o boot chama
   // loadLevel(0) só para desenhar o menu, e consumia a vida comprada sem
   // o jogador jogar nada (a vida evaporava ao abrir o jogo).
-  livesMax = 3;
+  livesMax = 10;
   lives = livesMax;
   invincible = 0; chestOpen = false;
   hurtT = 0; deathT = 0; winT = 0; djT = 0; shootT = 0; runDustCd = 0;
@@ -1242,8 +1249,6 @@ function fireWeapon() {
   }
   shootT = 12; // pose de tiro (FASE 3): braço estendido + arma visível
   let dx = player.dir, dy = 0;
-  if (keys.aimUp) { dx = 0; dy = -1; }
-  else if (keys.aimDown) { dx = 0; dy = 1; }
   const bx = player.x + player.w / 2 + dx * 18;
   const by = player.y + player.h / 2 - 4 + dy * 18;
   muzzleT = 5; muzzleX = bx; muzzleY = by; muzzleAng = Math.atan2(dy, dx); // flash (FASE 4)
@@ -1260,6 +1265,15 @@ function fireWeapon() {
   updateHUD(); // FASE 7b: o chip da arma mostra a munição nova
 }
 
+function cycleWeapon() {
+  if (state !== 'playing') return;
+  const bossArsenal = !!(boss && boss.alive);
+  const ids = Object.keys(WEAPONS).filter((id) => id === 'pistol' || save.owned[id] || bossArsenal);
+  if (ids.length < 2) { showToast('🔫 Só a Pistola por enquanto — compre outra arma na Loja'); Sound.click(); return; }
+  const next = ids[(ids.indexOf(save.weapon) + 1) % ids.length];
+  save.weapon = next; persist(); Sound.click(); updateHUD();
+  showToast('🔫 Arma: ' + WEAPONS[next].name);
+}
 /* ---------------- chefes ---------------- */
 function spawnBoss() {
   const def = BOSSES[levelIndex];
@@ -1282,7 +1296,8 @@ function spawnBoss() {
   // para o caso de o loop estar travado nos testes headless)
   const toastEl = $('toast');
   if (toastEl) toastEl.classList.add('below-boss');
-  showToast('⚠ CHEFE: ' + def.name + '!');
+  refillAmmo();
+  showToast('⚠ CHEFE: ' + def.name + '! FUNÇÃO ARMA troca de arma');
 }
 function killBoss() {
   if (!boss) return;
@@ -1402,16 +1417,16 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; e.preventDefault(); }
   if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; e.preventDefault(); }
   if (e.code === 'Space' || e.code === 'ArrowUp') { pressJump(); e.preventDefault(); }
-  if (e.code === 'KeyW') { keys.aimUp = true; e.preventDefault(); }
-  if (e.code === 'KeyS' || e.code === 'ArrowDown') { keys.aimDown = true; e.preventDefault(); }
+  if (e.code === 'KeyW') { pressJump(); e.preventDefault(); }
+  if (e.code === 'KeyS' || e.code === 'ArrowDown') { keys.crouch = true; e.preventDefault(); }
+  if (e.code === 'KeyQ' || e.code === 'KeyE' || e.code === 'KeyC') { cycleWeapon(); e.preventDefault(); }
   if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') { keys.fire = true; fireWeapon(); e.preventDefault(); }
   if (e.code === 'KeyP') { togglePause(); }
 });
 window.addEventListener('keyup', (e) => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
   if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-  if (e.code === 'KeyW') keys.aimUp = false;
-  if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.aimDown = false;
+  if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.crouch = false;
   if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') keys.fire = false;
 });
 function bindHold(id, on, off) {
@@ -1426,9 +1441,9 @@ function bindHold(id, on, off) {
 }
 bindHold('tLeft', () => { keys.left = true; }, () => { keys.left = false; });
 bindHold('tRight', () => { keys.right = true; }, () => { keys.right = false; });
-bindHold('tJump', () => { pressJump(); }, () => {});
-bindHold('tAimUp', () => { keys.aimUp = true; }, () => { keys.aimUp = false; });
-bindHold('tAimDown', () => { keys.aimDown = true; }, () => { keys.aimDown = false; });
+bindHold('tFunc', () => { cycleWeapon(); }, () => {});
+bindHold('tAimUp', () => { pressJump(); }, () => {});
+bindHold('tAimDown', () => { keys.crouch = true; }, () => { keys.crouch = false; });
 bindHold('tFire', () => { keys.fire = true; fireWeapon(); }, () => { keys.fire = false; });
 
 /* ---------------- física e regras ---------------- */
@@ -1620,11 +1635,14 @@ function step() {
     m.dx = m.x - oldX;
   });
 
+  // agachar (▼): hitbox baixa de verdade — tiro na altura da cabeça passa por cima
+  const wantH = (keys.crouch && player.onGround) ? 34 : 54;
+  if (player.h !== wantH) { player.y += player.h - wantH; player.h = wantH; }
   // movimento horizontal
   let move = 0;
   if (keys.left) move -= 1;
   if (keys.right) move += 1;
-  player.vx = move * SPEED;
+  player.vx = move * SPEED * (player.h < 54 ? 0.45 : 1);
   if (move !== 0) {
     player.dir = move; walkCycle += 1;
     // FASE 6: passo a cada ~14 frames de walkCycle (só andando no chão)
@@ -1703,6 +1721,16 @@ function step() {
     e.x += e.dir * e.speed;
     if (e.x <= e.minX) { e.x = e.minX; e.dir = 1; }
     if (e.x + e.w >= e.maxX + e.w) { e.x = e.maxX; e.dir = -1; }
+    // bichinhos atiram no herói: projétil na altura da cabeça em pé (agachar desvia)
+    const edx = (player.x + player.w / 2) - (e.x + e.w / 2);
+    if (Math.abs(edx) < 520 && Math.abs(edx) > 80 && !dying && !celebrating) {
+      e.shootCd -= 1;
+      if (e.shootCd <= 0) {
+        e.shootCd = 170;
+        enemyShots.push({ x: e.x + e.w / 2, y: 480 - 44, vx: Math.sign(edx) * 4.4, vy: 0, r: 6, kind: e.kind, life: 180 });
+        Sound.hiss();
+      }
+    }
     if (overlap(player, e)) {
       const stomp = player.vy > 0 && (player.y + player.h) - e.y < 22;
       if (stomp) {
@@ -1789,6 +1817,15 @@ function step() {
     }
   });
 
+  // corações coletáveis: +1 vida
+  if (level.hearts) level.hearts.forEach((h) => {
+    if (h.got) return;
+    const dx = (player.x + player.w / 2) - h.x, dy = (player.y + player.h / 2) - h.y;
+    if (dx * dx + dy * dy < 42 * 42) {
+      h.got = true; lives = Math.min(15, lives + 1); livesMax = Math.max(livesMax, lives);
+      score += 25; Sound.coinSpecial(); showToast('❤️ +1 vida! Agora são ' + lives); updateHUD();
+    }
+  });
   // espinhos
   level.spikes.forEach((s) => {
     const box = { x: s.x + 4, y: s.y + 10, w: s.w - 8, h: s.h - 10 };
@@ -2757,8 +2794,7 @@ function drawPlayerBody(g, frame, x, y) {
   const falling = air && p.vy >= 0;
   const shooting = shootT > 0 && !dying && !celebrating;
   const hurt = hurtT > 0 && !dying;
-  const aiming = (keys.aimUp || keys.aimDown) && !dying && !celebrating; // mira visível ao segurar ▲/▼
-  const crouch = (celebrating && winT > 35) || (keys.aimDown && p.onGround && !dying && !celebrating); // ▼ agacha
+  const crouch = (celebrating && winT > 35) || (keys.crouch && p.onGround && !dying && !celebrating); // ▼ agacha
   const victory = celebrating && winT <= 35; // braço erguido + pulinho (vencer)
   // morte: gira para trás e some (fade); o game over vem depois (startDeath)
   if (dying) {
@@ -2869,9 +2905,9 @@ function drawPlayerBody(g, frame, x, y) {
     frontArm = { x: 12, y: -38, w: 16, h: 6, hx: 26, hy: -38 };
   } else if (victory) {
     frontArm = { x: 12, y: -54, w: 6, h: 18, hx: 12, hy: -56 };
-  } else if ((shooting || aiming) && keys.aimUp) {
+  } else if (false) {
     frontArm = { x: 12, y: -52, w: 6, h: 18, hx: 12, hy: -54 };
-  } else if ((shooting || aiming) && keys.aimDown) {
+  } else if (crouch && shooting) {
     frontArm = { x: 12, y: -28, w: 6, h: 16, hx: 12, hy: -14 };
   } else if (shooting) {
     frontArm = { x: 10, y: -34, w: 18, h: 6, hx: 26, hy: -34 };
@@ -2882,12 +2918,11 @@ function drawPlayerBody(g, frame, x, y) {
   g.fillStyle = '#eec39a';
   g.fillRect(backArm.hx, backArm.hy, 6, 4);
   g.fillRect(frontArm.hx, frontArm.hy, 6, 4);
-  // arma na mão ao mirar (▲/▼ segurado) e ao atirar — feedback imediato da mira
-  if (shooting || aiming) {
+  if (shooting) {
     const w = save.weapon || 'pistol';
     g.save();
-    if (keys.aimUp) { g.translate(15, -52); g.rotate(-Math.PI / 2); }
-    else if (keys.aimDown) { g.translate(15, -14); g.rotate(Math.PI / 2); }
+    if (false) { g.translate(15, -52); g.rotate(-Math.PI / 2); }
+    else if (crouch) { g.translate(15, -14); g.rotate(0); }
     else g.translate(26, -31);
     if (w === 'rifle') {
       g.fillStyle = '#6b4423'; g.fillRect(-7, -2, 9, 5); // coronha
@@ -2912,20 +2947,6 @@ function drawPlayerBody(g, frame, x, y) {
       g.fillStyle = '#fff';
       g.beginPath(); g.arc(ml + 3, 0, 2.5, 0, Math.PI * 2); g.fill();
     }
-    g.restore();
-  }
-  // guia de mira: linha tracejada rosa + seta, aparece ao segurar ▲/▼
-  if (aiming) {
-    g.save();
-    g.strokeStyle = '#FF2E9A'; g.fillStyle = '#FF2E9A'; g.lineWidth = 3;
-    g.setLineDash([7, 6]); g.globalAlpha = .95;
-    g.beginPath();
-    if (keys.aimUp) { g.moveTo(15, -78); g.lineTo(15, -132); } else { g.moveTo(15, 4); g.lineTo(15, 52); }
-    g.stroke(); g.setLineDash([]);
-    g.beginPath();
-    if (keys.aimUp) { g.moveTo(15, -142); g.lineTo(7, -128); g.lineTo(23, -128); }
-    else { g.moveTo(15, 62); g.lineTo(7, 48); g.lineTo(23, 48); }
-    g.closePath(); g.fill();
     g.restore();
   }
   // cabeça (anime: rosto pálido, traço marcado)
@@ -3348,6 +3369,14 @@ function draw() {
   });
   level.spikes.forEach(drawSpikes);
   level.coins.forEach((c) => drawCoin(c, frameCount));
+  if (level.hearts) level.hearts.forEach((h) => {
+    if (h.got) return;
+    const hx = h.x - camX, hy = h.y + Math.sin(frameCount / 12 + h.x) * 4;
+    if (hx < -30 || hx > VW + 30) return;
+    ctx.save(); ctx.font = '30px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = '#FF2E9A'; ctx.shadowBlur = 14;
+    ctx.fillText('❤️', hx, hy + 10); ctx.restore();
+  });
   if (level.secrets) level.secrets.forEach((c) => drawSecretCoin(c, frameCount)); // FASE 8
   level.enemies.forEach((e) => {
     if (e.alive) (e.kind === 'snake' ? drawSnake : drawSpider)(e, frameCount);
@@ -3425,7 +3454,7 @@ function updateHUD() {
   const vSecrets = secretsGot + '/' + (level && level.secrets ? level.secrets.length : 0);
   if (hudCache.secrets !== vSecrets) { hudCache.secrets = vSecrets; hudEl('hudSecrets').textContent = vSecrets; }
   if (hudCache.score !== score) { hudCache.score = score; hudEl('hudScore').textContent = score; }
-  const vLives = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, livesMax - lives));
+  const vLives = '♥×' + Math.max(0, lives);
   if (hudCache.lives !== vLives) {
     // FASE 7: tremor + flash vermelho no chip de vidas quando uma vida é perdida
     if (hudCache.lives !== null && lives < hudLivesPrev) {
@@ -3481,7 +3510,7 @@ function startLevel(i) {
   loadLevel(i);
   // FASE 9: a Vida Extra comprada é consumida aqui, no início de verdade
   // da fase (antes era no loadLevel e o boot a consumia sem jogar).
-  if (save.tools.life > 0) { save.tools.life -= 1; livesMax = 4; lives = 4; persist(); }
+  if (save.tools.life > 0) { save.tools.life -= 1; livesMax = 11; lives = 11; persist(); }
   state = 'playing';
   showScreen(null);
   Music.resumeAll(); // FASE 6: volta a música se ela estava tocando
@@ -4033,7 +4062,9 @@ window.__game = {
   keys, loadLevel,
   start(i) { startLevel(i); },
   step, setState(s) { state = s; },
-  fire: fireWeapon, buyItem,
+  fire: fireWeapon, buyItem, cycleWeapon,
+  get enemyShots() { return enemyShots; },
+  get hearts() { return level ? level.hearts : []; },
   draw
 };
 
