@@ -30,7 +30,7 @@
     flex-direction: column;
     justify-content: center;
   }
-  #stage { position: relative; box-shadow: 0 0 0 3px #E6007E, 0 0 24px rgba(230,0,126,.45); width: min(100%, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; background: #0D0D0D; margin: 0 auto; }
+  #stage { position: relative; box-shadow: 0 0 0 3px #E6007E, 0 0 24px rgba(230,0,126,.45); width: min(100%, calc(var(--appH, 100dvh) * 16 / 9)); aspect-ratio: 16 / 9; background: #0D0D0D; margin: 0 auto; }
   canvas { display: block; width: 100%; height: 100%; }
   /* ---------- HUD ---------- */
   #hud {
@@ -261,7 +261,7 @@
     #rotateHint { display: none !important; }
     #wrap { display: block; }
     #musicBar.show { position: fixed; top: 0; left: 0; right: 0; z-index: 45; }
-    #stage { width: min(100%, calc((100dvh - 42px) * 16 / 9)); margin-top: 42px; }
+    #stage { width: min(100%, calc((var(--appH, 100dvh) - 42px) * 16 / 9)); margin-top: 42px; }
     #musicBar .ytbox { width: 56px; height: 32px; }
     #musicBar .ytbox iframe { width: 56px; height: 32px; }
     #touch { padding: 6px 14px calc(10px + env(safe-area-inset-bottom)); }
@@ -4008,6 +4008,13 @@ window.__game = {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw-jogo.js').catch(function () {});
 }
+</script>
+<script>
+/* Rotação livre (2026-12-12): alguns Android não atualizam 100dvh ao girar;
+   medimos a altura real e avisamos o CSS, retrato e paisagem. */
+(function(){function fit(){document.documentElement.style.setProperty('--appH', window.innerHeight+'px');}
+fit(); addEventListener('resize',fit); addEventListener('orientationchange',function(){fit();setTimeout(fit,120);setTimeout(fit,350);});
+if(window.visualViewport) visualViewport.addEventListener('resize',fit);})();
 </script>
 </body>
 </html>

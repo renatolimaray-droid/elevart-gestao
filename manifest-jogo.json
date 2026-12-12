@@ -1,1 +1,23 @@
-{"background_color": "#0D0D0D", "description": "Aventura do Explorador — jogo de plataforma: guie o aventureiro Ryuji pela selva, colete moedas e abra o baú do tesouro em 3 fases.", "display": "standalone", "icons": [{"sizes": "192x192", "src": "%C3%8Dcone%20do%20jogo%20192.png", "type": "image/png"}, {"sizes": "512x512", "src": "%C3%8Dcone%20do%20jogo%20512.png", "type": "image/png"}], "name": "Aventura do Explorador", "orientation": "landscape", "scope": "./", "short_name": "Explorador", "start_url": "jogo-explorador.html", "theme_color": "#E6007E"}
+{
+  "background_color": "#0D0D0D",
+  "description": "Aventura do Explorador — jogo de plataforma: guie o aventureiro Ryuji pela selva, colete moedas e abra o baú do tesouro em 3 fases.",
+  "display": "standalone",
+  "icons": [
+    {
+      "sizes": "192x192",
+      "src": "%C3%8Dcone%20do%20jogo%20192.png",
+      "type": "image/png"
+    },
+    {
+      "sizes": "512x512",
+      "src": "%C3%8Dcone%20do%20jogo%20512.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "Aventura do Explorador",
+  "orientation": "any",
+  "scope": "./",
+  "short_name": "Explorador",
+  "start_url": "jogo-explorador.html",
+  "theme_color": "#E6007E"
+}

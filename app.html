@@ -76,6 +76,11 @@
   nav button .ico { font-size: 20px; line-height: 1; }
   nav button.active { color: #e6007e; }
   nav button.active.math { color: #ffd60a; }
+
+  /* Jogo deitado: tela cheia de verdade (2026-12-12) */
+  @media (orientation: landscape) {
+    body.mod-jogo header, body.mod-jogo nav { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -197,6 +202,7 @@
 
   window.showModule = function (mod) {
     current = mod;
+    document.body.className = 'mod-' + mod;
     // mostra a view certa
     var views = document.querySelectorAll('.view');
     for (var i = 0; i < views.length; i++) views[i].classList.remove('active');
