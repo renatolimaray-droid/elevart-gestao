@@ -348,6 +348,7 @@
       <span class="chip">⏱ <span id="hudTime">0:00</span></span>
       <button id="btnSound" title="Som">🔊</button>
       <button id="btnPause" title="Pausar">II</button>
+      <button id="btnFull" title="Tela cheia (gira livre)">⛶</button>
       <div id="bossBar"><span id="bossBarName"></span><div id="bossBarTrack"><div id="bossBarFill"></div><div id="bossBarGhost"></div></div></div>
     </div>
     <!-- FASE 8: o toast vive dentro do palco (antes era filho do #wrap) para
@@ -4015,6 +4016,19 @@ if ('serviceWorker' in navigator) {
 (function(){function fit(){document.documentElement.style.setProperty('--appH', window.innerHeight+'px');}
 fit(); addEventListener('resize',fit); addEventListener('orientationchange',function(){fit();setTimeout(fit,120);setTimeout(fit,350);});
 if(window.visualViewport) visualViewport.addEventListener('resize',fit);})();
+</script>
+<script>
+/* Tela cheia destrava a rotação (2026-12-12): app instalado antigo pode
+   nascer travado em retrato; em tela cheia o Android libera girar. */
+(function(){var b=document.getElementById('btnFull');if(!b)return;
+b.addEventListener('click',function(){
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+  var el=document.documentElement;
+  if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen();}
+  else if(el.requestFullscreen){el.requestFullscreen().then(function(){
+    try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+  }).catch(function(){});}
+});})();
 </script>
 </body>
 </html>
