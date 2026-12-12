@@ -103,6 +103,7 @@
   .tbtn.jump { background: #E6007E; color: #fff; border-color: #fff; width: 76px; height: 76px; font-size: 15px; }
   .tbtn.fire { background: #FF2E9A; color: #fff; width: 76px; height: 76px; font-size: 14px; border-color: #fff; }
   .tbtn.aim { width: 46px; height: 46px; font-size: 18px; background: rgba(13,13,13,.85); }
+  .tbtn.pressed { background: #FF2E9A; color: #fff; transform: scale(.92); box-shadow: 0 0 0 3px #fff, 0 0 18px #FF2E9A; }
   #touch .aimcol { display: flex; flex-direction: column; gap: 8px; }
   /* ---------- toast de conquista ---------- */
   #toast {
@@ -439,7 +440,7 @@
         <h2>❓ Como jogar</h2>
         <p><b>Objetivo:</b> derrote o chefe 👹 no fim da fase, alcance o baú do tesouro 🏆 e colete o máximo de moedas 🪙.</p>
         <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">X</span> para atirar &nbsp;•&nbsp; <span class="kbd">W</span>/<span class="kbd">S</span> mira para cima/baixo &nbsp;•&nbsp; <span class="kbd">P</span> pausa.</p>
-        <p><b>No celular:</b> botões ◀ ▶ para andar, ▲ ▼ para mirar, PULAR e ATIRAR. Vire para o lado do inimigo para atirar para trás.</p>
+        <p><b>No celular:</b> botões ◀ ▶ para andar, segure ▲ para mirar para cima ou ▼ para agachar e mirar para baixo (a mira rosa aparece na tela) e toque ATIRAR para disparar nessa direção. PULAR pula. Vire para o lado do inimigo para atirar para trás.</p>
         <p>🐍 Salte sobre as cobras e aranhas para eliminá-las — ou atire nelas! Se encostar nelas, nos espinhos ou cair no buraco, você perde 1 vida. Sem vidas, a expedição termina — tente de novo.</p>
         <p>🛒 Compre armas, capacete, escudo e ferramentas na <b>Loja</b> com as moedas que coletar. O capacete e o escudo bloqueiam golpes!</p>
         <button class="btn" id="btnHowBack">Entendi, vamos jogar!</button>
@@ -1402,7 +1403,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; e.preventDefault(); }
   if (e.code === 'Space' || e.code === 'ArrowUp') { pressJump(); e.preventDefault(); }
   if (e.code === 'KeyW') { keys.aimUp = true; e.preventDefault(); }
-  if (e.code === 'KeyS') { keys.aimDown = true; e.preventDefault(); }
+  if (e.code === 'KeyS' || e.code === 'ArrowDown') { keys.aimDown = true; e.preventDefault(); }
   if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') { keys.fire = true; fireWeapon(); e.preventDefault(); }
   if (e.code === 'KeyP') { togglePause(); }
 });
@@ -1410,13 +1411,13 @@ window.addEventListener('keyup', (e) => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
   if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
   if (e.code === 'KeyW') keys.aimUp = false;
-  if (e.code === 'KeyS') keys.aimDown = false;
+  if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.aimDown = false;
   if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') keys.fire = false;
 });
 function bindHold(id, on, off) {
   const el = $(id);
-  const start = (e) => { e.preventDefault(); Sound.init(); on(); };
-  const end = (e) => { e.preventDefault(); off(); };
+  const start = (e) => { e.preventDefault(); Sound.init(); el.classList.add('pressed'); on(); };
+  const end = (e) => { e.preventDefault(); el.classList.remove('pressed'); off(); };
   el.addEventListener('pointerdown', start);
   el.addEventListener('pointerup', end);
   el.addEventListener('pointerleave', end);
@@ -2756,7 +2757,8 @@ function drawPlayerBody(g, frame, x, y) {
   const falling = air && p.vy >= 0;
   const shooting = shootT > 0 && !dying && !celebrating;
   const hurt = hurtT > 0 && !dying;
-  const crouch = celebrating && winT > 35;  // agacha ao abrir o baú (interagir)
+  const aiming = (keys.aimUp || keys.aimDown) && !dying && !celebrating; // mira visível ao segurar ▲/▼
+  const crouch = (celebrating && winT > 35) || (keys.aimDown && p.onGround && !dying && !celebrating); // ▼ agacha
   const victory = celebrating && winT <= 35; // braço erguido + pulinho (vencer)
   // morte: gira para trás e some (fade); o game over vem depois (startDeath)
   if (dying) {
@@ -2867,9 +2869,9 @@ function drawPlayerBody(g, frame, x, y) {
     frontArm = { x: 12, y: -38, w: 16, h: 6, hx: 26, hy: -38 };
   } else if (victory) {
     frontArm = { x: 12, y: -54, w: 6, h: 18, hx: 12, hy: -56 };
-  } else if (shooting && keys.aimUp) {
+  } else if ((shooting || aiming) && keys.aimUp) {
     frontArm = { x: 12, y: -52, w: 6, h: 18, hx: 12, hy: -54 };
-  } else if (shooting && keys.aimDown) {
+  } else if ((shooting || aiming) && keys.aimDown) {
     frontArm = { x: 12, y: -28, w: 6, h: 16, hx: 12, hy: -14 };
   } else if (shooting) {
     frontArm = { x: 10, y: -34, w: 18, h: 6, hx: 26, hy: -34 };
@@ -2880,8 +2882,8 @@ function drawPlayerBody(g, frame, x, y) {
   g.fillStyle = '#eec39a';
   g.fillRect(backArm.hx, backArm.hy, 6, 4);
   g.fillRect(frontArm.hx, frontArm.hy, 6, 4);
-  // arma na mão, conforme a arma equipada (FASE 3) — a mira segue W/S
-  if (shooting) {
+  // arma na mão ao mirar (▲/▼ segurado) e ao atirar — feedback imediato da mira
+  if (shooting || aiming) {
     const w = save.weapon || 'pistol';
     g.save();
     if (keys.aimUp) { g.translate(15, -52); g.rotate(-Math.PI / 2); }
@@ -2910,6 +2912,20 @@ function drawPlayerBody(g, frame, x, y) {
       g.fillStyle = '#fff';
       g.beginPath(); g.arc(ml + 3, 0, 2.5, 0, Math.PI * 2); g.fill();
     }
+    g.restore();
+  }
+  // guia de mira: linha tracejada rosa + seta, aparece ao segurar ▲/▼
+  if (aiming) {
+    g.save();
+    g.strokeStyle = '#FF2E9A'; g.fillStyle = '#FF2E9A'; g.lineWidth = 3;
+    g.setLineDash([7, 6]); g.globalAlpha = .95;
+    g.beginPath();
+    if (keys.aimUp) { g.moveTo(15, -78); g.lineTo(15, -132); } else { g.moveTo(15, 4); g.lineTo(15, 52); }
+    g.stroke(); g.setLineDash([]);
+    g.beginPath();
+    if (keys.aimUp) { g.moveTo(15, -142); g.lineTo(7, -128); g.lineTo(23, -128); }
+    else { g.moveTo(15, 62); g.lineTo(7, 48); g.lineTo(23, 48); }
+    g.closePath(); g.fill();
     g.restore();
   }
   // cabeça (anime: rosto pálido, traço marcado)
