@@ -1018,7 +1018,7 @@ function openLesson(id){
   if(l.videoUrl){
     const emb=ytEmbed(l.videoUrl);
     player=emb?`<iframe src="${esc(emb)}" allowfullscreen title="Vídeo da aula"></iframe>`
-      :`<video src="${esc(l.videoUrl)}" controls playsinline></video>`;
+      :`<video data-aula-url="${esc(l.videoUrl)}" controls playsinline></video>`;
   }else{
     player=`<div><div class="play-ico">▶</div>
       <h3>Aula em produção</h3>
@@ -2869,6 +2869,11 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw-universidade.js").catch(()=>{});
 }
 </script>
+<script src="video-privado.js"></script>
 <script src="progresso-nuvem.js" data-curso="universidade"></script>
+<script>
+/* Vídeo privado: resolve URL assinada quando o player aparece. */
+(function(){var obs=new MutationObserver(function(){document.querySelectorAll("video[data-aula-url]").forEach(function(v){var u=v.getAttribute("data-aula-url");v.removeAttribute("data-aula-url");if(window.elevartVideoUrl){window.elevartVideoUrl(u).then(function(r){v.src=r;}).catch(function(){v.outerHTML='<div style="padding:24px;text-align:center">🔒 Entre na sua conta para assistir.<br><a href="matematica.html">Ir para o login</a></div>';});}else{v.src=u;}});});obs.observe(document.body,{childList:true,subtree:true});})();
+</script>
 </body>
 </html>
