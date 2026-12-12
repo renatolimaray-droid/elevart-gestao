@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Aventura do Explorador — Jogo de fases</title>
 <meta name="description" content="Jogo de plataforma: o explorador Ryuji atravessa a selva, coleta moedas e abre baús do tesouro em 3 fases.">
-<meta name="theme-color" content="#0b1f14">
+<meta name="theme-color" content="#0D0D0D">
 <link rel="manifest" href="manifest-jogo.json">
 <link rel="icon" href="%C3%8Dcone%20do%20jogo%20192.png">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body {
-    background: #08130c;
+    background: #0D0D0D;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    color: #1b3a24;
+    color: #f5f5f5;
     touch-action: none;
     overflow: hidden;
     user-select: none;
@@ -30,7 +30,7 @@
     flex-direction: column;
     justify-content: center;
   }
-  #stage { position: relative; width: min(100%, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; background: #122b1c; margin: 0 auto; }
+  #stage { position: relative; box-shadow: 0 0 0 3px #E6007E, 0 0 24px rgba(230,0,126,.45); width: min(100%, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; background: #0D0D0D; margin: 0 auto; }
   canvas { display: block; width: 100%; height: 100%; }
   /* ---------- HUD ---------- */
   #hud {
@@ -40,7 +40,7 @@
     font-weight: 800; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,.55);
     font-size: 15px;
   }
-  #hud .chip { display: inline-block; background: rgba(0,0,0,.35); border-radius: 999px; padding: 4px 10px; }
+  #hud .chip { display: inline-block; background: rgba(13,13,13,.72); border: 1.5px solid rgba(255,46,154,.75); border-radius: 999px; padding: 4px 10px; }
   #hud .hearts { color: #ff5b5b; letter-spacing: 1px; }
   /* FASE 7: animações do HUD — tremor ao perder vida, pulso ao coletar moeda */
   #hudLives.hurt { animation: hudHurt .5s ease; }
@@ -72,38 +72,42 @@
     position: relative; height: 12px; margin-top: 2px;
     background: #3a0d0d; border: 1px solid #fff; border-radius: 999px; overflow: hidden;
   }
-  #bossBarFill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #e53935; transition: width .2s linear; }
+  #bossBarFill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #E6007E; transition: width .2s linear; }
   #bossBarGhost { position: absolute; top: 0; bottom: 0; width: 0; background: #ff9800; transition: width .2s linear, left .2s linear; }
   #bossBar.hit #bossBarTrack { box-shadow: 0 0 0 2px #fff; }
   #btnPause, #btnSound {
     pointer-events: auto; border: none; cursor: pointer;
-    background: rgba(0,0,0,.35); color: #fff; font-size: 16px; font-weight: 800;
+    background: rgba(13,13,13,.72); border: 1.5px solid rgba(255,46,154,.75); color: #fff; font-size: 16px; font-weight: 800;
     width: 34px; height: 34px; border-radius: 50%;
   }
   /* ---------- Touch controls ---------- */
   #touch {
     display: none;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
     justify-content: space-between; align-items: flex-end;
-    padding: 10px 14px 14px;
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    pointer-events: none;
   }
+  #touch .tbtn { pointer-events: auto; }
   #touch .group { display: flex; gap: 12px; }
   .tbtn {
     width: 64px; height: 64px; border-radius: 50%;
-    border: 3px solid rgba(255,255,255,.7);
-    background: rgba(22,58,32,.85); color: #e8e4d8;
+    border: 3px solid #FF2E9A;
+    background: rgba(13,13,13,.88); color: #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,.65), 0 0 0 2px rgba(255,255,255,.25);
     font-size: 26px; font-weight: 900;
     display: flex; align-items: center; justify-content: center;
     touch-action: none;
   }
-  .tbtn.jump { background: rgba(255,179,0,.85); color: #4a2c00; width: 76px; height: 76px; font-size: 15px; }
-  .tbtn.fire { background: rgba(200,32,32,.9); color: #fff; width: 76px; height: 76px; font-size: 14px; border-color: rgba(255,120,120,.8); }
-  .tbtn.aim { width: 46px; height: 46px; font-size: 18px; background: rgba(22,58,32,.7); }
+  .tbtn.jump { background: #E6007E; color: #fff; border-color: #fff; width: 76px; height: 76px; font-size: 15px; }
+  .tbtn.fire { background: #FF2E9A; color: #fff; width: 76px; height: 76px; font-size: 14px; border-color: #fff; }
+  .tbtn.aim { width: 46px; height: 46px; font-size: 18px; background: rgba(13,13,13,.85); }
   #touch .aimcol { display: flex; flex-direction: column; gap: 8px; }
   /* ---------- toast de conquista ---------- */
   #toast {
     position: absolute; top: 12px; left: 50%; transform: translateX(-50%) translateY(-8px);
-    z-index: 60; background: rgba(20,40,24,.95); color: #ffe082;
-    border: 2px solid #e8b64c; border-radius: 999px; padding: 8px 16px;
+    z-index: 60; background: rgba(13,13,13,.95); color: #fff;
+    border: 2px solid #FF2E9A; border-radius: 999px; padding: 8px 16px;
     font-weight: 800; font-size: 15px; white-space: nowrap; max-width: 94%;
     overflow: hidden; text-overflow: ellipsis;
     opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
@@ -114,20 +118,20 @@
      não cobrir o nome do chefe na #bossBar (que termina ~84px do topo). */
   #toast.below-boss { top: 92px; }
   /* FASE 8: chip das moedas secretas (✦ violeta, igual à moeda no cenário) */
-  #hudSecretsChip { color: #ce93d8; }
+  #hudSecretsChip { color: #FF2E9A; }
   /* ---------- loja / prêmios ---------- */
   .shop-item, .ach {
     display: flex; align-items: center; gap: 10px; text-align: left;
-    background: #1e3325; border: 3px solid #4a7a52; border-radius: 14px;
+    background: #1a1a1a; border: 3px solid #E6007E; border-radius: 14px;
     padding: 10px 12px; margin: 8px 0; width: 100%;
   }
   .shop-item .info, .ach .info { flex: 1; }
-  .shop-item .info b, .ach .info b { font-size: 15px; display: block; color: #e8e4d8; }
-  .shop-item .info span, .ach .info span { font-size: 12.5px; color: #b8c4b2; line-height: 1.3; display: block; }
+  .shop-item .info b, .ach .info b { font-size: 15px; display: block; color: #f5f5f5; }
+  .shop-item .info span, .ach .info span { font-size: 12.5px; color: #cfcfcf; line-height: 1.3; display: block; }
   .shop-item .price { font-weight: 900; color: #ffd54f; font-size: 15px; white-space: nowrap; }
   .ach.locked { opacity: .45; }
   .ach .ico { font-size: 26px; }
-  .ach.done { border-color: #e8b64c; }
+  .ach.done { border-color: #FF2E9A; }
   .btn.buy { padding: 9px 14px; font-size: 14px; margin: 0; }
   .btn.buy:disabled { opacity: .5; cursor: not-allowed; }
   .owned-tag { font-weight: 800; color: #8fd694; font-size: 13px; white-space: nowrap; }
@@ -135,24 +139,24 @@
   /* ---------- barra de música (player do YouTube, sempre visível) ---------- */
   #musicBar {
     display: none; align-items: center; gap: 8px;
-    background: #0d2b14; border-top: 2px solid #2c6b34;
-    padding: 4px 8px; color: #e8e4d8; font-size: 13px; font-weight: 700;
+    background: #0D0D0D; border-top: 2px solid #E6007E;
+    padding: 4px 8px; color: #f5f5f5; font-size: 13px; font-weight: 700;
   }
   #musicBar.show { display: flex; }
   #musicBar .ytbox { flex: none; width: 120px; height: 68px; background: #000; border-radius: 6px; overflow: hidden; }
   #musicBar .ytbox iframe { width: 120px; height: 68px; border: 0; display: block; }
   #nowPlaying { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #btnMusicStop { background: #8a1f1f; color: #fff; border: none; border-radius: 999px; padding: 8px 12px; font-weight: 800; cursor: pointer; }
+  #btnMusicStop { background: #E6007E; color: #fff; border: none; border-radius: 999px; padding: 8px 12px; font-weight: 800; cursor: pointer; }
   .track {
     display: flex; align-items: center; gap: 10px; text-align: left;
-    background: #1e3325; border: 3px solid #4a7a52; border-radius: 14px;
-    padding: 10px 12px; margin: 8px 0; cursor: pointer; width: 100%; color: #e8e4d8;
+    background: #1a1a1a; border: 3px solid #E6007E; border-radius: 14px;
+    padding: 10px 12px; margin: 8px 0; cursor: pointer; width: 100%; color: #f5f5f5;
   }
-  .track.playing { border-color: #e8b64c; }
-  .track .principal { color: #e8b64c; font-size: 11px; font-weight: 800; } /* FASE 6: selo da faixa principal */
+  .track.playing { border-color: #FF2E9A; }
+  .track .principal { color: #FF2E9A; font-size: 11px; font-weight: 800; } /* FASE 6: selo da faixa principal */
   .track .info { flex: 1; }
   .track .info b { font-size: 15px; display: block; }
-  .track .info span { font-size: 12.5px; color: #b8c4b2; }
+  .track .info span { font-size: 12.5px; color: #cfcfcf; }
   .track .play-ico { font-size: 22px; }
   @media (max-width: 520px) {
     #hud { font-size: 12px; }
@@ -167,7 +171,7 @@
   .screen {
     position: absolute; inset: 0; z-index: 5;
     display: none; align-items: center; justify-content: center;
-    background: rgba(5, 16, 9, .8);
+    background: rgba(13, 13, 13, .82);
     padding: 14px;
   }
   .screen.show { display: flex; }
@@ -178,15 +182,15 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
   .card {
-    background: #152a1c; border-radius: 18px; padding: 20px 22px;
+    background: #141414; border-radius: 18px; padding: 20px 22px;
     max-width: 520px; width: 100%; text-align: center;
     box-shadow: 0 10px 30px rgba(0,0,0,.6);
-    border: 4px solid #4a7a52;
-    color: #e8e4d8;
+    border: 4px solid #E6007E;
+    color: #f5f5f5;
     max-height: 100%; overflow-y: auto;
   }
-  .card h1 { font-size: 30px; line-height: 1.1; color: #e8b64c; margin-bottom: 4px; letter-spacing: 1px; }
-  .card h2 { font-size: 24px; color: #d8e6d0; margin-bottom: 8px; }
+  .card h1 { font-size: 30px; line-height: 1.1; color: #FF2E9A; margin-bottom: 4px; letter-spacing: 1px; }
+  .card h2 { font-size: 24px; color: #ffffff; margin-bottom: 8px; }
   .card p { font-size: 15px; line-height: 1.45; margin: 8px 0; }
   .card .big { font-size: 44px; }
   /* FASE 8: menu compacto — o cartão transbordava a 1280×720 (scrollH 576 >
@@ -200,46 +204,46 @@
   #scrMenu .btn { padding: 9px 18px; margin-top: 4px; font-size: 16px; }
   /* FASE 8: linha do bônus sem dano na tela de fim de fase (destaque dourado) */
   #cNoDamage, #winNoDamage { color: #ffd54f; font-weight: 800; }
-  .hero-ryuji { width: 112px; height: 112px; border-radius: 24px; border: 3px solid #e50914; box-shadow: 0 6px 24px rgba(0,0,0,.55); object-fit: cover; }
+  .hero-ryuji { width: 112px; height: 112px; border-radius: 24px; border: 3px solid #FF2E9A; box-shadow: 0 6px 24px rgba(0,0,0,.55); object-fit: cover; }
   .btn {
     display: inline-block; margin: 6px 4px 0; padding: 12px 22px;
-    font-size: 17px; font-weight: 800; color: #e8e4d8;
-    background: #1f4d2a; border: none; border-radius: 999px; cursor: pointer;
-    box-shadow: 0 4px 0 #0d2b14;
+    font-size: 17px; font-weight: 800; color: #f5f5f5;
+    background: #2a2a2a; border: 2px solid #FF2E9A; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 4px 0 #000;
   }
   .btn:active { transform: translateY(3px); box-shadow: none; }
-  .btn.amber { background: #FFB300; color: #4a2c00; box-shadow: 0 4px 0 #c68400; }
-  .btn.ghost { background: #46525a; box-shadow: 0 4px 0 #2b343c; }
+  .btn.amber { background: #E6007E; color: #fff; border-color: #fff; box-shadow: 0 4px 0 #8f004f; }
+  .btn.ghost { background: #1a1a1a; color: #FF2E9A; box-shadow: 0 4px 0 #000; }
   .btn.small { font-size: 14px; padding: 9px 16px; }
   .trophy { font-size: 22px; }
   /* FASE 7: linhas da tela de Configurações */
   .set-row { display: flex; align-items: center; gap: 10px; margin: 12px 0; text-align: left; }
   .set-row label { flex: 1; font-weight: 700; font-size: 15px; }
-  .set-row input[type=range] { flex: 2; accent-color: #FFB300; }
+  .set-row input[type=range] { flex: 2; accent-color: #E6007E; }
   .set-row .val { width: 46px; text-align: right; font-weight: 800; color: #ffd54f; }
   /* level select */
   .lvl {
     display: flex; align-items: center; gap: 12px; text-align: left;
-    background: #1e3325; border: 3px solid #4a7a52; border-radius: 14px;
+    background: #1a1a1a; border: 3px solid #E6007E; border-radius: 14px;
     padding: 10px 14px; margin: 8px 0; cursor: pointer; width: 100%;
   }
-  .lvl.locked { opacity: .55; cursor: not-allowed; border-color: #3a4a3e; }
+  .lvl.locked { opacity: .55; cursor: not-allowed; border-color: #444; }
   .lvl .num {
     width: 44px; height: 44px; border-radius: 50%; flex: none;
-    background: #1f4d2a; color: #e8e4d8; font-size: 20px; font-weight: 900;
+    background: #E6007E; color: #fff; font-size: 20px; font-weight: 900;
     display: flex; align-items: center; justify-content: center;
   }
-  .lvl.locked .num { background: #3a4a3e; }
+  .lvl.locked .num { background: #444; }
   .lvl .info { flex: 1; }
-  .lvl .info b { font-size: 16px; display: block; color: #e8e4d8; }
-  .lvl .info span { font-size: 13px; color: #b8c4b2; }
+  .lvl .info b { font-size: 16px; display: block; color: #f5f5f5; }
+  .lvl .info span { font-size: 13px; color: #cfcfcf; }
   .kbd {
-    display: inline-block; background: #2a3a2e; border: 1px solid #55684f; color: #e8e4d8;
+    display: inline-block; background: #2a2a2a; border: 1px solid #FF2E9A; color: #f5f5f5;
     border-radius: 6px; padding: 1px 8px; font-weight: 800; font-size: 13px;
   }
   .stats { display: flex; justify-content: center; gap: 18px; margin: 10px 0; font-size: 17px; font-weight: 800; }
-  .stats span { background: #223827; border-radius: 999px; padding: 6px 12px; }
-  #rotateHint { display: none; text-align: center; color: #cfe8c9; font-size: 13px; padding: 6px; }
+  .stats span { background: #2a2a2a; border: 1.5px solid #FF2E9A; border-radius: 999px; padding: 6px 12px; }
+  #rotateHint { display: none; text-align: center; color: #FF2E9A; font-size: 13px; padding: 6px; }
   @media (max-width: 520px) and (orientation: portrait) {
     #rotateHint { display: block; }
     /* Em pé, o palco 16:9 fica baixinho e o botão Jogar caía para fora da tela.
@@ -253,20 +257,79 @@
 
   /* Paisagem (celular deitado): palco cabe na altura e controles flutuam
      sobre o jogo, sem cortar nada. */
-  @media (orientation: landscape) and (max-height: 520px) {
+  @media (orientation: landscape) {
     #rotateHint { display: none !important; }
     #wrap { display: block; }
     #musicBar.show { position: fixed; top: 0; left: 0; right: 0; z-index: 45; }
     #stage { width: min(100%, calc((100dvh - 42px) * 16 / 9)); margin-top: 42px; }
     #musicBar .ytbox { width: 56px; height: 32px; }
     #musicBar .ytbox iframe { width: 56px; height: 32px; }
-    #touch {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      padding: 6px 14px 10px; pointer-events: none;
-    }
-    #touch .tbtn { pointer-events: auto; opacity: .92; }
+    #touch { padding: 6px 14px calc(10px + env(safe-area-inset-bottom)); }
+    #touch .tbtn { opacity: .96; }
     .screen { position: fixed; inset: 0; z-index: 50; }
     .card { max-height: 94dvh; overflow-y: auto; touch-action: pan-y; }
+  }
+
+  .elevart-tag { display: inline-block; background: #E6007E; color: #fff; font-weight: 900;
+    letter-spacing: 2px; font-size: 12px; border-radius: 999px; padding: 4px 14px; margin-bottom: 8px; }
+
+  /* ===== ELEVART MODERNO (2026-12-12): vidro, neon rosa, movimento suave ===== */
+  body { background: radial-gradient(120% 90% at 50% 0%, #2a0a1c 0%, #0D0D0D 55%) fixed, #0D0D0D; }
+  .screen { background: rgba(13,13,13,.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  .screen::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(420px 220px at 18% 12%, rgba(230,0,126,.28), transparent 70%),
+      radial-gradient(380px 200px at 85% 88%, rgba(255,46,154,.20), transparent 70%);
+    animation: elevartGlow 6s ease-in-out infinite alternate;
+  }
+  @keyframes elevartGlow { from { opacity: .65; } to { opacity: 1; } }
+  /* partículas/brilhos sutis (só transform/opacity — leve no A54) */
+  .screen::after {
+    content: "✦  ·  ✦     ·   ✦  ·      ✦   ·  ✦";
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    color: rgba(255,46,154,.5); font-size: 15px; letter-spacing: 46px; line-height: 3.2;
+    text-align: center; padding-top: 4vh;
+    animation: elevartStars 9s ease-in-out infinite alternate;
+  }
+  @keyframes elevartStars { from { transform: translateY(0); opacity: .45; } to { transform: translateY(14px); opacity: .9; } }
+  .card {
+    position: relative; z-index: 1;
+    background: linear-gradient(160deg, rgba(38,38,38,.92), rgba(16,16,16,.94));
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,46,154,.85);
+    box-shadow: 0 18px 50px rgba(0,0,0,.7), 0 0 34px rgba(230,0,126,.35), inset 0 1px 0 rgba(255,255,255,.14);
+    border-radius: 24px;
+  }
+  .card h1 {
+    font-weight: 900; letter-spacing: 2px;
+    background: linear-gradient(180deg, #fff 15%, #FF2E9A 75%, #E6007E);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 10px rgba(230,0,126,.55));
+  }
+  .card h2 { font-weight: 900; letter-spacing: .5px; }
+  .hero-ryuji {
+    border: 3px solid #FF2E9A; border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(230,0,126,.35), 0 0 30px rgba(230,0,126,.65);
+    animation: heroFloat 3.2s ease-in-out infinite;
+  }
+  @keyframes heroFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .elevart-tag { box-shadow: 0 0 18px rgba(230,0,126,.8); }
+  .btn {
+    transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+    text-transform: uppercase; letter-spacing: .4px;
+  }
+  .btn:hover { filter: brightness(1.15); }
+  .btn:active { transform: translateY(3px) scale(.97); }
+  .btn.amber { background: linear-gradient(180deg, #FF2E9A, #E6007E); box-shadow: 0 5px 0 #8f004f, 0 10px 24px rgba(230,0,126,.45); }
+  .tbtn { transition: transform .1s ease, filter .1s ease; backdrop-filter: blur(2px); }
+  .tbtn:active { transform: scale(.9); filter: brightness(1.5); }
+  #hud .chip { backdrop-filter: blur(4px); box-shadow: 0 2px 10px rgba(0,0,0,.45); white-space: nowrap; }
+  @media (orientation: landscape) { #hud { font-size: 12.5px; } #hud .chip { padding: 3px 8px; } }
+  .lvl, .shop-item, .ach, .track { background: linear-gradient(160deg, rgba(42,42,42,.95), rgba(20,20,20,.95)); border-width: 2px; }
+  .lvl:active, .track:active { transform: scale(.98); }
+  @media (prefers-reduced-motion: reduce) {
+    .screen::before, .screen::after, .hero-ryuji { animation: none; }
   }
 </style>
 </head>
@@ -296,7 +359,7 @@
     <div class="screen show" id="scrMenu">
       <div class="card">
         <img class="hero-ryuji" src="%C3%8Dcone%20do%20jogo%20512.png" alt="Ryuji Aventureiro" onerror="this.style.display='none'">
-        <h1>AVENTURA DO<br>EXPLORADOR</h1>
+        <div class="elevart-tag">✦ ELEVART ✦</div><h1>AVENTURA DO<br>EXPLORADOR</h1>
         <p>Guie o explorador <b>Ryuji</b> pela selva: salte plataformas, desvie das cobras, colete moedas e abra o baú do tesouro no fim de cada fase.</p>
         <p>🏆 Troféus de bronze, prata e ouro aguardam em cada fase.</p>
         <p class="balance" id="menuCoins">🪙 0 moedas</p>
@@ -316,7 +379,7 @@
         <h2>🛒 Loja do Explorador</h2>
         <p class="balance" id="shopBalance">🪙 0 moedas</p>
         <div id="shopList"></div>
-        <p style="font-size:13px;color:#b8c4b2">Armas e equipamentos ficam guardados e valem para todas as fases. A Vida Extra é usada no início da próxima fase.</p>
+        <p style="font-size:13px;color:#cfcfcf">Armas e equipamentos ficam guardados e valem para todas as fases. A Vida Extra é usada no início da próxima fase.</p>
         <button class="btn ghost" id="btnShopBack">⬅ Voltar</button>
       </div>
     </div>
@@ -338,7 +401,7 @@
         <h2>🎵 Música</h2>
         <p>Escolha uma música do YouTube para ouvir enquanto joga. Precisa de internet — o som toca no player do YouTube, que fica visível na parte de baixo da tela.</p>
         <div id="trackList"></div>
-        <p id="ytStatus" style="font-size:13px;color:#b8c4b2"></p>
+        <p id="ytStatus" style="font-size:13px;color:#cfcfcf"></p>
         <button class="btn ghost" id="btnMusicBack">⬅ Voltar</button>
       </div>
     </div>
