@@ -34,7 +34,7 @@
   canvas { display: block; width: 100%; height: 100%; }
   /* ---------- HUD ---------- */
   #hud {
-    position: absolute; top: 0; left: 0; right: 0; z-index: 55;
+    position: absolute; top: 0; left: 0; right: 0; z-index: 40;
     display: none; justify-content: flex-start; align-items: center;
     flex-wrap: wrap; gap: 4px;
     padding: 6px 56px 6px 8px; pointer-events: none;
@@ -79,7 +79,7 @@
   #btnPause, #btnSound, #btnFull { flex: none;
     pointer-events: auto; border: none; cursor: pointer;
     background: rgba(13,13,13,.72); border: 1.5px solid rgba(255,46,154,.75); color: #fff; font-size: 16px; font-weight: 800;
-    width: 34px; height: 34px; border-radius: 50%;
+    width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 50%;
   }
   /* ---------- Touch controls ---------- */
   #touch {
@@ -107,8 +107,8 @@
   #touch .aimcol { display: flex; flex-direction: column; gap: 8px; }
   /* ---------- toast de conquista ---------- */
   #toast {
-    position: absolute; top: 12px; left: 50%; transform: translateX(-50%) translateY(-8px);
-    z-index: 60; background: rgba(13,13,13,.95); color: #fff;
+    position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-8px);
+    z-index: 95; background: rgba(13,13,13,.95); color: #fff;
     border: 2px solid #FF2E9A; border-radius: 999px; padding: 8px 16px;
     font-weight: 800; font-size: 15px; white-space: nowrap; max-width: 94%;
     overflow: hidden; text-overflow: ellipsis;
@@ -118,7 +118,7 @@
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   /* FASE 8: com o chefe vivo o toast desce (top 92px dentro do palco) para
      não cobrir o nome do chefe na #bossBar (que termina ~84px do topo). */
-  #toast.below-boss { top: 92px; }
+  #toast.below-boss { top: calc(96px + env(safe-area-inset-top)); }
   /* FASE 8: chip das moedas secretas (✦ violeta, igual à moeda no cenário) */
   #hudSecretsChip { color: #FF2E9A; }
   /* ---------- loja / prêmios ---------- */
@@ -140,15 +140,16 @@
   .balance { font-size: 18px; font-weight: 900; color: #ffd54f; margin: 6px 0; }
   /* ---------- barra de música (player do YouTube, sempre visível) ---------- */
   #musicBar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; pointer-events: none;
     display: none; align-items: center; gap: 8px;
     background: #0D0D0D; border-top: 2px solid #E6007E;
     padding: 4px 8px; color: #f5f5f5; font-size: 13px; font-weight: 700;
   }
   #musicBar.show { display: flex; }
-  #musicBar .ytbox { flex: none; width: 120px; height: 68px; background: #000; border-radius: 6px; overflow: hidden; }
-  #musicBar .ytbox iframe { width: 120px; height: 68px; border: 0; display: block; }
+  #musicBar .ytbox { flex: none; width: 56px; height: 32px; background: #000; border-radius: 6px; overflow: hidden; pointer-events: auto; }
+  #musicBar .ytbox iframe { width: 56px; height: 32px; border: 0; display: block; }
   #nowPlaying { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #btnMusicStop { background: #E6007E; color: #fff; border: none; border-radius: 999px; padding: 8px 12px; font-weight: 800; cursor: pointer; }
+  #btnMusicStop { background: #E6007E; color: #fff; border: none; border-radius: 999px; padding: 8px 12px; min-height: 44px; font-weight: 800; cursor: pointer; pointer-events: auto; }
   .track {
     display: flex; align-items: center; gap: 10px; text-align: left;
     background: #1a1a1a; border: 3px solid #E6007E; border-radius: 14px;
@@ -165,7 +166,7 @@
     #hud .chip { padding: 3px 7px; }
     .tbtn { width: 56px; height: 56px; font-size: 22px; }
     .tbtn.jump, .tbtn.fire { width: 66px; height: 66px; font-size: 13px; }
-    .tbtn.aim { width: 40px; height: 40px; font-size: 16px; }
+    .tbtn.aim { width: 44px; height: 44px; font-size: 16px; }
     #touch { padding: 8px 8px 10px; }
   }
   .tbtn:active { filter: brightness(1.25); transform: scale(.95); }
@@ -262,7 +263,7 @@
   @media (orientation: landscape) {
     #rotateHint { display: none !important; }
     #wrap { display: block; }
-    #musicBar.show { position: fixed; top: 0; left: 0; right: 0; z-index: 45; }
+    #musicBar.show { position: fixed; top: 0; bottom: auto; left: 0; right: 0; z-index: 80; }
     #stage { width: min(100%, calc((var(--appH, 100dvh) - 42px) * 16 / 9)); margin-top: 42px; }
     #musicBar .ytbox { width: 56px; height: 32px; }
     #musicBar .ytbox iframe { width: 56px; height: 32px; }
@@ -343,7 +344,7 @@
     #hud { font-size: 11.5px; padding-right: 60px; }
     #hud .chip { padding: 3px 6px; }
     #hud #hudSecretsChip, #hud #hudWeapon { display: none; }
-    #btnPause, #btnSound { width: 32px; height: 32px; font-size: 14px; }
+    #btnPause, #btnSound { width: 44px; height: 44px; min-width: 44px; min-height: 44px; font-size: 15px; }
   }
   .lvl, .shop-item, .ach, .track { background: linear-gradient(160deg, rgba(42,42,42,.95), rgba(20,20,20,.95)); border-width: 2px; }
   .lvl:active, .track:active { transform: scale(.98); }
@@ -422,6 +423,16 @@
   .btn:focus-visible, .tbtn:focus-visible, #btnPause:focus-visible, #btnSound:focus-visible, #btnFull:focus-visible {
     outline: 3px solid #fff; outline-offset: 2px;
   }
+  /* ===== FASE B1: ataque especial + inventário ===== */
+  .tbtn.special { width: 58px; height: 58px; font-size: 10px; line-height: 1.15; text-align: center; letter-spacing: .3px; }
+  .tbtn.special.ready { border-color: #fff; box-shadow: 0 0 0 2px #000, 0 0 26px rgba(255,46,154,1), 0 0 44px rgba(255,213,79,.55), inset 0 0 0 2px rgba(255,255,255,.25), 0 5px 0 #5c0033; }
+  .tbtn.special.charging { opacity: .82; }
+  #hudSpecial { color: #ffd54f; }
+  #hudSpecial.ready { color: #fff; border-color: #ffd54f; }
+  @media (max-width: 520px) { .tbtn.special { width: 52px; height: 52px; font-size: 9px; } #touch .group { gap: 8px; } }
+  .inv-sec { text-align: left; font-weight: 900; color: #FF2E9A; margin: 12px 0 2px; letter-spacing: .5px; }
+  .inv-note { font-size: 12.5px; color: #cfcfcf; }
+  body:has(#musicBar.show) #touch { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
@@ -436,6 +447,7 @@
       <span class="chip" id="hudScoreChip">⭐ <span id="hudScore">0</span></span>
       <span class="chip hearts" id="hudLives">♥×10</span>
       <span class="chip" id="hudWeapon">🔫 Pistola</span>
+      <span class="chip" id="hudSpecial">★ Especial PRONTO</span>
       <span class="chip" id="hudTimeChip">⏱ <span id="hudTime">0:00</span></span>
       <button id="btnSound" title="Som">🔊</button>
       <button id="btnPause" title="Pausar">II</button>
@@ -456,7 +468,8 @@
         <p class="balance" id="menuCoins">🪙 0 moedas</p>
         <button class="btn amber" id="btnPlay">▶ Continuar — Fase 1</button><br>
         <button class="btn" id="btnLevels">🗺 Fases</button>
-        <button class="btn" id="btnShop">🛒 Loja</button><br>
+        <button class="btn" id="btnShop">🛒 Loja</button>
+        <button class="btn" id="btnInventory">🎒 Inventário</button><br>
         <button class="btn" id="btnPrizes">🏆 Prêmios</button>
         <button class="btn" id="btnMusic">🎵 Música</button>
         <button class="btn ghost" id="btnHow">❓ Como jogar</button>
@@ -511,8 +524,8 @@
       <div class="card">
         <h2>❓ Como jogar</h2>
         <p><b>Objetivo:</b> derrote o chefe 👹 no fim da fase, alcance o baú do tesouro 🏆 e colete o máximo de moedas 🪙.</p>
-        <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">X</span> para atirar &nbsp;•&nbsp; <span class="kbd">W</span>/<span class="kbd">S</span> mira para cima/baixo &nbsp;•&nbsp; <span class="kbd">P</span> pausa.</p>
-        <p><b>No celular:</b> ◀ ▶ andar, ▲ pular, ▼ agachar (desvia dos tiros dos bichinhos), ATIRAR atira e FUNÇÃO ARMA troca de arma — no chefão o arsenal completo é liberado. Você começa com 10 vidas e pega corações ❤️ pelo caminho.</p>
+        <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">X</span> para atirar &nbsp;•&nbsp; <span class="kbd">W</span>/<span class="kbd">↑</span> segurado + atirar = tiro diagonal para cima &nbsp;•&nbsp; <span class="kbd">S</span>/<span class="kbd">↓</span> no ar + atirar = diagonal para baixo (no chão, agacha) &nbsp;•&nbsp; <span class="kbd">F</span> ataque especial ★ &nbsp;•&nbsp; <span class="kbd">Q</span> troca de arma &nbsp;•&nbsp; <span class="kbd">P</span> pausa.</p>
+        <p><b>No celular:</b> ◀ ▶ andar, ▲ pular (segure ▲ e ATIRAR para tiro diagonal para cima), ▼ agachar (desvia dos tiros dos bichinhos; no ar, ▼ + ATIRAR mira diagonal para baixo), ATIRAR atira, FUNÇÃO ARMA troca de arma — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar quando estiver PRONTO (recarrega com o tempo, moedas e abates). Você começa com 10 vidas e pega corações ❤️ pelo caminho. Armas e itens ficam no 🎒 Inventário (menu e pausa).</p>
         <p>🐍 Salte sobre as cobras e aranhas para eliminá-las — ou atire nelas! Se encostar nelas, nos espinhos ou cair no buraco, você perde 1 vida. Sem vidas, a expedição termina — tente de novo.</p>
         <p>🛒 Compre armas, capacete, escudo e ferramentas na <b>Loja</b> com as moedas que coletar. O capacete e o escudo bloqueiam golpes!</p>
         <button class="btn" id="btnHowBack">Entendi, vamos jogar!</button>
@@ -533,6 +546,16 @@
       </div>
     </div>
 
+    <!-- Inventário (FASE B1) -->
+    <div class="screen" id="scrInventory">
+      <div class="card">
+        <h2>🎒 Inventário</h2>
+        <p class="balance" id="invBalance">🪙 0 moedas</p>
+        <div id="invList"></div>
+        <button class="btn ghost" id="btnInventoryBack">⬅ Voltar</button>
+      </div>
+    </div>
+
     <!-- Pause -->
     <div class="screen" id="scrPause">
       <div class="card">
@@ -541,6 +564,7 @@
         <button class="btn amber" id="btnResume">▶ Continuar</button><br>
         <button class="btn" id="btnRestart">↻ Recomeçar fase</button>
         <button class="btn ghost" id="btnQuit">🏠 Menu</button><br>
+        <button class="btn" id="btnInventoryPause">🎒 Inventário</button>
         <button class="btn" id="btnSettingsPause">⚙️ Configurações</button>
       </div>
     </div>
@@ -604,6 +628,7 @@
         <button class="tbtn aim" id="tAimUp" aria-label="Pular">▲</button>
         <button class="tbtn aim" id="tAimDown" aria-label="Agachar">▼</button>
       </div>
+      <button class="tbtn special ready" id="tSpecial" aria-label="Ataque especial">★<br>ESPECIAL</button>
       <button class="tbtn jump" id="tFunc" aria-label="Trocar de arma">FUNÇÃO<br>ARMA</button>
       <button class="tbtn fire" id="tFire">ATIRAR</button>
     </div>
@@ -749,7 +774,7 @@ function defaultSave() {
   return {
     unlocked: 1, trophies: {}, best: {}, totalCoins: 0, coins: 0, sound: true,
     owned: { pistol: true }, weapon: 'pistol',
-    gear: {}, tools: { life: 0 },
+    gear: {}, equippedGear: {}, tools: { life: 0 }, musicStopped: false,
     achievements: {}, kills: 0, bosses: {},
     volMaster: 1, volSfx: 1, volMusic: 0.8, musicTrack: 0, // FASE 6: volumes + faixa salva (padrão: a música do Renato)
     reduceShake: false, quality: 'alta' // FASE 7: reduzir tremor + qualidade dos efeitos
@@ -764,6 +789,12 @@ function loadSave() {
     // migração v1 -> v2: o banco de moedas começa com tudo que já foi coletado
     if (s.coins === undefined) merged.coins = s.totalCoins || 0;
     if (!merged.owned || !merged.owned.pistol) merged.owned.pistol = true;
+    if (!merged.gear) merged.gear = {};
+    if (!merged.equippedGear) merged.equippedGear = {};
+    if (!merged.tools) merged.tools = { life: 0 };
+    // FASE B1: arma liberada só no chefão nunca vira permanente — se o save
+    // guardou uma arma não comprada (fechou no meio da luta), volta p/ Pistola.
+    if (!merged.owned[merged.weapon]) merged.weapon = 'pistol';
     return merged;
   } catch (e) { return defaultSave(); }
 }
@@ -782,6 +813,9 @@ function maybePersist() {
     lastPersistFrame = timeFrames;
   }
 }
+// FASE B1: equipamento comprado pode ser equipado/desequipado no Inventário.
+// Sem registro em equippedGear = equipado (saves antigos continuam valendo).
+function gearOn(id) { return !!(save.gear && save.gear[id] && (!save.equippedGear || save.equippedGear[id] !== false)); }
 Sound.enabled = save.sound !== false;
 // FASE 6: volumes do save (saves antigos ganham os padrões via loadSave)
 Sound.volMaster = (save.volMaster === undefined ? 1 : save.volMaster);
@@ -1005,6 +1039,23 @@ const SECRET_COINS = [
   [{ x: 150, y: 440 }, { x: 1900, y: 440 }, { x: 3300, y: 440 }]
 ];
 const SHIELD_PICKUPS = [[{x:1100,y:440}],[{x:1750,y:440}],[{x:2400,y:440}]];
+// FASE B1 (P0): checkpoint em chão seguro por fase. Antes era largura/2:
+// na Fase 3 caía sobre o buraco (loop de morte) e na Fase 1 na beirinha.
+// Posições conferidas contra chão/espinhos/patrulhas de cada fase.
+const CHECKPOINT_X = [1700, 2050, 2240];
+function safeCheckpointX(def, wantX) {
+  // garante chão inteiro sob o jogador (36px) com margem; se a posição
+  // pedida não for segura, usa o trecho de chão seguro mais próximo.
+  let best = null, bestDist = Infinity;
+  for (const g of def.ground) {
+    const lo = g.x + 24, hi = g.x + g.w - 60;
+    if (hi < lo) continue;
+    const x = clamp(wantX, lo, hi);
+    const d = Math.abs(x - wantX);
+    if (d < bestDist) { bestDist = d; best = x; }
+  }
+  return best === null ? def.start.x : best;
+}
 const GOLD_HEARTS = [[{x:1270,y:240}],[{x:1130,y:240}],[{x:2580,y:230}]];
 const SECRET_POINTS = 25;
 // Corações coletáveis pelo caminho até o chefão: +1 vida cada.
@@ -1073,6 +1124,8 @@ let camZoom = 1, camLift = 0, camTilt = 0;
 let depthLite = false, depthSlowFrames = 0, depthFastFrames = 0;
 const deathFx = []; // FASE 5: animações de morte de inimigos comuns (achatamento + sumiço, só visual)
 let fireCd = 0, helmetBlock = 0, shieldBlock = 0, tempShield = 0;
+let specialCd = 0; const SPECIAL_CD = 480; // FASE B1: Rajada Estelar, recarga 8 s
+let weaponBeforeBoss = null; // FASE B1: arma comprada equipada antes do arsenal do chefão
 let checkpoint = null; // {x,y,active} bandeira no meio da fase
 const particles = [];
 const PARTICLE_MAX = 120; // FASE 4: teto subiu de 70 para 120 (base de desempenho da FASE 1)
@@ -1239,7 +1292,7 @@ function loadLevel(i) {
   level.hearts = JSON.parse(JSON.stringify(HEARTS[i])); level.hearts.forEach((h) => { h.got = false; });
   level.shields = JSON.parse(JSON.stringify(SHIELD_PICKUPS[i])); level.shields.forEach((h) => { h.got = false; });
   level.goldHearts = JSON.parse(JSON.stringify(GOLD_HEARTS[i])); level.goldHearts.forEach((h) => { h.got = false; });
-  checkpoint = { x: Math.floor(def.width / 2), y: 426, active: false }; tempShield = 0; // FASE 5: walkPhase anima o andar
+  checkpoint = { x: safeCheckpointX(def, CHECKPOINT_X[i] === undefined ? Math.floor(def.width / 2) : CHECKPOINT_X[i]), y: 426, active: false }; tempShield = 0; // FASE B1: chão seguro, sem loop de morte
   level.coins.forEach((c) => { c.got = false; });
   // FASE 8: moedas secretas da fase (cópia própria, fora de LEVELS)
   level.secrets = JSON.parse(JSON.stringify(SECRET_COINS[i]));
@@ -1267,8 +1320,10 @@ function loadLevel(i) {
   for (const id in ammo) { ammo[id].mag = WEAPONS[id].mag; ammo[id].res = WEAPONS[id].reserve; }
   reloadT = 0; reloadFor = null;
   // equipamentos comprados valem por fase: capacete bloqueia 1 golpe, escudo 2
-  helmetBlock = save.gear.helmet ? 1 : 0;
-  shieldBlock = save.gear.shield ? 2 : 0;
+  helmetBlock = gearOn('helmet') ? 1 : 0;
+  shieldBlock = gearOn('shield') ? 2 : 0;
+  specialCd = 0; // FASE B1: especial começa pronto em cada fase
+  revertBossArsenal(); // FASE B1: arma não comprada não atravessa de fase
   updateHUD();
 }
 
@@ -1326,15 +1381,21 @@ function fireWeapon() {
     if (a.mag === 0 && a.res > 0) startReload(); // zerou o pente: recarga automática
   }
   shootT = 12; // pose de tiro (FASE 3): braço estendido + arma visível
-  let dx = player.dir, dy = 0;
+  // FASE B1: mira diagonal — ▲/W segurado mira p/ cima; ▼/S no ar mira
+  // p/ baixo (no chão ▼ agacha e o tiro continua horizontal).
+  let aimY = 0;
+  if (keys.aimUp && !keys.aimDown) aimY = -1;
+  else if (keys.aimDown && !keys.aimUp && !player.onGround) aimY = 1;
+  const inv = aimY !== 0 ? Math.SQRT1_2 : 1;
+  const dx = player.dir * inv, dy = aimY * inv;
   const bx = player.x + player.w / 2 + dx * 18;
   const by = player.y + player.h / 2 - 4 + dy * 18;
   muzzleT = 5; muzzleX = bx; muzzleY = by; muzzleAng = Math.atan2(dy, dx); // flash (FASE 4)
+  const baseAng = Math.atan2(dy, dx);
   for (let i = 0; i < w.spread; i++) {
     const off = (i - (w.spread - 1) / 2) * 0.22;
-    let vx = dx, vy = dy;
-    if (dx !== 0) vy = off; else vx = off;
-    bullets.push({ x: bx, y: by, vx: vx * w.speed, vy: vy * w.speed, dmg: w.dmg, life: 100, w: save.weapon });
+    const ang = baseAng + off;
+    bullets.push({ x: bx, y: by, vx: Math.cos(ang) * w.speed, vy: Math.sin(ang) * w.speed, dmg: w.dmg, life: 100, w: save.weapon });
   }
   // FASE 6: som do tiro por arma (pistola/rifle/espingarda)
   if (save.weapon === 'rifle') Sound.shootRifle();
@@ -1349,9 +1410,52 @@ function cycleWeapon() {
   const ids = Object.keys(WEAPONS).filter((id) => id === 'pistol' || save.owned[id] || bossArsenal);
   if (ids.length < 2) { showToast('🔫 Só a Pistola por enquanto — compre outra arma na Loja'); Sound.click(); return; }
   const next = ids[(ids.indexOf(save.weapon) + 1) % ids.length];
+  // FASE B1: ao pegar arma não comprada no chefão, lembra a comprada p/ voltar
+  if (!save.owned[next] && save.owned[save.weapon]) weaponBeforeBoss = save.weapon;
   save.weapon = next; persist(); Sound.click(); updateHUD();
-  showToast('🔫 Arma: ' + WEAPONS[next].name);
+  showToast('🔫 Arma: ' + WEAPONS[next].name + (save.owned[next] ? '' : ' (só no chefão)'));
 }
+// FASE B1 (P1): arsenal do chefão não fica grátis depois da luta/fase.
+function revertBossArsenal() {
+  if (save.owned[save.weapon]) { weaponBeforeBoss = null; return false; }
+  save.weapon = (weaponBeforeBoss && save.owned[weaponBeforeBoss]) ? weaponBeforeBoss : 'pistol';
+  weaponBeforeBoss = null;
+  persist(); updateHUD();
+  return true;
+}
+// FASE B1: ATAQUE ESPECIAL — Rajada Estelar: leque de 9 tiros fortes (dano 3),
+// limpa projéteis inimigos perto, partículas + tremor. Recarga de 8 s que
+// moedas/abates aceleram. Não gasta munição e não quebra o ATIRAR normal.
+function specialCharge() { return specialCd <= 0 ? 100 : Math.round(100 * (1 - specialCd / SPECIAL_CD)); }
+function fireSpecial() {
+  if (state !== 'playing' || !player || dying || celebrating) return false;
+  if (specialCd > 0) { showToast('★ Especial recarregando… ' + specialCharge() + '%'); Sound.click(); return false; }
+  specialCd = SPECIAL_CD;
+  shootT = 14;
+  const cx = player.x + player.w / 2, cy = player.y + player.h / 2 - 4;
+  let aimY = 0;
+  if (keys.aimUp && !keys.aimDown) aimY = -0.7;
+  else if (keys.aimDown && !keys.aimUp && !player.onGround) aimY = 0.7;
+  const baseAng = Math.atan2(aimY, player.dir);
+  for (let i = 0; i < 9; i++) {
+    const ang = baseAng + (i - 4) * 0.19;
+    bullets.push({ x: cx + Math.cos(ang) * 20, y: cy + Math.sin(ang) * 20, vx: Math.cos(ang) * 10.5, vy: Math.sin(ang) * 10.5, dmg: 3, life: 90, w: 'special' });
+  }
+  // limpa tiros inimigos num raio de 230 (defesa do especial)
+  for (let i = enemyShots.length - 1; i >= 0; i--) {
+    const sh = enemyShots[i];
+    if (Math.hypot(sh.x - cx, sh.y - cy) < 230) { spawnImpact(sh.x, sh.y, '#FF2E9A'); enemyShots.splice(i, 1); }
+  }
+  spawnExplosion(cx + player.dir * 26, cy, 1.1);
+  spawnSpark(cx, cy, 10);
+  addShake(5, 12);
+  muzzleT = 6; muzzleX = cx + player.dir * 22; muzzleY = cy; muzzleAng = baseAng;
+  Sound.explosion(); Sound.shootSpread();
+  showToast('★ Rajada Estelar!');
+  updateHUD();
+  return true;
+}
+function chargeSpecial(frames) { if (specialCd > 0) specialCd = Math.max(0, specialCd - frames); }
 /* ---------------- chefes ---------------- */
 function spawnBoss() {
   const def = BOSSES[levelIndex];
@@ -1395,6 +1499,7 @@ function killBoss() {
   // FASE 8: sem chefe vivo o toast volta ao topo (updateBossBar sincroniza)
   const toastEl2 = $('toast');
   if (toastEl2) toastEl2.classList.remove('below-boss');
+  revertBossArsenal(); // FASE B1: volta p/ a arma comprada ao fim da luta
   showToast('👹 Chefe derrotado! +20 🪙');
   checkAchievements();
   updateHUD();
@@ -1494,19 +1599,28 @@ function pressJump() {
 window.addEventListener('keydown', (e) => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; e.preventDefault(); }
   if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; e.preventDefault(); }
-  if (e.code === 'Space' || e.code === 'ArrowUp') { pressJump(); e.preventDefault(); }
-  if (e.code === 'KeyW') { pressJump(); e.preventDefault(); }
-  if (e.code === 'KeyS' || e.code === 'ArrowDown') { keys.crouch = true; e.preventDefault(); }
-  if (e.code === 'KeyQ' || e.code === 'KeyE' || e.code === 'KeyC') { cycleWeapon(); e.preventDefault(); }
-  if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') { keys.fire = true; fireWeapon(); e.preventDefault(); }
-  if (e.code === 'KeyP') { togglePause(); }
+  // FASE B1: guarda de repetição — segurar a tecla não re-dispara pulo/troca/pausa/especial
+  if (e.code === 'Space') { if (!e.repeat) pressJump(); e.preventDefault(); }
+  if (e.code === 'ArrowUp' || e.code === 'KeyW') { keys.aimUp = true; if (!e.repeat) pressJump(); e.preventDefault(); }
+  if (e.code === 'KeyS' || e.code === 'ArrowDown') { keys.crouch = true; keys.aimDown = true; e.preventDefault(); }
+  if (e.code === 'KeyQ' || e.code === 'KeyE' || e.code === 'KeyC') { if (!e.repeat) cycleWeapon(); e.preventDefault(); }
+  if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') { keys.fire = true; if (!e.repeat) fireWeapon(); e.preventDefault(); }
+  if (e.code === 'KeyF' || e.code === 'KeyL') { if (!e.repeat) fireSpecial(); e.preventDefault(); }
+  if (e.code === 'KeyP' && !e.repeat) { togglePause(); }
 });
 window.addEventListener('keyup', (e) => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
   if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-  if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.crouch = false;
+  if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.aimUp = false;
+  if (e.code === 'KeyS' || e.code === 'ArrowDown') { keys.crouch = false; keys.aimDown = false; }
   if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') keys.fire = false;
 });
+// FASE B1: nenhuma tecla fica "presa" ao perder o foco ou pausar
+function clearKeys() {
+  keys.left = keys.right = keys.jump = keys.fire = keys.aimUp = keys.aimDown = keys.crouch = false;
+  document.querySelectorAll('.tbtn.pressed').forEach((el) => el.classList.remove('pressed'));
+}
+window.addEventListener('blur', clearKeys);
 function bindHold(id, on, off) {
   const el = $(id);
   const start = (e) => { e.preventDefault(); Sound.init(); el.classList.add('pressed'); on(); };
@@ -1520,9 +1634,10 @@ function bindHold(id, on, off) {
 bindHold('tLeft', () => { keys.left = true; }, () => { keys.left = false; });
 bindHold('tRight', () => { keys.right = true; }, () => { keys.right = false; });
 bindHold('tFunc', () => { cycleWeapon(); }, () => {});
-bindHold('tAimUp', () => { pressJump(); }, () => {});
-bindHold('tAimDown', () => { keys.crouch = true; }, () => { keys.crouch = false; });
+bindHold('tAimUp', () => { keys.aimUp = true; pressJump(); }, () => { keys.aimUp = false; });
+bindHold('tAimDown', () => { keys.crouch = true; keys.aimDown = true; }, () => { keys.crouch = false; keys.aimDown = false; });
 bindHold('tFire', () => { keys.fire = true; fireWeapon(); }, () => { keys.fire = false; });
+bindHold('tSpecial', () => { fireSpecial(); }, () => {});
 
 /* ---------------- física e regras ---------------- */
 function solids() {
@@ -1613,6 +1728,7 @@ function updateBullets() {
         e.alive = false;
         addDeathFx(e); // FASE 5: achatamento + sumiço (só visual; a morte/score já aconteceram)
         save.kills += 1;
+        chargeSpecial(72); // FASE B1: abate acelera o especial
         score += 100;
         spawnExplosion(e.x + e.w / 2, e.y + e.h / 2, 1); // explosão média (FASE 4)
         Sound.hit();
@@ -1646,6 +1762,7 @@ function step() {
   if (jumpBuffer > 0) jumpBuffer -= 1;
   if (coyote > 0) coyote -= 1;
   if (fireCd > 0) fireCd -= 1;
+  if (specialCd > 0) specialCd -= 1; // FASE B1: recarga do especial
   // FASE 7b: a recarga progride aqui; ao completar, transfere da reserva para o pente
   if (reloadT > 0) {
     reloadT -= 1;
@@ -1756,7 +1873,7 @@ function step() {
     player.onGround = false; coyote = 0; jumpBuffer = 0;
     airJumps = 0;
     Sound.jump();
-  } else if (jumpBuffer > 0 && save.gear.boots && airJumps === 0 && !player.onGround) {
+  } else if (jumpBuffer > 0 && gearOn('boots') && airJumps === 0 && !player.onGround) {
     player.vy = JUMP_V * 0.95;
     airJumps = 1; jumpBuffer = 0;
     djT = 16; // giro do pulo duplo (FASE 3)
@@ -1821,6 +1938,7 @@ function step() {
         addDeathFx(e); // FASE 5: achatamento + sumiço (só visual; a morte/score já aconteceram)
         stomps += 1;
         save.kills += 1;
+        chargeSpecial(72);
         score += 100;
         player.vy = -9;
         spawnExplosion(e.x + e.w / 2, e.y + e.h / 2, 0.6); // explosão pequena (FASE 4)
@@ -1856,13 +1974,13 @@ function step() {
   if (boss) { updateBoss(); updateBossFx(); } // FASE 5: anima a barra de vida (entrada, fantasma, flash)
 
   // moedas (o Ímã de Moedas atrai de longe)
-  const magnetR = save.gear.magnet ? 110 : 34;
+  const magnetR = gearOn('magnet') ? 110 : 34;
   level.coins.forEach((c) => {
     if (c.got) return;
     const dx = (player.x + player.w / 2) - c.x;
     const dy = (player.y + player.h / 2) - c.y;
     const dist2 = dx * dx + dy * dy;
-    if (save.gear.magnet && dist2 < magnetR * magnetR && dist2 > 20 * 20) {
+    if (gearOn('magnet') && dist2 < magnetR * magnetR && dist2 > 20 * 20) {
       c.x += dx * 0.06;
       c.y += dy * 0.06;
     }
@@ -1873,6 +1991,7 @@ function step() {
       save.coins += 1;
       save.totalCoins += 1;
       coinsSincePersist += 1;
+      chargeSpecial(36); // FASE B1: moeda acelera o especial
       maybePersist(); // FASE 8: persiste com throttle (P6) — não a cada frame
       // FASE 6: a última moeda da fase toca o arpejo especial
       if (coinsGot === level.coins.length) Sound.coinSpecial();
@@ -1893,6 +2012,7 @@ function step() {
     if (dx * dx + dy * dy < magnetR * magnetR) {
       c.got = true;
       secretsGot += 1;
+      chargeSpecial(60);
       secretsScore += SECRET_POINTS;
       score += SECRET_POINTS;
       Sound.coin();
@@ -3091,7 +3211,7 @@ function drawPlayerBody(g, frame, x, y) {
   g.moveTo(12, -62); g.lineTo(11, -56); g.lineTo(8.5, -58.5);
   g.closePath(); g.fill();
   // capacete (comprado na loja): protege a cabeça, com faixa dourada
-  if (save.gear.helmet) {
+  if (gearOn('helmet')) {
     g.fillStyle = '#5a6068';
     g.beginPath();
     g.arc(0, -50, 11.5, Math.PI, 0);
@@ -3102,7 +3222,7 @@ function drawPlayerBody(g, frame, x, y) {
     g.fillRect(-13, -50, 26, 2.5);
   }
   // escudo (comprado na loja): redondo, nas costas
-  if (save.gear.shield) {
+  if (gearOn('shield')) {
     g.fillStyle = '#8a8f96';
     g.beginPath(); g.arc(-20, -30, 11, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#c8102e'; g.lineWidth = 2.5;
@@ -3117,7 +3237,8 @@ function drawPlayerBody(g, frame, x, y) {
 const BULLET_STYLE = {
   pistol: { core: '#fff59d', mid: '#ffd54f', outer: '#ffeb3b', r: 4 },
   rifle: { core: '#fff3e0', mid: '#ff9800', outer: '#ff5722', r: 4.5 },
-  spread: { core: '#ffcdd2', mid: '#ff7043', outer: '#e53935', r: 3 }
+  spread: { core: '#ffcdd2', mid: '#ff7043', outer: '#e53935', r: 3 },
+  special: { core: '#ffffff', mid: '#FF2E9A', outer: '#ffd54f', r: 5.5 }
 };
 function drawBullets() {
   ctx.save();
@@ -3536,7 +3657,7 @@ function draw() {
 }
 
 /* ---------------- telas e HUD ---------------- */
-const SCREENS = ['scrMenu', 'scrLevels', 'scrHow', 'scrShop', 'scrPrizes', 'scrMusic', 'scrSettings', 'scrPause', 'scrComplete', 'scrOver', 'scrWin'];
+const SCREENS = ['scrMenu', 'scrLevels', 'scrHow', 'scrShop', 'scrPrizes', 'scrMusic', 'scrSettings', 'scrInventory', 'scrPause', 'scrComplete', 'scrOver', 'scrWin'];
 function showScreen(id) {
   SCREENS.forEach((s) => $(s).classList.toggle('show', s === id));
   $('hud').style.display = (state === 'playing' || state === 'paused') ? 'flex' : 'none';
@@ -3553,7 +3674,7 @@ function updateMenuCoins() {
 // HUD (FASE 1): só reescreve o DOM quando o valor muda — antes escrevia
 // os 6 campos a cada frame, mesmo sem mudança.
 const hudEls = {};
-const hudCache = { level: null, coins: null, secrets: null, score: null, lives: null, time: null, weapon: null };
+const hudCache = { level: null, coins: null, secrets: null, score: null, lives: null, time: null, weapon: null, special: null };
 let hudCoinsPrev = 0, hudLivesPrev = null, hudPulseTimer = null, hudHurtTimer = null; // FASE 7: detecção de mudança p/ animações do HUD
 function hudEl(id) { return hudEls[id] || (hudEls[id] = $(id)); }
 function updateHUD() {
@@ -3591,6 +3712,19 @@ function updateHUD() {
   if (hudCache.time !== vTime) { hudCache.time = vTime; hudEl('hudTime').textContent = vTime; }
   const vWeapon = weaponHudText(); // FASE 7b: inclui pente/reserva (a chave do cache cobre a munição)
   if (hudCache.weapon !== vWeapon) { hudCache.weapon = vWeapon; hudEl('hudWeapon').textContent = vWeapon; }
+  // FASE B1: recarga do especial no HUD e no botão ★
+  const vSpecial = specialCd <= 0 ? '★ Especial PRONTO' : '★ Especial ' + specialCharge() + '%';
+  if (hudCache.special !== vSpecial) {
+    hudCache.special = vSpecial;
+    const chip = hudEl('hudSpecial');
+    if (chip) { chip.textContent = vSpecial; chip.classList.toggle('ready', specialCd <= 0); }
+    const btn = $('tSpecial');
+    if (btn) {
+      btn.innerHTML = specialCd <= 0 ? '★<br>ESPECIAL' : '★ ' + specialCharge() + '%<br>ESPECIAL';
+      btn.classList.toggle('ready', specialCd <= 0);
+      btn.classList.toggle('charging', specialCd > 0);
+    }
+  }
   updateBossBar(); // FASE 7: barra de vida do chefe no HUD
 }
 // FASE 7: barra de vida do chefe no HUD (DOM) — substitui o desenho no canvas.
@@ -3617,6 +3751,7 @@ function updateBossBar() {
   bar.classList.toggle('hit', boss.hitT > 0);
 }
 function togglePause() {
+  clearKeys(); // FASE B1
   if (state === 'playing') {
     state = 'paused';
     showScreen('scrPause');
@@ -3638,6 +3773,7 @@ function startLevel(i) {
   Music.ensurePlaying(); // FASE 6: 1ª vez após um gesto, toca a faixa salva (a do Renato)
 }
 function goMenu() {
+  revertBossArsenal(); // FASE B1
   Sound.click();
   state = 'menu';
   showScreen('scrMenu');
@@ -3692,6 +3828,8 @@ function buyItem(id) {
     if (save.coins < item.price) { showToast('🪙 Faltam moedas! Jogue mais fases para juntar.'); return false; }
     save.coins -= item.price;
     save.gear[id] = true;
+    if (!save.equippedGear) save.equippedGear = {};
+    save.equippedGear[id] = true;
     persist();
     Sound.buy();
     showToast(item.icon + ' ' + item.name + ' comprado!');
@@ -3773,6 +3911,106 @@ function renderShop() {
   });
 }
 
+/* ---------------- inventário (FASE B1) ----------------
+   Tela real sobre o save existente: armas compradas (equipar), equipamentos
+   escudo/capacete/bota/ímã (equipar/desequipar), Vida Extra guardada (usar
+   na pausa), moedas e vidas. Tudo persiste no save (localStorage). */
+let inventoryFrom = 'scrMenu';
+function openInventory(from) {
+  Sound.click();
+  inventoryFrom = from;
+  state = (from === 'scrPause') ? 'paused' : 'inventory';
+  renderInventory();
+  showScreen('scrInventory');
+}
+function invRow(icon, title, desc, rightHtml) {
+  return '<div class="shop-item"><div class="ico" style="font-size:26px">' + icon + '</div>' +
+    '<div class="info"><b>' + title + '</b><span>' + desc + '</span></div>' + rightHtml + '</div>';
+}
+function renderInventory() {
+  $('invBalance').textContent = '🪙 ' + save.coins + ' moedas  •  ❤️ ' + Math.max(0, lives) + ' vidas' +
+    (save.tools.life > 0 ? '  •  ❤️ guardadas: ' + save.tools.life : '');
+  const inPause = inventoryFrom === 'scrPause';
+  let html = '';
+  html += '<div class="inv-sec">★ ATAQUE ESPECIAL</div>';
+  html += invRow('★', 'Rajada Estelar', 'Leque de 9 tiros fortes + limpa tiros inimigos perto. Recarrega com tempo, moedas e abates.',
+    '<span class="owned-tag">' + (specialCd <= 0 ? 'PRONTO' : specialCharge() + '%') + '</span>');
+  html += '<div class="inv-sec">🔫 ARMAS</div>';
+  Object.keys(WEAPONS).forEach((id) => {
+    const w = WEAPONS[id];
+    const item = SHOP_ITEMS.find((x) => x.id === id);
+    const owned = !!save.owned[id];
+    const desc = 'Dano ' + w.dmg + (w.spread > 1 ? ' × ' + w.spread + ' balas' : '') +
+      (ammo[id] ? ' • munição ' + ammo[id].mag + '/' + ammo[id].res : ' • munição infinita');
+    let right;
+    if (owned && save.weapon === id) right = '<span class="owned-tag">✓ Equipada</span>';
+    else if (owned) right = '<button class="btn buy" data-inv="weapon" data-id="' + id + '">Equipar</button>';
+    else if (save.weapon === id) right = '<span class="owned-tag">Só no chefão</span>';
+    else right = '<span class="price">🔒 Loja 🪙 ' + (item ? item.price : w.price) + '</span>';
+    html += invRow(item ? item.icon : '🔫', w.name, desc, right);
+  });
+  html += '<div class="inv-sec">🛡 EQUIPAMENTOS</div>';
+  SHOP_ITEMS.filter((x) => x.kind === 'gear').forEach((item) => {
+    const owned = !!save.gear[item.id];
+    let right, desc = item.desc;
+    if (!owned) right = '<span class="price">🔒 Loja 🪙 ' + item.price + '</span>';
+    else if (gearOn(item.id)) {
+      right = '<span class="owned-tag">✓ Equipado</span><button class="btn buy" data-inv="gear" data-id="' + item.id + '">Tirar</button>';
+      if (item.id === 'helmet') desc += ' Bloqueios restantes nesta fase: ' + helmetBlock + '.';
+      if (item.id === 'shield') desc += ' Bloqueios restantes nesta fase: ' + shieldBlock + '.';
+    } else {
+      right = '<button class="btn buy amber" data-inv="gear" data-id="' + item.id + '">Equipar</button>';
+      if (item.id === 'helmet' || item.id === 'shield') desc += ' Equipar vale a partir da próxima fase.';
+    }
+    html += invRow(item.icon, item.name, desc, right);
+  });
+  html += '<div class="inv-sec">🎒 ITENS</div>';
+  const lifeRight = save.tools.life > 0
+    ? (inPause
+        ? '<button class="btn buy amber" data-inv="life">Usar agora (+1 ❤️)</button>'
+        : '<span class="owned-tag">Vale na próxima fase</span>')
+    : '<span class="price">🔒 Loja 🪙 40</span>';
+  html += invRow('❤️', 'Vida Extra guardada × ' + (save.tools.life || 0),
+    inPause ? 'Use agora para ganhar +1 vida nesta fase.' : 'Entra automaticamente no início da próxima fase (+1 vida).', lifeRight);
+  html += invRow('🛡', 'Escudo temporário', 'Pegável na fase: protege de 3 tiros.',
+    '<span class="owned-tag">' + (tempShield > 0 ? 'Ativo × ' + tempShield : '—') + '</span>');
+  html += invRow('🪙', 'Moedas', 'Banco da loja. Colete nas fases e derrote chefões (+20).',
+    '<span class="price">🪙 ' + save.coins + '</span>');
+  $('invList').innerHTML = html;
+  $('invList').querySelectorAll('[data-inv]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const kind = btn.getAttribute('data-inv'), id = btn.getAttribute('data-id');
+      if (kind === 'weapon') equipWeaponInv(id);
+      else if (kind === 'gear') toggleGearInv(id);
+      else if (kind === 'life') useLifeInv();
+    });
+  });
+}
+function equipWeaponInv(id) {
+  if (!save.owned[id]) { showToast('🔒 Compre na Loja primeiro'); return false; }
+  save.weapon = id; weaponBeforeBoss = null; persist(); Sound.click(); updateHUD(); renderInventory();
+  showToast('🔫 Arma equipada: ' + WEAPONS[id].name);
+  return true;
+}
+function toggleGearInv(id) {
+  if (!save.gear[id]) return false;
+  if (!save.equippedGear) save.equippedGear = {};
+  save.equippedGear[id] = !gearOn(id);
+  persist(); Sound.click(); renderInventory();
+  const item = SHOP_ITEMS.find((x) => x.id === id);
+  showToast((item ? item.icon + ' ' + item.name : id) + (save.equippedGear[id] ? ' equipado!' : ' guardado na mochila'));
+  return true;
+}
+function useLifeInv() {
+  if (inventoryFrom !== 'scrPause' || !(save.tools.life > 0)) return false;
+  if (lives >= 15) { showToast('❤️ Vidas já estão no máximo (15)'); return false; }
+  save.tools.life -= 1;
+  lives += 1; livesMax = Math.max(livesMax, lives);
+  persist(); Sound.coinSpecial(); updateHUD(); renderInventory();
+  showToast('❤️ +1 vida! Agora são ' + lives);
+  return true;
+}
+
 /* ---------------- prêmios ---------------- */
 function renderPrizes() {
   const tr = $('prizeTrophies');
@@ -3801,6 +4039,7 @@ function renderPrizes() {
 // A música do Renato é a faixa principal (TRACKS[0], arquivo local MP3);
 // as 4 do YouTube continuam como opções (índices 1–4).
 let ytPlayer = null, ytReady = false, ytFailed = false, ytRetries = 0, currentTrack = -1;
+let ytRetryTimer = null, ytGen = 0; // FASE B1: Parar cancela retry pendente do YouTube
 let localPlayer = null, localFailed = false, tensionEl = null;
 
 /* FASE 6: gerenciador de música — player local (MP3 do Renato) + YouTube,
@@ -3815,7 +4054,7 @@ const Music = {
     catch (e) { return false; }
   },
   anyPlaying() { return this.localPlaying() || this.ytPlaying(); },
-  effMusicVol() { return Sound.musicVolume() * (this.ducked ? 0.35 : 1); },
+  effMusicVol() { return Sound.enabled ? Sound.musicVolume() * (this.ducked ? 0.35 : 1) : 0; }, // FASE B1: 🔇 silencia a música também
   applyVolumes() {
     const v = this.effMusicVol();
     if (localPlayer) localPlayer.volume = v;
@@ -3860,9 +4099,19 @@ const Music = {
     }
     if (this.tensionOn && tensionEl) { try { tensionEl.play().catch(() => {}); } catch (e) { /* sem player */ } }
   },
+  // FASE B1: 🔇 pausa música (local/YouTube/tensão); 🔊 retoma via playTrack.
+  setMuted(muted) {
+    if (muted) {
+      this._resume = this.anyPlaying() || this.tensionOn;
+      try { if (localPlayer) localPlayer.pause(); } catch (e) { /* sem player */ }
+      try { if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) { /* sem player */ }
+      try { if (tensionEl) tensionEl.pause(); } catch (e) { /* sem player */ }
+    }
+    this.applyVolumes();
+  },
   // 1ª vez após um gesto do usuário: toca a faixa salva (padrão: a do Renato).
   ensurePlaying() {
-    if (this._autoStarted || this._userStopped) return;
+    if (this._autoStarted || this._userStopped || save.musicStopped || !Sound.enabled) return;
     if (this.anyPlaying()) { this._autoStarted = true; return; }
     this._autoStarted = true;
     playTrack(save.musicTrack === undefined ? 0 : save.musicTrack);
@@ -3881,7 +4130,7 @@ function getLocalPlayer() {
     localPlayer.addEventListener('error', () => {
       // Fallback: se o MP3 falhar (ex.: ainda não subido no GitHub), toca a
       // 1ª faixa do YouTube e avisa — o jogo não pode quebrar por isso.
-      if (currentTrack === 0 && !localFailed) {
+      if (currentTrack === 0 && !localFailed && Sound.enabled && !Music._userStopped && !save.musicStopped) {
         localFailed = true;
         const msg = 'A música do Renato ainda não está no ar — tocando trilha do YouTube';
         const st = $('ytStatus');
@@ -3904,7 +4153,7 @@ function loadYTAPI() {
     if (!ytReady && !ytFailed) {
       ytFailed = true;
       const st = $('ytStatus');
-      if (st) st.textContent = 'Não foi possível carregar o YouTube. Verifique a internet e tente de novo.';
+      if (st && currentTrack > 0 && !Music._userStopped && !save.musicStopped) st.textContent = 'Não foi possível carregar o YouTube. Verifique a internet e tente de novo.';
     }
   }, 9000);
 }
@@ -3926,15 +4175,63 @@ function onYTState(ev) {
     $('musicBar').classList.add('show');
   }
 }
+function ytFallback(i) {
+  // FASE B1: YouTube sem rede/player -> aviso claro + faixa local do Renato
+  // (a faixa do YouTube continua salva p/ tentar de novo na próxima vez).
+  const st = $('ytStatus');
+  if (localFailed || i === 0) {
+    const msg = '⚠ Sem internet para o YouTube agora. Verifique a conexão e toque na faixa de novo.';
+    if (st) st.textContent = msg;
+    $('nowPlaying').textContent = msg;
+    $('musicBar').classList.add('show');
+    showToast(msg);
+    return;
+  }
+  const msg = '⚠ YouTube sem internet — tocando a música do Renato';
+  if (st) st.textContent = msg;
+  showToast(msg);
+  playTrack(0);
+  save.musicTrack = i; persist(); // mantém a escolha do YouTube salva
+}
+function stopMusic() {
+  // FASE B1: Parar cancela retry pendente (a música não ressuscita sozinha)
+  // e o "parado" persiste entre aberturas do jogo.
+  ytGen += 1;
+  if (ytRetryTimer) { clearTimeout(ytRetryTimer); ytRetryTimer = null; }
+  ytRetries = 0;
+  Music._userStopped = true;
+  Music._resume = false;
+  save.musicStopped = true; persist();
+  try { if (localPlayer) localPlayer.pause(); } catch (e) { /* sem player */ }
+  try { if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch (e) { /* sem player */ }
+  Music._stopTension();
+  currentTrack = -1;
+  $('musicBar').classList.remove('show');
+  $('nowPlaying').textContent = '🎵 Nenhuma música tocando';
+  const st = $('ytStatus'); if (st) st.textContent = 'Música parada.';
+  document.querySelectorAll('.track').forEach((el) => el.classList.remove('playing'));
+}
 function playTrack(i) {
   const t = TRACKS[i];
   if (!t) return;
+  ytGen += 1;
+  const gen = ytGen;
+  if (ytRetryTimer) { clearTimeout(ytRetryTimer); ytRetryTimer = null; }
   currentTrack = i;
   save.musicTrack = i;
+  save.musicStopped = false;
   persist();
   Music._userStopped = false;
   Music._autoStarted = true;
   const st = $('ytStatus');
+  if (!Sound.enabled) {
+    // FASE B1: com 🔇 nada toca; a escolha fica salva e a barra avisa.
+    $('nowPlaying').textContent = '🔇 Som desligado — toque em 🔊 para ouvir: ' + t.name;
+    $('musicBar').classList.add('show');
+    document.querySelectorAll('.track').forEach((el, j) => el.classList.toggle('playing', j === i));
+    showToast('🔇 Som desligado — toque em 🔊 para ouvir a música');
+    return;
+  }
   if (t.local) {
     // Faixa do Renato: áudio local em loop; o player do YouTube pausa.
     try { if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (e) { /* sem player */ }
@@ -3955,14 +4252,25 @@ function playTrack(i) {
   }
   // Faixa do YouTube: pausa o player local e segue o fluxo atual.
   try { if (localPlayer) localPlayer.pause(); } catch (e) { /* sem player */ }
+  // FASE B1: barra visível já no carregamento (Parar acessível) e sem rede
+  // cai direto p/ a faixa local com aviso, sem retry silencioso.
+  $('nowPlaying').textContent = '🎵 Carregando o YouTube… ' + t.name;
+  $('musicBar').classList.add('show');
+  document.querySelectorAll('.track').forEach((el, j) => el.classList.toggle('playing', j === i));
+  if (navigator.onLine === false || ytFailed) { ytFallback(i); return; }
   loadYTAPI();
   if (!ytReady || !ytPlayer || !ytPlayer.loadVideoById) {
-    if (st) st.textContent = 'Carregando o YouTube...';
-    if (ytRetries < 12) {
+    if (st) st.textContent = 'Carregando o YouTube... (⏹ Parar cancela)';
+    if (ytRetries < 6) {
       ytRetries += 1;
-      setTimeout(() => playTrack(i), 800);
-    } else if (st) {
-      st.textContent = 'Não foi possível carregar o YouTube. Verifique a internet e tente de novo.';
+      ytRetryTimer = setTimeout(() => {
+        ytRetryTimer = null;
+        if (gen !== ytGen || Music._userStopped || save.musicStopped || currentTrack !== i) return; // Parar/troca cancelou
+        playTrack(i);
+      }, 800);
+    } else {
+      ytRetries = 0;
+      ytFallback(i);
     }
     return;
   }
@@ -4034,10 +4342,17 @@ $('btnOverMenu').addEventListener('click', () => goMenu());
 $('btnWinLevels').addEventListener('click', () => { state = 'levels'; renderLevels(); showScreen('scrLevels'); });
 $('btnWinMenu').addEventListener('click', () => goMenu());
 $('btnShop').addEventListener('click', () => { Sound.click(); state = 'shop'; renderShop(); showScreen('scrShop'); });
+$('btnInventory').addEventListener('click', () => openInventory('scrMenu'));
+$('btnInventoryPause').addEventListener('click', () => openInventory('scrPause'));
+$('btnInventoryBack').addEventListener('click', () => {
+  Sound.click();
+  if (inventoryFrom === 'scrPause') { state = 'paused'; showScreen('scrPause'); }
+  else { state = 'menu'; showScreen('scrMenu'); }
+});
 $('btnShopBack').addEventListener('click', () => { state = 'menu'; showScreen('scrMenu'); });
 $('btnPrizes').addEventListener('click', () => { Sound.click(); state = 'prizes'; renderPrizes(); showScreen('scrPrizes'); });
 $('btnPrizesBack').addEventListener('click', () => { state = 'menu'; showScreen('scrMenu'); });
-$('btnMusic').addEventListener('click', () => { Sound.click(); state = 'music'; renderTracks(); loadYTAPI(); showScreen('scrMusic'); Music.ensurePlaying(); });
+$('btnMusic').addEventListener('click', () => { Sound.click(); state = 'music'; renderTracks(); showScreen('scrMusic'); Music.ensurePlaying(); });
 $('btnMusicBack').addEventListener('click', () => { state = 'menu'; showScreen('scrMenu'); });
 $('btnSettings').addEventListener('click', () => openSettings('scrMenu'));
 $('btnSettingsPause').addEventListener('click', () => openSettings('scrPause'));
@@ -4071,31 +4386,25 @@ $('btnWipe').addEventListener('click', () => {
   save = defaultSave();
   location.reload();
 });
-$('btnMusicStop').addEventListener('click', () => {
-  // FASE 6: parar também o player local e o loop de tensão
-  Music._userStopped = true;
-  Music._resume = false;
-  try { if (localPlayer) localPlayer.pause(); } catch (e) { /* sem player */ }
-  try { if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo(); } catch (e) { /* sem player */ }
-  Music._stopTension();
-  currentTrack = -1;
-  $('musicBar').classList.remove('show');
-  $('nowPlaying').textContent = '🎵 Nenhuma música tocando';
-  document.querySelectorAll('.track').forEach((el) => el.classList.remove('playing'));
-});
+$('btnMusicStop').addEventListener('click', () => stopMusic()); // FASE B1: cancela retry + persiste o parado
 $('btnSound').addEventListener('click', () => {
   Sound.init();
   Sound.enabled = !Sound.enabled;
   save.sound = Sound.enabled;
   persist();
   updateSoundBtn();
-  if (Sound.enabled) Sound.click();
-  // FASE 6: o mudo também silencia o loop de tensão (é um SFX); ao religar,
-  // ele volta se o chefe ainda estiver vivo.
-  try {
-    if (!Sound.enabled && tensionEl) tensionEl.pause();
-    else if (Sound.enabled && Music.tensionOn && tensionEl) tensionEl.play().catch(() => {});
-  } catch (e) { /* sem player */ }
+  if (!Sound.enabled) {
+    Music.setMuted(true); // FASE B1: 🔇 silencia efeitos E música (local/YouTube/tensão)
+    showToast('🔇 Som desligado (efeitos e música)');
+  } else {
+    Sound.click();
+    showToast('🔊 Som ligado');
+    // FASE B1: religar retoma a faixa escolhida (se não foi parada no ⏹)
+    if (!save.musicStopped && !Music._userStopped) {
+      playTrack(currentTrack >= 0 ? currentTrack : (save.musicTrack === undefined ? 0 : save.musicTrack));
+    }
+    if (Music.tensionOn && tensionEl) { try { tensionEl.play().catch(() => {}); } catch (e) { /* sem player */ } }
+  }
 });
 
 /* ---------------- loop principal ---------------- */
@@ -4189,6 +4498,16 @@ window.__game = {
   get tempShield() { return tempShield; },
   get checkpoint() { return checkpoint; },
   respawn, loseLife,
+  // FASE B1
+  get specialCd() { return specialCd; },
+  setSpecialCd(n) { specialCd = n; updateHUD(); },
+  specialCharge, fireSpecial, chargeSpecial,
+  get checkpointX() { return CHECKPOINT_X; },
+  safeCheckpointX, revertBossArsenal, gearOn,
+  openInventory, renderInventory, equipWeaponInv, toggleGearInv, useLifeInv,
+  stopMusic, playTrack,
+  get ytState() { return { retries: ytRetries, gen: ytGen, currentTrack, retryPending: !!ytRetryTimer, failed: ytFailed, ready: ytReady }; },
+  clearKeys,
   draw
 };
 
