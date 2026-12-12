@@ -862,7 +862,7 @@ function renderCourse() {
           if (window.ElevartMiniplayer && l.u.indexOf("/object/public/aulas/") > -1) {
             ev.preventDefault();
             window.ElevartMiniplayer.playInline(l.u, l.t, row)
-              .catch(() => alert("Entre na sua conta para assistir. Volte à tela inicial e faça login."));
+              .catch(() => {}); /* mensagem + tentar de novo já aparece no player */
           }
         };
         act.appendChild(a);
@@ -1061,7 +1061,7 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script src="video-privado.js"></script>
-<script src="miniplayer.js"></script>
+<script src="miniplayer.js?v=20261212-play"></script>
 <script src="progresso-nuvem.js" data-curso="matematica"></script>
 </body>
 </html>

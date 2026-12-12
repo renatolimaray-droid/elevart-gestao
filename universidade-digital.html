@@ -2870,11 +2870,13 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
 }
 </script>
 <script src="video-privado.js"></script>
-<script src="miniplayer.js"></script>
+<script src="miniplayer.js?v=20261212-play"></script>
 <script src="progresso-nuvem.js" data-curso="universidade"></script>
 <script>
 /* Vídeo privado: resolve URL assinada quando o player aparece. */
-(function(){var obs=new MutationObserver(function(){document.querySelectorAll("video[data-aula-url]").forEach(function(v){var u=v.getAttribute("data-aula-url");v.removeAttribute("data-aula-url");if(window.elevartVideoUrl){window.elevartVideoUrl(u).then(function(r){v.src=r;}).catch(function(){(v.closest('.mp-wrap')||v).outerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center">🔒 Entre na sua conta para assistir.<a href="matematica.html">Ir para o login</a></div>';});}else{v.src=u;}});});obs.observe(document.body,{childList:true,subtree:true});})();
+/* Resolve via miniplayer: mantém o player, play grande visível;
+   se a URL assinada falhar, mensagem clara + tentar de novo. */
+(function(){var obs=new MutationObserver(function(){document.querySelectorAll("video[data-aula-url]").forEach(function(v){if(v.dataset.resolvendoAula)return;v.dataset.resolvendoAula="1";if(window.ElevartMiniplayer){window.ElevartMiniplayer.resolver(v).catch(function(){});}else if(window.elevartVideoUrl){window.elevartVideoUrl(v.getAttribute("data-aula-url")).then(function(r){v.src=r;}).catch(function(){});}else{v.src=v.getAttribute("data-aula-url");}});});obs.observe(document.body,{childList:true,subtree:true});})();
 </script>
 </body>
 </html>

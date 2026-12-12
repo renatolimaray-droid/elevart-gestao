@@ -3,7 +3,7 @@
 // network-first (para atualizações chegarem); imagens e demais
 // arquivos usam cache-first com volta para a rede.
 // Só intercepta GET da mesma origem — nada do Supabase/API é tocado.
-var CACHE = 'elevart-app-v11';
+var CACHE = 'elevart-app-v12';
 var FILES = [
   'app.html',
   'manifest-app.json',
@@ -19,7 +19,9 @@ var FILES = [
   'matematica-brutal.html',
   'escola-matematica.html',
   'editor.html',
-  'jogo-explorador.html'
+  'jogo-explorador.html',
+  'miniplayer.js',
+  'video-privado.js'
 ];
 
 self.addEventListener('install', function (event) {
