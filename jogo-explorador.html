@@ -709,7 +709,7 @@
         <h2>❓ Como jogar</h2>
         <p><b>Objetivo:</b> repele a invasão alienígena 👽, derrote o chefe 👹 no fim da fase, alcance o baú 🏆 e colete moedas 🪙.</p>
         <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">X</span> para atirar &nbsp;•&nbsp; <span class="kbd">W</span>/<span class="kbd">↑</span> segurado + atirar = tiro diagonal para cima &nbsp;•&nbsp; <span class="kbd">S</span>/<span class="kbd">↓</span> no ar + atirar = diagonal para baixo (no chão, agacha) &nbsp;•&nbsp; <span class="kbd">F</span> especial ★ &nbsp;•&nbsp; <span class="kbd">G</span> granada 💣 &nbsp;•&nbsp; <span class="kbd">Shift</span> correr &nbsp;•&nbsp; <span class="kbd">R</span> recarregar &nbsp;•&nbsp; <span class="kbd">Q</span> troca de arma &nbsp;•&nbsp; <span class="kbd">P</span> pausa. No ar sem direção: ▲+atirar = reto p/ cima, ▼+atirar = reto p/ baixo.</p>
-        <p><b>No celular:</b> segure ◀ ou ▶ para andar e, sem soltar a seta, toque <b>⬆ PULAR</b> com o outro dedo para pular andando. Segurando a direção, a velocidade aumenta aos poucos; 🏃 CORRER segurado junto da seta corre bem mais rápido (o botão acende ciano). ▼ AGACHAR desvia dos tiros (no ar mira p/ baixo), ATIRAR atira em 5 direções, 💣 GRANADA explode em área, FUNÇÃO ARMA troca entre 8 armas — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar. 10 vidas + corações ❤️ pelo caminho. Armas e itens no 🎒 Inventário.</p>
+        <p><b>No celular:</b> segure ◀ ou ▶ para andar e, sem soltar a seta, toque <b>⬆ PULAR</b> com o outro dedo para pular andando. Segurando a direção, a velocidade aumenta aos poucos; 🏃 CORRER segurado sozinho já faz o Ryuji correr na direção que ele está olhando — com a seta, corre na direção da seta (o botão acende ciano; soltou, para). ▼ AGACHAR desvia dos tiros (no ar mira p/ baixo), ATIRAR atira em 5 direções, 💣 GRANADA explode em área, FUNÇÃO ARMA troca entre 8 armas — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar. 10 vidas + corações ❤️ pelo caminho. Armas e itens no 🎒 Inventário.</p>
         <p>👽 Invasores: soldado (rajada), rastejante (avanço rápido), voador (mergulha), aranha extraterrestre (salta), robô de combate (tanque, não pise!), criatura de energia (teleporta, não pise!) e o divisor (vira 2 minis) — e 1 inimigo novo por mundo: Fera da Selva, Drone de Guerra, Mutante, Caçador da Nave e Titã Invasor. Pise nos outros ou atire!</p>
         <p>🛒 No <b>Arsenal</b>: metralhadora, espingarda de combate, lança-chamas, lança-foguetes, energia, canhão laser, plasma especial e granadas. Capacete e escudo bloqueiam golpes!</p>
         <p>▲ Pula (segurar ▲ + ATIRAR mira diagonal para cima; ▼ agacha e, no ar, mira diagonal para baixo). ★ ESPECIAL é a Rajada Estelar. FUNÇÃO ARMA troca de arma — no chefão, use a arma da fraqueza dele (dano triplo)!</p>
@@ -2456,6 +2456,9 @@ function updateVehicle() {
   let move = 0;
   if (keys.left) move -= 1;
   if (keys.right) move += 1;
+  // CORRER sozinho também anda: segue na direção que o veículo está olhando
+  // (Renato 2026-12-12, vídeo: apertar CORRER sozinho não saía do lugar).
+  if (move === 0 && keys.run) move = v.dir || 1;
   const boost = isRunning() ? 1.35 : 1;
   if (move !== 0) v.dir = move;
   v.vx += ((move * t.speed * boost) - v.vx) * 0.22; // aceleração suave
@@ -3194,6 +3197,10 @@ function step() {
   let move = 0;
   if (keys.left) move -= 1;
   if (keys.right) move += 1;
+  // CORRER sozinho corre na direção que o Ryuji está olhando; com seta,
+  // a seta manda na direção (Renato 2026-12-12, vídeo: CORRER sozinho
+  // não saía do lugar). Agachado não corre. Soltou o botão, para.
+  if (move === 0 && keys.run && !(keys.crouch && player.onGround)) move = player.dir || 1;
   const running = isRunning() && move !== 0 && player.h >= 54;
   // velocidade progressiva: segurando a direção acelera suave até ~1,5x
   // andando. CORRER (Renato 2026-12-12: "não pega") precisa ser ÓBVIO:
@@ -4952,7 +4959,7 @@ function drawPlayerBody(g, frame, x, y) {
   g.translate(x, y);
   g.scale(p.dir, 1);
   // --- estados de animação (FASE 3): só visual, hitbox e física intactas ---
-  const run = p.onGround && (keys.left || keys.right) && !dying && !celebrating;
+  const run = p.onGround && (keys.left || keys.right || keys.run) && !keys.crouch && !dying && !celebrating;
   const air = !p.onGround && !dying && !celebrating;
   const rising = air && p.vy < 0;
   const falling = air && p.vy >= 0;
