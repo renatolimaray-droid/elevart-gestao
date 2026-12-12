@@ -782,9 +782,9 @@ const ACHIEVEMENTS = [
   { id: 'rich', icon: '💰', name: 'Explorador rico', desc: 'Junte 200 moedas de uma vez' }
 ];
 const BOSSES = [
-  { name: 'Cobra Gigante', icon: '🐍', hp: 6, w: 96, h: 64, speed: 1.2, chargeSpeed: 4, spitEvery: 130, kind: 'snake' },
-  { name: 'Aranha Rainha', icon: '🕷️', hp: 10, w: 88, h: 72, speed: 1.5, chargeSpeed: 4.5, spitEvery: 110, kind: 'spider' },
-  { name: 'Guardião de Pedra', icon: '🗿', hp: 14, w: 100, h: 90, speed: 1.0, chargeSpeed: 5, spitEvery: 100, kind: 'guardian' }
+  { name: 'Cobra Gigante', icon: '🐍', hp: 6, w: 96, h: 64, speed: 1.2, chargeSpeed: 4, spitEvery: 130, kind: 'snake', weak: 'spread' },
+  { name: 'Aranha Rainha', icon: '🕷️', hp: 10, w: 88, h: 72, speed: 1.5, chargeSpeed: 4.5, spitEvery: 110, kind: 'spider', weak: 'rifle' },
+  { name: 'Guardião de Pedra', icon: '🗿', hp: 14, w: 100, h: 90, speed: 1.0, chargeSpeed: 5, spitEvery: 100, kind: 'guardian', weak: 'rifle' }
 ];
 const TRACKS = [
   { file: 'musica-renato.mp3', name: 'Renato Lima — Light Up The World', desc: 'Música do Renato — trilha principal do jogo', local: true },
@@ -932,6 +932,8 @@ const SECRET_COINS = [
   [{ x: 200, y: 440 }, { x: 1650, y: 440 }, { x: 3100, y: 440 }],
   [{ x: 150, y: 440 }, { x: 1900, y: 440 }, { x: 3300, y: 440 }]
 ];
+const SHIELD_PICKUPS = [[{x:1100,y:440}],[{x:1750,y:440}],[{x:2400,y:440}]];
+const GOLD_HEARTS = [[{x:1270,y:240}],[{x:1130,y:240}],[{x:2580,y:230}]];
 const SECRET_POINTS = 25;
 // Corações coletáveis pelo caminho até o chefão: +1 vida cada.
 const HEARTS = [
@@ -998,7 +1000,8 @@ let camZoom = 1, camLift = 0, camTilt = 0;
 // quando há folga. Protege celular intermediário sem tirar o efeito de quem aguenta.
 let depthLite = false, depthSlowFrames = 0, depthFastFrames = 0;
 const deathFx = []; // FASE 5: animações de morte de inimigos comuns (achatamento + sumiço, só visual)
-let fireCd = 0, helmetBlock = 0, shieldBlock = 0;
+let fireCd = 0, helmetBlock = 0, shieldBlock = 0, tempShield = 0;
+let checkpoint = null; // {x,y,active} bandeira no meio da fase
 const particles = [];
 const PARTICLE_MAX = 120; // FASE 4: teto subiu de 70 para 120 (base de desempenho da FASE 1)
 // FASE 7: qualidade dos efeitos — "Baixa" limita as partículas a 40 em vez de 120
@@ -1161,7 +1164,10 @@ function loadLevel(i) {
   const def = LEVELS[i];
   level = JSON.parse(JSON.stringify(def));
   level.enemies.forEach((e, idx) => { e.alive = true; e.dir = 1; e.x0 = e.x; e.hp = 1; e.walkPhase = 0; e.shootCd = 110 + idx * 45; });
-  level.hearts = JSON.parse(JSON.stringify(HEARTS[i])); level.hearts.forEach((h) => { h.got = false; }); // FASE 5: walkPhase anima o andar
+  level.hearts = JSON.parse(JSON.stringify(HEARTS[i])); level.hearts.forEach((h) => { h.got = false; });
+  level.shields = JSON.parse(JSON.stringify(SHIELD_PICKUPS[i])); level.shields.forEach((h) => { h.got = false; });
+  level.goldHearts = JSON.parse(JSON.stringify(GOLD_HEARTS[i])); level.goldHearts.forEach((h) => { h.got = false; });
+  checkpoint = { x: Math.floor(def.width / 2), y: 426, active: false }; tempShield = 0; // FASE 5: walkPhase anima o andar
   level.coins.forEach((c) => { c.got = false; });
   // FASE 8: moedas secretas da fase (cópia própria, fora de LEVELS)
   level.secrets = JSON.parse(JSON.stringify(SECRET_COINS[i]));
@@ -1283,7 +1289,7 @@ function spawnBoss() {
     x: level.goal.x - 90, y: 480 - def.h, w: def.w, h: def.h,
     hp: def.hp, maxHp: def.hp, dir: -1, state: 'walk', stateT: 90,
     vx: 0, vy: 0, onGround: true, spitCd: def.spitEvery, speed: def.speed,
-    chargeSpeed: def.chargeSpeed, alive: true
+    chargeSpeed: def.chargeSpeed, alive: true, weak: def.weak
   };
   // FASE 5: entrada cinematográfica — 72 frames com o jogador congelado,
   // a câmera indo para o chefe e o banner com o nome dele; a barra de vida
@@ -1297,7 +1303,7 @@ function spawnBoss() {
   const toastEl = $('toast');
   if (toastEl) toastEl.classList.add('below-boss');
   refillAmmo();
-  showToast('⚠ CHEFE: ' + def.name + '! FUNÇÃO ARMA troca de arma');
+  showToast('⚠ CHEFE: ' + def.name + '! Fraqueza: ' + WEAPONS[def.weak].name + ' (FUNÇÃO ARMA)');
 }
 function killBoss() {
   if (!boss) return;
@@ -1453,8 +1459,13 @@ function solids() {
   return list;
 }
 
-function loseLife() {
+function loseLife(source) {
   if (invincible > 0 || state !== 'playing' || dying || celebrating) return;
+  if (source === 'shot' && tempShield > 0) {
+    tempShield -= 1; Sound.block();
+    showToast('🛡 Escudo temporário bloqueou o tiro! Restam ' + tempShield);
+    invincible = 45; updateHUD(); return;
+  }
   // equipamentos bloqueiam o golpe (não valem para queda no buraco)
   if (shieldBlock > 0) {
     shieldBlock -= 1;
@@ -1500,11 +1511,11 @@ function startDeath() {
 }
 
 function respawn() {
-  player.x = level.start.x;
-  player.y = level.start.y;
+  player.x = checkpoint && checkpoint.active ? checkpoint.x : level.start.x;
+  player.y = checkpoint && checkpoint.active ? checkpoint.y : level.start.y;
   player.vx = 0; player.vy = 0;
   invincible = 90;
-  camX = 0;
+  camX = Math.max(0, player.x - 300);
 }
 
 // Balas do jogador: movem, testam sólidos, inimigos e chefe.
@@ -1543,7 +1554,7 @@ function updateBullets() {
     }
     if (consumed) continue;
     if (boss && boss.alive && b.x > boss.x && b.x < boss.x + boss.w && b.y > boss.y && b.y < boss.y + boss.h) {
-      boss.hp -= b.dmg;
+      boss.hp -= b.dmg * (b.w === boss.weak ? 3 : 1); // fraqueza: dano triplo
       boss.hitT = 6; // FASE 5: flash branco no chefe + pisca da barra de vida
       spawnImpact(b.x, b.y, '#ffca28'); // impacto pequeno no chefe (FASE 4)
       Sound.bossHit();
@@ -1764,7 +1775,7 @@ function step() {
     }
     if (overlap(player, { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 })) {
       enemyShots.splice(i, 1);
-      loseLife();
+      loseLife('shot');
     }
   }
 
@@ -1817,6 +1828,22 @@ function step() {
     }
   });
 
+  // checkpoint: bandeira no meio da fase
+  if (checkpoint && !checkpoint.active && player.x >= checkpoint.x) {
+    checkpoint.active = true; Sound.coinSpecial(); showToast('🚩 Checkpoint! Se cair, volta daqui');
+  }
+  // escudo temporário pegável: protege de 3 tiros
+  if (level.shields) level.shields.forEach((h) => {
+    if (h.got) return;
+    const dx = (player.x + player.w / 2) - h.x, dy = (player.y + player.h / 2) - h.y;
+    if (dx * dx + dy * dy < 42 * 42) { h.got = true; tempShield = 3; Sound.coinSpecial(); showToast('🛡 Escudo temporário: protege de 3 tiros'); updateHUD(); }
+  });
+  // coração dourado escondido: vida extra além das 10
+  if (level.goldHearts) level.goldHearts.forEach((h) => {
+    if (h.got) return;
+    const dx = (player.x + player.w / 2) - h.x, dy = (player.y + player.h / 2) - h.y;
+    if (dx * dx + dy * dy < 42 * 42) { h.got = true; lives += 1; livesMax = Math.max(livesMax, lives); score += 100; Sound.coinSpecial(); showToast('💛 Coração dourado! Vida extra: ' + lives); updateHUD(); }
+  });
   // corações coletáveis: +1 vida
   if (level.hearts) level.hearts.forEach((h) => {
     if (h.got) return;
@@ -3378,6 +3405,24 @@ function draw() {
     ctx.fillText('❤️', hx, hy + 10); ctx.restore();
   });
   if (level.secrets) level.secrets.forEach((c) => drawSecretCoin(c, frameCount)); // FASE 8
+  // checkpoint (bandeira), escudo temporário e coração dourado
+  if (checkpoint) {
+    const cx = checkpoint.x - camX;
+    if (cx > -40 && cx < VW + 40) {
+      ctx.fillStyle = '#8a8f96'; ctx.fillRect(cx, 396, 4, 84);
+      ctx.fillStyle = checkpoint.active ? '#FF2E9A' : '#666';
+      ctx.beginPath(); ctx.moveTo(cx + 4, 396); ctx.lineTo(cx + 38, 408); ctx.lineTo(cx + 4, 420); ctx.closePath(); ctx.fill();
+    }
+  }
+  const drawPickup = (h, emoji) => {
+    if (h.got) return;
+    const hx = h.x - camX, hy = h.y + Math.sin(frameCount / 12 + h.x) * 4;
+    if (hx < -30 || hx > VW + 30) return;
+    ctx.save(); ctx.font = '30px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = '#FF2E9A'; ctx.shadowBlur = 14; ctx.fillText(emoji, hx, hy + 10); ctx.restore();
+  };
+  if (level.shields) level.shields.forEach((h) => drawPickup(h, '🛡'));
+  if (level.goldHearts) level.goldHearts.forEach((h) => drawPickup(h, '💛'));
   level.enemies.forEach((e) => {
     if (e.alive) (e.kind === 'snake' ? drawSnake : drawSpider)(e, frameCount);
   });
@@ -3387,6 +3432,10 @@ function draw() {
   drawEnemyShots();
   drawGoal(level.goal, frameCount);
   drawPlayer(frameCount);
+  if (tempShield > 0) {
+    ctx.save(); ctx.strokeStyle = 'rgba(255,46,154,.9)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(player.x - camX + player.w / 2, player.y + player.h / 2, 42 + Math.sin(frameCount / 8) * 3, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
   drawMuzzleFlash(); // flash de disparo por cima do jogador (FASE 4)
   drawParticles();
   // Camada de FRENTE (parallax 1,35): folhas/juncos/pilares translúcidos
@@ -3454,7 +3503,7 @@ function updateHUD() {
   const vSecrets = secretsGot + '/' + (level && level.secrets ? level.secrets.length : 0);
   if (hudCache.secrets !== vSecrets) { hudCache.secrets = vSecrets; hudEl('hudSecrets').textContent = vSecrets; }
   if (hudCache.score !== score) { hudCache.score = score; hudEl('hudScore').textContent = score; }
-  const vLives = '♥×' + Math.max(0, lives);
+  const vLives = '♥×' + Math.max(0, lives) + (tempShield > 0 ? ' 🛡×' + tempShield : '');
   if (hudCache.lives !== vLives) {
     // FASE 7: tremor + flash vermelho no chip de vidas quando uma vida é perdida
     if (hudCache.lives !== null && lives < hudLivesPrev) {
@@ -4065,6 +4114,9 @@ window.__game = {
   fire: fireWeapon, buyItem, cycleWeapon,
   get enemyShots() { return enemyShots; },
   get hearts() { return level ? level.hearts : []; },
+  get tempShield() { return tempShield; },
+  get checkpoint() { return checkpoint; },
+  respawn, loseLife,
   draw
 };
 
