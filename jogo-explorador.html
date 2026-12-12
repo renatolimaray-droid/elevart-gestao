@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Ryuji Aventura — Invasão Alienígena</title>
-<meta name="description" content="Arcade de plataforma: Ryuji combatente enfrenta a invasão alienígena em 25 fases e 5 mundos, com 8 armas, granadas, alienígenas originais e chefões com fase 2.">
+<meta name="description" content="Arcade de plataforma: Ryuji combatente enfrenta a invasão alienígena em 25 fases e 5 mundos, com 8 armas, granadas, 5 chefões de mundo em 3 etapas, tanque, robô de combate, veículo voador e perseguições de gigante.">
 <meta name="theme-color" content="#0D0D0D">
 <link rel="manifest" href="manifest-jogo.json">
 <link rel="icon" href="%C3%8Dcone%20do%20jogo%20192.png">
@@ -61,7 +61,7 @@
   }
   /* FASE 7: barra de vida do chefe no HUD (antes era desenhada no canvas) */
   #bossBar {
-    position: absolute; top: 100%; left: 50%; width: min(340px, 72%);
+    position: absolute; top: 100%; left: 50%; width: min(430px, 88%);
     margin-top: 4px; transform: translateX(-50%) translateY(-8px);
     opacity: 0; pointer-events: none;
     transition: opacity .3s ease, transform .3s ease;
@@ -509,6 +509,11 @@
   .tbtn.pressed { transform: scale(.88); }
   /* chefão em FASE 2: barra vermelha pulsante */
   #bossBar.phase2 #bossBarFill { background: linear-gradient(90deg, #ff1744, #ff9100); }
+  /* ETAPA 3: etapa 3 do chefão de mundo + botão/chip de veículo */
+  #bossBar.phase3 #bossBarFill { background: linear-gradient(90deg, #d500f9, #ff1744, #ffd54f); }
+  #bossBar.phase3 #bossBarName { color: #ffd54f; }
+  #tVehicle { display: none; border-color: #40c4ff; box-shadow: 0 0 0 2px #000, 0 0 20px rgba(64,196,255,.95), inset 0 0 14px rgba(64,196,255,.4), 0 5px 0 #00334d; }
+  #hudVehicle { display: none; border-color: #40c4ff !important; }
   #bossBar.phase2 #bossBarName { color: #ff8a80; }
   #bossBar.phase2 #bossBarTrack { animation: bossPhase2 .6s ease-in-out infinite alternate; }
   @keyframes bossPhase2 { from { box-shadow: 0 0 4px rgba(255,23,68,.6); } to { box-shadow: 0 0 16px rgba(255,145,0,.95); } }
@@ -528,12 +533,13 @@
     #hud #hudScoreChip, #hud #hudSecretsChip { display: none; }
     #hud { font-size: 11px; }
     #hud #hudTimeChip { display: none; }
-    #touch { position: relative; margin-top: 16px; padding: 6px 6px; }
-    #touch .group { gap: 6px; }
-    #touch .tbtn { width: 50px; height: 50px; }
-    #touch .tbtn.jump, #touch .tbtn.fire { width: 58px; height: 58px; font-size: 11px; }
-    #touch .tbtn.aim { width: 42px; height: 42px; }
-    #touch .tbtn.special { width: 50px; height: 50px; font-size: 8.5px; }
+    #touch { position: relative; margin-top: 16px; padding: 6px 4px; }
+    #touch .group { gap: 4px; }
+    #touch .tbtn { width: 44px; height: 44px; }
+    #touch .dpad .tbtn { width: 42px; height: 42px; }
+    #touch .tbtn.jump, #touch .tbtn.fire { width: 52px; height: 52px; font-size: 10.5px; }
+    #touch .tbtn.aim { width: 38px; height: 38px; }
+    #touch .tbtn.special { width: 44px; height: 44px; font-size: 8px; }
     #levelBanner { top: 58px; padding: 9px 16px; max-width: 94vw; }
     #levelBanner b { font-size: 19px; }
     #levelBanner span { font-size: 13px; }
@@ -566,6 +572,7 @@
       <span class="chip" id="hudWeapon">🔫 Pistola</span>
       <span class="chip" id="hudSpecial">★ Especial PRONTO</span>
       <span class="chip" id="hudGrenade">💣×6</span>
+      <span class="chip" id="hudVehicle"></span>
       <span class="chip" id="hudTimeChip">⏱ <span id="hudTime">0:00</span></span>
       <button id="btnSound" title="Som">🔊</button>
       <button id="btnPause" title="Pausar">II</button>
@@ -648,6 +655,7 @@
         <p>👽 Invasores: soldado (rajada), rastejante (avanço rápido), voador (mergulha), aranha extraterrestre (salta), robô de combate (tanque, não pise!), criatura de energia (teleporta, não pise!) e o divisor (vira 2 minis) — e 1 inimigo novo por mundo: Fera da Selva, Drone de Guerra, Mutante, Caçador da Nave e Titã Invasor. Pise nos outros ou atire!</p>
         <p>🛒 No <b>Arsenal</b>: metralhadora, espingarda de combate, lança-chamas, lança-foguetes, energia, canhão laser, plasma especial e granadas. Capacete e escudo bloqueiam golpes!</p>
         <p>▲ Pula (segurar ▲ + ATIRAR mira diagonal para cima; ▼ agacha e, no ar, mira diagonal para baixo). ★ ESPECIAL é a Rajada Estelar. FUNÇÃO ARMA troca de arma — no chefão, use a arma da fraqueza dele (dano triplo)!</p>
+        <p>🚀 <b>Veículos:</b> tanque futurista, robô de combate (▲ pula) e veículo voador (▲▼ sobe/desce) aparecem em fases especiais — chegue perto e toque <b>VEÍCULO</b> (tecla <span class="kbd">V</span>) para entrar/sair. ATIRAR vira o tiro do veículo; ele tem vida própria e pode ser destruído. Nas <b>perseguições</b>, um gigante destrói o cenário atrás de você: fuja no veículo ou derrube o gigante! Os chefões de fim de mundo têm <b>3 etapas</b> e um <b>núcleo brilhante</b>: acertar o núcleo causa dano crítico.</p>
         <p>🗺 São 5 mundos × 5 fases = 25 fases, cada uma com chefão próprio (o fim de cada mundo tem chefão maior). No mapa 🗺 você vê mundos, troféus e recordes. Melhore suas armas no 🎒 Inventário (+1 de dano por nível, até o Nv. 3). Abaixo de 40% de vida o chefão entra na <b>FASE 2</b>: fica mais rápido e usa ataque novo. Plataformas rachadas caem se ficar em cima; plataformas com ▲▼ sobem e descem carregando você; procure o brilho ✦ das <b>áreas secretas</b> no alto. Seu progresso, moedas e itens ficam no 🎒 Inventário.</p>
         <button class="btn" id="btnHowBack">Entendi, vamos jogar!</button>
       </div>
@@ -756,6 +764,7 @@
         <button class="tbtn aim" id="tAimUp" aria-label="Pular">▲<br><small>PULO</small></button>
         <button class="tbtn aim" id="tRun" aria-label="Correr (segurar)">🏃<br>CORRIDA</button>
       </div>
+      <button class="tbtn special" id="tVehicle" aria-label="Entrar ou sair do veículo">🚀<br>VEÍCULO</button>
       <button class="tbtn special ready" id="tSpecial" aria-label="Ataque especial">★<br>ESPECIAL</button>
       <button class="tbtn special" id="tGrenade" aria-label="Jogar granada">💣<br>GRANADA</button>
       <button class="tbtn jump" id="tFunc" aria-label="Trocar de arma">⇄<br>FUNÇÃO ARMA</button>
@@ -934,6 +943,18 @@ const Sound = {
       else if (type === 'alien') { tone(660, 990, 0.1, 'square', 0.14); tone(990, 660, 0.1, 'square', 0.12, 0.09); }
       else if (type === 'robot') { tone(110, 70, 0.2, 'square', 0.3); noise(0.12, 600, 0.3); }
       else if (type === 'menu') { tone(523, 523, 0.09, 'square', 0.18); tone(784, 784, 0.12, 'square', 0.18, 0.09); }
+      else if (type === 'bossStage') { tone(98, 49, 0.5, 'sawtooth', 0.5); tone(147, 73, 0.5, 'square', 0.3, 0.08); noise(0.35, 500, 0.5); }
+      else if (type === 'emperor') { tone(65, 130, 0.7, 'sawtooth', 0.55); tone(98, 196, 0.7, 'square', 0.3, 0.15); tone(130, 261, 0.8, 'sawtooth', 0.3, 0.3); noise(0.5, 400, 0.5); }
+      else if (type === 'coreHit') { tone(1568, 2093, 0.12, 'square', 0.3); tone(2093, 2637, 0.14, 'sine', 0.3, 0.06); }
+      else if (type === 'vehEnter') { tone(330, 660, 0.16, 'square', 0.25); tone(660, 990, 0.18, 'square', 0.22, 0.12); }
+      else if (type === 'vehExit') { tone(990, 660, 0.14, 'square', 0.22); tone(660, 330, 0.16, 'square', 0.2, 0.1); }
+      else if (type === 'tankShot') { noise(0.35, 600, 0.9); tone(90, 45, 0.3, 'triangle', 0.6); }
+      else if (type === 'mechShot') { tone(1175, 587, 0.1, 'square', 0.28); tone(880, 440, 0.1, 'square', 0.22, 0.05); }
+      else if (type === 'jetShot') { tone(740, 1480, 0.16, 'sawtooth', 0.25); noise(0.12, 1800, 0.25); }
+      else if (type === 'vehHit') { noise(0.14, 900, 0.6); tone(160, 80, 0.14, 'square', 0.35); }
+      else if (type === 'vehBoom') { noise(0.7, 350, 1); tone(70, 35, 0.7, 'sine', 0.8); }
+      else if (type === 'alarm') { tone(880, 880, 0.14, 'square', 0.3); tone(880, 880, 0.14, 'square', 0.3, 0.2); tone(1175, 1175, 0.2, 'square', 0.3, 0.4); }
+      else if (type === 'smash') { noise(0.4, 450, 0.9); tone(60, 30, 0.4, 'sine', 0.7); }
       else if (type === 'reload') { tone(300, 180, 0.07, 'square', 0.2); tone(420, 260, 0.07, 'square', 0.2, 0.1); }
     } catch (e) { /* sem som, sem problema */ }
   },
@@ -953,6 +974,7 @@ function defaultSave() {
     owned: { pistol: true }, weapon: 'pistol',
     gear: {}, equippedGear: {}, tools: { life: 0, grenades: 0 }, musicStopped: false, alienVersion: 1,
     achievements: {}, kills: 0, bosses: {}, worldsVersion: 2, weaponUp: {}, totalScore: 0, worldRewards: {},
+    worldBosses: {}, vehiclesUsed: {}, giantsDown: 0, etapa3Version: 3, // ETAPA 3
     volMaster: 1, volSfx: 1, volMusic: 0.8, musicTrack: 0, // FASE 6: volumes + faixa salva (padrão: a música do Renato)
     reduceShake: false, quality: 'alta' // FASE 7: reduzir tremor + qualidade dos efeitos
   };
@@ -989,6 +1011,12 @@ function loadSave() {
     for (const wid in merged.weaponUp) merged.weaponUp[wid] = Math.max(0, Math.min(3, merged.weaponUp[wid] | 0));
     if (!merged.worldRewards) merged.worldRewards = {};
     merged.worldsVersion = 2;
+    // ETAPA 3 (migração): chefões de mundo/veículos/gigantes começam zerados
+    // em saves antigos; nada do progresso anterior é removido.
+    if (!merged.worldBosses || typeof merged.worldBosses !== 'object') merged.worldBosses = {};
+    if (!merged.vehiclesUsed || typeof merged.vehiclesUsed !== 'object') merged.vehiclesUsed = {};
+    if (!merged.giantsDown) merged.giantsDown = 0;
+    merged.etapa3Version = 3;
     // pontuação total = soma dos recordes por fase (recalculada, nunca some)
     merged.totalScore = Object.values(merged.best || {}).reduce((a, b) => a + ((b && b.score) || 0), 0);
     return merged;
@@ -1107,7 +1135,13 @@ const ACHIEVEMENTS = [
   { id: 'upgrade-1', icon: '⬆️', name: 'Arma melhorada', desc: 'Melhore uma arma no Inventário' },
   { id: 'upgrade-max', icon: '🌟', name: 'Arsenal lendário', desc: 'Leve uma arma ao nível máximo (Nv. 3)' },
   { id: 'kills-100', icon: '💀', name: 'Pesadelo dos invasores', desc: 'Derrote 100 inimigos' },
-  { id: 'coins-500', icon: '👑', name: 'Tesouro da resistência', desc: 'Colete 500 moedas no total' }
+  { id: 'coins-500', icon: '👑', name: 'Tesouro da resistência', desc: 'Colete 500 moedas no total' },
+  { id: 'worldboss-all', icon: '👹', name: 'Caçador de mundos', desc: 'Derrote os 5 chefões de fim de mundo' },
+  { id: 'emperor', icon: '👑', name: 'Queda do Imperador', desc: 'Derrote o Imperador Alienígena' },
+  { id: 'pilot-tank', icon: '🛡️', name: 'Piloto de tanque', desc: 'Pilote o tanque futurista' },
+  { id: 'pilot-mech', icon: '🤖', name: 'Piloto de robô', desc: 'Pilote o robô de combate' },
+  { id: 'pilot-jet', icon: '🚀', name: 'Piloto voador', desc: 'Pilote o veículo voador' },
+  { id: 'giant-down', icon: '💥', name: 'Derruba-gigantes', desc: 'Derrube um gigante da perseguição' }
 ];
 const BOSSES = [
   { name: 'Cobra Gigante', icon: '🐍', hp: 6, w: 96, h: 64, speed: 1.2, chargeSpeed: 4, spitEvery: 130, kind: 'snake', weak: 'flame' },
@@ -1413,7 +1447,7 @@ LEVELS.push(
 );
 BOSSES.push(
   { name: 'Morcego Vampiro', icon: '🦇', hp: 18, w: 92, h: 64, speed: 1.7, chargeSpeed: 5, spitEvery: 95, kind: 'bat', weak: 'energy', fly: true },
-  { name: 'Escorpião do Deserto', icon: '🦂', hp: 22, w: 104, h: 70, speed: 1.4, chargeSpeed: 5.2, spitEvery: 90, kind: 'scorpion', weak: 'spread' },
+  { name: 'Escorpião Prime da Selva', icon: '🦂', hp: 22, w: 104, h: 70, speed: 1.4, chargeSpeed: 5.2, spitEvery: 90, kind: 'scorpion', weak: 'spread' },
   { name: 'Dragão de Lava', icon: '🐉', hp: 28, w: 116, h: 84, speed: 1.5, chargeSpeed: 5.5, spitEvery: 85, kind: 'dragon', weak: 'plasma', fly: true }
 );
 SECRET_COINS.push(
@@ -1477,6 +1511,32 @@ const WORLDS = [
   { name: 'Planeta dos Invasores', icon: '🪐', color: '#FF2E9A', desc: 'A batalha final no mundo deles' }
 ];
 function worldOf(i) { return Math.floor(i / 5); }
+/* ---------------- ETAPA 3: chefões de mundo + veículos + perseguição ----
+   Os 5 chefões de fim de mundo (fases 5/10/15/20/25) ganham identidade
+   própria: tamanho maior, 3 etapas por HP (100%→66%→33%), padrão de ataque
+   próprio, núcleo vulnerável brilhante (crítico x2; com a arma da fraqueza
+   x6), som próprio e recompensa bônus. O Imperador é o maior e combina
+   todos os padrões. Veículos controláveis e o gigante da perseguição
+   vivem em momentos especiais (fases marcadas abaixo), sem travar a
+   progressão: o gigante para antes da arena do chefão e os destrutíveis
+   são só cenário (não são sólidos). */
+const WORLD_BOSSES = [
+  { title: 'Guardião da Selva', color: '#2ecc71', core: '#ccff00', hpBonus: 6,  w: 128, h: 88,  rewardBonus: 40,  pattern: 'veneno',   stages: ['Ferrão erguido', 'Chuva de veneno', 'Fúria da selva'] },
+  { title: 'Demolidor da Cidade', color: '#ff9800', core: '#ffd54f', hpBonus: 8, w: 132, h: 104, rewardBonus: 60,  pattern: 'terremoto', stages: ['Blindagem urbana', 'Ondas de choque', 'Demolição total'] },
+  { title: 'Alfa Mutante', color: '#40c4ff', core: '#69f0ae', hpBonus: 10, w: 126, h: 100, rewardBonus: 80,  pattern: 'acido',    stages: ['Mutação estável', 'Leque de ácido', 'Enxame mutante'] },
+  { title: 'Coração da Nave Mãe', color: '#b388ff', core: '#ea80fc', hpBonus: 12, w: 138, h: 104, rewardBonus: 100, pattern: 'pulso', stages: ['Pulso lento', 'Anéis de energia', 'Colapso do reator'] },
+  { title: 'Imperador Alienígena', color: '#FF2E9A', core: '#ffff00', hpBonus: 18, w: 156, h: 118, rewardBonus: 200, pattern: 'imperial', stages: ['Trono imperial', 'Guarda imperial', 'Fúria do Imperador'] }
+];
+const VEHICLE_TYPES = {
+  tank:  { name: 'Tanque Futurista', icon: '🛡️', w: 104, h: 56, hp: 12, speed: 4.6, fireRate: 38, dmg: 6, aoe: 96, shot: 'tankShot' },
+  robot: { name: 'Robô de Combate', icon: '🤖', w: 72, h: 96, hp: 10, speed: 4.2, fireRate: 11, dmg: 2, aoe: 0, shot: 'mechShot' },
+  flyer: { name: 'Veículo Voador', icon: '🚀', w: 96, h: 52, hp: 9, speed: 5.2, fireRate: 14, dmg: 3, aoe: 0, shot: 'jetShot' }
+};
+// fase (índice) -> veículo disponível no momento especial
+const VEHICLE_SPOTS = { 4: 'tank', 6: 'tank', 8: 'tank', 9: 'robot', 12: 'robot', 14: 'robot', 17: 'flyer', 18: 'flyer', 19: 'flyer', 22: 'robot', 23: 'robot', 24: 'flyer' };
+// fases de perseguição: gigante destrói o cenário atrás do herói
+const CHASE_LEVELS = { 8: true, 18: true, 23: true };
+function isWorldBossLevel(i) { return i % 5 === 4; }
 // 1 inimigo específico por mundo (comportamento reaproveitado, arte própria)
 const WORLD_TYPES = {
   vineBeast: { hp: 4, w: 46, h: 44, name: 'Fera da Selva', beh: 'splitter' },
@@ -1692,6 +1752,8 @@ let celebrating = false; // true entre abrir o baú e a tela de fase completa
 let pendingWin = null;   // { trophy, seconds } guardados na abertura do baú
 let bullets = [], enemyShots = [];
 let boss = null, bossTriggered = false;
+let riding = null; // ETAPA 3: veículo pilotado agora (ou null a pé)
+let coreToastCd = 0; // ETAPA 3: throttle do aviso de dano crítico no núcleo
 let bossDeath = null; // FASE B2: animação de derrota do chefão {x,y,w,h,kind,t}
 let bossIntroT = 0; // FASE 5: contagem da entrada cinematográfica do chefe (72 frames ≈ 1,2 s)
 // Efeito 3D (2.5D): câmera visual suavizada — só desenho, nunca física/colisão.
@@ -1915,6 +1977,7 @@ function loadLevel(i) {
   dying = false; celebrating = false; pendingWin = null;
   bullets = []; enemyShots = []; grenades = []; grenadeCount = 6; grenadeCd = 0; runTouchDir = 0;
   boss = null; bossTriggered = false; bossDeath = null;
+  setupEtapa3(i); // ETAPA 3: veículo/gigante/destrutíveis da fase
   bossIntroT = 0; deathFx.length = 0; // FASE 5: reseta a intro do chefe e as mortes em curso
   fireCd = 0; airJumps = 0;
   // FASE 7b: munição cheia no início da fase (pente + reserva)
@@ -1969,6 +2032,13 @@ function checkAchievements() {
   const bossCount = Object.keys(save.bosses).length;
   if (bossCount >= 1) unlockAch('boss-1');
   if (bossCount >= LEVELS.length) unlockAch('boss-all');
+  // ETAPA 3
+  if (Object.keys(save.worldBosses || {}).length >= 5) unlockAch('worldboss-all');
+  if (save.worldBosses && save.worldBosses[4]) unlockAch('emperor');
+  if (save.vehiclesUsed && save.vehiclesUsed.tank) unlockAch('pilot-tank');
+  if (save.vehiclesUsed && save.vehiclesUsed.robot) unlockAch('pilot-mech');
+  if (save.vehiclesUsed && save.vehiclesUsed.flyer) unlockAch('pilot-jet');
+  if ((save.giantsDown || 0) >= 1) unlockAch('giant-down');
   if (Object.keys(WEAPONS).every((w) => save.owned[w])) unlockAch('arsenal');
   if (LEVELS.every((l, i) => save.trophies[i] === '🥇')) unlockAch('gold-all');
 }
@@ -2023,16 +2093,28 @@ function explodeArea(x, y, radius, dmg, weaponId) {
   if (boss && boss.alive) {
     const d = Math.hypot(boss.x + boss.w / 2 - x, boss.y + boss.h / 2 - y);
     if (d < radius + Math.max(boss.w, boss.h) / 2) {
-      boss.hp -= dmg * (weaponId && weaponId === boss.weak ? 3 : 1);
+      const core = bossCorePos(); // ETAPA 3: explosão no núcleo = crítico
+      const coreHit = core && Math.hypot(core.x - x, core.y - y) < radius + core.r;
+      boss.hp -= dmg * (weaponId && weaponId === boss.weak ? 3 : 1) * (coreHit ? 2 : 1);
       boss.hitT = 6; Sound.bossHit();
+      if (coreHit) Sound.synth('coreHit');
       if (boss.hp <= 0) killBoss(); else checkBossPhase2();
     }
+  }
+  // ETAPA 3: explosão também derruba destrutíveis e machuca o gigante
+  if (level.destructibles) level.destructibles.forEach((d) => {
+    if (d.alive && Math.hypot(d.x + d.w / 2 - x, d.y + d.h / 2 - y) < radius + Math.max(d.w, d.h) / 2) destroyDestructible(d, false);
+  });
+  if (level.giant && level.giant.alive) {
+    const g = level.giant;
+    if (Math.hypot(g.x + g.w / 2 - x, g.y + g.h / 2 - y) < radius + g.w / 2) damageGiant(dmg);
   }
   updateHUD();
 }
 // ETAPA ALIEN: granada — arco com gravidade, explode no impacto/tempo
 function throwGrenade() {
   if (state !== 'playing' || !player || dying || celebrating) return false;
+  if (riding) { showToast('🚀 Saia do veículo (V) para jogar granada'); return false; } // ETAPA 3
   if (grenadeCd > 0) return false;
   if (grenadeCount <= 0) { showToast('💣 Sem granadas! Compre o pacote na Loja'); Sound.click(); grenadeCd = 18; return false; }
   grenadeCount -= 1; grenadeCd = 26;
@@ -2074,7 +2156,9 @@ function drawGrenades() {
   });
 }
 function fireWeapon() {
-  if (state !== 'playing' || fireCd > 0 || !player) return;
+  if (state !== 'playing' || !player) return;
+  if (riding) { vehicleFire(); return; } // ETAPA 3
+  if (fireCd > 0) return;
   const w = WEAPONS[save.weapon] || WEAPONS.pistol;
   const a = ammo[save.weapon];
   if (a) {
@@ -2126,6 +2210,7 @@ function fireWeapon() {
 
 function cycleWeapon() {
   if (state !== 'playing') return;
+  if (riding) { showToast('🚀 Pilotando: ATIRAR é o tiro do veículo — saia (V) p/ trocar de arma'); Sound.click(); return; } // ETAPA 3
   const bossArsenal = !!(boss && boss.alive);
   const ids = Object.keys(WEAPONS).filter((id) => id === 'pistol' || save.owned[id] || bossArsenal);
   if (ids.length < 2) { showToast('🔫 Só a Pistola por enquanto — compre outra arma na Loja'); Sound.click(); return; }
@@ -2149,6 +2234,7 @@ function revertBossArsenal() {
 function specialCharge() { return specialCd <= 0 ? 100 : Math.round(100 * (1 - specialCd / SPECIAL_CD)); }
 function fireSpecial() {
   if (state !== 'playing' || !player || dying || celebrating) return false;
+  if (riding) { showToast('🚀 Saia do veículo (V) para usar a Rajada Estelar'); Sound.click(); return false; } // ETAPA 3
   if (specialCd > 0) { showToast('★ Especial recarregando… ' + specialCharge() + '%'); Sound.click(); return false; }
   specialCd = SPECIAL_CD;
   shootT = 14;
@@ -2176,14 +2262,311 @@ function fireSpecial() {
   return true;
 }
 function chargeSpecial(frames) { if (specialCd > 0) specialCd = Math.max(0, specialCd - frames); }
+
+/* ---------------- ETAPA 3: veículos, gigante e padrões de chefão ------- */
+function groundSegAt(x) {
+  if (!level) return null;
+  return level.ground.find((g) => x >= g.x && x <= g.x + g.w) || null;
+}
+function setupEtapa3(i) {
+  riding = null;
+  level.vehicles = [];
+  level.destructibles = [];
+  level.giant = null;
+  const type = VEHICLE_SPOTS[i];
+  if (type) {
+    const t = VEHICLE_TYPES[type];
+    // veículo estacionado em chão firme ~32% da fase (momento especial)
+    let vx = Math.floor(level.width * 0.32);
+    const seg = level.ground.find((g) => g.x + g.w > vx + t.w && g.x < level.goal.x - 700) || level.ground[1] || level.ground[0];
+    vx = clamp(vx, seg.x + 30, Math.max(seg.x + 30, seg.x + seg.w - t.w - 20));
+    level.vehicles.push({ type, name: t.name, icon: t.icon, x: vx, y: 480 - t.h, w: t.w, h: t.h,
+      hp: t.hp, maxHp: t.hp, alive: true, dir: 1, vx: 0, vy: 0, onGround: true, fireCd: 0, flashT: 0, tilt: 0 });
+  }
+  // destrutíveis de cenário (só visual/pontos — nunca bloqueiam o caminho)
+  if (type || CHASE_LEVELS[i]) {
+    const kinds = ['pillar', 'crate', 'car', 'crystal'];
+    for (let k = 0; k < 6; k++) {
+      const dx = Math.floor(level.width * (0.22 + k * 0.11));
+      const seg = groundSegAt(dx);
+      if (!seg || dx > level.goal.x - 620) continue;
+      const kind = kinds[(i + k) % kinds.length];
+      const dims = kind === 'pillar' ? [34, 96] : kind === 'car' ? [86, 40] : kind === 'crystal' ? [40, 72] : [48, 48];
+      level.destructibles.push({ kind, x: dx, y: 480 - dims[1], w: dims[0], h: dims[1], hp: 3, alive: true, flashT: 0 });
+    }
+  }
+  if (CHASE_LEVELS[i]) {
+    level.giant = { x: -260, y: 480 - 216, w: 168, h: 216, hp: 46, maxHp: 46, alive: true,
+      active: false, dir: 1, speed: 3.55, smashCd: 0, hitCd: 0, flashT: 0, walkPhase: 0,
+      triggerX: Math.floor(level.width * 0.30), stopX: level.goal.x - 760 };
+  }
+}
+function nearestVehicle() {
+  if (!level || !level.vehicles || !player) return null;
+  const pcx = player.x + player.w / 2;
+  let best = null, bestD = 130;
+  level.vehicles.forEach((v) => {
+    if (!v.alive) return;
+    const d = Math.abs((v.x + v.w / 2) - pcx) + Math.abs((v.y + v.h / 2) - (player.y + player.h / 2)) * 0.6;
+    if (d < bestD) { bestD = d; best = v; }
+  });
+  return best;
+}
+function syncPlayerToVehicle() {
+  if (!riding) return;
+  player.x = riding.x + riding.w / 2 - player.w / 2;
+  player.y = riding.y + riding.h / 2 - player.h / 2;
+  player.vx = riding.vx; player.vy = riding.vy;
+  player.dir = riding.dir; player.onGround = riding.onGround;
+}
+function enterExitVehicle() {
+  if (state !== 'playing' || !player || dying || celebrating) return false;
+  if (riding) {
+    const v = riding; riding = null;
+    player.x = clamp(v.x + v.w / 2 + v.dir * (v.w / 2 + 24) - player.w / 2, 0, level.width - player.w);
+    player.y = 480 - player.h; player.vx = 0; player.vy = 0; player.h = 54;
+    invincible = Math.max(invincible, 40);
+    Sound.synth('vehExit');
+    showToast(v.icon + ' Você saiu do ' + v.name + ' (vida ' + v.hp + '/' + v.maxHp + ')');
+    updateHUD();
+    return true;
+  }
+  const v = nearestVehicle();
+  if (!v) {
+    if (level.vehicles && level.vehicles.length && !level.vehicles[0].alive)
+      showToast('💥 O veículo desta fase foi destruído — siga a pé!');
+    else if (level.vehicles && level.vehicles.length)
+      showToast('🚀 Chegue perto do ' + level.vehicles[0].name + ' e toque VEÍCULO (V)');
+    else showToast('🚀 Sem veículo nesta fase — eles aparecem em momentos especiais');
+    Sound.click();
+    return false;
+  }
+  riding = v;
+  player.h = 54;
+  syncPlayerToVehicle();
+  save.vehiclesUsed[v.type] = true; persist(); checkAchievements();
+  Sound.synth('vehEnter');
+  showToast(v.icon + ' ' + v.name + '! ◀▶ move' +
+    (v.type === 'robot' ? ' • ▲ pula' : v.type === 'flyer' ? ' • ▲▼ sobe/desce' : ' • hover sobre vãos') +
+    ' • ATIRAR atira • VEÍCULO (V) sai');
+  updateHUD();
+  return true;
+}
+function damageVehicle(n, source) {
+  if (!riding || !riding.alive) return false;
+  const v = riding;
+  v.hp -= n; v.flashT = 8;
+  Sound.synth('vehHit'); addShake(4, 10); spawnImpact(v.x + v.w / 2, v.y + v.h / 2, '#40c4ff');
+  if (v.hp <= 0) {
+    v.hp = 0; v.alive = false; riding = null;
+    spawnExplosion(v.x + v.w / 2, v.y + v.h / 2, 2.2);
+    spawnSmoke(v.x + v.w / 2, v.y + 10, 12, true);
+    addShake(8, 18); Sound.synth('vehBoom');
+    player.x = clamp(v.x + v.w / 2 - player.w / 2, 0, level.width - player.w);
+    player.y = Math.max(80, v.y - 30); player.vy = -9; player.vx = -v.dir * 3; player.h = 54;
+    invincible = 110; hurtFlashT = 10;
+    showToast('💥 ' + v.name + ' destruído! Você ejetou a tempo — siga a pé!');
+  } else if (v.hp <= 3) {
+    showToast('⚠ ' + v.name + ' crítico: vida ' + v.hp + '/' + v.maxHp + '!');
+  }
+  updateHUD();
+  return true;
+}
+function vehicleFire() {
+  const v = riding, t = VEHICLE_TYPES[v.type];
+  if (v.fireCd > 0) return;
+  v.fireCd = t.fireRate;
+  const aimY = (keys.aimUp && !keys.aimDown) ? -0.55 : (keys.aimDown && !keys.aimUp && v.type === 'flyer') ? 0.55 : 0;
+  const ang = Math.atan2(aimY, v.dir);
+  const mx = v.x + v.w / 2 + v.dir * (v.w / 2 + 6);
+  const my = v.type === 'tank' ? v.y + 18 : v.type === 'robot' ? v.y + 34 : v.y + v.h / 2;
+  muzzleT = 6; muzzleX = mx; muzzleY = my; muzzleAng = ang; shootT = 8;
+  if (v.type === 'robot') { // canhões duplos
+    [-14, 14].forEach((off) => bullets.push({ x: mx, y: my + off, vx: Math.cos(ang) * 13, vy: Math.sin(ang) * 13, dmg: t.dmg, life: 80, w: 'mech', aoe: 0, pierce: 0, hit: [] }));
+  } else if (v.type === 'tank') {
+    bullets.push({ x: mx, y: my, vx: Math.cos(ang) * 11, vy: Math.sin(ang) * 11 - 0.6, dmg: t.dmg, life: 110, w: 'tank', aoe: t.aoe, pierce: 0, hit: [] });
+    addShake(3, 8);
+  } else {
+    bullets.push({ x: mx, y: my, vx: Math.cos(ang) * 14, vy: Math.sin(ang) * 14, dmg: t.dmg, life: 85, w: 'jet', aoe: 0, pierce: 1, hit: [] });
+  }
+  Sound.synth(t.shot);
+  updateHUD();
+}
+function updateVehicle() {
+  const v = riding, t = VEHICLE_TYPES[v.type];
+  if (v.fireCd > 0) v.fireCd -= 1;
+  if (v.flashT > 0) v.flashT -= 1;
+  let move = 0;
+  if (keys.left) move -= 1;
+  if (keys.right) move += 1;
+  const boost = isRunning() ? 1.35 : 1;
+  if (move !== 0) v.dir = move;
+  v.vx += ((move * t.speed * boost) - v.vx) * 0.22; // aceleração suave
+  v.x = clamp(v.x + v.vx, 0, level.width - v.w);
+  if (v.type === 'flyer') {
+    let my = 0;
+    if (keys.aimUp) my -= 1;
+    if (keys.aimDown || keys.crouch) my += 1;
+    v.vy += ((my * 4.4) - v.vy) * 0.2;
+    v.y = clamp(v.y + v.vy, 56, 480 - v.h - 6);
+    v.tilt = clamp(v.vx * 0.03 + v.vy * 0.015, -0.28, 0.28);
+    v.onGround = false;
+    if (frameCount % 3 === 0) spawnSmoke(v.x + v.w / 2 - v.dir * v.w / 2, v.y + v.h - 6, 1, false);
+  } else if (v.type === 'tank') {
+    // hover futurista: flutua sobre o chão e atravessa vãos devagar
+    const hoverY = 480 - v.h - 4 + Math.sin(frameCount / 9) * 2;
+    v.y += (hoverY - v.y) * 0.18; v.vy = 0; v.onGround = true; v.tilt = clamp(v.vx * 0.012, -0.08, 0.08);
+    if (Math.abs(v.vx) > 1 && frameCount % 4 === 0) spawnDust(v.x + v.w / 2 - v.dir * 30, 480, 1);
+  } else { // robô: anda e pula de verdade
+    if (jumpBuffer > 0 && v.onGround) {
+      v.vy = -13; v.onGround = false; jumpBuffer = 0; Sound.jump();
+      spawnDust(v.x + v.w / 2, 480, 6);
+    }
+    v.vy = Math.min(v.vy + GRAV, MAX_FALL);
+    v.y += v.vy;
+    v.onGround = false;
+    if (v.y + v.h >= 480 && groundSegAt(v.x + v.w / 2)) {
+      if (v.vy > 7) { spawnDust(v.x + v.w / 2, 480, 8); addShake(2.5, 6); Sound.land(); }
+      v.y = 480 - v.h; v.vy = 0; v.onGround = true;
+    }
+    v.tilt = clamp(v.vx * 0.01, -0.06, 0.06);
+  }
+  syncPlayerToVehicle();
+  walkCycle += Math.abs(v.vx) > 0.4 ? 1 : 0;
+}
+function destroyDestructible(d, byGiant) {
+  if (!d.alive) return;
+  d.alive = false;
+  spawnExplosion(d.x + d.w / 2, d.y + d.h / 2, 1.3);
+  spawnSmoke(d.x + d.w / 2, d.y + 8, 7, true);
+  spawnDust(d.x + d.w / 2, 480, 8);
+  Sound.synth('smash'); addShake(5, 12);
+  score += byGiant ? 0 : 40;
+  if (!byGiant) { save.coins += 2; save.totalCoins += 2; }
+  updateHUD();
+}
+function damageGiant(dmg) {
+  const g = level.giant;
+  if (!g || !g.alive) return false;
+  g.hp -= dmg; g.flashT = 6;
+  spawnImpact(g.x + g.w / 2, g.y + 70, '#FF2E9A');
+  Sound.bossHit();
+  if (g.hp <= 0) {
+    g.alive = false; g.active = false;
+    spawnExplosion(g.x + g.w / 2, g.y + g.h / 2, 3);
+    spawnSmoke(g.x + g.w / 2, g.y + 30, 14, true);
+    addShake(8, 20); Sound.synth('vehBoom'); Sound.chest();
+    score += 800; save.coins += 80; save.totalCoins += 80;
+    save.giantsDown = (save.giantsDown || 0) + 1; persist();
+    checkAchievements();
+    showToast('💥 GIGANTE DERRUBADO! +80 🪙 +800 ⭐');
+  }
+  updateHUD();
+  return true;
+}
+function updateGiant() {
+  const g = level && level.giant;
+  if (!g || !g.alive) return;
+  if (g.flashT > 0) g.flashT -= 1;
+  if (!g.active) {
+    if (player.x > g.triggerX && !bossTriggered) {
+      g.active = true;
+      g.x = Math.max(-g.w, player.x - 780);
+      Sound.synth('alarm'); Sound.roarFor('guardian');
+      showToast('⚠ PERSEGUIÇÃO! O gigante destrói tudo atrás de você — fuja' + (riding ? '!' : ' no veículo!'));
+      addShake(6, 14);
+    }
+    return;
+  }
+  g.walkPhase += 1;
+  const pcx = player.x + player.w / 2;
+  // persegue, mas para antes da arena do chefão (não trava a progressão)
+  if (g.x + g.w < g.stopX) g.x += g.speed + (riding ? 0.55 : 0);
+  if (g.x + g.w >= g.stopX && pcx > g.stopX + 500) { g.active = false; showToast('🏃 Você escapou do gigante!'); return; }
+  g.y = 480 - g.h + Math.abs(Math.sin(g.walkPhase / 11)) * -6;
+  // destrói o cenário no caminho
+  level.destructibles.forEach((d) => { if (d.alive && overlap(g, d)) destroyDestructible(d, true); });
+  if (g.smashCd > 0) g.smashCd -= 1;
+  if (g.smashCd <= 0 && g.walkPhase % 46 === 0) {
+    g.smashCd = 46;
+    spawnDust(g.x + g.w - 10, 480, 7); addShake(3.5, 8); Sound.synth('smash');
+  }
+  if (g.hitCd > 0) g.hitCd -= 1;
+  const reach = { x: g.x + g.w - 26, y: g.y + 60, w: 60, h: g.h - 60 };
+  if (g.hitCd <= 0 && overlap(player, reach)) {
+    g.hitCd = 110; // um golpe e ele recua — sem morte instantânea em loop
+    g.x -= 190;
+    loseLife('giant');
+    if (!riding) { player.vx = 6; player.vy = -7; }
+  }
+}
+function bossCorePos() {
+  if (!boss) return null;
+  return { x: boss.x + boss.w / 2, y: boss.y + boss.h * 0.46, r: boss.worldBoss ? 21 : 16 };
+}
+function bossPatternAttack() {
+  // padrão próprio de cada chefão de mundo (etapas 2/3 intensificam)
+  const b = boss, wb = WORLD_BOSSES[b.world];
+  const pcx = player.x + player.w / 2, bcx = b.x + b.w / 2, bcy = b.y + b.h * 0.4;
+  const stage = b.stage || 1;
+  const shot = (x, y, vx, vy, r, kind) => enemyShots.push({ x, y, vx, vy, r, kind: kind || b.kind, life: 260 });
+  if (wb.pattern === 'veneno') {
+    const n = 2 + stage;
+    for (let k = 0; k < n; k++) shot(bcx, bcy, (pcx - bcx) / 95 + (k - (n - 1) / 2) * 1.15, -4.6 - k * 0.35, 8, 'guardian');
+    Sound.hiss();
+  } else if (wb.pattern === 'terremoto') {
+    shot(b.x - 8, 462, -4.6, 0, 10, 'guardian'); shot(b.x + b.w + 8, 462, 4.6, 0, 10, 'guardian');
+    for (let k = 0; k < 2 + stage; k++) shot(pcx + (k - stage) * 85, Math.max(40, player.y - 300), (k - stage) * 0.4, 3.1, 8, 'guardian');
+    addShake(5, 12); Sound.synth('smash');
+  } else if (wb.pattern === 'acido') {
+    const dx = pcx - bcx, dy = (player.y + 20) - bcy, d = Math.max(1, Math.hypot(dx, dy));
+    for (let k = 0; k < 3 + stage * 2; k++) {
+      const off = (k - (2 + stage * 2) / 2) * 0.17, ca = Math.cos(off), sa = Math.sin(off);
+      shot(bcx, bcy, (dx / d * ca - dy / d * sa) * 4.4, (dx / d * sa + dy / d * ca) * 4.4, 7);
+    }
+    Sound.hiss();
+  } else if (wb.pattern === 'pulso') {
+    const n = 6 + stage * 2;
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + frameCount / 40;
+      shot(bcx, bcy, Math.cos(a) * 3.4, Math.sin(a) * 3.4, 8, 'energy');
+    }
+    Sound.synth('energy');
+  } else { // imperial: combina anel + chuva + guarda
+    const mode = (b.patternCount || 0) % 3;
+    if (mode === 0) {
+      for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 + frameCount / 30; shot(bcx, bcy, Math.cos(a) * 3.8, Math.sin(a) * 3.8, 8, 'energy'); }
+      Sound.synth('energy');
+    } else if (mode === 1) {
+      for (let k = 0; k < 6; k++) shot(pcx + (k - 2.5) * 80, Math.max(36, player.y - 320), (k - 2.5) * 0.35, 3.4, 8, 'guardian');
+      addShake(5, 12); Sound.synth('smash');
+    } else {
+      const aliveMinions = level.enemies.filter((e) => e.alive).length;
+      if (aliveMinions < 4) {
+        const mx = clamp(b.x - 130, 40, level.width - 110);
+        const mini = _alien('robot', mx, Math.max(0, mx - 160), mx + 160, 0.9);
+        mini.alive = true; mini.dir = 1; mini.x0 = mx; mini.baseY = mini.y; mini.hp = 7; mini.maxHp = 7;
+        mini.walkPhase = 0; mini.shootCd = 150; mini.burst = 0; mini.hopT = 0; mini.vy = 0; mini.teleT = 9999; mini.flashT = 0;
+        level.enemies.push(mini);
+        showToast('👑 O Imperador chamou a guarda imperial!');
+      }
+      Sound.synth('emperor');
+    }
+  }
+  b.patternCount = (b.patternCount || 0) + 1;
+}
 /* ---------------- chefes ---------------- */
 function spawnBoss() {
   const def = BOSSES[levelIndex];
   bossTriggered = true;
+  const wb = isWorldBossLevel(levelIndex) ? WORLD_BOSSES[worldOf(levelIndex)] : null; // ETAPA 3
+  const bw = wb ? wb.w : def.w, bh = wb ? wb.h : def.h;
+  const bhp = def.hp + (wb ? wb.hpBonus : 0);
   boss = {
     kind: def.kind, name: def.name, icon: def.icon,
-    x: level.goal.x - 90, y: 480 - def.h, w: def.w, h: def.h,
-    hp: def.hp, maxHp: def.hp, dir: -1, state: 'walk', stateT: 90,
+    x: level.goal.x - 90 - (bw - def.w), y: def.fly ? 300 : 480 - bh, w: bw, h: bh,
+    hp: bhp, maxHp: bhp, dir: -1, state: 'walk', stateT: 90,
+    worldBoss: !!wb, world: worldOf(levelIndex), stage: 1, patternCd: 210, patternCount: 0,
     vx: 0, vy: 0, onGround: true, spitCd: def.spitEvery, speed: def.speed,
     chargeSpeed: def.chargeSpeed, alive: true, weak: def.weak,
     phase2: false, fly: !!def.fly, reward: BOSS_COIN_REWARD[levelIndex] || 25 // FASE B2
@@ -2193,7 +2576,8 @@ function spawnBoss() {
   // começa cheia e sem flash.
   bossIntroT = 72;
   boss.barT = 0; boss.hpShown = boss.hp; boss.hitT = 0;
-  Sound.roarFor(def.kind); // FASE 6: rugido do chefe certo (snake/spider/guardian)
+  if (wb) Sound.synth(worldOf(levelIndex) === 4 ? 'emperor' : 'bossStage'); // ETAPA 3: som próprio
+  else Sound.roarFor(def.kind); // FASE 6: rugido do chefe certo (snake/spider/guardian)
   Music.setBossMode(true); // FASE 6: ducking + música de tensão
   // FASE 8: o toast desce já no spawn (updateBossBar também sincroniza,
   // para o caso de o loop estar travado nos testes headless)
@@ -2201,7 +2585,9 @@ function spawnBoss() {
   if (toastEl) toastEl.classList.add('below-boss');
   refillAmmo();
   updateHUD(); // B2: barra do chefão aparece já no spawn
-  showToast('⚠ CHEFE: ' + def.name + '! Fraqueza: ' + WEAPONS[def.weak].name + ' (FUNÇÃO ARMA) — abaixo de 40% ele entra na FASE 2!');
+  showToast(wb
+    ? '👑 CHEFÃO DO MUNDO ' + (worldOf(levelIndex) + 1) + ': ' + def.name + ' — ' + wb.title + '! 3 etapas • acerte o núcleo brilhante (crítico) • fraqueza: ' + WEAPONS[def.weak].name
+    : '⚠ CHEFE: ' + def.name + '! Fraqueza: ' + WEAPONS[def.weak].name + ' (FUNÇÃO ARMA) — abaixo de 40% ele entra na FASE 2!');
 }
 function killBoss() {
   if (!boss) return;
@@ -2209,14 +2595,17 @@ function killBoss() {
   save.kills += 1;
   save.bosses[levelIndex] = true;
   score += 500;
-  const reward = boss.reward || 25; // FASE B2: recompensa cresce por fase
+  const wbKill = boss.worldBoss ? WORLD_BOSSES[boss.world] : null; // ETAPA 3
+  const reward = (boss.reward || 25) + (wbKill ? wbKill.rewardBonus : 0); // FASE B2 + bônus de mundo
+  if (wbKill) { save.worldBosses[boss.world] = true; score += 500; }
   save.coins += reward;
   save.totalCoins += reward;
   if (boss.phase2) unlockAch('phase2');
-  bossDeath = { x: boss.x, y: boss.y, w: boss.w, h: boss.h, kind: boss.kind, t: 75 }; // B2: derrota animada
+  bossDeath = { x: boss.x, y: boss.y, w: boss.w, h: boss.h, kind: boss.kind, worldBoss: !!boss.worldBoss, world: boss.world, t: boss.worldBoss ? 110 : 75 }; // B2 + ETAPA 3
   specialCd = 0; // B2: especial pronto como recompensa
   persist();
   Sound.chest();
+  if (wbKill) Sound.synth(boss.world === 4 ? 'emperor' : 'bossStage'); // ETAPA 3: vitória do mundo
   Sound.explosion(); // FASE 6: explosão ao matar o chefe
   Music.setBossMode(false); // FASE 6: música volta ao normal, tensão para
   spawnDust(boss.x + boss.w / 2, boss.y + boss.h / 2, 16);
@@ -2226,7 +2615,9 @@ function killBoss() {
   const toastEl2 = $('toast');
   if (toastEl2) toastEl2.classList.remove('below-boss');
   revertBossArsenal(); // FASE B1: volta p/ a arma comprada ao fim da luta
-  showToast('👹 Chefe derrotado! +' + reward + ' 🪙 e ★ Especial pronto!');
+  showToast(wbKill
+    ? '👑 ' + boss.name + ' DERROTADO! +' + reward + ' 🪙 (bônus do mundo) +1000 ⭐ e ★ Especial pronto!'
+    : '👹 Chefe derrotado! +' + reward + ' 🪙 e ★ Especial pronto!');
   checkAchievements();
   updateHUD();
 }
@@ -2234,7 +2625,9 @@ function killBoss() {
 // (toast + barra pulsante + aura), rugido, mais rápido, cuspe triplo e um
 // ataque novo na virada (ajudantes ou chuva de projéteis sobre o herói).
 function checkBossPhase2() {
-  if (!boss || !boss.alive || boss.phase2) return false;
+  if (!boss || !boss.alive) return false;
+  if (boss.worldBoss) return checkBossStage(); // ETAPA 3: 3 etapas por HP
+  if (boss.phase2) return false;
   if (boss.hp > boss.maxHp * 0.4) return false;
   boss.phase2 = true;
   boss.speed *= 1.35;
@@ -2263,6 +2656,26 @@ function checkBossPhase2() {
   updateHUD();
   return true;
 }
+function checkBossStage() {
+  // ETAPA 3: etapa 2 abaixo de 66%, etapa 3 abaixo de 33% — cada virada
+  // acelera, dispara o padrão próprio e anuncia a etapa pelo nome.
+  const want = boss.hp <= boss.maxHp * 0.33 ? 3 : boss.hp <= boss.maxHp * 0.66 ? 2 : 1;
+  if (want <= (boss.stage || 1)) return false;
+  boss.stage = want;
+  boss.phase2 = true;
+  boss.speed *= 1.22; boss.chargeSpeed *= 1.12;
+  boss.spitCd = Math.min(boss.spitCd, 26);
+  boss.patternCd = 40;
+  const wb = WORLD_BOSSES[boss.world];
+  Sound.synth(boss.world === 4 ? 'emperor' : 'bossStage');
+  addShake(7, 16);
+  spawnExplosion(boss.x + boss.w / 2, boss.y + boss.h / 2, 1.5);
+  spawnSpark(boss.x + boss.w / 2, boss.y + boss.h / 2, 16);
+  showToast('🔥 ETAPA ' + want + '/3 — ' + wb.stages[want - 1] + '! ' + boss.name + ' mudou o padrão de ataque!');
+  bossPatternAttack();
+  updateHUD();
+  return true;
+}
 function updateBoss() {
   if (!boss || !boss.alive) return;
   const def = BOSSES[levelIndex];
@@ -2270,6 +2683,13 @@ function updateBoss() {
   const bcx = boss.x + boss.w / 2;
   boss.dir = pcx < bcx ? -1 : 1;
   if (boss.spitCd > 0) boss.spitCd -= 1;
+  if (boss.worldBoss) { // ETAPA 3: padrão próprio em cadência por etapa
+    boss.patternCd -= 1;
+    if (boss.patternCd <= 0 && Math.abs(pcx - bcx) < 760) {
+      bossPatternAttack();
+      boss.patternCd = boss.stage >= 3 ? 170 : boss.stage === 2 ? 225 : 290;
+    }
+  }
   if (boss.state === 'walk') {
     boss.vx = boss.dir * boss.speed;
     boss.stateT -= 1;
@@ -2389,6 +2809,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') { if (!e.repeat) startReload(); e.preventDefault(); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { keys.run = true; }
   if (e.code === 'KeyP' && !e.repeat) { togglePause(); }
+  if (e.code === 'KeyV' && !e.repeat) { enterExitVehicle(); e.preventDefault(); } // ETAPA 3
 });
 window.addEventListener('keyup', (e) => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
@@ -2427,6 +2848,7 @@ bindHold('tAimDown', () => { keys.crouch = true; keys.aimDown = true; }, () => {
 bindHold('tFire', () => { keys.fire = true; fireWeapon(); }, () => { keys.fire = false; });
 bindHold('tSpecial', () => { fireSpecial(); }, () => {});
 bindHold('tGrenade', () => { throwGrenade(); }, () => {});
+bindHold('tVehicle', () => { enterExitVehicle(); }, () => {}); // ETAPA 3
 bindHold('tRun', () => { keys.run = true; }, () => { keys.run = false; });
 
 /* ---------------- física e regras ---------------- */
@@ -2437,7 +2859,14 @@ function solids() {
 }
 
 function loseLife(source) {
-  if (invincible > 0 || state !== 'playing' || dying || celebrating) return;
+  if (state !== 'playing' || dying || celebrating) return;
+  if (riding) { // ETAPA 3: o veículo leva o dano no lugar do Ryuji
+    if (invincible > 0 && source !== 'giant') return;
+    invincible = Math.max(invincible, 34);
+    damageVehicle(1, source);
+    return;
+  }
+  if (invincible > 0) return;
   if (source === 'shot' && tempShield > 0) {
     tempShield -= 1; Sound.block();
     showToast('🛡 Escudo temporário bloqueou o tiro! Restam ' + tempShield);
@@ -2521,6 +2950,23 @@ function updateBullets() {
       else spawnImpact(b.x, b.y, '#ffd54f');
       bullets.splice(i, 1); continue;
     }
+    // ETAPA 3: cenário destrutível e gigante da perseguição
+    if (level.destructibles) for (const d of level.destructibles) {
+      if (d.alive && b.x > d.x && b.x < d.x + d.w && b.y > d.y && b.y < d.y + d.h) {
+        if (b.aoe) explodeArea(b.x, b.y, b.aoe, b.dmg, b.w);
+        else { d.hp -= b.dmg; d.flashT = 5; spawnImpact(b.x, b.y, '#ffd54f'); if (d.hp <= 0) destroyDestructible(d, false); }
+        consumed = true; break;
+      }
+    }
+    if (consumed) { bullets.splice(i, 1); continue; }
+    if (level.giant && level.giant.alive && level.giant.active) {
+      const g = level.giant;
+      if (b.x > g.x && b.x < g.x + g.w && b.y > g.y && b.y < g.y + g.h) {
+        if (b.aoe) explodeArea(b.x, b.y, b.aoe, b.dmg, b.w);
+        else damageGiant(b.dmg * (Math.hypot(b.x - (g.x + g.w / 2), b.y - (g.y + 70)) < 30 ? 2 : 1)); // olho = crítico
+        bullets.splice(i, 1); continue;
+      }
+    }
     for (const e of level.enemies) {
       if (e.alive && (b.hit || (b.hit = [])).indexOf(e) < 0 && b.x > e.x - 3 && b.x < e.x + e.w + 3 && b.y > e.y - 3 && b.y < e.y + e.h + 3) {
         if (b.aoe) { explodeArea(b.x, b.y, b.aoe, b.dmg, b.w); consumed = true; break; }
@@ -2534,9 +2980,15 @@ function updateBullets() {
     if (consumed) { bullets.splice(i, 1); continue; }
     if (boss && boss.alive && b.x > boss.x && b.x < boss.x + boss.w && b.y > boss.y && b.y < boss.y + boss.h) {
       if (b.aoe) { explodeArea(b.x, b.y, b.aoe, b.dmg, b.w); bullets.splice(i, 1); continue; }
-      boss.hp -= b.dmg * (b.w === boss.weak ? 3 : 1);
+      const core = bossCorePos(); // ETAPA 3: núcleo vulnerável = dano crítico x2
+      const coreHit = core && Math.hypot(b.x - core.x, b.y - core.y) <= core.r;
+      boss.hp -= b.dmg * (b.w === boss.weak ? 3 : 1) * (coreHit ? 2 : 1);
       boss.hitT = 6;
-      spawnImpact(b.x, b.y, '#ffca28');
+      spawnImpact(b.x, b.y, coreHit ? '#ffff00' : '#ffca28');
+      if (coreHit) {
+        Sound.synth('coreHit'); spawnSpark(core.x, core.y, 6);
+        if (coreToastCd <= 0) { showToast('🎯 NÚCLEO! Dano crítico' + (b.w === boss.weak ? ' com a fraqueza (x6)!' : ' (x2)!')); coreToastCd = 200; }
+      }
       Sound.bossHit();
       bullets.splice(i, 1);
       if (boss.hp <= 0) killBoss(); else checkBossPhase2();
@@ -2552,6 +3004,8 @@ function step() {
   if (bossDeath) { // FASE B2: derrota animada (faíscas enquanto some)
     bossDeath.t -= 1;
     if (bossDeath.t % 6 === 0) spawnSpark(bossDeath.x + bossDeath.w / 2, bossDeath.y + bossDeath.h / 2, 3);
+    if (bossDeath.worldBoss && bossDeath.t % 14 === 0) // ETAPA 3: explosões em cadeia
+      spawnExplosion(bossDeath.x + Math.random() * bossDeath.w, bossDeath.y + Math.random() * bossDeath.h, 1.1);
     if (bossDeath.t <= 0) bossDeath = null;
   }
   if (landSquash > 0) landSquash -= 1;
@@ -2622,6 +3076,7 @@ function step() {
       return;
     }
   }
+  if (coreToastCd > 0) coreToastCd -= 1; // ETAPA 3
   if (keys.fire) fireWeapon();
 
   // plataformas móveis (B2: horizontal, vertical e diagonal)
@@ -2649,6 +3104,8 @@ function step() {
     if (sp.x >= sp.move.maxX) { sp.x = sp.move.maxX; sp.move.dir = -1; }
   });
 
+  if (riding) updateVehicle(); // ETAPA 3: pilotando, o veículo move o herói
+  else {
   // agachar (▼): hitbox baixa de verdade — tiro na altura da cabeça passa por cima
   const wantH = (keys.crouch && player.onGround) ? 34 : 54;
   if (player.h !== wantH) { player.y += player.h - wantH; player.h = wantH; }
@@ -2740,6 +3197,7 @@ function step() {
     } else if (p.standT > 0) p.standT = Math.max(0, p.standT - 2);
   });
 
+  } // fim do movimento a pé (ETAPA 3)
   // câmera
   const target = clamp(player.x + player.w / 2 - VW / 2, 0, level.width - VW);
   camX += (target - camX) * 0.15;
@@ -2875,6 +3333,8 @@ function step() {
   // chefe: aparece quando o jogador chega perto do baú
   if (!bossTriggered && player.x > level.goal.x - 520) spawnBoss();
   if (boss) { updateBoss(); updateBossFx(); } // FASE 5: anima a barra de vida (entrada, fantasma, flash)
+  updateGiant(); // ETAPA 3: perseguição
+  if (level.vehicles) level.vehicles.forEach((v) => { if (v.flashT > 0 && v !== riding) v.flashT -= 1; if (v.alive && v.hp <= 3 && frameCount % 7 === 0) spawnSmoke(v.x + v.w / 2, v.y + 6, 1, true); });
 
   // moedas (o Ímã de Moedas atrai de longe)
   const magnetR = gearOn('magnet') ? 110 : 34;
@@ -2969,6 +3429,13 @@ function step() {
   });
 
   // caiu no buraco / rio (o equipamento não protege da queda)
+  if (riding && player.y > VH + 40) { // ETAPA 3: robô no vão
+    damageVehicle(3, 'fall');
+    if (riding) { riding.x = checkpoint && checkpoint.active ? checkpoint.x : level.start.x; riding.y = 480 - riding.h; riding.vx = 0; riding.vy = 0; syncPlayerToVehicle(); }
+    else respawn();
+    invincible = 90;
+    return;
+  }
   if (player.y > VH + 40) {
     lives -= 1;
     livesLost += 1;
@@ -2983,6 +3450,7 @@ function step() {
   // chegou ao baú — só abre depois de derrotar o chefe da fase
   if (!chestOpen && overlap(player, level.goal) && (!boss || !boss.alive)) {
     chestOpen = true;
+    if (riding) { riding = null; player.y = 480 - player.h; } // ETAPA 3
     // FASE 7b: o baú enche a reserva das armas possuídas até o máximo
     for (const id in ammo) { if (save.owned[id]) ammo[id].res = WEAPONS[id].reserve; }
     const seconds = Math.floor(timeFrames / 60);
@@ -4998,6 +5466,227 @@ function drawBossIntro() {
   ctx.restore();
 }
 
+
+/* ---------------- ETAPA 3: desenho de veículos/gigante/destrutíveis --- */
+function drawVehicle(v, frame) {
+  const x = v.x - camX;
+  if (x + v.w < -40 || x > VW + 40) return;
+  drawShadow(x + v.w / 2, 480, v.w * 0.48, v.x + v.w / 2);
+  ctx.save();
+  ctx.translate(x + v.w / 2, v.y + v.h / 2);
+  ctx.scale(v.dir, 1);
+  ctx.rotate((v.tilt || 0) * v.dir);
+  ctx.translate(-v.w / 2, -v.h / 2);
+  if (!v.alive) ctx.globalAlpha = 0.55;
+  const flash = v.flashT > 0;
+  if (v.type === 'tank') {
+    // tanque futurista: esteiras, casco preto/rosa neon, canhão longo
+    ctx.fillStyle = '#1a1a22';
+    ctx.beginPath(); ctx.roundRect(2, v.h - 20, v.w - 4, 18, 9); ctx.fill();
+    ctx.fillStyle = '#40c4ff';
+    for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(16 + k * 19, v.h - 11, 6, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = flash ? '#fff' : '#26262e';
+    ctx.beginPath(); ctx.moveTo(8, v.h - 18); ctx.lineTo(22, 20); ctx.lineTo(v.w - 26, 20); ctx.lineTo(v.w - 6, v.h - 18); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#FF2E9A'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = flash ? '#fff' : '#3a3a46';
+    ctx.beginPath(); ctx.roundRect(30, 4, 44, 20, 8); ctx.fill();
+    ctx.strokeStyle = '#40c4ff'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#111'; ctx.fillRect(66, 9, 40, 8); // canhão
+    ctx.fillStyle = '#FF2E9A'; ctx.fillRect(100, 7, 7, 12);
+    ctx.fillStyle = '#ffd54f'; ctx.beginPath(); ctx.arc(50, 14, 6, 0, Math.PI * 2); ctx.fill(); // visor
+    ctx.fillStyle = 'rgba(64,196,255,.8)';
+    ctx.beginPath(); ctx.ellipse(v.w / 2, v.h - 1, 34 + Math.sin(frame / 5) * 5, 4, 0, 0, Math.PI * 2); ctx.fill(); // hover
+  } else if (v.type === 'robot') {
+    // robô de combate: pernas articuladas, torso blindado, canhões nos braços
+    const stepA = v.onGround && Math.abs(v.vx) > 0.4 ? Math.sin(frame / 4) * 9 : 0;
+    ctx.strokeStyle = '#2c2c38'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(v.w / 2 - 10, 62); ctx.lineTo(v.w / 2 - 16 + stepA, v.h - 4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(v.w / 2 + 12, 62); ctx.lineTo(v.w / 2 + 18 - stepA, v.h - 4); ctx.stroke();
+    ctx.fillStyle = '#FF2E9A';
+    ctx.fillRect(v.w / 2 - 26 + stepA, v.h - 8, 22, 7); ctx.fillRect(v.w / 2 + 8 - stepA, v.h - 8, 22, 7);
+    ctx.fillStyle = flash ? '#fff' : '#33333f';
+    ctx.beginPath(); ctx.roundRect(10, 22, v.w - 20, 44, 10); ctx.fill();
+    ctx.strokeStyle = '#40c4ff'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#FF2E9A'; ctx.beginPath(); ctx.arc(v.w / 2, 42, 10 + Math.sin(frame / 6) * 1.5, 0, Math.PI * 2); ctx.fill(); // núcleo
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(v.w / 2, 42, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2c2c38'; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(12, 32); ctx.lineTo(-4, 52); ctx.stroke(); // braço trás
+    ctx.beginPath(); ctx.moveTo(v.w - 12, 32); ctx.lineTo(v.w + 8, 44); ctx.stroke(); // braço canhão
+    ctx.fillStyle = '#111'; ctx.fillRect(v.w + 2, 34, 26, 7); ctx.fillRect(v.w + 2, 46, 26, 7);
+    ctx.fillStyle = flash ? '#fff' : '#26262e';
+    ctx.beginPath(); ctx.roundRect(v.w / 2 - 15, 0, 30, 24, 7); ctx.fill();
+    ctx.strokeStyle = '#FF2E9A'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#40c4ff'; ctx.fillRect(v.w / 2 - 11, 9, 22, 5); // visor
+    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(v.w / 2 + 10, 0); ctx.lineTo(v.w / 2 + 16, -12); ctx.stroke();
+    ctx.fillStyle = '#ffd54f'; ctx.beginPath(); ctx.arc(v.w / 2 + 16, -13, 3.5, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // veículo voador: casco aerodinâmico, asas, cabine com o Ryuji, propulsor
+    const bob = Math.sin(frame / 8) * 2;
+    ctx.translate(0, bob);
+    ctx.fillStyle = flash ? '#fff' : '#2c2c38';
+    ctx.beginPath(); ctx.moveTo(2, v.h / 2 + 8); ctx.lineTo(34, 10); ctx.lineTo(v.w - 18, 14); ctx.lineTo(v.w, v.h / 2 + 4); ctx.lineTo(v.w - 22, v.h - 8); ctx.lineTo(26, v.h - 6); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#FF2E9A'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#1a1a22'; // asa
+    ctx.beginPath(); ctx.moveTo(30, v.h - 10); ctx.lineTo(8, v.h + 8); ctx.lineTo(52, v.h - 6); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#40c4ff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = 'rgba(64,196,255,.85)'; // cabine
+    ctx.beginPath(); ctx.ellipse(56, 16, 22, 12, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#f2c79b'; ctx.beginPath(); ctx.arc(56, 12, 6, 0, Math.PI * 2); ctx.fill(); // Ryuji piloto
+    ctx.fillStyle = '#e53935'; ctx.fillRect(50, 4, 12, 5);
+    ctx.fillStyle = '#111'; ctx.fillRect(v.w - 6, v.h / 2 - 3, 22, 6); // canhão frontal
+    ctx.fillStyle = '#FF2E9A'; ctx.fillRect(v.w + 12, v.h / 2 - 5, 6, 10);
+    const flame = 14 + Math.sin(frame / 3) * 6 + Math.abs(v.vx) * 3; // propulsor
+    ctx.fillStyle = 'rgba(255,145,0,.9)';
+    ctx.beginPath(); ctx.moveTo(4, v.h / 2 - 2); ctx.lineTo(-flame, v.h / 2 + 5); ctx.lineTo(4, v.h / 2 + 12); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,213,79,.95)';
+    ctx.beginPath(); ctx.moveTo(4, v.h / 2 + 1); ctx.lineTo(-flame * 0.55, v.h / 2 + 5); ctx.lineTo(4, v.h / 2 + 9); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  // barra de vida do veículo + convite p/ entrar
+  if (v.alive) {
+    const bw = Math.max(64, v.w * 0.8), bx = x + v.w / 2 - bw / 2, by = v.y - 20;
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(bx - 2, by - 2, bw + 4, 11);
+    ctx.fillStyle = v.hp <= 3 ? '#ff1744' : '#40c4ff';
+    ctx.fillRect(bx, by, bw * Math.max(0, v.hp / v.maxHp), 7);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(bx, by, bw, 7);
+    if (riding !== v && nearestVehicle() === v) {
+      ctx.save();
+      ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,.75)';
+      const label = v.icon + ' ' + v.name + ' — toque VEÍCULO (V) p/ entrar';
+      const tw = ctx.measureText(label).width + 18;
+      ctx.beginPath(); ctx.roundRect(x + v.w / 2 - tw / 2, by - 34 + Math.sin(frame / 10) * 3, tw, 24, 12); ctx.fill();
+      ctx.strokeStyle = '#40c4ff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, x + v.w / 2, by - 17 + Math.sin(frame / 10) * 3);
+      ctx.restore();
+    }
+  } else if (frame % 9 === 0) {
+    spawnSmoke(v.x + v.w / 2, v.y + 8, 1, true);
+  }
+}
+function drawGiant(g, frame) {
+  if (!g || !g.alive || !g.active) return;
+  const x = g.x - camX;
+  if (x + g.w < -60 || x > VW + 60) return;
+  drawShadow(x + g.w / 2, 480, g.w * 0.5, g.x + g.w / 2);
+  const stomp = Math.sin(g.walkPhase / 11);
+  ctx.save();
+  ctx.translate(x + g.w / 2, g.y + g.h);
+  // pernas colossais alternando
+  ctx.fillStyle = '#241432';
+  ctx.fillRect(-58 + stomp * 16, -92, 40, 92);
+  ctx.fillRect(20 - stomp * 16, -92, 40, 92);
+  ctx.fillStyle = '#FF2E9A';
+  ctx.fillRect(-64 + stomp * 16, -12, 52, 12); ctx.fillRect(14 - stomp * 16, -12, 52, 12);
+  // torso blindado
+  ctx.fillStyle = g.flashT > 0 ? '#fff' : '#33204d';
+  ctx.beginPath(); ctx.roundRect(-72, -196, 144, 112, 22); ctx.fill();
+  ctx.strokeStyle = '#b388ff'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,46,154,.8)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-60, -150); ctx.lineTo(0, -128); ctx.lineTo(60, -150); ctx.stroke();
+  // braço esmagador (frente) descendo em ciclo
+  const smash = Math.max(0, Math.sin(g.walkPhase / 23));
+  ctx.strokeStyle = '#241432'; ctx.lineWidth = 30; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(64, -176); ctx.lineTo(104, -120 + smash * 66); ctx.stroke();
+  ctx.fillStyle = '#33204d'; ctx.beginPath(); ctx.arc(108, -112 + smash * 70, 26, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#b388ff'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = '#241432'; ctx.lineWidth = 26;
+  ctx.beginPath(); ctx.moveTo(-64, -176); ctx.lineTo(-98, -104 - smash * 22); ctx.stroke();
+  // cabeça + olho-núcleo (ponto fraco)
+  ctx.fillStyle = g.flashT > 0 ? '#fff' : '#241432';
+  ctx.beginPath(); ctx.roundRect(-38, -g.h, 76, 52, 16); ctx.fill();
+  ctx.strokeStyle = '#FF2E9A'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#ffd54f';
+  ctx.beginPath(); ctx.moveTo(-34, -g.h + 4); ctx.lineTo(-52, -g.h - 26); ctx.lineTo(-16, -g.h + 2); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(34, -g.h + 4); ctx.lineTo(52, -g.h - 26); ctx.lineTo(16, -g.h + 2); ctx.closePath(); ctx.fill();
+  const eyePulse = 13 + Math.sin(frame / 5) * 2.5;
+  ctx.fillStyle = '#ffff00'; ctx.beginPath(); ctx.arc(0, -g.h + 26, eyePulse, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#FF2E9A'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(0, -g.h + 26, eyePulse + 7, frame / 18, frame / 18 + Math.PI * 1.5); ctx.stroke();
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(4, -g.h + 26, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  for (let t = 0; t < 4; t++) { ctx.beginPath(); ctx.moveTo(-24 + t * 14, -g.h + 44); ctx.lineTo(-19 + t * 14, -g.h + 56); ctx.lineTo(-14 + t * 14, -g.h + 44); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  // barra de vida do gigante
+  const bw = 190, bx = x + g.w / 2 - bw / 2, by = Math.max(8, g.y - 42);
+  ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(bx - 3, by - 16, bw + 6, 28);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('👾 GIGANTE DA PERSEGUIÇÃO — atire no olho!', x + g.w / 2, by - 4);
+  ctx.fillStyle = '#3a0d2e'; ctx.fillRect(bx, by, bw, 9);
+  ctx.fillStyle = '#FF2E9A'; ctx.fillRect(bx, by, bw * Math.max(0, g.hp / g.maxHp), 9);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(bx, by, bw, 9);
+}
+function drawDestructible(d, frame) {
+  if (!d.alive) return;
+  const x = d.x - camX;
+  if (x + d.w < -30 || x > VW + 30) return;
+  ctx.save();
+  if (d.flashT > 0) { d.flashT -= 1; ctx.globalAlpha = 0.65; }
+  if (d.kind === 'pillar') {
+    ctx.fillStyle = '#3a3a46'; ctx.fillRect(x, d.y, d.w, d.h);
+    ctx.strokeStyle = '#FF2E9A'; ctx.lineWidth = 2.5; ctx.strokeRect(x, d.y, d.w, d.h);
+    ctx.fillStyle = '#26262e'; ctx.fillRect(x - 5, d.y, d.w + 10, 12); ctx.fillRect(x - 5, d.y + d.h - 12, d.w + 10, 12);
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x + 8, d.y + 18); ctx.lineTo(x + d.w - 10, d.y + d.h / 2); ctx.lineTo(x + 10, d.y + d.h - 18); ctx.stroke();
+  } else if (d.kind === 'car') {
+    ctx.fillStyle = '#37474f'; ctx.beginPath(); ctx.roundRect(x, d.y + 14, d.w, 24, 8); ctx.fill();
+    ctx.fillStyle = '#263238'; ctx.beginPath(); ctx.roundRect(x + 16, d.y, d.w - 34, 20, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(64,196,255,.7)'; ctx.fillRect(x + 22, d.y + 4, d.w - 46, 10);
+    ctx.fillStyle = '#111';
+    ctx.beginPath(); ctx.arc(x + 18, d.y + d.h - 4, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + d.w - 18, d.y + d.h - 4, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ff9800'; ctx.lineWidth = 2; ctx.strokeRect(x, d.y + 14, d.w, 24);
+  } else if (d.kind === 'crystal') {
+    ctx.fillStyle = 'rgba(179,136,255,.9)';
+    ctx.beginPath(); ctx.moveTo(x + d.w / 2, d.y); ctx.lineTo(x + d.w, d.y + d.h); ctx.lineTo(x, d.y + d.h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(234,128,252,.9)';
+    ctx.beginPath(); ctx.moveTo(x + d.w / 2, d.y + 12); ctx.lineTo(x + d.w - 8, d.y + d.h); ctx.lineTo(x + 10, d.y + d.h); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x + d.w / 2, d.y); ctx.lineTo(x + d.w / 2, d.y + d.h); ctx.stroke();
+  } else { // crate
+    ctx.fillStyle = '#5d4037'; ctx.fillRect(x, d.y, d.w, d.h);
+    ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2.5; ctx.strokeRect(x, d.y, d.w, d.h);
+    ctx.beginPath(); ctx.moveTo(x, d.y); ctx.lineTo(x + d.w, d.y + d.h); ctx.moveTo(x + d.w, d.y); ctx.lineTo(x, d.y + d.h); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawBossCore(b, frame) {
+  // ETAPA 3: identidade do chefão de mundo — armadura da cor do mundo,
+  // coroa/chifres e núcleo vulnerável pulsante com anel girando.
+  if (!b || !b.alive || !b.worldBoss) return;
+  const wb = WORLD_BOSSES[b.world];
+  const x = b.x - camX;
+  ctx.save();
+  ctx.strokeStyle = wb.color; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(x + b.w / 2, b.y + b.h / 2, b.w / 2 + 7, b.h / 2 + 7, 0, 0, Math.PI * 2); ctx.stroke();
+  // coroa imperial / crista do mundo
+  ctx.fillStyle = b.world === 4 ? '#ffd54f' : wb.color;
+  const cx = x + b.w / 2, cy = b.y - 6;
+  ctx.beginPath();
+  ctx.moveTo(cx - 26, cy); ctx.lineTo(cx - 26, cy - 20); ctx.lineTo(cx - 12, cy - 8);
+  ctx.lineTo(cx, cy - 28); ctx.lineTo(cx + 12, cy - 8); ctx.lineTo(cx + 26, cy - 20); ctx.lineTo(cx + 26, cy);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (b.world === 4) { ctx.fillStyle = '#FF2E9A'; ctx.beginPath(); ctx.arc(cx, cy - 12, 5, 0, Math.PI * 2); ctx.fill(); }
+  // núcleo
+  const core = bossCorePos();
+  const kx = core.x - camX, ky = core.y;
+  const pulse = core.r * (0.82 + Math.sin(frame / 5) * 0.14);
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  ctx.beginPath(); ctx.arc(kx, ky, core.r + 8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = wb.core;
+  ctx.beginPath(); ctx.arc(kx, ky, pulse, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(kx, ky, pulse * 0.42, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = wb.core; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(kx, ky, core.r + 6, frame / 14, frame / 14 + Math.PI * 1.45); ctx.stroke();
+  ctx.beginPath(); ctx.arc(kx, ky, core.r + 6, frame / 14 + Math.PI, frame / 14 + Math.PI * 2.45); ctx.stroke();
+  ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+  ctx.fillText('NÚCLEO', kx, ky - core.r - 13);
+  ctx.restore();
+}
 let frameCount = 0;
 function draw() {
   frameCount += 1;
@@ -5124,9 +5813,13 @@ function draw() {
   };
   if (level.shields) level.shields.forEach((h) => drawPickup(h, '🛡'));
   if (level.goldHearts) level.goldHearts.forEach((h) => drawPickup(h, '💛'));
+  if (level.destructibles) level.destructibles.forEach((d) => drawDestructible(d, frameCount)); // ETAPA 3
   level.enemies.forEach((e) => { if (e.alive) drawEnemy(e, frameCount); }); // B2
+  if (level.vehicles) level.vehicles.forEach((v) => drawVehicle(v, frameCount)); // ETAPA 3
+  if (level.giant) drawGiant(level.giant, frameCount); // ETAPA 3
   deathFx.forEach(drawDeathFx); // FASE 5: mortes em curso (achatamento + sumiço)
   drawBoss(boss, frameCount);
+  drawBossCore(boss, frameCount); // ETAPA 3
   if (bossDeath) { // FASE B2: chefão derrotado some girando/afundando
     const d = bossDeath, k = Math.max(0, d.t / 75);
     ctx.save();
@@ -5142,7 +5835,7 @@ function draw() {
   drawGrenades();
   drawEnemyShots();
   drawGoal(level.goal, frameCount);
-  drawPlayer(frameCount);
+  if (!riding) drawPlayer(frameCount); // ETAPA 3: pilotando, o Ryuji vai na cabine
   if (tempShield > 0) {
     ctx.save(); ctx.strokeStyle = 'rgba(255,46,154,.9)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(player.x - camX + player.w / 2, player.y + player.h / 2, 42 + Math.sin(frameCount / 8) * 3, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
@@ -5194,7 +5887,7 @@ function updateMenuCoins() {
 // HUD (FASE 1): só reescreve o DOM quando o valor muda — antes escrevia
 // os 6 campos a cada frame, mesmo sem mudança.
 const hudEls = {};
-const hudCache = { level: null, coins: null, secrets: null, score: null, lives: null, time: null, weapon: null, special: null, grenade: null };
+const hudCache = { level: null, coins: null, secrets: null, score: null, lives: null, time: null, weapon: null, special: null, grenade: null, vehicle: null }; // ETAPA 3: vehicle
 let hudCoinsPrev = 0, hudLivesPrev = null, hudPulseTimer = null, hudHurtTimer = null; // FASE 7: detecção de mudança p/ animações do HUD
 function hudEl(id) { return hudEls[id] || (hudEls[id] = $(id)); }
 function updateHUD() {
@@ -5255,6 +5948,21 @@ function updateHUD() {
     const chipG = hudEl('hudGrenade'); if (chipG) chipG.textContent = vGren;
     const btnG = $('tGrenade'); if (btnG) btnG.innerHTML = '💣×' + grenadeCount + '<br>GRANADA';
   }
+  // ETAPA 3: chip + botão de veículo (só aparece onde há veículo)
+  const vNear = riding || nearestVehicle();
+  const vLabel = riding ? riding.icon + ' ' + riding.name + ' ♥' + riding.hp + '/' + riding.maxHp
+    : vNear ? vNear.icon + ' ' + vNear.name + ' perto — VEÍCULO (V)' : '';
+  if (hudCache.vehicle !== vLabel) {
+    hudCache.vehicle = vLabel;
+    const chipV = hudEl('hudVehicle');
+    if (chipV) { chipV.textContent = vLabel; chipV.style.display = vLabel ? 'inline-block' : 'none'; }
+    const btnV = $('tVehicle');
+    if (btnV) {
+      const hasVeh = !!(level && level.vehicles && level.vehicles.length);
+      btnV.style.display = hasVeh ? 'flex' : 'none';
+      btnV.innerHTML = riding ? '⬇<br>SAIR' : (vNear ? '🚀<br>ENTRAR' : '🚀<br>VEÍCULO');
+    }
+  }
   updateBossBar(); // FASE 7: barra de vida do chefe no HUD
 }
 // FASE 7: barra de vida do chefe no HUD (DOM) — substitui o desenho no canvas.
@@ -5271,7 +5979,10 @@ function updateBossBar() {
   if (toast) toast.classList.toggle('below-boss', show);
   if (!show) return;
   bar.classList.toggle('phase2', !!boss.phase2); // B2
-  const name = boss.icon + ' ' + boss.name + (boss.phase2 ? ' 🔥 FASE 2' : '') +
+  bar.classList.toggle('phase3', !!(boss.worldBoss && boss.stage >= 3)); // ETAPA 3
+  const name = boss.icon + ' ' + boss.name +
+    (boss.worldBoss ? ' • ETAPA ' + (boss.stage || 1) + '/3 • 🎯 núcleo'
+      : boss.phase2 ? ' 🔥 FASE 2' : '') +
     ' • fraqueza: ' + WEAPONS[boss.weak].name; // B2: fraqueza sempre visível
   if (hudEl('bossBarName').textContent !== name) hudEl('bossBarName').textContent = name;
   const hpShown = (boss.hpShown === undefined) ? boss.hp : boss.hpShown;
@@ -5321,6 +6032,8 @@ function updatePortraitPanel() { // FASE B2: objetivo visível no retrato
   const def = BOSSES[levelIndex];
   el.innerHTML = '<b>' + WORLDS[worldOf(levelIndex)].icon + ' Mundo ' + (worldOf(levelIndex) + 1) + ' — ' + WORLDS[worldOf(levelIndex)].name + '</b><br><b>' + level.name + '</b><br>' + level.sub +
     '<br>👹 Chefão: ' + def.icon + ' ' + def.name + ' • fraqueza: <b>' + WEAPONS[def.weak].name + '</b>' +
+    (VEHICLE_SPOTS[levelIndex] ? '<br>' + VEHICLE_TYPES[VEHICLE_SPOTS[levelIndex]].icon + ' <b>' + VEHICLE_TYPES[VEHICLE_SPOTS[levelIndex]].name + '</b> nesta fase — botão VEÍCULO (V) entra/sai' : '') +
+    (CHASE_LEVELS[levelIndex] ? '<br>⚠ <b>Perseguição:</b> o gigante destrói o cenário atrás de você!' : '') +
     '<br>▲ pula • ▼ agacha • ★ especial • 💣 granada • FUNÇÃO ARMA troca • toque 2× ◀▶ corre';
 }
 function goMenu() {
@@ -6131,7 +6844,18 @@ window.__game = {
   // ETAPA 2
   get worlds() { return WORLDS; },
   get worldTypes() { return WORLD_TYPES; },
-  worldOf, upgradeWeapon, chestBonus, renderLevels, isAlienKind
+  worldOf, upgradeWeapon, chestBonus, renderLevels, isAlienKind,
+  // ETAPA 3
+  get worldBosses() { return WORLD_BOSSES; },
+  get vehicleTypes() { return VEHICLE_TYPES; },
+  get vehicleSpots() { return VEHICLE_SPOTS; },
+  get chaseLevels() { return CHASE_LEVELS; },
+  get vehicles() { return level ? level.vehicles : []; },
+  get riding() { return riding; },
+  get giant() { return level ? level.giant : null; },
+  get destructibles() { return level ? level.destructibles : []; },
+  enterExitVehicle, nearestVehicle, damageVehicle, vehicleFire, damageGiant,
+  bossCorePos, bossPatternAttack, checkBossStage, isWorldBossLevel
 };
 
 // FASE 9: registra o service worker do jogo (offline: HTML + ícones + música).
