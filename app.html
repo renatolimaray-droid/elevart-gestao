@@ -77,9 +77,13 @@
   nav button.active { color: #e6007e; }
   nav button.active.math { color: #ffd60a; }
 
-  /* Jogo deitado: tela cheia de verdade (2026-12-12) */
+  /* Jogo deitado (2026-12-12, correcao): topo e menu NUNCA somem —
+     so ficam compactos em paisagem para sobrar tela para o jogo. */
   @media (orientation: landscape) {
-    body.mod-jogo header, body.mod-jogo nav { display: none; }
+    body.mod-jogo header { padding: 3px 10px; }
+    body.mod-jogo header .logo-mini { height: 24px; }
+    body.mod-jogo nav button { padding: 3px 2px 4px; font-size: 10px; }
+    body.mod-jogo nav button .ico { font-size: 15px; }
   }
 </style>
 </head>
@@ -160,7 +164,7 @@
     <section class="view" id="view-afinador"><iframe title="Afinador Elevart" data-src="afinador.html" allow="microphone"></iframe></section>
     <section class="view" id="view-pelada"><iframe title="Pelada Evolução Norte" data-src="evolucao-norte.html"></iframe></section>
     <section class="view" id="view-matematica"><iframe title="Matemática Brutal — aluno e escola" data-src="matematica.html"></iframe></section>
-    <section class="view" id="view-jogo"><iframe title="Aventura do Explorador" data-src="jogo-explorador.html"></iframe></section>
+    <section class="view" id="view-jogo"><iframe title="Aventura do Explorador" data-src="jogo-explorador.html" allow="fullscreen; accelerometer; gyroscope" allowfullscreen></iframe></section>
     <section class="view" id="view-editor"><iframe title="Editor Elevart" data-src="editor.html"></iframe></section>
     <section class="view" id="view-universidade"><iframe title="Universidade Digital — Database &amp; AI" data-src="universidade-digital.html"></iframe></section>
   </main>
