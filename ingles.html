@@ -59,7 +59,7 @@ a.back{color:#FF2E9A;font-weight:700;text-decoration:none}
 <header><img src="images/logo-matematica-v2.svg" alt="Logo">
 <div><h1>Inglês <span>360°</span></h1>
 <div class="sub">Do zero à comunicação profissional — 12 módulos, 60 aulas interativas. Vocabulário com pronúncia, áudio, exercícios e quiz já funcionam; as videoaulas de ~4 minutos entram módulo a módulo.</div></div></header>
-<span class="pill" id="vidCount">0 de 60 videoaulas publicadas</span><span class="pill" id="xpPill">⭐ 0 XP</span><span class="pill" id="streakPill">🔥 0 dias</span>
+<span class="pill" id="vidCount">0 de 60 videoaulas publicadas · Método UP Nível 1: 16 produzidas</span><span class="pill" id="xpPill">⭐ 0 XP</span><span class="pill" id="streakPill">🔥 0 dias</span>
 
 <div class="panel"><h2>📊 Painel do aluno</h2>
 <div class="stats">
@@ -80,6 +80,58 @@ a.back{color:#FF2E9A;font-weight:700;text-decoration:none}
 <button class="btn" onclick="tutor()">Perguntar</button>
 <div id="tutorA" style="margin-top:10px"></div>
 </div>
+
+
+<!-- METODO-UP-BLOCO1:INICIO -->
+<div class="panel" id="upPanel">
+<h2>🎓 Método UP — Renato Lima · Nível 1 Fundamentos</h2>
+<div class="sub">16 videoaulas em ordem rigorosa, sem pular etapa: tema + prática guiada por unidade. Objetivo claro, duração real, progresso e XP contando para o certificado do Inglês 360°. Acesso restrito: só para quem está logado.</div>
+<div class="stats" style="margin-top:12px">
+<div class="stat"><b id="upProg">0/16</b><span>videoaulas concluídas</span></div>
+<div class="stat"><b id="upPct">0%</b><span>do Nível 1</span></div>
+</div>
+<div class="bar"><div id="upBar"></div></div>
+<div id="upList"></div>
+<div class="small">🏆 Ao concluir as 16, você fecha o Nível 1 Fundamentos e libera o caminho para o Nível 2 Básico. Revisão: refaça a aula 16 (revisão geral) sempre que quiser consolidar.</div>
+</div>
+<script src="video-privado.js"></script>
+<script>
+const UP_LIVE=false;
+const UP=[{"n": 1, "t": "Localização e apresentações — Where is...?", "o": "Localizar lugares e apresentar pessoas", "f": "ingles-up-01-localizacao-e-apresentacoes.mp4", "d": "5:18"}, {"n": 2, "t": "Prática guiada — Na escola de música e na quadra", "o": "Praticar localização e present continuous", "f": "ingles-up-02-pratica-localizacao.mp4", "d": "5:16"}, {"n": 3, "t": "Objetos e posse — Have, has, some e any", "o": "Falar de objetos e posse com have/some/any", "f": "ingles-up-03-objetos-e-posse.mp4", "d": "5:09"}, {"n": 4, "t": "Prática guiada — Oferecer, aceitar e recusar", "o": "Oferecer, aceitar e recusar com educação", "f": "ingles-up-04-pratica-objetos.mp4", "d": "5:17"}, {"n": 5, "t": "Dias da semana e convites com can", "o": "Dias da semana e convites com can", "f": "ingles-up-05-dias-e-convites.mp4", "d": "5:12"}, {"n": 6, "t": "Prática: minha agenda da semana", "o": "Organizar a agenda da semana em inglês", "f": "ingles-up-06-pratica-dias.mp4", "d": "5:36"}, {"n": 7, "t": "Horas e rotina: What time is it?", "o": "Dizer horas e falar da rotina", "f": "ingles-up-07-horas-e-rotina.mp4", "d": "5:37"}, {"n": 8, "t": "Prática: meu dia em inglês", "o": "Descrever meu dia com horários", "f": "ingles-up-08-pratica-rotina.mp4", "d": "5:10"}, {"n": 9, "t": "Roupas, cores e clima", "o": "Roupas, cores, preferências e clima", "f": "ingles-up-09-roupas-e-clima.mp4", "d": "5:18"}, {"n": 10, "t": "Prática: roupa para o show e o jogo", "o": "Escolher roupa para show e jogo conforme o clima", "f": "ingles-up-10-pratica-roupas-clima.mp4", "d": "5:16"}, {"n": 11, "t": "Cidade e transporte", "o": "Lugares da cidade e transporte", "f": "ingles-up-11-cidade-e-transporte.mp4", "d": "5:17"}, {"n": 12, "t": "Prática: trajeto e direções em Manaus", "o": "Trajeto e direções em Manaus", "f": "ingles-up-12-pratica-cidade.mp4", "d": "5:24"}, {"n": 13, "t": "Passado: onde você estava?", "o": "Passado com was/were: onde você estava", "f": "ingles-up-13-passado-onde-voce-estava.mp4", "d": "5:26"}, {"n": 14, "t": "Prática: conte seu fim de semana", "o": "Contar o fim de semana no passado", "f": "ingles-up-14-pratica-passado-was-were.mp4", "d": "5:14"}, {"n": 15, "t": "Passado: o que aconteceu?", "o": "Past simple: o que aconteceu", "f": "ingles-up-15-passado-o-que-aconteceu.mp4", "d": "5:03"}, {"n": 16, "t": "Prática e revisão geral do Nível 1", "o": "Revisão geral e formatura do Nível 1", "f": "ingles-up-16-pratica-passado-e-revisao-geral.mp4", "d": "5:07"}];
+let upDone=store.get("updone",{});
+function upRender(){
+  const dc=UP.filter(l=>upDone[l.f]).length;
+  document.getElementById("upProg").textContent=dc+"/16";
+  document.getElementById("upPct").textContent=Math.round(dc/16*100)+"%";
+  document.getElementById("upBar").style.width=(dc/16*100)+"%";
+  document.getElementById("upList").innerHTML=UP.map(l=>{
+    const done=!!upDone[l.f];
+    const btn=UP_LIVE
+      ? '<button class="btn" onclick="upPlay(\''+l.f+'\',this)">▶️ Assistir ('+l.d+') — só logado</button><div id="upv-'+l.n+'"></div>'
+      : '<button class="btn" disabled>🎥 Vídeo em produção ('+l.d+') — entra no ar após o upload</button>';
+    return '<div class="card'+(done?" done":"")+'"><div class="top"><div class="num">'+l.n+'</div><div><div class="tt">'+esc(l.t)+'</div><div class="obj">Objetivo: '+esc(l.o)+' · ⏱ '+l.d+'</div></div>'
+      +'<span class="badge'+(done?" ok":"")+'">'+(done?"✅ concluída":"Nível 1")+'</span></div>'+btn+'</div>';
+  }).join("");
+}
+function upPlay(file,btn){
+  const box=document.getElementById("upv-"+UP.find(l=>l.f===file).n);
+  btn.disabled=true;btn.textContent="Carregando…";
+  elevartVideoUrl("https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/"+file)
+  .then(url=>{
+    box.innerHTML='<video controls autoplay playsinline style="width:100%;border-radius:12px;margin-top:10px;background:#000" src="'+url+'"></video>';
+    const v=box.querySelector("video");
+    v.addEventListener("ended",()=>{
+      if(!upDone[file]){upDone[file]=1;store.set("updone",upDone);xp+=20;store.set("xp",xp);touchDay();panel();upRender();}
+    });
+    btn.textContent="▶️ Assistindo";
+  }).catch(e=>{
+    btn.disabled=false;btn.textContent="▶️ Assistir — só logado";
+    box.innerHTML='<div class="fb">🔐 Entre na sua conta para assistir. <a class="back" href="matematica.html">Ir para o login</a></div>';
+  });
+}
+upRender();
+</script>
+<!-- METODO-UP-BLOCO1:FIM -->
 
 <input type="search" id="search" placeholder="🔎 Buscar aula ou palavra (ex.: viagem, hello, algoritmo)">
 <div id="list"></div>

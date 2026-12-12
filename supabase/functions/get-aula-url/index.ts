@@ -28,8 +28,8 @@ const corsHeaders = {
 
 const BUCKET = "aulas-privadas";
 const URL_VALID_SECONDS = 7200; // 2 horas
-// Prefixos permitidos: Universidade (aula-*) e Matemática (matematica-*).
-const NOME_VALIDO = /^(aula|matematica)-[a-z0-9-]+\.mp4$/;
+// Prefixos permitidos: Universidade (aula-*), Matemática (matematica-*) e Inglês Método UP (ingles-up-*).
+const NOME_VALIDO = /^(aula|matematica|ingles-up)-[a-z0-9-]+\.mp4$/;
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // TODO(venda): checar aqui se userData.user.id comprou o curso
-    // do arquivo (matematica-* x aula-*) antes de assinar.
+    // do arquivo (matematica-* x aula-* x ingles-up-*) antes de assinar.
 
     const { data, error } = await admin.storage
       .from(BUCKET)
