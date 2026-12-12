@@ -42,21 +42,9 @@
     }
     var token = tokenSessao();
     if (!token) {
-      // Sem sessão: tenta confirmar se o backend privado já está no
-      // ar; se não estiver (transição), usa a URL pública antiga.
-      return fetch(SUPABASE_URL + "/functions/v1/get-aula-url", {
-        method: "POST",
-        headers: { "apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ file: arquivo })
-      }).then(function (r) {
-        if (r.status === 404) return urlOriginal; // transição
-        var e = new Error("Entre na sua conta para assistir.");
-        e.codigo = "sem-login";
-        throw e;
-      }).catch(function (e) {
-        if (e && e.codigo) throw e;
-        return urlOriginal; // rede/função fora do ar: transição
-      });
+      var e = new Error("Entre na sua conta para assistir.");
+      e.codigo = "sem-login";
+      return Promise.reject(e);
     }
     return fetch(SUPABASE_URL + "/functions/v1/get-aula-url", {
       method: "POST",
