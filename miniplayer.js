@@ -180,7 +180,15 @@
     var cs = getComputedStyle(media);
     if (media.parentNode) media.parentNode.insertBefore(wrap, media);
     wrap.appendChild(media);
-    if (cs.aspectRatio && cs.aspectRatio !== "auto") wrap.style.aspectRatio = cs.aspectRatio;
+    if (cs.position === "absolute" || cs.position === "fixed") {
+      // Player que preenche o contêiner (ex.: Universidade, vídeo
+      // position:absolute inset:0): o wrap herda esse lugar, senão
+      // ele colapsa para 0x0 e o vídeo some (só o botão aparece).
+      wrap.style.position = cs.position;
+      wrap.style.top = cs.top; wrap.style.right = cs.right;
+      wrap.style.bottom = cs.bottom; wrap.style.left = cs.left;
+      wrap.style.width = "auto"; wrap.style.height = "auto";
+    } else if (cs.aspectRatio && cs.aspectRatio !== "auto") wrap.style.aspectRatio = cs.aspectRatio;
     else if (!ehVideo(media)) wrap.style.aspectRatio = "16/9";
     var ph = document.createElement("div");
     ph.className = "mp-ph";

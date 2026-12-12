@@ -2874,7 +2874,7 @@ if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
 <script src="progresso-nuvem.js" data-curso="universidade"></script>
 <script>
 /* Vídeo privado: resolve URL assinada quando o player aparece. */
-(function(){var obs=new MutationObserver(function(){document.querySelectorAll("video[data-aula-url]").forEach(function(v){var u=v.getAttribute("data-aula-url");v.removeAttribute("data-aula-url");if(window.elevartVideoUrl){window.elevartVideoUrl(u).then(function(r){v.src=r;}).catch(function(){v.outerHTML='<div style="padding:24px;text-align:center">🔒 Entre na sua conta para assistir.<br><a href="matematica.html">Ir para o login</a></div>';});}else{v.src=u;}});});obs.observe(document.body,{childList:true,subtree:true});})();
+(function(){var obs=new MutationObserver(function(){document.querySelectorAll("video[data-aula-url]").forEach(function(v){var u=v.getAttribute("data-aula-url");v.removeAttribute("data-aula-url");if(window.elevartVideoUrl){window.elevartVideoUrl(u).then(function(r){v.src=r;}).catch(function(){(v.closest('.mp-wrap')||v).outerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center">🔒 Entre na sua conta para assistir.<a href="matematica.html">Ir para o login</a></div>';});}else{v.src=u;}});});obs.observe(document.body,{childList:true,subtree:true});})();
 </script>
 </body>
 </html>
