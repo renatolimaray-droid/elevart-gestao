@@ -59,7 +59,7 @@ a.back{color:#FF2E9A;font-weight:700;text-decoration:none}
 <header><img src="images/logo-matematica-v2.svg" alt="Logo">
 <div><h1>Inglês <span>360°</span></h1>
 <div class="sub">Do zero à comunicação profissional — 12 módulos, 60 aulas interativas. Vocabulário com pronúncia, áudio, exercícios e quiz já funcionam; as videoaulas de ~4 minutos entram módulo a módulo.</div></div></header>
-<span class="pill" id="vidCount">16 de 60 videoaulas publicadas · Método UP Nível 1: 16 produzidas</span><span class="pill" id="xpPill">⭐ 0 XP</span><span class="pill" id="streakPill">🔥 0 dias</span>
+<span class="pill" id="vidCount">16 de 60 videoaulas publicadas · Método UP Níveis 1 e 2: 32 produzidas</span><span class="pill" id="xpPill">⭐ 0 XP</span><span class="pill" id="streakPill">🔥 0 dias</span>
 
 <div class="panel"><h2>📊 Painel do aluno</h2>
 <div class="stats">
@@ -134,6 +134,58 @@ function upPlay(file,btn){
 upRender();
 </script>
 <!-- METODO-UP-BLOCO1:FIM -->
+
+<!-- METODO-UP-BLOCO2:INICIO -->
+<div class="panel" id="up2Panel">
+<h2>🎓 Método UP — Renato Lima · Nível 2 Básico</h2>
+<div class="sub">16 videoaulas em ordem rigorosa, sem pular etapa: tema + prática guiada por unidade. Objetivo claro, duração real, progresso e XP contando para o certificado do Inglês 360°. Acesso restrito: só para quem está logado.</div>
+<div class="stats" style="margin-top:12px">
+<div class="stat"><b id="up2Prog">0/16</b><span>videoaulas concluídas</span></div>
+<div class="stat"><b id="up2Pct">0%</b><span>do Nível 2</span></div>
+</div>
+<div class="bar"><div id="up2Bar"></div></div>
+<div id="up2List"></div>
+<div class="small">🏆 Ao concluir as 16, você fecha o Nível 2 Básico e libera o caminho para o Nível 3 Comunicação. Revisão: refaça a aula 32 (revisão geral) sempre que quiser consolidar.</div>
+</div>
+<script src="video-privado.js"></script>
+<script>
+const UP2_LIVE=false;
+const UP2=[{"n": 17, "t": "Apresentações completas", "o": "Apresentar-se completo: países e nacionalidades", "f": "ingles-up-17-apresentacoes-completas.mp4", "d": "5:24"}, {"n": 18, "t": "Compras e preços — How much...?", "o": "Comprar e perguntar preços com how much", "f": "ingles-up-18-compras-e-precos.mp4", "d": "5:16"}, {"n": 19, "t": "Prática guiada — Apresentar-se e comprar", "o": "Praticar apresentação e compras", "f": "ingles-up-19-pratica-apresentacao-compras.mp4", "d": "5:14"}, {"n": 20, "t": "Gostos e convites com would", "o": "Gostos e convites educados com would", "f": "ingles-up-20-gostos-e-convites-would.mp4", "d": "5:20"}, {"n": 21, "t": "Família e presente contínuo", "o": "Família no presente contínuo", "f": "ingles-up-21-familia-presente-continuo.mp4", "d": "5:29"}, {"n": 22, "t": "Aparência e estilo", "o": "Descrever aparência e estilo", "f": "ingles-up-22-aparencia-e-estilo.mp4", "d": "5:35"}, {"n": 23, "t": "Prática guiada — Família, aparência e gostos", "o": "Revisar família, aparência e gostos", "f": "ingles-up-23-pratica-familia-aparencia.mp4", "d": "5:20"}, {"n": 24, "t": "Experiências — Present perfect: Have you ever...?", "o": "Experiências de vida com present perfect", "f": "ingles-up-24-experiencias-present-perfect.mp4", "d": "5:39"}, {"n": 25, "t": "Cidades e viagem", "o": "Descrever cidades e dar sugestões", "f": "ingles-up-25-cidades-e-viagem.mp4", "d": "5:01"}, {"n": 26, "t": "Saúde e farmácia", "o": "Sintomas, farmácia e conselhos", "f": "ingles-up-26-saude-e-farmacia.mp4", "d": "5:09"}, {"n": 27, "t": "Restaurante e pedidos", "o": "Pedir comida e bebida com educação", "f": "ingles-up-27-restaurante-e-pedidos.mp4", "d": "5:16"}, {"n": 28, "t": "Prática: viagem, saúde e restaurante", "o": "Revisar viagem, saúde e restaurante", "f": "ingles-up-28-pratica-viagem-saude-restaurante.mp4", "d": "5:16"}, {"n": 29, "t": "Comparações: maior, melhor, o melhor", "o": "Comparar com comparativo e superlativo", "f": "ingles-up-29-comparacoes.mp4", "d": "5:32"}, {"n": 30, "t": "Planos e futuro: going to e mensagens", "o": "Planos futuros com going to", "f": "ingles-up-30-planos-e-futuro.mp4", "d": "5:01"}, {"n": 31, "t": "Mudanças e esperanças", "o": "Mudanças, esperanças e próximos passos", "f": "ingles-up-31-mudancas-e-esperancas.mp4", "d": "5:04"}, {"n": 32, "t": "Revisão geral do Nível 2 e formatura", "o": "Revisão geral e formatura do Nível 2", "f": "ingles-up-32-revisao-geral-nivel2.mp4", "d": "5:01"}];
+let up2Done=store.get("up2done",{});
+function up2Render(){
+  const dc=UP2.filter(l=>up2Done[l.f]).length;
+  document.getElementById("up2Prog").textContent=dc+"/16";
+  document.getElementById("up2Pct").textContent=Math.round(dc/16*100)+"%";
+  document.getElementById("up2Bar").style.width=(dc/16*100)+"%";
+  document.getElementById("up2List").innerHTML=UP2.map(l=>{
+    const done=!!up2Done[l.f];
+    const btn=UP2_LIVE
+      ? '<button class="btn" onclick="up2Play(\''+l.f+'\',this)">▶️ Assistir ('+l.d+') — só logado</button><div id="up2v-'+l.n+'"></div>'
+      : '<button class="btn" disabled>🎥 Vídeo em produção ('+l.d+') — entra no ar após o upload</button>';
+    return '<div class="card'+(done?" done":"")+'"><div class="top"><div class="num">'+l.n+'</div><div><div class="tt">'+esc(l.t)+'</div><div class="obj">Objetivo: '+esc(l.o)+' · ⏱ '+l.d+'</div></div>'
+      +'<span class="badge'+(done?" ok":"")+'">'+(done?"✅ concluída":"Nível 2")+'</span></div>'+btn+'</div>';
+  }).join("");
+}
+function up2Play(file,btn){
+  const box=document.getElementById("up2v-"+UP2.find(l=>l.f===file).n);
+  btn.disabled=true;btn.textContent="Carregando…";
+  elevartVideoUrl("https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/"+file)
+  .then(url=>{
+    box.innerHTML='<video controls autoplay playsinline style="width:100%;border-radius:12px;margin-top:10px;background:#000" src="'+url+'"></video>';
+    const v=box.querySelector("video");
+    v.addEventListener("ended",()=>{
+      if(!up2Done[file]){up2Done[file]=1;store.set("up2done",up2Done);xp+=20;store.set("xp",xp);touchDay();panel();up2Render();}
+    });
+    btn.textContent="▶️ Assistindo";
+  }).catch(e=>{
+    btn.disabled=false;btn.textContent="▶️ Assistir — só logado";
+    box.innerHTML='<div class="fb">🔐 Entre na sua conta para assistir. <a class="back" href="matematica.html">Ir para o login</a></div>';
+  });
+}
+up2Render();
+</script>
+<!-- METODO-UP-BLOCO2:FIM -->
+
 
 <input type="search" id="search" placeholder="🔎 Buscar aula ou palavra (ex.: viagem, hello, algoritmo)">
 <div id="list"></div>
