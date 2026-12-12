@@ -350,6 +350,78 @@
   @media (prefers-reduced-motion: reduce) {
     .screen::before, .screen::after, .hero-ryuji { animation: none; }
   }
+
+  /* ===== BOTÕES GAMER ELEVART (2026-12-12) =====
+     Referência de Renato: botão JOGAR gamer (preto brilhante, borda grossa
+     neon, glow, texto branco forte, listras diagonais) — nas cores do jogo:
+     preto/rosa neon Elevart. Só botões; HUD/cenário intactos. */
+  .btn, .tbtn, #btnPause, #btnSound, #btnFull, #btnMusicStop {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 42%),
+      radial-gradient(120% 140% at 50% 0%, #3a3a3a 0%, #141414 52%, #050505 100%);
+    border: 3px solid #FF2E9A;
+    color: #fff;
+    font-weight: 900;
+    text-shadow: 0 2px 0 #000, 0 0 10px rgba(255,46,154,.85);
+    box-shadow:
+      0 0 0 2px #000,
+      0 0 16px rgba(255,46,154,.85),
+      0 0 34px rgba(230,0,126,.45),
+      inset 0 0 0 2px rgba(255,255,255,.16),
+      inset 0 -10px 18px rgba(0,0,0,.75),
+      0 5px 0 #5c0033;
+  }
+  .btn { position: relative; overflow: hidden; letter-spacing: .6px; font-style: italic; }
+  .btn::after {
+    content: ""; position: absolute; top: 0; right: 0; width: 46px; height: 12px;
+    background: repeating-linear-gradient(115deg, #FF2E9A 0 7px, #0D0D0D 7px 14px);
+    opacity: .9; pointer-events: none;
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .btn.amber {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 42%),
+      radial-gradient(120% 150% at 50% 0%, #4a1030 0%, #1c0a14 55%, #050505 100%);
+    border-color: #FF2E9A; color: #fff;
+    box-shadow:
+      0 0 0 2px #000,
+      0 0 22px rgba(255,46,154,1),
+      0 0 48px rgba(230,0,126,.65),
+      inset 0 0 0 2px rgba(255,255,255,.20),
+      inset 0 -10px 18px rgba(0,0,0,.75),
+      0 5px 0 #5c0033;
+  }
+  .btn.ghost { color: #fff; }
+  .btn:disabled { opacity: .45; box-shadow: 0 0 0 2px #000, inset 0 -8px 14px rgba(0,0,0,.7); }
+  .tbtn { font-style: italic; }
+  .tbtn.jump, .tbtn.fire {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 42%),
+      radial-gradient(120% 150% at 50% 0%, #4a1030 0%, #1c0a14 55%, #050505 100%);
+    border-color: #FF2E9A; color: #fff; letter-spacing: .4px;
+    box-shadow:
+      0 0 0 2px #000,
+      0 0 22px rgba(255,46,154,1),
+      0 0 44px rgba(230,0,126,.60),
+      inset 0 0 0 2px rgba(255,255,255,.20),
+      inset 0 -12px 20px rgba(0,0,0,.78),
+      0 5px 0 #5c0033;
+  }
+  .tbtn.pressed, .tbtn:active {
+    background: linear-gradient(180deg, #FF5CB8, #E6007E);
+    color: #fff; border-color: #fff;
+    box-shadow: 0 0 0 2px #000, 0 0 26px rgba(255,46,154,1), inset 0 -8px 16px rgba(0,0,0,.35);
+    text-shadow: 0 2px 0 rgba(0,0,0,.55);
+  }
+  .btn:active {
+    background: linear-gradient(180deg, #FF5CB8, #E6007E);
+    box-shadow: 0 0 0 2px #000, 0 0 26px rgba(255,46,154,1), inset 0 -8px 16px rgba(0,0,0,.35);
+  }
+  #btnPause, #btnSound, #btnFull { border-width: 2.5px; }
+  #btnMusicStop { border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .btn:focus-visible, .tbtn:focus-visible, #btnPause:focus-visible, #btnSound:focus-visible, #btnFull:focus-visible {
+    outline: 3px solid #fff; outline-offset: 2px;
+  }
 </style>
 </head>
 <body>
