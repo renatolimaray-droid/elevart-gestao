@@ -30,7 +30,7 @@
     flex-direction: column;
     justify-content: center;
   }
-  #stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #122b1c; }
+  #stage { position: relative; width: min(100%, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; background: #122b1c; margin: 0 auto; }
   canvas { display: block; width: 100%; height: 100%; }
   /* ---------- HUD ---------- */
   #hud {
@@ -249,6 +249,24 @@
     .card h1 { font-size: 24px; }
     .card .big { font-size: 32px; }
     .card p { font-size: 14px; }
+  }
+
+  /* Paisagem (celular deitado): palco cabe na altura e controles flutuam
+     sobre o jogo, sem cortar nada. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    #rotateHint { display: none !important; }
+    #wrap { display: block; }
+    #musicBar.show { position: fixed; top: 0; left: 0; right: 0; z-index: 45; }
+    #stage { width: min(100%, calc((100dvh - 42px) * 16 / 9)); margin-top: 42px; }
+    #musicBar .ytbox { width: 56px; height: 32px; }
+    #musicBar .ytbox iframe { width: 56px; height: 32px; }
+    #touch {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      padding: 6px 14px 10px; pointer-events: none;
+    }
+    #touch .tbtn { pointer-events: auto; opacity: .92; }
+    .screen { position: fixed; inset: 0; z-index: 50; }
+    .card { max-height: 94dvh; overflow-y: auto; touch-action: pan-y; }
   }
 </style>
 </head>
