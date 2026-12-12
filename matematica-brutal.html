@@ -859,11 +859,10 @@ function renderCourse() {
             row.classList.add("done");
             markLesson(l.id, true);
           }
-          if (window.elevartVideoUrl && l.u.indexOf("/object/public/aulas/") > -1) {
+          if (window.ElevartMiniplayer && l.u.indexOf("/object/public/aulas/") > -1) {
             ev.preventDefault();
-            const aba = window.open("", "_blank");
-            window.elevartVideoUrl(l.u).then(u => { if (aba) aba.location = u; })
-              .catch(() => { if (aba) aba.close(); alert("Entre na sua conta para assistir. Volte à tela inicial e faça login."); });
+            window.ElevartMiniplayer.playInline(l.u, l.t, row)
+              .catch(() => alert("Entre na sua conta para assistir. Volte à tela inicial e faça login."));
           }
         };
         act.appendChild(a);
@@ -1062,6 +1061,7 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script src="video-privado.js"></script>
+<script src="miniplayer.js"></script>
 <script src="progresso-nuvem.js" data-curso="matematica"></script>
 </body>
 </html>
