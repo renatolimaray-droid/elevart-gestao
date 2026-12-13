@@ -4,7 +4,7 @@
 // No activate, apaga SOMENTE caches antigos deste app (prefixo
 // "matematica-app-") — nunca os caches dos outros aplicativos.
 // Só intercepta GET da mesma origem — nada de API/Supabase é tocado.
-var CACHE = 'matematica-app-v6';
+var CACHE = 'matematica-app-v7';
 var FILES = [
   'matematica.html',
   'manifest-matematica-app.json',
@@ -12,6 +12,7 @@ var FILES = [
   'escola-matematica.html',
   'central.html',
   'progresso-nuvem.js',
+  'guia-escola.js',
   'images/logo-matematica-v2.svg'
 ];
 
