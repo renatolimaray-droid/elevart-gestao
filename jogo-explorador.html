@@ -136,6 +136,22 @@
   #toast.below-boss { top: calc(96px + env(safe-area-inset-top)); }
   /* FASE 8: chip das moedas secretas (✦ violeta, igual à moeda no cenário) */
   #hudSecretsChip { color: #FF2E9A; }
+  /* HUMANITY & AI: HUD futurista compacto + bolha da NEXUS + sala coop */
+  #hudAllies { border-color: rgba(64,196,255,.85) !important; color: #b3e5fc; }
+  #hudMission { border-color: rgba(255,213,79,.85) !important; color: #ffe082; }
+  #nexusBubble { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(6px);
+    z-index: 41; max-width: 92%; background: rgba(4,24,48,.88); border: 1.5px solid #40c4ff;
+    color: #e1f5fe; border-radius: 12px; padding: 5px 12px; font-size: 13px; font-weight: 800;
+    text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s;
+    box-shadow: 0 0 16px rgba(64,196,255,.45); }
+  #nexusBubble.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #nexusBubble b { color: #40c4ff; letter-spacing: 1px; }
+  .coop-code { font-size: 30px; font-weight: 900; letter-spacing: 6px; color: #40c4ff;
+    background: rgba(4,24,48,.8); border: 2px dashed #40c4ff; border-radius: 12px; padding: 8px 4px 8px 10px; margin: 8px 0; }
+  .coop-input { width: 100%; max-width: 280px; font-size: 22px; font-weight: 900; letter-spacing: 5px;
+    text-align: center; text-transform: uppercase; background: #0D0D0D; color: #fff;
+    border: 2px solid #FF2E9A; border-radius: 12px; padding: 10px; margin: 6px 0; }
+  @media (max-width: 560px) { #nexusBubble { bottom: 34px; font-size: 11.5px; } }
   /* ---------- loja / prêmios ---------- */
   .shop-item, .ach {
     display: flex; align-items: center; gap: 10px; text-align: left;
@@ -650,6 +666,8 @@
       <span class="chip" id="hudSpecial">★ Especial PRONTO</span>
       <span class="chip" id="hudGrenade">💣×6</span>
       <span class="chip" id="hudVehicle"></span>
+      <span class="chip" id="hudAllies" title="Companheiros IA">🤖 NEXUS·ORION·MED-X·TITAN ⚡100 🩹0</span>
+      <span class="chip" id="hudMission">🎯 Avance → chefão</span>
       <span class="chip" id="hudTimeChip">⏱ <span id="hudTime">0:00</span></span>
       <button id="btnSound" title="Som">🔊</button>
       <button id="btnPause" title="Pausar">II</button>
@@ -659,12 +677,13 @@
          o top dele ser relativo ao palco — determinístico em qualquer tela —
          e o .below-boss não cobrir a #bossBar durante a entrada do chefe. -->
     <div id="toast"></div>
+    <div id="nexusBubble" aria-live="polite"></div>
 
     <!-- Menu -->
     <div class="screen show" id="scrMenu">
       <div class="card">
         <img class="hero-ryuji" src="%C3%8Dcone%20do%20jogo%20512.png" alt="Ryuji Aventureiro" onerror="this.style.display='none'">
-        <div class="elevart-tag">✦ ELEVART ✦</div><h1 class="game-title"><span class="t-white">RYUJI</span><br><span class="t-yellow">AVENTURA</span></h1><p class="invasion-tag">👽 INVASÃO ALIENÍGENA 👽</p>
+        <div class="elevart-tag">✦ ELEVART ✦</div><h1 class="game-title"><span class="t-white">RYUJI</span><br><span class="t-yellow">AVENTURA</span></h1><p class="invasion-tag">👽 INVASÃO ALIENÍGENA 👽</p><p class="invasion-tag" style="color:#40c4ff">🤖 HUMANITY &amp; AI — NEXUS · ORION · MED-X · TITAN</p>
         <p>Os alienígenas invadiram! Guie <b>Ryuji combatente</b> por <b>5 mundos e 25 fases</b> (Selva, Cidade Destruída, Laboratório, Nave Mãe e Planeta dos Invasores): corra (toque 2× na direção), atire em todas as direções, jogue <b>granadas 💣</b>, ache áreas secretas, derrote o chefão de cada fase e abra o baú.</p>
         <p>🏆 Troféus de bronze, prata e ouro aguardam em cada fase.</p>
         <p class="balance" id="menuCoins">🪙 0 moedas</p>
@@ -676,6 +695,7 @@
         <button class="btn" id="btnMusic">🎵 Música</button>
         <button class="btn ghost" id="btnHow">❓ Como jogar</button>
         <button class="btn" id="btnSettings">⚙️ Configurações</button>
+        <button class="btn" id="btnCoop">👥 Coop 2P online</button>
       </div>
     </div>
 
@@ -735,6 +755,7 @@
         <p>▲ Pula (segurar ▲ + ATIRAR mira diagonal para cima; ▼ agacha e, no ar, mira diagonal para baixo). ★ ESPECIAL é a Rajada Estelar. FUNÇÃO ARMA troca de arma — no chefão, use a arma da fraqueza dele (dano triplo)!</p>
         <p>🚀 <b>Veículos:</b> tanque futurista, robô de combate (▲ pula) e veículo voador (▲▼ sobe/desce) aparecem em fases especiais — chegue perto e toque <b>VEÍCULO</b> (tecla <span class="kbd">V</span>) para entrar/sair. ATIRAR vira o tiro do veículo; ele tem vida própria e pode ser destruído. Nas <b>perseguições</b>, um gigante destrói o cenário atrás de você: fuja no veículo ou derrube o gigante! Os chefões de fim de mundo têm <b>3 etapas</b> e um <b>núcleo brilhante</b>: acertar o núcleo causa dano crítico.</p>
         <p>🗺 São 5 mundos × 5 fases = 25 fases, cada uma com chefão próprio (o fim de cada mundo tem chefão maior). No mapa 🗺 você vê mundos, troféus e recordes. Melhore suas armas no 🎒 Inventário (+1 de dano por nível, até o Nv. 3). Abaixo de 40% de vida o chefão entra na <b>FASE 2</b>: fica mais rápido e usa ataque novo. Plataformas rachadas caem se ficar em cima; plataformas com ▲▼ sobem e descem carregando você; procure o brilho ✦ das <b>áreas secretas</b> no alto. Seu progresso, moedas e itens ficam no 🎒 Inventário.</p>
+        <p>🤖 <b>Companheiros IA (Humanity &amp; AI):</b> <b>NEXUS</b> avisa de ameaças e do chefão; <b>ORION</b> é o drone que atira nos invasores e coleta moedas perto dele; <b>MED-X</b> cura quando sua vida está baixa e te <b>reanima</b> se você tiver um kit médico 🩹 (pegue kits e células de energia ⚡ na fase); <b>TITAN</b> bloqueia tiros inimigos com o escudo holográfico. Se as vidas acabarem, o <b>resgate MED-X</b> continua a fase do checkpoint sem perder o progresso. Dificuldade e nº de vidas ficam em ⚙️ Configurações. No <b>👥 Coop 2P</b>, crie uma sala e passe o código para um amigo jogar a mesma fase com você.</p>
         <button class="btn" id="btnHowBack">Entendi, vamos jogar!</button>
       </div>
     </div>
@@ -748,6 +769,9 @@
         <div class="set-row"><label for="setMusic">🎶 Música</label><input type="range" id="setMusic" min="0" max="100" value="80"><span class="val" id="setMusicVal">80%</span></div>
         <div class="set-row"><label>🫨 Reduzir tremor de tela</label><button class="btn small" id="setShake">Desligado</button></div>
         <div class="set-row"><label>✨ Qualidade dos efeitos</label><button class="btn small" id="setQuality">Alta</button></div>
+        <div class="set-row"><label>🎚 Dificuldade</label><button class="btn small" id="setDifficulty">Normal</button></div>
+        <div class="set-row"><label>❤️ Vidas ao começar a fase</label><button class="btn small" id="setLivesCfg">10 vidas</button></div>
+        <p style="font-size:12.5px;color:#cfcfcf">Fácil: companheiros mais rápidos e mais tempo invencível. Difícil: invasores +1 de vida e companheiros mais lentos. Vale a partir da próxima fase.</p>
         <button class="btn" id="btnWipe">🗑 Apagar progresso</button><br>
         <button class="btn ghost" id="btnSettingsBack">⬅ Voltar</button>
       </div>
@@ -800,11 +824,30 @@
     <!-- Game over -->
     <div class="screen" id="scrOver">
       <div class="card">
-        <div class="big">💀</div>
-        <h2>Fim de jogo!</h2>
-        <p>Sem vidas. Os alienígenas venceram desta vez — mas todo grande aventureiro volta para tentar de novo.</p>
-        <button class="btn amber" id="btnRetry">↻ Tentar de novo</button><br>
+        <div class="big">🛟</div>
+        <h2 id="overTitle">Sinal de resgate!</h2>
+        <p id="overText">Sem vidas — mas a MED-X captou seu sinal. Continue daqui, sem perder moedas, checkpoint nem o progresso da fase.</p>
+        <p class="balance" id="rescueCost"></p>
+        <button class="btn amber" id="btnRescue">🛟 Resgate MED-X — continuar daqui</button><br>
+        <button class="btn" id="btnRetry">↻ Recomeçar a fase</button><br>
         <button class="btn ghost" id="btnOverMenu">🏠 Menu</button>
+      </div>
+    </div>
+
+    <!-- Coop online 2P (HUMANITY & AI): sala privada por código, Supabase Realtime -->
+    <div class="screen" id="scrCoop">
+      <div class="card">
+        <h2>👥 Coop 2P online</h2>
+        <p>Jogue a <b>mesma fase</b> com outra pessoa, cada um no seu celular. Quem cria a sala é o <b>anfitrião</b> (manda no mundo); quem entra com o código é o <b>parceiro</b> e aparece ao seu lado atirando junto. Precisa de internet — sem internet, o modo solo continua normal.</p>
+        <div class="coop-code" id="coopCode">— — — —</div>
+        <p id="coopStatus" style="font-weight:800;color:#40c4ff">Crie uma sala ou entre com o código de um amigo.</p>
+        <button class="btn amber" id="btnCoopCreate">➕ Criar sala (anfitrião)</button><br>
+        <input class="coop-input" id="coopInput" maxlength="8" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters">
+        <br><button class="btn" id="btnCoopJoin">🚪 Entrar na sala</button>
+        <button class="btn" id="btnCoopStart" style="display:none">▶ Começar juntos</button><br>
+        <button class="btn ghost" id="btnCoopLeave" style="display:none">Sair da sala</button>
+        <button class="btn ghost" id="btnCoopBack">⬅ Voltar</button>
+        <p style="font-size:12px;color:#cfcfcf">Sala privada: só entra quem tiver o código de 8 letras/números. Máx. 2 jogadores. O plano gratuito do servidor aguenta poucas salas ao mesmo tempo (~3 salas simultâneas com folga) — se estiver cheio, tente de novo em instantes. Ranking online ainda não existe (precisaria de tabela nova aprovada); seus recordes locais continuam salvos.</p>
       </div>
     </div>
 
@@ -1031,6 +1074,17 @@ const Sound = {
       else if (type === 'vehBoom') { noise(0.7, 350, 1); tone(70, 35, 0.7, 'sine', 0.8); }
       else if (type === 'alarm') { tone(880, 880, 0.14, 'square', 0.3); tone(880, 880, 0.14, 'square', 0.3, 0.2); tone(1175, 1175, 0.2, 'square', 0.3, 0.4); }
       else if (type === 'smash') { noise(0.4, 450, 0.9); tone(60, 30, 0.4, 'sine', 0.7); }
+      // HUMANITY & AI: sons originais em camadas (oscilador+ruído), sem amostras
+      else if (type === 'nexusAlert') { tone(1175, 1175, 0.09, 'sine', 0.32); tone(1568, 1568, 0.12, 'sine', 0.3, 0.1); tone(2349, 2349, 0.16, 'triangle', 0.16, 0.1); }
+      else if (type === 'orionShot') { tone(1568, 784, 0.09, 'square', 0.14); tone(2093, 1046, 0.07, 'sine', 0.12, 0.02); noise(0.04, 5200, 0.1); }
+      else if (type === 'orionCollect') { tone(1318, 1975, 0.1, 'sine', 0.22); tone(2637, 2637, 0.08, 'triangle', 0.12, 0.06); }
+      else if (type === 'medHeal') { tone(523, 784, 0.28, 'sine', 0.3); tone(784, 1046, 0.32, 'sine', 0.26, 0.14); tone(1568, 1568, 0.2, 'triangle', 0.12, 0.28); }
+      else if (type === 'medRevive') { tone(392, 392, 0.16, 'triangle', 0.34); tone(587, 587, 0.16, 'triangle', 0.34, 0.15); tone(784, 1175, 0.34, 'sine', 0.36, 0.3); noise(0.3, 2400, 0.12, 0.3); }
+      else if (type === 'titanBlock') { tone(196, 98, 0.16, 'square', 0.34); tone(880, 440, 0.14, 'sine', 0.2, 0.02); noise(0.1, 900, 0.3); }
+      else if (type === 'holoShield') { tone(659, 1318, 0.24, 'sine', 0.26); tone(1318, 1975, 0.24, 'triangle', 0.16, 0.1); }
+      else if (type === 'rescue') { tone(440, 440, 0.14, 'square', 0.22); tone(440, 440, 0.14, 'square', 0.22, 0.2); tone(880, 1320, 0.4, 'sine', 0.34, 0.42); tone(1760, 1760, 0.24, 'triangle', 0.14, 0.55); }
+      else if (type === 'energyCell') { tone(987, 1480, 0.14, 'sine', 0.26); tone(1975, 1975, 0.12, 'triangle', 0.14, 0.08); }
+      else if (type === 'coopJoin') { tone(659, 659, 0.12, 'square', 0.2); tone(987, 987, 0.18, 'square', 0.2, 0.12); tone(1318, 1318, 0.22, 'sine', 0.2, 0.26); }
       else if (type === 'reload') { tone(300, 180, 0.07, 'square', 0.2); tone(420, 260, 0.07, 'square', 0.2, 0.1); }
     } catch (e) { /* sem som, sem problema */ }
   },
@@ -1052,7 +1106,9 @@ function defaultSave() {
     achievements: {}, kills: 0, bosses: {}, worldsVersion: 2, weaponUp: {}, totalScore: 0, worldRewards: {},
     worldBosses: {}, vehiclesUsed: {}, giantsDown: 0, etapa3Version: 3, // ETAPA 3
     volMaster: 1, volSfx: 1, volMusic: 0.8, musicTrack: 0, // FASE 6: volumes + faixa salva (padrão: a música do Renato)
-    reduceShake: false, quality: 'alta' // FASE 7: reduzir tremor + qualidade dos efeitos
+    reduceShake: false, quality: 'alta', // FASE 7: reduzir tremor + qualidade dos efeitos
+    difficulty: 'normal', startLives: 10, humanityVersion: 1, // HUMANITY & AI
+    rescuedAllies: 0, rescues: 0, coopBest: 0 // HUMANITY & AI: resgates + recorde coop local
   };
 }
 function loadSave() {
@@ -1067,6 +1123,13 @@ function loadSave() {
     if (!merged.gear) merged.gear = {};
     if (!merged.equippedGear) merged.equippedGear = {};
     if (!merged.tools) merged.tools = { life: 0 };
+    if (merged.tools.medkit === undefined) merged.tools.medkit = 0; // HUMANITY & AI: kits médicos guardados
+    if (['facil','normal','dificil'].indexOf(merged.difficulty) < 0) merged.difficulty = 'normal';
+    if ([5,8,10,12,15].indexOf(merged.startLives) < 0) merged.startLives = 10;
+    merged.humanityVersion = 1;
+    if (!merged.rescuedAllies) merged.rescuedAllies = 0;
+    if (!merged.rescues) merged.rescues = 0;
+    if (!merged.coopBest) merged.coopBest = 0;
     // ETAPA ALIEN (migração): saves antigos ganham granadas guardadas = 0 e
     // a marca da invasão; nenhuma arma/moeda/troféu é removido. Arma salva
     // desconhecida (save corrompido) volta p/ Pistola sem apagar o resto.
@@ -2050,7 +2113,7 @@ function loadLevel(i) {
   // FASE 9: o consumo acontece no startLevel, não aqui — o boot chama
   // loadLevel(0) só para desenhar o menu, e consumia a vida comprada sem
   // o jogador jogar nada (a vida evaporava ao abrir o jogo).
-  livesMax = 10;
+  livesMax = [5,8,10,12,15].indexOf(save.startLives) >= 0 ? save.startLives : 10; // HUMANITY & AI: configurável, padrão 10
   lives = livesMax;
   invincible = 0; chestOpen = false;
   hurtT = 0; deathT = 0; winT = 0; djT = 0; shootT = 0; runDustCd = 0;
@@ -2068,6 +2131,8 @@ function loadLevel(i) {
   shieldBlock = gearOn('shield') ? 2 : 0;
   specialCd = 0; // FASE B1: especial começa pronto em cada fase
   revertBossArsenal(); // FASE B1: arma não comprada não atravessa de fase
+  if (save.difficulty === 'dificil') level.enemies.forEach((e) => { if (isAlienKind(e.kind)) { e.hp += 1; e.maxHp = e.hp; } }); // HUMANITY & AI
+  resetHumanity(i); // HUMANITY & AI: companheiros/energia/kits/checkpoints frequentes
   updateHUD();
 }
 
@@ -3117,7 +3182,7 @@ function loseLife(source) {
     return;
   }
   hurtT = 18; // flash vermelho + tremor (FASE 3)
-  invincible = 90;
+  invincible = diffCfg().inv; // HUMANITY & AI: fácil protege mais, difícil menos
   player.vy = -8;
   player.vx = player.dir >= 0 ? -4 : 4;
 }
@@ -3126,6 +3191,7 @@ function loseLife(source) {
 // ~0,8 s (48 frames), o step() troca para a tela de fim de jogo.
 // A física e as regras não mudam: é só um atraso visual antes do game over.
 function startDeath() {
+  if (medxRevive()) return; // HUMANITY & AI: kit médico = reanimação no lugar, sem game over
   dying = true;
   deathT = 48;
   player.vy = -8;
@@ -3134,8 +3200,9 @@ function startDeath() {
 }
 
 function respawn() {
-  player.x = checkpoint && checkpoint.active ? checkpoint.x : level.start.x;
-  player.y = checkpoint && checkpoint.active ? checkpoint.y : level.start.y;
+  const rp = respawnPoint(); // HUMANITY & AI: checkpoint frequente mais avançado já ativado
+  player.x = rp.x;
+  player.y = rp.y;
   player.vx = 0; player.vy = 0;
   invincible = 90;
   camX = Math.max(0, player.x - 300);
@@ -3258,7 +3325,7 @@ function step() {
     player.y += player.vy;
     player.x += player.vx;
     player.vx *= 0.98;
-    if (deathT <= 0) { dying = false; state = 'gameover'; Sound.defeat(); Music.setBossMode(false); Music.pauseAll(); showScreen('scrOver'); }
+    if (deathT <= 0) { dying = false; state = 'gameover'; Sound.synth('rescue'); Music.setBossMode(false); Music.pauseAll(); prepareRescue(); showScreen('scrOver'); } // HUMANITY & AI: resgate, sem game over permanente
     return;
   }
   // --- comemoração no baú (FASE 3): pose de vitória antes da tela de fase completa
@@ -3558,6 +3625,7 @@ function step() {
   updateBullets();
   updateGrenades(); // ETAPA ALIEN
 
+  updateHumanity(); // HUMANITY & AI: NEXUS/ORION/MED-X/TITAN + pickups + coop
   // projéteis dos inimigos/chefes
   for (let i = enemyShots.length - 1; i >= 0; i--) {
     const s = enemyShots[i];
@@ -3643,7 +3711,15 @@ function step() {
   // checkpoint: bandeira no meio da fase
   if (checkpoint && !checkpoint.active && player.x >= checkpoint.x) {
     checkpoint.active = true; Sound.coinSpecial(); showToast('🚩 Checkpoint! Se cair, volta daqui');
+    nexusSay('checkpoint', 'Checkpoint registrado. Se cair, você volta daqui — progresso guardado.');
   }
+  extraCheckpoints.forEach((cp) => { // HUMANITY & AI: beacons frequentes (25%/75%)
+    if (!cp.active && player.x >= cp.x) {
+      cp.active = true; Sound.synth('holoShield');
+      showToast('🛰 Beacon de checkpoint ativado!');
+      nexusSay('checkpoint', 'Beacon ativado. Ponto de retorno atualizado.');
+    }
+  });
   // escudo temporário pegável: protege de 3 tiros
   if (level.shields) level.shields.forEach((h) => {
     if (h.got) return;
@@ -3685,8 +3761,8 @@ function step() {
     hurtFlashT = 14; // flash vermelho na borda (FASE 4)
     Sound.hurt();
     updateHUD();
-    if (lives <= 0) startDeath(); // animação de morte antes do game over (FASE 3)
-    else respawn();
+    if (lives <= 0) startDeath(); // animação de morte antes do resgate (HUMANITY & AI)
+    else { fallRescues += 1; respawn(); nexusSay('fall', 'Queda detectada — ORION te puxou de volta ao checkpoint. Moedas e progresso intactos.'); }
     return;
   }
 
@@ -6066,6 +6142,7 @@ function draw() {
     ctx.shadowColor = '#FF2E9A'; ctx.shadowBlur = 14; ctx.fillText(emoji, hx, hy + 10); ctx.restore();
   };
   if (level.shields) level.shields.forEach((h) => drawPickup(h, '🛡'));
+  drawHumanityPickups(); // HUMANITY & AI: kits, células, beacons
   if (level.goldHearts) level.goldHearts.forEach((h) => drawPickup(h, '💛'));
   if (level.destructibles) level.destructibles.forEach((d) => drawDestructible(d, frameCount)); // ETAPA 3
   level.enemies.forEach((e) => { if (e.alive) drawEnemy(e, frameCount); }); // B2
@@ -6094,6 +6171,7 @@ function draw() {
     ctx.save(); ctx.strokeStyle = 'rgba(255,46,154,.9)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(player.x - camX + player.w / 2, player.y + player.h / 2, 42 + Math.sin(frameCount / 8) * 3, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   }
+  drawHumanity(); // HUMANITY & AI: companheiros, armadura cibernética, escudo holográfico, parceiro coop
   drawMuzzleFlash(); // flash de disparo por cima do jogador (FASE 4)
   drawParticles();
   drawDynamicLight();
@@ -6123,7 +6201,7 @@ function draw() {
 }
 
 /* ---------------- telas e HUD ---------------- */
-const SCREENS = ['scrMenu', 'scrLevels', 'scrHow', 'scrShop', 'scrPrizes', 'scrMusic', 'scrSettings', 'scrInventory', 'scrPause', 'scrComplete', 'scrOver', 'scrWin'];
+const SCREENS = ['scrMenu', 'scrLevels', 'scrHow', 'scrShop', 'scrPrizes', 'scrMusic', 'scrSettings', 'scrInventory', 'scrPause', 'scrComplete', 'scrOver', 'scrWin', 'scrCoop'];
 function showScreen(id) {
   SCREENS.forEach((s) => $(s).classList.toggle('show', s === id));
   const fx = $('fadeFx'); // B2: transição suave entre telas
@@ -6131,6 +6209,7 @@ function showScreen(id) {
   $('hud').style.display = (state === 'playing' || state === 'paused') ? 'flex' : 'none';
   $('touch').style.display = (state === 'playing') ? 'flex' : 'none';
   const gl = $('gestureLayer'); if (gl) gl.style.display = (state === 'playing') ? 'block' : 'none';
+  const nb = $('nexusBubble'); if (nb && state !== 'playing') nb.classList.remove('show'); // HUMANITY & AI
   if (id === 'scrMenu') updateMenuCoins();
 }
 function updateMenuCoins() {
@@ -6195,7 +6274,7 @@ function updateHUD() {
     }
   }
   const hpFill = hudEl('hudHpFill'), enFill = hudEl('hudEnergyFill'), heroLv = hudEl('hudHeroLv');
-  if (hpFill) hpFill.style.width = Math.max(0, Math.min(100, lives / 10 * 100)) + '%';
+  if (hpFill) hpFill.style.width = Math.max(0, Math.min(100, lives / Math.max(1, livesMax) * 100)) + '%';
   if (enFill) enFill.style.width = specialCharge() + '%';
   if (heroLv) heroLv.textContent = 'Lv. ' + (levelIndex + 1);
   const vGren = '💣×' + grenadeCount;
@@ -6219,6 +6298,7 @@ function updateHUD() {
       btnV.innerHTML = riding ? '⬇<small>SAIR</small>' : (vNear ? '🚀<small>ENTRAR</small>' : '🚀<small>VEÍCULO</small>');
     }
   }
+  updateHumanityHUD(); // HUMANITY & AI: aliados/energia/missão
   updateBossBar(); // FASE 7: barra de vida do chefe no HUD
 }
 // FASE 7: barra de vida do chefe no HUD (DOM) — substitui o desenho no canvas.
@@ -6265,7 +6345,7 @@ function startLevel(i) {
   loadLevel(i);
   // FASE 9: a Vida Extra comprada é consumida aqui, no início de verdade
   // da fase (antes era no loadLevel e o boot a consumia sem jogar).
-  if (save.tools.life > 0) { save.tools.life -= 1; livesMax = 11; lives = 11; persist(); }
+  if (save.tools.life > 0) { save.tools.life -= 1; livesMax += 1; lives = livesMax; persist(); }
   if (save.tools.grenades > 0) { grenadeCount += 4; save.tools.grenades -= 1; persist(); showToast('💣 Pacote de granadas: ' + grenadeCount + ' nesta fase'); }
   state = 'playing';
   showScreen(null);
@@ -6279,6 +6359,8 @@ function startLevel(i) {
     banner._t = setTimeout(() => banner.classList.remove('show'), 1600);
   }
   updatePortraitPanel();
+  nexusSay('start', 'Equipe Humanity & AI a postos: ORION cobre o fogo, MED-X cuida de você, TITAN bloqueia tiros.', true);
+  coopOnLevelStart(i); // HUMANITY & AI: avisa o parceiro (se houver sala)
   Music.resumeAll(); // FASE 6: volta a música se ela estava tocando
   Music.ensurePlaying(); // FASE 6: 1ª vez após um gesto, toca a faixa salva (a do Renato)
 }
@@ -6877,6 +6959,8 @@ function refreshSettings() {
   $('setMusicVal').textContent = $('setMusic').value + '%';
   $('setShake').textContent = save.reduceShake ? 'Ligado' : 'Desligado';
   $('setQuality').textContent = (save.quality === 'baixa') ? 'Baixa' : 'Alta';
+  $('setDifficulty').textContent = difficultyLabel(); // HUMANITY & AI
+  $('setLivesCfg').textContent = (save.startLives || 10) + ' vidas';
   // o botão de apagar volta ao texto normal (a confirmação expira)
   wipeArmed = false;
   if (wipeTimer) { clearTimeout(wipeTimer); wipeTimer = null; }
@@ -6974,6 +7058,783 @@ $('btnSound').addEventListener('click', () => {
     }
     if (Music.tensionOn && tensionEl) { try { tensionEl.play().catch(() => {}); } catch (e) { /* sem player */ } }
   }
+});
+
+/* =====================================================================
+   HUMANITY & AI (2026-12-13) — expansão futurista aditiva.
+   Companheiros reais (NEXUS/ORION/MED-X/TITAN), sobrevivência com
+   resgate (sem game over permanente), HUD futurista e coop 2P online
+   por sala privada (Supabase Realtime broadcast/presence público —
+   sem tabela nova, sem RLS nova, sem mexer em pagamentos/webhooks).
+   Nada das 25 fases, gestos, botões ou progresso foi removido.
+   ===================================================================== */
+let energia = 100; const energiaMax = 100;
+let holoShieldT = 0, medHealCd = 0, fallRescues = 0;
+let extraCheckpoints = [];
+let nexusMsg = '', nexusT = 0; const nexusCd = {};
+const companions = {
+  nexus: { x: 0, y: 0, state: 'online', alerts: 0 },
+  orion: { x: 0, y: 0, state: 'patrulha', cd: 30, shotsFired: 0, collected: 0, target: null },
+  medx:  { x: 0, y: 0, state: 'pronta', heals: 0, revives: 0, beamT: 0 },
+  titan: { x: 0, y: 0, state: 'guarda', cd: 0, blocks: 0, flashT: 0 }
+};
+function diffCfg() {
+  if (save.difficulty === 'facil')   return { inv: 150, orionCd: 46, healCd: 480,  healAt: 0.5,  titanCd: 50 };
+  if (save.difficulty === 'dificil') return { inv: 60,  orionCd: 95, healCd: 1200, healAt: 0.25, titanCd: 170 };
+  return { inv: 90, orionCd: 70, healCd: 900, healAt: 0.34, titanCd: 110 };
+}
+function difficultyLabel() {
+  return save.difficulty === 'facil' ? 'Fácil' : save.difficulty === 'dificil' ? 'Difícil' : 'Normal';
+}
+function resetHumanity(i) {
+  energia = energiaMax; holoShieldT = 0; medHealCd = 0; fallRescues = 0;
+  nexusT = 0; nexusMsg = '';
+  for (const k in nexusCd) delete nexusCd[k];
+  const px = player ? player.x : 90, py = player ? player.y : 426;
+  companions.nexus.x = px - 46; companions.nexus.y = py - 64;
+  companions.orion.x = px + 64; companions.orion.y = py - 78; companions.orion.cd = 30; companions.orion.target = null;
+  companions.medx.x = px - 64;  companions.medx.y = 446; companions.medx.beamT = 0;
+  companions.titan.x = px + 92; companions.titan.y = 414; companions.titan.cd = 0; companions.titan.flashT = 0;
+  // checkpoints frequentes: beacons holográficos em ~25% e ~75% (chão seguro)
+  extraCheckpoints = [0.25, 0.75].map((t) => ({
+    x: safeCheckpointX(level, Math.floor(level.width * t)), y: 426, active: false
+  }));
+  // pickups da expansão, derivados de pontos já seguros da fase
+  const H = level.hearts || [], SH = level.shields || [], GH = level.goldHearts || [];
+  const at = (arr, idx, dx) => arr[idx] ? { x: clamp(arr[idx].x + dx, 40, level.width - 40), y: 440, got: false } : null;
+  level.medKits = [at(H, 1, 110), at(H, 3, -110)].filter(Boolean);
+  level.energyCells = [at(SH, 0, 120), at(GH, 0, -120), at(H, 2, 130)].filter(Boolean);
+}
+function respawnPoint() {
+  let best = null;
+  if (checkpoint && checkpoint.active) best = checkpoint;
+  extraCheckpoints.forEach((cp) => { if (cp.active && (!best || cp.x > best.x)) best = cp; });
+  return best ? { x: best.x, y: best.y } : { x: level.start.x, y: level.start.y };
+}
+function nexusSay(kind, text, force) {
+  if (!force && nexusCd[kind] && timeFrames - nexusCd[kind] < 900) return false;
+  nexusCd[kind] = timeFrames;
+  nexusMsg = text; nexusT = 300;
+  companions.nexus.alerts += 1; companions.nexus.state = kind;
+  const el = $('nexusBubble');
+  if (el && state === 'playing') {
+    el.innerHTML = '<b>NEXUS ▸</b> ' + text;
+    el.classList.add('show');
+  }
+  if (kind === 'threat' || kind === 'boss' || kind === 'lowlife') Sound.synth('nexusAlert');
+  return true;
+}
+function spendEnergia(n) { energia = clamp(energia - n, 0, energiaMax); }
+function medxRevive() {
+  // Reanimação real: só com kit médico guardado (pickup 🩹). Sem kit,
+  // vale a tela de resgate — nunca game over permanente.
+  if (!save.tools || !(save.tools.medkit > 0) || state !== 'playing') return false;
+  save.tools.medkit -= 1;
+  companions.medx.revives += 1;
+  save.rescuedAllies = (save.rescuedAllies || 0) + 1;
+  lives = Math.max(2, Math.ceil(livesMax / 3));
+  dying = false; deathT = 0; hurtT = 0;
+  respawn(); invincible = 240; holoShieldT = 120;
+  companions.medx.beamT = 70; companions.medx.state = 'reanimando';
+  Sound.synth('medRevive');
+  showToast('🩹 MED-X te reanimou! Vidas: ' + lives);
+  nexusSay('revive', 'MED-X usou um kit médico e te trouxe de volta. Fique atrás do TITAN!', true);
+  persist(); updateHUD();
+  return true;
+}
+function rescueCost() { return Math.min(30, Math.max(0, save.coins || 0)); }
+function prepareRescue() {
+  const cost = rescueCost();
+  const el = $('rescueCost');
+  if (el) el.textContent = cost > 0
+    ? '🪙 Custo do resgate: ' + cost + ' moedas (você tem ' + save.coins + ')'
+    : '🪙 Resgate gratuito — ninguém fica preso sem moedas.';
+  const t = $('overText');
+  if (t) t.textContent = 'Sem vidas — mas a MED-X captou seu sinal. Continue do checkpoint, sem perder moedas coletadas, inimigos derrotados nem o progresso da fase.';
+}
+function doRescue() {
+  if (state !== 'gameover') return false;
+  const cost = rescueCost();
+  save.coins = Math.max(0, (save.coins || 0) - cost);
+  save.rescues = (save.rescues || 0) + 1;
+  save.rescuedAllies = (save.rescuedAllies || 0) + 1;
+  companions.medx.revives += 1;
+  lives = Math.max(3, Math.ceil(livesMax / 2));
+  energia = Math.max(energia, 60);
+  dying = false; deathT = 0; hurtT = 0;
+  state = 'playing';
+  respawn(); invincible = 240; holoShieldT = 150;
+  companions.medx.beamT = 80;
+  Sound.synth('rescue');
+  showScreen(null);
+  showToast('🛟 Resgate MED-X! Vidas: ' + lives + (cost ? ' (−' + cost + ' 🪙)' : ' (grátis)'));
+  nexusSay('rescue', 'Resgate concluído. Progresso da fase preservado — vamos terminar essa missão.', true);
+  persist(); updateHUD();
+  Music.resumeAll();
+  return true;
+}
+function nearestThreat(maxDist) {
+  let best = null, bd = maxDist;
+  const pcx = player.x + player.w / 2, pcy = player.y + player.h / 2;
+  level.enemies.forEach((e) => {
+    if (!e.alive) return;
+    const d = Math.hypot(e.x + e.w / 2 - pcx, e.y + e.h / 2 - pcy);
+    if (d < bd) { bd = d; best = e; }
+  });
+  if (boss && boss.alive) {
+    const d = Math.hypot(boss.x + boss.w / 2 - pcx, boss.y + boss.h / 2 - pcy);
+    if (d < bd) { bd = d; best = boss; }
+  }
+  return best ? { e: best, d: bd } : null;
+}
+function followCompanion(c, tx, ty, k) {
+  if (Math.hypot(tx - c.x, ty - c.y) > 700) { c.x = tx; c.y = ty; return; } // teleporte após respawn
+  c.x += (tx - c.x) * k; c.y += (ty - c.y) * k;
+}
+function updateHumanity() {
+  if (!player || !level || state !== 'playing') return;
+  const cfg = diffCfg();
+  const pcx = player.x + player.w / 2, pcy = player.y + player.h / 2;
+  const dir = player.dir || 1;
+  energia = clamp(energia + 0.02, 0, energiaMax); // recarga lenta da armadura
+  if (holoShieldT > 0) holoShieldT -= 1;
+  if (medHealCd > 0) medHealCd -= 1;
+  if (companions.medx.beamT > 0) companions.medx.beamT -= 1;
+  if (companions.titan.flashT > 0) companions.titan.flashT -= 1;
+  if (companions.titan.cd > 0) companions.titan.cd -= 1;
+  if (nexusT > 0) {
+    nexusT -= 1;
+    if (nexusT === 0) { const el = $('nexusBubble'); if (el) el.classList.remove('show'); }
+  }
+  // posições: NEXUS holograma, ORION drone, MED-X hover atrás, TITAN guarda na frente
+  followCompanion(companions.nexus, pcx - dir * 58, player.y - 66 + Math.sin(timeFrames / 18) * 5, 0.08);
+  followCompanion(companions.orion, pcx + dir * 72, player.y - 84 + Math.sin(timeFrames / 11) * 7, 0.09);
+  followCompanion(companions.medx, pcx - dir * 86, 446 + Math.sin(timeFrames / 14) * 3, 0.07);
+  followCompanion(companions.titan, pcx + dir * 108, 414, 0.06);
+  companions.medx.state = companions.medx.beamT > 0 ? 'curando' : (medHealCd > 0 ? 'recarregando' : 'pronta');
+  companions.titan.state = companions.titan.cd > 0 ? 'recarregando' : 'guarda';
+
+  // NEXUS: comunicação contextual
+  const threat = nearestThreat(300);
+  if (boss && boss.alive && Math.abs(boss.x - player.x) < 700) {
+    nexusSay('boss', 'Chefão à frente! Fraqueza: ' + WEAPONS[boss.weak].name + '. ORION e TITAN em posição.');
+  } else if (lives <= Math.max(2, Math.ceil(livesMax * 0.25))) {
+    nexusSay('lowlife', 'Vida baixa, Ryuji! A MED-X está pronta' + ((save.tools.medkit || 0) > 0 ? ' e você tem kit de reanimação.' : ' — procure um kit 🩹.'));
+  } else if (threat && threat.d < 240) {
+    nexusSay('threat', 'Ameaça próxima! TITAN de escudo, ORION mirando.');
+  }
+
+  // ORION: combate coordenado + coleta itens próximos
+  const o = companions.orion;
+  if (o.cd > 0) o.cd -= 1;
+  const target = nearestThreat(560);
+  o.target = target ? target.e : null;
+  o.state = target ? 'mirando' : 'patrulha';
+  if (target && o.cd <= 0 && energia >= 1 && !riding) {
+    const e = target.e;
+    const tx = e.x + e.w / 2, ty = e.y + e.h / 2;
+    const dx = tx - o.x, dy = ty - o.y, d = Math.max(1, Math.hypot(dx, dy));
+    bullets.push({ x: o.x, y: o.y, vx: dx / d * 11, vy: dy / d * 11,
+      dmg: 1, life: 70, w: 'orion', aoe: 0, pierce: 0, hit: [] });
+    o.cd = cfg.orionCd; o.shotsFired += 1; spendEnergia(1);
+    Sound.synth('orionShot');
+    spawnImpact(o.x, o.y, '#40c4ff');
+  }
+  level.coins.forEach((c) => {
+    if (c.got) return;
+    const d = Math.hypot(c.x - o.x, c.y - o.y);
+    if (d < 150 && d > 30) { c.x += (o.x - c.x) * 0.05; c.y += (o.y - c.y) * 0.05; }
+    else if (d <= 30) {
+      c.got = true; coinsGot += 1; score += 10;
+      save.coins += 1; save.totalCoins += 1; coinsSincePersist += 1;
+      o.collected += 1; chargeSpecial(36); maybePersist();
+      Sound.synth('orionCollect'); updateHUD();
+    }
+  });
+
+  // MED-X: cura real quando a vida está baixa (custa energia, tem recarga)
+  if (lives > 0 && lives <= Math.ceil(livesMax * cfg.healAt) && medHealCd <= 0 && energia >= 35 && !dying) {
+    energia -= 35; lives = Math.min(livesMax + 2, lives + 1);
+    livesMax = Math.max(livesMax, lives);
+    medHealCd = cfg.healCd; companions.medx.heals += 1; companions.medx.beamT = 60;
+    Sound.synth('medHeal');
+    showToast('🩹 MED-X curou você! Vidas: ' + lives);
+    nexusSay('heal', 'MED-X aplicou nanocura. Energia da armadura recarregando.', true);
+    updateHUD();
+  }
+
+  // TITAN: bloqueia projéteis que ameaçam o Ryuji
+  const t = companions.titan;
+  if (t.cd <= 0) {
+    for (let i = enemyShots.length - 1; i >= 0; i--) {
+      const sh = enemyShots[i];
+      const nearPlayer = Math.hypot(sh.x - pcx, sh.y - pcy) < 110;
+      const nearTitan = Math.hypot(sh.x - t.x, sh.y - (t.y + 30)) < 84;
+      if (nearPlayer || nearTitan) {
+        enemyShots.splice(i, 1);
+        t.cd = cfg.titanCd; t.blocks += 1; t.flashT = 26; holoShieldT = Math.max(holoShieldT, 55);
+        spendEnergia(4);
+        Sound.synth('titanBlock');
+        spawnImpact(sh.x, sh.y, '#40c4ff');
+        if (t.blocks === 1) nexusSay('titan', 'TITAN bloqueou o tiro com o escudo holográfico!', true);
+        break;
+      }
+    }
+  }
+
+  // pickups: kits médicos e células de energia
+  (level.medKits || []).forEach((h) => {
+    if (h.got) return;
+    if (Math.hypot(h.x - pcx, h.y - pcy) < 46) {
+      h.got = true; save.tools.medkit = (save.tools.medkit || 0) + 1;
+      Sound.synth('medHeal'); showToast('🩹 Kit médico guardado (' + save.tools.medkit + ') — MED-X reanima você');
+      persist(); updateHUD();
+    }
+  });
+  (level.energyCells || []).forEach((h) => {
+    if (h.got) return;
+    if (Math.hypot(h.x - pcx, h.y - pcy) < 46) {
+      h.got = true; energia = clamp(energia + 45, 0, energiaMax);
+      Sound.synth('energyCell'); showToast('⚡ Célula de energia: armadura em ' + Math.round(energia) + '%');
+      updateHUD();
+    }
+  });
+  coopTick(); // coop: interpola parceiro / envia estado (timers próprios cuidam da rede)
+}
+function missionText() {
+  if (chestOpen) return '🎯 Baú aberto!';
+  if (boss && boss.alive) return '🎯 Chefão!';
+  if (coop.active) return '🎯 Coop → baú';
+  if (lives <= 2) return '🎯 Sobreviva!';
+  return '🎯 Avance → chefão';
+}
+let humanityHudCache = '';
+function updateHumanityHUD() {
+  const allies = hudEl('hudAllies'), mission = hudEl('hudMission');
+  if (!allies || !mission) return;
+  const txt = '🤖 N✓ O✓ M' + (medHealCd > 0 ? '…' : '✓') + ' T' + (companions.titan.cd > 0 ? '…' : '✓') +
+    ' ⚡' + Math.round(energia) + ' 🩹' + (save.tools.medkit || 0) + ' ⭐' + score +
+    (tempShield > 0 || holoShieldT > 0 ? ' 🛡' : '');
+  const mis = missionText();
+  const key = txt + '|' + mis;
+  if (key !== humanityHudCache) {
+    humanityHudCache = key;
+    allies.textContent = txt;
+    mission.textContent = mis;
+  }
+  const enFill = hudEl('hudEnergyFill');
+  if (enFill) enFill.style.width = Math.round(energia) + '%'; // barra azul = energia da armadura
+}
+function humanityState() {
+  return {
+    energia: Math.round(energia), medkits: save.tools.medkit || 0,
+    difficulty: save.difficulty, startLives: save.startLives,
+    nexus: { state: companions.nexus.state, alerts: companions.nexus.alerts, msg: nexusMsg },
+    orion: { state: companions.orion.state, shotsFired: companions.orion.shotsFired, collected: companions.orion.collected },
+    medx: { state: companions.medx.state, heals: companions.medx.heals, revives: companions.medx.revives },
+    titan: { state: companions.titan.state, blocks: companions.titan.blocks },
+    extraCheckpoints: extraCheckpoints.map((c) => ({ x: c.x, active: c.active })),
+    fallRescues, rescues: save.rescues || 0, rescuedAllies: save.rescuedAllies || 0,
+    mission: missionText()
+  };
+}
+/* ---------- desenho dos companheiros / armadura / hologramas ---------- */
+function drawHumanityPickups() {
+  if (!level) return;
+  const drawP = (h, emoji, color) => {
+    if (h.got) return;
+    const hx = h.x - camX, hy = h.y + Math.sin(frameCount / 12 + h.x) * 4;
+    if (hx < -40 || hx > VW + 40) return;
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(hx, hy, 24 + Math.sin(frameCount / 9) * 3, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = '28px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = color; ctx.shadowBlur = 14;
+    ctx.fillText(emoji, hx, hy + 10);
+    ctx.restore();
+  };
+  (level.medKits || []).forEach((h) => drawP(h, '🩹', '#69f0ae'));
+  (level.energyCells || []).forEach((h) => drawP(h, '⚡', '#40c4ff'));
+  // beacons de checkpoint frequente (holograma de nave/lab em qualquer mundo)
+  extraCheckpoints.forEach((cp) => {
+    const bx = cp.x - camX;
+    if (bx < -60 || bx > VW + 60) return;
+    ctx.save();
+    ctx.globalAlpha = cp.active ? 0.95 : 0.55;
+    ctx.strokeStyle = cp.active ? '#40c4ff' : '#78909c'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(bx, 480); ctx.lineTo(bx, 392); ctx.stroke();
+    ctx.beginPath(); ctx.arc(bx, 382 + Math.sin(frameCount / 14) * 4, 13, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(bx, 382 + Math.sin(frameCount / 14) * 4, 5, 0, Math.PI * 2);
+    ctx.fillStyle = cp.active ? '#40c4ff' : '#78909c'; ctx.fill();
+    ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e1f5fe';
+    ctx.fillText(cp.active ? 'BEACON ✓' : 'BEACON', bx, 362);
+    ctx.restore();
+  });
+  // painéis holográficos de laboratório/nave (mundos 3 e 4) sem remover cenário
+  const w = worldOf(levelIndex);
+  if (w === 2 || w === 3) {
+    ctx.save(); ctx.globalAlpha = 0.16; ctx.strokeStyle = '#40c4ff'; ctx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      const hx = ((k * 420 + 140 - camX * 0.45) % (VW + 300) + VW + 300) % (VW + 300) - 150;
+      ctx.strokeRect(hx, 90 + k * 36, 150, 74);
+      ctx.beginPath(); ctx.arc(hx + 38, 127 + k * 36, 22, frameCount / 30, frameCount / 30 + 4.4); ctx.stroke();
+      for (let r2 = 0; r2 < 3; r2++) ctx.strokeRect(hx + 74, 106 + k * 36 + r2 * 18, 58 - r2 * 12, 7);
+    }
+    ctx.restore();
+  }
+}
+function drawCompanionLabel(x, y, name, color) {
+  ctx.save();
+  ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  const wdt = ctx.measureText(name).width + 10;
+  ctx.fillRect(x - wdt / 2, y - 11, wdt, 14);
+  ctx.fillStyle = color; ctx.fillText(name, x, y);
+  ctx.restore();
+}
+function drawHumanity() {
+  if (!player || !level) return;
+  const dir = player.dir || 1;
+  // parceiro coop (atrás dos companheiros)
+  if (coop.remote && coop.remote.visible) drawRemotePlayer();
+  // --- NEXUS: holograma orbital ---
+  {
+    const c = companions.nexus, x = c.x - camX, y = c.y;
+    if (x > -70 && x < VW + 70) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(64,196,255,.9)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, y, 17, frameCount / 16, frameCount / 16 + 4.6); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 11, -frameCount / 12, -frameCount / 12 + 4.2); ctx.stroke();
+      const g = ctx.createRadialGradient(x, y, 0, x, y, 16);
+      g.addColorStop(0, 'rgba(179,229,252,.95)'); g.addColorStop(1, 'rgba(64,196,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + dir * 3, y - 2, 3.4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawCompanionLabel(x, y - 26, 'NEXUS', '#81d4fa');
+    }
+  }
+  // --- ORION: drone de combate ---
+  {
+    const c = companions.orion, x = c.x - camX, y = c.y;
+    if (x > -80 && x < VW + 80) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(1.3, 1.3);
+      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3;
+      const rot = Math.sin(frameCount * 1.7) * 16;
+      ctx.beginPath(); ctx.moveTo(-24 - rot, -15); ctx.lineTo(-8 + rot, -15); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8 - rot, -15); ctx.lineTo(24 + rot, -15); ctx.stroke();
+      ctx.fillStyle = '#263238'; ctx.strokeStyle = '#40c4ff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 0, 21, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FF2E9A'; ctx.beginPath(); ctx.arc(dir * 8, -2, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(dir * 9.5, -3.5, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#90a4ae'; ctx.fillRect(dir * 14 - 2, 7, dir * 14, 5); // canhão
+      ctx.fillStyle = (frameCount % 40 < 20) ? '#69f0ae' : '#1b5e20';
+      ctx.beginPath(); ctx.arc(-dir * 14, 6, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawCompanionLabel(x, y - 30, 'ORION', '#81d4fa');
+    }
+  }
+  // --- MED-X: robô médico hover ---
+  {
+    const c = companions.medx, x = c.x - camX, y = c.y;
+    if (x > -90 && x < VW + 90) {
+      if (c.beamT > 0) { // feixe de cura até o Ryuji
+        ctx.save();
+        ctx.strokeStyle = 'rgba(105,240,174,' + (0.35 + 0.4 * Math.sin(frameCount / 4)) + ')';
+        ctx.lineWidth = 5; ctx.beginPath();
+        ctx.moveTo(x + dir * 16, y - 18);
+        ctx.lineTo(player.x - camX + player.w / 2, player.y + 22);
+        ctx.stroke(); ctx.restore();
+      }
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = 'rgba(105,240,174,.25)';
+      ctx.beginPath(); ctx.ellipse(0, 30, 26, 7, 0, 0, Math.PI * 2); ctx.fill(); // colchão hover
+      ctx.fillStyle = '#eceff1'; ctx.strokeStyle = '#69f0ae'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(-19, -34, 38, 52, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e53935';
+      ctx.fillRect(-4, -26, 8, 22); ctx.fillRect(-11, -19, 22, 8); // cruz médica
+      ctx.fillStyle = '#263238'; ctx.beginPath(); ctx.arc(dir * 9, -40, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#69f0ae'; ctx.beginPath(); ctx.arc(dir * 12, -41, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#90a4ae'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(dir * 16, -8); ctx.lineTo(dir * 30, 2 + Math.sin(frameCount / 10) * 3); ctx.stroke();
+      ctx.restore();
+      drawCompanionLabel(x, y - 58, 'MED-X', '#69f0ae');
+    }
+  }
+  // --- TITAN: robô de defesa ---
+  {
+    const c = companions.titan, x = c.x - camX, y = c.y;
+    if (x > -110 && x < VW + 110) {
+      ctx.save(); ctx.translate(x, y);
+      const step = Math.sin(frameCount / 9) * 4;
+      ctx.fillStyle = '#37474f';
+      ctx.fillRect(-20, 44, 16, 22 + step * 0.4); ctx.fillRect(6, 44, 16, 22 - step * 0.4); // pernas
+      ctx.fillStyle = '#263238'; ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(-27, -16, 54, 64, 10); ctx.fill(); ctx.stroke(); // torso blindado
+      ctx.fillStyle = '#ffb300'; ctx.beginPath(); ctx.arc(0, 12, 8 + Math.sin(frameCount / 8) * 1.6, 0, Math.PI * 2); ctx.fill(); // núcleo
+      ctx.fillStyle = '#37474f'; ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-15, -42, 30, 26, 7); ctx.fill(); ctx.stroke(); // cabeça
+      ctx.fillStyle = '#40c4ff'; ctx.fillRect(dir > 0 ? 2 : -13, -33, 11, 5); // visor
+      // escudo holográfico no braço da frente
+      const shA = c.flashT > 0 ? 0.85 : 0.4 + 0.14 * Math.sin(frameCount / 10);
+      ctx.strokeStyle = 'rgba(64,196,255,' + shA + ')'; ctx.lineWidth = c.flashT > 0 ? 6 : 3.5;
+      ctx.beginPath(); ctx.arc(dir * 40, 14, 40, dir > 0 ? -1.25 : Math.PI - 1.25, dir > 0 ? 1.25 : Math.PI + 1.25); ctx.stroke();
+      ctx.fillStyle = 'rgba(64,196,255,' + (shA * 0.16) + ')';
+      ctx.beginPath(); ctx.arc(dir * 40, 14, 40, dir > 0 ? -1.25 : Math.PI - 1.25, dir > 0 ? 1.25 : Math.PI + 1.25);
+      ctx.lineTo(dir * 40, 14); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      drawCompanionLabel(x, y - 52, 'TITAN', '#ffca28');
+    }
+  }
+  // --- armadura cibernética do Ryuji + escudo holográfico pessoal ---
+  if (!riding && !dying) {
+    const cx = player.x - camX + player.w / 2, cy = player.y + player.h / 2;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(dir, 1);
+    ctx.strokeStyle = 'rgba(64,196,255,.95)'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(13, -16, 8, -0.6, 2.2); ctx.stroke(); // ombreira
+    ctx.beginPath(); ctx.moveTo(-9, -8); ctx.lineTo(10, -8); ctx.lineTo(7, 9); ctx.lineTo(-7, 9); ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,46,154,.9)'; ctx.stroke(); // peitoral
+    ctx.fillStyle = '#40c4ff';
+    ctx.beginPath(); ctx.arc(1, 0, 3.4 + Math.sin(frameCount / 7) * 0.8, 0, Math.PI * 2); ctx.fill(); // núcleo
+    ctx.strokeStyle = 'rgba(64,196,255,.8)';
+    ctx.beginPath(); ctx.moveTo(6, -20); ctx.lineTo(15, -20); ctx.stroke(); // visor
+    ctx.beginPath(); ctx.moveTo(-6, 12); ctx.lineTo(-8, 24); ctx.moveTo(7, 12); ctx.lineTo(9, 24); ctx.stroke(); // pernas
+    ctx.restore();
+    if (tempShield > 0 || holoShieldT > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(64,196,255,' + (0.55 + 0.3 * Math.sin(frameCount / 6)) + ')';
+      ctx.lineWidth = 3;
+      for (let k = 0; k < 6; k++) {
+        const a0 = frameCount / 26 + k * Math.PI / 3;
+        ctx.beginPath(); ctx.arc(cx, cy, 46, a0, a0 + 0.72); ctx.stroke(); // hexágonos do escudo
+      }
+      ctx.restore();
+    }
+  }
+}
+function drawRemotePlayer() {
+  const r = coop.remote, x = r.x - camX + 18, y = r.y + 54;
+  if (x < -80 || x > VW + 80) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(r.dir || 1, 1);
+  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.beginPath(); ctx.ellipse(0, 2, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#40c4ff'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  const run = Math.sin(frameCount / 6) * (Math.abs(r.vx || 0) > 0.4 ? 9 : 2);
+  ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(-7 + run, -2); ctx.moveTo(0, -24); ctx.lineTo(7 - run, -2); ctx.stroke();
+  ctx.fillStyle = '#0d2b45'; ctx.strokeStyle = '#40c4ff'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(-13, -50, 26, 30, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#40c4ff'; ctx.beginPath(); ctx.arc(2, -36, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#263238'; ctx.beginPath(); ctx.arc(2, -60, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#81d4fa'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(4, -61); ctx.lineTo(13, -61); ctx.stroke();
+  ctx.strokeStyle = '#90a4ae'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(10, -42); ctx.lineTo(30, -42); ctx.stroke(); // rifle
+  ctx.restore();
+  drawCompanionLabel(x, y - 80, r.name || 'PARCEIRO', '#81d4fa');
+}
+/* =====================================================================
+   COOP 2P ONLINE — sala privada por código (8 chars), host autoritativo.
+   Transporte: Supabase Realtime broadcast + presence em canal público
+   (URL + anon key públicas já usadas no projeto; testado sem tabela e
+   sem RLS nova). supabase-js carregado sob demanda, versão fixada.
+   Host simula o parceiro a partir dos inputs e transmite o estado a
+   ~10 Hz; parceiro envia inputs a ~5 Hz. Payload validado/clampado.
+   3º jogador é ignorado. Sem rede, o solo não quebra.
+   Limite honesto: plano gratuito ≈ 200 conexões / mensagens com teto —
+   na prática ~3 salas simultâneas com folga. Ranking online exigiria
+   tabela + RLS aprovadas (não feito); recorde coop fica local.
+   ===================================================================== */
+const COOP_SB_URL = 'https://qpbrzruafinsktztwiax.supabase.co';
+const COOP_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwYnJ6cnVhZmluc2t0enR3aWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDY5NzUsImV4cCI6MjExMjAyMjk3NX0.9MMBoKPUdkMnkXjJE5joNbiIs-yE19s4OB5UP0ymmeA';
+const COOP_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+const coop = {
+  active: false, role: null, code: '', id: '', channel: null, sb: null,
+  peerId: null, accepted: false, started: false,
+  remote: null, guestSim: null, guestInput: { l: 0, r: 0, j: 0, f: 0 },
+  hostTimer: null, guestTimer: null, shotSeq: 0, lastShotSeen: 0, status: 'offline'
+};
+function coopState() {
+  return { active: coop.active, role: coop.role, code: coop.code, status: coop.status,
+    peer: !!coop.peerId, accepted: coop.accepted, started: coop.started,
+    remote: coop.remote ? { x: Math.round(coop.remote.x), y: Math.round(coop.remote.y), visible: coop.remote.visible } : null,
+    best: save.coopBest || 0 };
+}
+function coopStatus(txt) {
+  coop.status = txt;
+  const el = $('coopStatus'); if (el) el.textContent = txt;
+}
+function coopCodeGen() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c = '';
+  const buf = new Uint32Array(8);
+  (window.crypto || {}).getRandomValues ? crypto.getRandomValues(buf) : buf.forEach((_, i) => { buf[i] = Math.random() * 1e9; });
+  for (let i = 0; i < 8; i++) c += chars[buf[i] % chars.length];
+  return c;
+}
+const clampNum = (v, a, b, dflt) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? clamp(n, a, b) : dflt;
+};
+function loadSupabaseLib() {
+  return new Promise((resolve, reject) => {
+    if (window.supabase && window.supabase.createClient) return resolve();
+    const sc = document.createElement('script');
+    sc.src = COOP_LIB;
+    const to = setTimeout(() => reject(new Error('timeout')), 12000);
+    sc.onload = () => { clearTimeout(to); resolve(); };
+    sc.onerror = () => { clearTimeout(to); reject(new Error('sem rede')); };
+    document.head.appendChild(sc);
+  });
+}
+async function coopConnect(code, role) {
+  coopLeave(true);
+  coop.code = code; coop.role = role;
+  coop.id = (role === 'host' ? 'H' : 'G') + Math.random().toString(36).slice(2, 9);
+  coopStatus('Conectando à sala ' + code + '…');
+  if (navigator.onLine === false) {
+    coopStatus('Você está offline — coop precisa de internet. O modo solo continua normal.');
+    coop.role = null; return false;
+  }
+  try {
+    await loadSupabaseLib();
+  } catch (e) {
+    coopStatus('Sem internet para o coop agora — o modo solo continua normal. Tente de novo com conexão.');
+    coop.role = null; return false;
+  }
+  try {
+    coop.sb = window.supabase.createClient(COOP_SB_URL, COOP_SB_KEY);
+    const ch = coop.sb.channel('ryuji-coop-' + code, {
+      config: { broadcast: { self: false }, presence: { key: coop.id } }
+    });
+    coop.channel = ch;
+    ch.on('presence', { event: 'sync' }, () => coopPresence());
+    ch.on('broadcast', { event: 'input' }, (m) => coopOnInput(m && m.payload));
+    ch.on('broadcast', { event: 'state' }, (m) => coopOnState(m && m.payload));
+    ch.on('broadcast', { event: 'accept' }, (m) => coopOnAccept(m && m.payload));
+    ch.on('broadcast', { event: 'start' }, (m) => coopOnStart(m && m.payload));
+    ch.on('broadcast', { event: 'shot' }, (m) => coopOnShot(m && m.payload));
+    const joined = await new Promise((resolve) => {
+      const to = setTimeout(() => resolve(false), 12000);
+      ch.subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          clearTimeout(to);
+          try { await ch.track({ role, name: role === 'host' ? 'Anfitrião' : 'Parceiro', t: Date.now() }); } catch (e) {}
+          resolve(true);
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          clearTimeout(to); resolve(false);
+        }
+      });
+    });
+    if (!joined) {
+      coopStatus('Não consegui entrar na sala (rede ou servidor cheio). O solo continua normal — tente de novo.');
+      coopLeave(true); return false;
+    }
+    coop.active = true;
+    $('coopCode').textContent = code;
+    $('btnCoopLeave').style.display = '';
+    if (role === 'host') {
+      coopStatus('Sala criada! Passe o código ' + code + ' para seu parceiro e aguarde ele entrar…');
+      coop.hostTimer = setInterval(coopHostBroadcast, 100); // ~10 Hz
+    } else {
+      coopStatus('Na sala ' + code + '! Aguardando o anfitrião aceitar e começar…');
+      coop.guestTimer = setInterval(coopGuestSendInput, 200); // ~5 Hz
+    }
+    Sound.synth('coopJoin');
+    return true;
+  } catch (e) {
+    coopStatus('Coop indisponível agora — o modo solo continua normal.');
+    coopLeave(true);
+    return false;
+  }
+}
+function coopPresence() {
+  if (!coop.channel) return;
+  let st = {};
+  try { st = coop.channel.presenceState() || {}; } catch (e) { return; }
+  const ids = Object.keys(st).filter((id) => id !== coop.id);
+  const metas = ids.map((id) => ({ id, meta: (st[id] && st[id][0]) || {} }));
+  if (coop.role === 'host') {
+    const guest = metas.find((m) => m.meta.role === 'guest');
+    if (guest && !coop.peerId) {
+      coop.peerId = guest.id; coop.accepted = true;
+      coop.channel.send({ type: 'broadcast', event: 'accept', payload: { guest: guest.id, host: coop.id } });
+      coopStatus('Parceiro entrou na sala! Toque em ▶ Começar juntos.');
+      $('btnCoopStart').style.display = '';
+      Sound.synth('coopJoin');
+      showToast('👥 Parceiro entrou na sala coop!');
+    } else if (!guest && coop.peerId) {
+      coop.peerId = null; coop.accepted = false; coop.remote = null;
+      coopStatus('Parceiro saiu. Aguardando outro parceiro com o código ' + coop.code + '…');
+      $('btnCoopStart').style.display = 'none';
+    }
+    // 3º jogador: presença extra é ignorada (sem accept, inputs descartados)
+  } else if (coop.role === 'guest') {
+    const host = metas.find((m) => m.meta.role === 'host');
+    if (!host && coop.peerId) {
+      coop.peerId = null; coop.accepted = false; coop.remote = null;
+      coopStatus('O anfitrião saiu da sala. Volte e entre em outra sala, ou jogue solo.');
+    }
+  }
+}
+function coopOnAccept(p) {
+  if (coop.role !== 'guest' || !p || p.guest !== coop.id) return; // só o aceito entra; 3º é ignorado
+  coop.peerId = String(p.host || '').slice(0, 24);
+  coop.accepted = true;
+  coopStatus('Aceito na sala! Aguardando o anfitrião começar a fase…');
+  Sound.synth('coopJoin');
+}
+function coopCreate() { return coopConnect(coopCodeGen(), 'host'); }
+function coopJoin(codeRaw) {
+  const code = String(codeRaw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  if (code.length !== 8) { coopStatus('Digite o código de 8 letras/números da sala.'); return Promise.resolve(false); }
+  return coopConnect(code, 'guest');
+}
+function coopLeave(silent) {
+  if (coop.hostTimer) clearInterval(coop.hostTimer);
+  if (coop.guestTimer) clearInterval(coop.guestTimer);
+  coop.hostTimer = coop.guestTimer = null;
+  try { if (coop.channel && coop.sb) coop.sb.removeChannel(coop.channel); } catch (e) {}
+  coop.active = false; coop.role = null; coop.channel = null; coop.sb = null;
+  coop.peerId = null; coop.accepted = false; coop.started = false;
+  coop.remote = null; coop.guestSim = null;
+  const b1 = $('btnCoopStart'), b2 = $('btnCoopLeave'), cc = $('coopCode');
+  if (b1) b1.style.display = 'none';
+  if (b2) b2.style.display = 'none';
+  if (cc && !silent) cc.textContent = '— — — —';
+  if (!silent) coopStatus('Você saiu da sala. Crie outra ou jogue solo.');
+}
+function coopStartTogether() {
+  if (coop.role !== 'host' || !coop.accepted) return false;
+  const lvl = Math.min(save.unlocked - 1, LEVELS.length - 1);
+  coop.channel.send({ type: 'broadcast', event: 'start', payload: { lvl, host: coop.id } });
+  coop.started = true;
+  startLevel(lvl);
+  return true;
+}
+function coopOnStart(p) {
+  if (coop.role !== 'guest' || !coop.accepted || !p) return;
+  const lvl = Math.round(clampNum(p.lvl, 0, LEVELS.length - 1, 0));
+  coop.started = true;
+  if (lvl < save.unlocked) startLevel(lvl);
+  else { save.unlocked = lvl + 1; persist(); startLevel(lvl); } // parceiro acompanha a fase do anfitrião
+  showToast('👥 Coop começou! Juntos até o baú.');
+}
+function coopOnLevelStart(i) {
+  if (!coop.active) return;
+  coop.started = true;
+  if (!coop.remote) coop.remote = { x: player.x + 70, y: player.y, dir: 1, vx: 0, visible: true, name: coop.role === 'host' ? 'PARCEIRO' : 'ANFITRIÃO' };
+  coop.remote.visible = true;
+  if (coop.role === 'host') coop.guestSim = { x: player.x + 70, y: player.y, vx: 0, vy: 0, dir: 1, onGround: false, fireCd: 0 };
+}
+function coopOnInput(p) {
+  if (coop.role !== 'host' || !p || p.id !== coop.peerId) return; // só o parceiro aceito manda input
+  coop.guestInput = {
+    l: p.l ? 1 : 0, r: p.r ? 1 : 0, j: p.j ? 1 : 0, f: p.f ? 1 : 0
+  };
+}
+function coopGuestSendInput() {
+  if (!coop.active || coop.role !== 'guest' || !coop.channel || !coop.accepted) return;
+  coop.channel.send({ type: 'broadcast', event: 'input', payload: {
+    id: coop.id, l: keys.left ? 1 : 0, r: keys.right ? 1 : 0,
+    j: keys.jump ? 1 : 0, f: keys.fire ? 1 : 0
+  }});
+}
+function coopHostBroadcast() {
+  if (!coop.active || coop.role !== 'host' || !coop.channel) return;
+  if (state === 'playing' && player && level) {
+    // host autoritativo: simula o parceiro a partir dos inputs dele
+    const g = coop.guestSim || (coop.guestSim = { x: player.x + 70, y: player.y, vx: 0, vy: 0, dir: 1, onGround: false, fireCd: 0 });
+    const inp = coop.guestInput;
+    const move = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
+    g.vx = move * SPEED * 1.35;
+    if (move) g.dir = move;
+    if (inp.j && g.onGround) { g.vy = JUMP_V * 0.92; g.onGround = false; }
+    g.vy = Math.min(g.vy + GRAV, MAX_FALL);
+    g.x = clamp(g.x + g.vx * 6, 0, level.width - 36); // 100 ms ≈ 6 frames
+    g.y += g.vy * 3;
+    if (g.y >= 426) { g.y = 426; g.vy = 0; g.onGround = true; }
+    if (g.fireCd > 0) g.fireCd -= 6;
+    if (inp.f && g.fireCd <= 0) {
+      g.fireCd = 18;
+      bullets.push({ x: g.x + 18 + g.dir * 22, y: g.y + 22, vx: g.dir * 10, vy: 0,
+        dmg: 1, life: 72, w: 'coop', aoe: 0, pierce: 0, hit: [] });
+      coop.shotSeq += 1;
+      coop.channel.send({ type: 'broadcast', event: 'shot', payload: { seq: coop.shotSeq, x: Math.round(g.x), y: Math.round(g.y), dir: g.dir, who: 'guest' } });
+    }
+    if (coop.remote) { coop.remote.x = g.x; coop.remote.y = g.y; coop.remote.dir = g.dir; coop.remote.vx = g.vx; coop.remote.visible = true; }
+    const aliveMask = level.enemies.map((e) => e.alive ? '1' : '0').join('').slice(0, 200);
+    coop.channel.send({ type: 'broadcast', event: 'state', payload: {
+      host: coop.id, lvl: levelIndex,
+      hx: Math.round(player.x), hy: Math.round(player.y), hd: player.dir || 1,
+      gx: Math.round(g.x), gy: Math.round(g.y), gd: g.dir,
+      lives, score, bossHp: boss && boss.alive ? Math.round(boss.hp) : -1,
+      alive: aliveMask
+    }});
+    if (score > (save.coopBest || 0)) { save.coopBest = score; persist(); }
+  }
+}
+function coopOnState(p) {
+  if (coop.role !== 'guest' || !coop.accepted || !p || p.host !== coop.peerId) return;
+  if (!level || !player) return;
+  const lvl = Math.round(clampNum(p.lvl, 0, LEVELS.length - 1, levelIndex));
+  if (state === 'playing' && lvl !== levelIndex) return; // fase divergente: ignora até o start alinhar
+  if (!coop.remote) coop.remote = { x: 0, y: 426, dir: 1, vx: 0, visible: true, name: 'ANFITRIÃO' };
+  coop.remote.x = clampNum(p.hx, 0, level.width, coop.remote.x);
+  coop.remote.y = clampNum(p.hy, -80, VH, coop.remote.y);
+  coop.remote.dir = p.hd < 0 ? -1 : 1;
+  coop.remote.visible = true;
+  // posição autoritativa do próprio avatar (correção suave, sem teleporte brusco)
+  const gx = clampNum(p.gx, 0, level.width - 36, player.x);
+  const gy = clampNum(p.gy, -80, VH, player.y);
+  if (state === 'playing' && Math.abs(gx - player.x) > 26) player.x += (gx - player.x) * 0.5;
+  if (state === 'playing' && Math.abs(gy - player.y) > 60) player.y = gy;
+  // inimigos mortos pelo anfitrião somem aqui também (sem pontuar de novo)
+  if (typeof p.alive === 'string' && state === 'playing') {
+    const mask = p.alive.slice(0, 200);
+    level.enemies.forEach((e, idx) => { if (mask[idx] === '0' && e.alive) e.alive = false; });
+  }
+  const sc = Math.round(clampNum(p.score, 0, 999999, score));
+  if (sc > (save.coopBest || 0)) { save.coopBest = sc; persist(); }
+}
+function coopOnShot(p) {
+  if (!p || !level || state !== 'playing') return;
+  const seq = Math.round(clampNum(p.seq, 0, 1e9, 0));
+  if (seq <= coop.lastShotSeen) return;
+  coop.lastShotSeen = seq;
+  const x = clampNum(p.x, 0, level.width, player.x), y = clampNum(p.y, -80, VH, player.y);
+  const dir = p.dir < 0 ? -1 : 1;
+  bullets.push({ x: x + 18 + dir * 22, y: y + 22, vx: dir * 10, vy: 0,
+    dmg: 1, life: 72, w: 'coop', aoe: 0, pierce: 0, hit: [] });
+}
+function coopTick() {
+  // tiros do anfitrião viram evento p/ o parceiro ver (host -> guest)
+  if (coop.active && coop.role === 'host' && coop.channel && shootT === 11 && state === 'playing') {
+    coop.shotSeq += 1;
+    coop.channel.send({ type: 'broadcast', event: 'shot', payload: {
+      seq: coop.shotSeq, x: Math.round(player.x), y: Math.round(player.y), dir: player.dir || 1, who: 'host' } });
+  }
+}
+/* ---------- botões da expansão ---------- */
+$('btnRescue').addEventListener('click', () => doRescue());
+$('btnCoop').addEventListener('click', () => {
+  Sound.click(); state = 'coop'; showScreen('scrCoop');
+  if (!coop.active) coopStatus('Crie uma sala ou entre com o código de um amigo. Recorde coop (local): ⭐ ' + (save.coopBest || 0));
+});
+$('btnCoopBack').addEventListener('click', () => { Sound.click(); state = 'menu'; showScreen('scrMenu'); });
+$('btnCoopCreate').addEventListener('click', () => { Sound.click(); coopCreate(); });
+$('btnCoopJoin').addEventListener('click', () => { Sound.click(); coopJoin($('coopInput').value); });
+$('btnCoopStart').addEventListener('click', () => { Sound.click(); coopStartTogether(); });
+$('btnCoopLeave').addEventListener('click', () => { Sound.click(); coopLeave(false); $('coopCode').textContent = '— — — —'; });
+$('setDifficulty').addEventListener('click', () => {
+  save.difficulty = save.difficulty === 'normal' ? 'dificil' : save.difficulty === 'dificil' ? 'facil' : 'normal';
+  persist(); $('setDifficulty').textContent = difficultyLabel(); Sound.click();
+  showToast('🎚 Dificuldade: ' + difficultyLabel() + ' (vale na próxima fase)');
+});
+$('setLivesCfg').addEventListener('click', () => {
+  const opts = [5, 8, 10, 12, 15];
+  const idx = opts.indexOf(save.startLives);
+  save.startLives = opts[(idx + 1) % opts.length];
+  persist(); $('setLivesCfg').textContent = save.startLives + ' vidas'; Sound.click();
+  showToast('❤️ Próxima fase começa com ' + save.startLives + ' vidas');
 });
 
 /* ---------------- loop principal ---------------- */
@@ -7113,7 +7974,15 @@ window.__game = {
   enterExitVehicle, nearestVehicle, damageVehicle, vehicleFire, damageGiant,
   bossCorePos, bossPatternAttack, checkBossStage, isWorldBossLevel,
   get physics() { return { grav: GRAV, speed: SPEED, jumpV: JUMP_V, momentum: moveMomentum, momentumDir }; },
-  get gesture() { return { pointers: gesturePointers.size, slideT, dodgeT, dodgeCd }; }, tryDodge, get camX() { return camX; }
+  get gesture() { return { pointers: gesturePointers.size, slideT, dodgeT, dodgeCd }; }, tryDodge, get camX() { return camX; },
+  // HUMANITY & AI
+  get humanity() { return humanityState(); },
+  get companions() { return companions; },
+  get energia() { return energia; }, setEnergia(n) { energia = clamp(n, 0, energiaMax); updateHUD(); },
+  get extraCheckpoints() { return extraCheckpoints; },
+  get coop() { return coopState(); },
+  nexusSay, medxRevive, doRescue, rescueCost, diffCfg, difficultyLabel,
+  coopCreate, coopJoin, coopLeave, coopStartTogether
 };
 
 // FASE 9: registra o service worker do jogo (offline: HTML + ícones + música).
