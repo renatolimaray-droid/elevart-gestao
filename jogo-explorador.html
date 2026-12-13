@@ -32,6 +32,21 @@
   }
   #stage { position: relative; box-shadow: 0 0 0 3px #E6007E, 0 0 24px rgba(230,0,126,.45); width: min(100%, calc(var(--appH, 100dvh) * 16 / 9)); aspect-ratio: 16 / 9; background: #0D0D0D; margin: 0 auto; }
   canvas { display: block; width: 100%; height: 100%; }
+  /* GESTOS (2026-12-12, pedido de Renato — corrida com gestos simples,
+     adaptação original): camada transparente sobre o palco, ABAIXO dos
+     menus (.screen z5), do HUD (z40) e dos botões (z60) — gesto nunca
+     rouba toque de botão/menu/pausa. */
+  #gestureLayer { position: absolute; inset: 0; z-index: 4; touch-action: none; display: none; }
+  #gestureTip { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+    background: rgba(13,13,13,.68); border: 1.5px solid rgba(255,46,154,.65); color: #fff;
+    border-radius: 999px; padding: 3px 12px; font-size: 11.5px; font-weight: 800;
+    white-space: nowrap; pointer-events: none; opacity: .92; max-width: 96%; overflow: hidden; text-overflow: ellipsis; }
+  #gestureMark { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px;
+    border-radius: 50%; border: 3px solid #40c4ff; background: rgba(8,26,51,.55);
+    box-shadow: 0 0 18px rgba(64,196,255,.8), inset 0 0 14px rgba(64,196,255,.45);
+    color: #fff; font-size: 24px; font-weight: 900; display: none;
+    align-items: center; justify-content: center; pointer-events: none; }
+  #gestureMark.show { display: flex; }
   /* ---------- HUD ---------- */
   #hud {
     position: absolute; top: 0; left: 0; right: 0; z-index: 40;
@@ -620,6 +635,10 @@
   <div id="rotateHint">📱 Dica: vire o celular na horizontal para jogar com a tela maior!</div>
   <div id="stage">
     <canvas id="game" width="960" height="540"></canvas>
+    <div id="gestureLayer" aria-label="Controles por gesto: segure para andar, deslize para cima para pular, para baixo para agachar, toque rápido para atirar">
+      <div id="gestureMark"></div>
+      <div id="gestureTip">👆 Segure ▶ anda/corre • ⬆ pula • ⬇ agacha • toque atira</div>
+    </div>
     <div id="hud">
       <span id="hudHero"><img src="%C3%8Dcone%20do%20jogo%20192.png" alt="" onerror="this.style.display='none'"><span class="hero-meta"><span class="hero-name">RYUJI <b id="hudHeroLv">Lv. 1</b></span><span class="hero-bar"><i id="hudHpFill"></i></span><span class="hero-bar energy"><i id="hudEnergyFill"></i></span></span></span>
       <span class="chip" id="hudLevel">Fase 1</span>
@@ -709,7 +728,8 @@
         <h2>❓ Como jogar</h2>
         <p><b>Objetivo:</b> repele a invasão alienígena 👽, derrote o chefe 👹 no fim da fase, alcance o baú 🏆 e colete moedas 🪙.</p>
         <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">X</span> para atirar &nbsp;•&nbsp; <span class="kbd">W</span>/<span class="kbd">↑</span> segurado + atirar = tiro diagonal para cima &nbsp;•&nbsp; <span class="kbd">S</span>/<span class="kbd">↓</span> no ar + atirar = diagonal para baixo (no chão, agacha) &nbsp;•&nbsp; <span class="kbd">F</span> especial ★ &nbsp;•&nbsp; <span class="kbd">G</span> granada 💣 &nbsp;•&nbsp; <span class="kbd">Shift</span> correr &nbsp;•&nbsp; <span class="kbd">R</span> recarregar &nbsp;•&nbsp; <span class="kbd">Q</span> troca de arma &nbsp;•&nbsp; <span class="kbd">P</span> pausa. No ar sem direção: ▲+atirar = reto p/ cima, ▼+atirar = reto p/ baixo.</p>
-        <p><b>No celular:</b> segure ◀ ou ▶ para andar e, sem soltar a seta, toque <b>⬆ PULAR</b> com o outro dedo para pular andando. Segurando a direção, a velocidade aumenta aos poucos; 🏃 CORRER segurado sozinho já faz o Ryuji correr na direção que ele está olhando — com a seta, corre na direção da seta (o botão acende ciano; soltou, para). ▼ AGACHAR desvia dos tiros (no ar mira p/ baixo), ATIRAR atira em 5 direções, 💣 GRANADA explode em área, FUNÇÃO ARMA troca entre 8 armas — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar. 10 vidas + corações ❤️ pelo caminho. Armas e itens no 🎒 Inventário.</p>
+        <p><b>Por gesto (sem botão):</b> toque e <b>segure na metade direita da tela</b> para andar para frente (bem na beirada, ou arrastando longe, ele <b>corre</b>); segure na metade esquerda para voltar. Sem soltar, <b>deslize o dedo para cima para pular</b> andando e <b>para baixo para agachar/deslizar</b> (correndo, vira deslize rápido). <b>Toque rápido atira</b> — pode tocar com outro dedo enquanto segura a direção. Soltou o dedo, para.</p>
+        <p><b>No celular (botões, alternativa):</b> segure ◀ ou ▶ para andar e, sem soltar a seta, toque <b>⬆ PULAR</b> com o outro dedo para pular andando. Segurando a direção, a velocidade aumenta aos poucos; 🏃 CORRER segurado sozinho já faz o Ryuji correr na direção que ele está olhando — com a seta, corre na direção da seta (o botão acende ciano; soltou, para). ▼ AGACHAR desvia dos tiros (no ar mira p/ baixo), ATIRAR atira em 5 direções, 💣 GRANADA explode em área, FUNÇÃO ARMA troca entre 8 armas — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar. 10 vidas + corações ❤️ pelo caminho. Armas e itens no 🎒 Inventário.</p>
         <p>👽 Invasores: soldado (rajada), rastejante (avanço rápido), voador (mergulha), aranha extraterrestre (salta), robô de combate (tanque, não pise!), criatura de energia (teleporta, não pise!) e o divisor (vira 2 minis) — e 1 inimigo novo por mundo: Fera da Selva, Drone de Guerra, Mutante, Caçador da Nave e Titã Invasor. Pise nos outros ou atire!</p>
         <p>🛒 No <b>Arsenal</b>: metralhadora, espingarda de combate, lança-chamas, lança-foguetes, energia, canhão laser, plasma especial e granadas. Capacete e escudo bloqueiam golpes!</p>
         <p>▲ Pula (segurar ▲ + ATIRAR mira diagonal para cima; ▼ agacha e, no ar, mira diagonal para baixo). ★ ESPECIAL é a Rajada Estelar. FUNÇÃO ARMA troca de arma — no chefão, use a arma da fraqueza dele (dano triplo)!</p>
@@ -1780,7 +1800,8 @@ let runTouchDir = 0, lastTapDir = 0, lastTapTime = 0; // ETAPA ALIEN: corrida (S
 let grenades = [], grenadeCount = 6, grenadeCd = 0; // granadas em voo / estoque da fase / cadência
 function isRunning() { return !!(keys.run || runTouchDir !== 0); }
 let jumpBuffer = 0, coyote = 0, airJumps = 0;
-let moveMomentum = 1, momentumDir = 0; // velocidade progressiva segurando a direção (teto suave)
+let moveMomentum = 1, momentumDir = 0;
+let slideT = 0; // GESTOS: deslize rápido ao deslizar p/ baixo correndo // velocidade progressiva segurando a direção (teto suave)
 let coinsGot = 0, score = 0, lives = 10, livesMax = 10, timeFrames = 0, stomps = 0, livesLost = 0;
 let secretsGot = 0, secretsScore = 0; // FASE 8: secretas coletadas na fase + pontos delas
 let invincible = 0, walkCycle = 0, chestOpen = false;
@@ -2855,34 +2876,45 @@ function updateBossFx() {
 function pressJump() {
   if (state === 'playing') jumpBuffer = 12; // janela maior: toque junto da seta nunca se perde
 }
+// GESTOS: cada entrada (teclado, botão, gesto) é uma FONTE separada —
+// soltar o botão não cancela o gesto segurado e vice-versa.
+const heldSources = {};
+['left','right','fire','aimUp','aimDown','crouch','run'].forEach((k) => { heldSources[k] = new Set(); });
+function setHeld(name, src, on) {
+  if (on) heldSources[name].add(src); else heldSources[name].delete(src);
+  keys[name] = heldSources[name].size > 0;
+  if (name === 'run') { const rb = $('tRun'); if (rb) rb.classList.toggle('running', keys.run); }
+}
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; e.preventDefault(); }
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; e.preventDefault(); }
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') { setHeld('left', 'kbd', true); e.preventDefault(); }
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') { setHeld('right', 'kbd', true); e.preventDefault(); }
   // FASE B1: guarda de repetição — segurar a tecla não re-dispara pulo/troca/pausa/especial
   if (e.code === 'Space') { if (!e.repeat) pressJump(); e.preventDefault(); }
-  if (e.code === 'ArrowUp' || e.code === 'KeyW') { keys.aimUp = true; if (!e.repeat) pressJump(); e.preventDefault(); }
-  if (e.code === 'KeyS' || e.code === 'ArrowDown') { keys.crouch = true; keys.aimDown = true; e.preventDefault(); }
+  if (e.code === 'ArrowUp' || e.code === 'KeyW') { setHeld('aimUp', 'kbd', true); if (!e.repeat) pressJump(); e.preventDefault(); }
+  if (e.code === 'KeyS' || e.code === 'ArrowDown') { setHeld('crouch', 'kbd', true); setHeld('aimDown', 'kbd', true); e.preventDefault(); }
   if (e.code === 'KeyQ' || e.code === 'KeyE' || e.code === 'KeyC') { if (!e.repeat) cycleWeapon(); e.preventDefault(); }
-  if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') { keys.fire = true; if (!e.repeat) fireWeapon(); e.preventDefault(); }
+  if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') { setHeld('fire', 'kbd', true); if (!e.repeat) fireWeapon(); e.preventDefault(); }
   if (e.code === 'KeyF' || e.code === 'KeyL') { if (!e.repeat) fireSpecial(); e.preventDefault(); }
   if (e.code === 'KeyG') { if (!e.repeat) throwGrenade(); e.preventDefault(); }
   if (e.code === 'KeyR') { if (!e.repeat) startReload(); e.preventDefault(); }
-  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { keys.run = true; const rb = $('tRun'); if (rb) rb.classList.add('running'); }
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') setHeld('run', 'kbd', true);
   if (e.code === 'KeyP' && !e.repeat) { togglePause(); }
   if (e.code === 'KeyV' && !e.repeat) { enterExitVehicle(); e.preventDefault(); } // ETAPA 3
 });
 window.addEventListener('keyup', (e) => {
-  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-  if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.aimUp = false;
-  if (e.code === 'KeyS' || e.code === 'ArrowDown') { keys.crouch = false; keys.aimDown = false; }
-  if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') keys.fire = false;
-  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { keys.run = false; const rb = $('tRun'); if (rb) rb.classList.remove('running'); }
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') setHeld('left', 'kbd', false);
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') setHeld('right', 'kbd', false);
+  if (e.code === 'ArrowUp' || e.code === 'KeyW') setHeld('aimUp', 'kbd', false);
+  if (e.code === 'KeyS' || e.code === 'ArrowDown') { setHeld('crouch', 'kbd', false); setHeld('aimDown', 'kbd', false); }
+  if (e.code === 'KeyX' || e.code === 'KeyZ' || e.code === 'KeyK') setHeld('fire', 'kbd', false);
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') setHeld('run', 'kbd', false);
 });
 // FASE B1: nenhuma tecla fica "presa" ao perder o foco ou pausar
 const touchResets = [];
 function clearKeys() {
   keys.left = keys.right = keys.jump = keys.fire = keys.aimUp = keys.aimDown = keys.crouch = keys.run = false; runTouchDir = 0;
+  Object.values(heldSources).forEach((set) => set.clear());
+  if (typeof gesturePointers !== 'undefined') { gesturePointers.clear(); const gm = $('gestureMark'); if (gm) gm.classList.remove('show'); }
   touchResets.forEach((fn) => fn());
   document.querySelectorAll('.tbtn.pressed').forEach((el) => el.classList.remove('pressed'));
   const runBtn = $('tRun'); if (runBtn) runBtn.classList.remove('running');
@@ -2923,17 +2955,113 @@ function tapDir(dir) {
   if (lastTapDir === dir && now - lastTapTime < 340) runTouchDir = dir; // 2º toque rápido = correr
   lastTapDir = dir; lastTapTime = now;
 }
-bindHold('tLeft', () => { keys.left = true; tapDir(-1); }, () => { keys.left = false; if (runTouchDir === -1) runTouchDir = 0; });
-bindHold('tRight', () => { keys.right = true; tapDir(1); }, () => { keys.right = false; if (runTouchDir === 1) runTouchDir = 0; });
+bindHold('tLeft', () => { setHeld('left', 'btn', true); tapDir(-1); }, () => { setHeld('left', 'btn', false); if (runTouchDir === -1) runTouchDir = 0; });
+bindHold('tRight', () => { setHeld('right', 'btn', true); tapDir(1); }, () => { setHeld('right', 'btn', false); if (runTouchDir === 1) runTouchDir = 0; });
 bindHold('tFunc', () => { cycleWeapon(); }, () => {});
-bindHold('tAimUp', () => { keys.aimUp = true; pressJump(); }, () => { keys.aimUp = false; });
-bindHold('tAimDown', () => { keys.crouch = true; keys.aimDown = true; }, () => { keys.crouch = false; keys.aimDown = false; });
-bindHold('tFire', () => { keys.fire = true; fireWeapon(); }, () => { keys.fire = false; });
+bindHold('tAimUp', () => { setHeld('aimUp', 'btn', true); pressJump(); }, () => { setHeld('aimUp', 'btn', false); });
+bindHold('tAimDown', () => { setHeld('crouch', 'btn', true); setHeld('aimDown', 'btn', true); }, () => { setHeld('crouch', 'btn', false); setHeld('aimDown', 'btn', false); });
+bindHold('tFire', () => { setHeld('fire', 'btn', true); fireWeapon(); }, () => { setHeld('fire', 'btn', false); });
 bindHold('tSpecial', () => { fireSpecial(); }, () => {});
 bindHold('tGrenade', () => { throwGrenade(); }, () => {});
 bindHold('tVehicle', () => { enterExitVehicle(); }, () => {}); // ETAPA 3
-bindHold('tRun', () => { keys.run = true; $('tRun').classList.add('running'); },
-  () => { keys.run = false; $('tRun').classList.remove('running'); });
+bindHold('tRun', () => { setHeld('run', 'btn', true); },
+  () => { setHeld('run', 'btn', false); });
+
+/* GESTOS na tela (2026-12-12, Renato: corrida com gestos simples, adaptação
+   original) — sem depender de botão:
+   • segurar metade direita = anda p/ frente; metade esquerda = volta
+     (bem na beirada ou arrastando longe na direção = corre)
+   • deslizar p/ cima (sem soltar) = pula mantendo o movimento
+   • deslizar p/ baixo = agacha; correndo vira deslize rápido (slide)
+   • toque rápido = atira (vale com outro dedo enquanto segura a direção)
+   • arrastar p/ o lado troca a direção; soltou o dedo, para.
+   Multi-touch: cada dedo é rastreado por pointerId; o dedo de movimento
+   mais recente manda na direção. Botões seguem como alternativa. */
+const gesturePointers = new Map();
+let gestureSeq = 0;
+function gestureSync() {
+  let movePtr = null, crouch = false, aimUp = false, latest = null;
+  gesturePointers.forEach((ptr) => {
+    if (ptr.dir !== 0 && (!movePtr || ptr.seq > movePtr.seq)) movePtr = ptr;
+    if (ptr.crouch) crouch = true;
+    if (ptr.aimUp) aimUp = true;
+    if (!latest || ptr.seq > latest.seq) latest = ptr;
+  });
+  setHeld('left', 'gesture', !!(movePtr && movePtr.dir < 0));
+  setHeld('right', 'gesture', !!(movePtr && movePtr.dir > 0));
+  setHeld('run', 'gesture', !!(movePtr && movePtr.run));
+  setHeld('crouch', 'gesture', crouch);
+  setHeld('aimDown', 'gesture', crouch);
+  setHeld('aimUp', 'gesture', aimUp);
+  const mark = $('gestureMark'), layer = $('gestureLayer');
+  if (mark && layer) {
+    if (latest) {
+      const r = layer.getBoundingClientRect();
+      mark.style.left = (latest.x - r.left) + 'px';
+      mark.style.top = (latest.y - r.top) + 'px';
+      mark.textContent = latest.crouch ? '▼' : latest.aimUp ? '⬆' :
+        (latest.dir > 0 ? (latest.run ? '🏃▶' : '▶') : latest.dir < 0 ? (latest.run ? '◀🏃' : '◀') : '👆');
+      mark.classList.add('show');
+    } else mark.classList.remove('show');
+  }
+}
+(function bindGestures() {
+  const layer = $('gestureLayer');
+  if (!layer) return;
+  const relX = (e) => { const r = layer.getBoundingClientRect(); return (e.clientX - r.left) / Math.max(1, r.width); };
+  layer.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    e.preventDefault();
+    try { layer.setPointerCapture(e.pointerId); } catch (err) {}
+    Sound.init();
+    const rel = relX(e);
+    const dir = rel < 0.48 ? -1 : rel > 0.52 ? 1 : 0;
+    gesturePointers.set(e.pointerId, {
+      id: e.pointerId, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY,
+      t0: Date.now(), dir, run: rel < 0.2 || rel > 0.8,
+      crouch: false, aimUp: false, jumped: false, swiped: false, moved: 0, seq: ++gestureSeq,
+    });
+    gestureSync();
+  });
+  layer.addEventListener('pointermove', (e) => {
+    const ptr = gesturePointers.get(e.pointerId);
+    if (!ptr || state !== 'playing') return;
+    e.preventDefault();
+    ptr.x = e.clientX; ptr.y = e.clientY;
+    const dx = e.clientX - ptr.startX, dy = e.clientY - ptr.startY;
+    ptr.moved = Math.max(ptr.moved, Math.hypot(dx, dy));
+    // arrastar p/ o lado troca/mantém a direção (vale cruzar o meio)
+    if (dx > 28 && ptr.dir !== 1) { ptr.dir = 1; ptr.seq = ++gestureSeq; }
+    else if (dx < -28 && ptr.dir !== -1) { ptr.dir = -1; ptr.seq = ++gestureSeq; }
+    // correr: beirada da tela ou arrasto longo na direção
+    const rel = relX(e);
+    ptr.run = rel < 0.2 || rel > 0.8 || (Math.abs(dx) > 64 && Math.sign(dx) === ptr.dir);
+    // deslizar p/ cima = pula (uma vez por deslize; voltar o dedo rearma)
+    if (dy < -42 && Math.abs(dy) > Math.abs(dx) * 0.7) {
+      ptr.aimUp = true; ptr.swiped = true;
+      if (!ptr.jumped) { ptr.jumped = true; pressJump(); }
+    } else if (dy > -16) { ptr.aimUp = false; ptr.jumped = false; }
+    // deslizar p/ baixo = agacha; correndo no chão vira deslize rápido
+    if (dy > 42 && Math.abs(dy) > Math.abs(dx) * 0.7) {
+      if (!ptr.crouch && player && player.onGround && Math.abs(player.vx) > 4.2) slideT = 28;
+      ptr.crouch = true; ptr.swiped = true;
+    } else if (dy < 20) ptr.crouch = false;
+    gestureSync();
+  });
+  const endGesture = (e, cancelled) => {
+    const ptr = gesturePointers.get(e.pointerId);
+    if (!ptr) return;
+    e.preventDefault();
+    gesturePointers.delete(e.pointerId);
+    gestureSync();
+    // toque rápido sem deslizar = atira
+    if (!cancelled && state === 'playing' && !ptr.swiped && ptr.moved < 16 && Date.now() - ptr.t0 < 280) fireWeapon();
+  };
+  layer.addEventListener('pointerup', (e) => endGesture(e, false));
+  layer.addEventListener('pointercancel', (e) => endGesture(e, true));
+  layer.addEventListener('lostpointercapture', (e) => endGesture(e, true));
+  layer.addEventListener('contextmenu', (e) => e.preventDefault());
+})();
 
 /* ---------------- física e regras ---------------- */
 function solids() {
@@ -3191,7 +3319,7 @@ function step() {
   if (riding) updateVehicle(); // ETAPA 3: pilotando, o veículo move o herói
   else {
   // agachar (▼): hitbox baixa de verdade — tiro na altura da cabeça passa por cima
-  const wantH = (keys.crouch && player.onGround) ? 34 : 54;
+  const wantH = ((keys.crouch || slideT > 0) && player.onGround) ? 34 : 54;
   if (player.h !== wantH) { player.y += player.h - wantH; player.h = wantH; }
   // movimento horizontal
   let move = 0;
@@ -3201,13 +3329,15 @@ function step() {
   // a seta manda na direção (Renato 2026-12-12, vídeo: CORRER sozinho
   // não saía do lugar). Agachado não corre. Soltou o botão, para.
   if (move === 0 && keys.run && !(keys.crouch && player.onGround)) move = player.dir || 1;
-  const running = isRunning() && move !== 0 && player.h >= 54;
+  // GESTOS: deslize (slide) mantém o embalo baixo por ~0,5 s
+  if (slideT > 0) { slideT -= 1; if (player.onGround && move === 0) move = player.dir || 1; }
+  const running = isRunning() && move !== 0 && (player.h >= 54 || slideT > 0);
   // velocidade progressiva: segurando a direção acelera suave até ~1,5x
   // andando. CORRER (Renato 2026-12-12: "não pega") precisa ser ÓBVIO:
   // entra forte na hora (1,45x já no primeiro frame), sobe rápido e o teto
   // vai a ~2,05x (≈7,0 vs ≈5,1 andando no máximo) — parar/inverter/agachar
   // desacelera sem tranco, controle sempre na mão do jogador.
-  if (move !== 0 && player.h >= 54) {
+  if (move !== 0 && (player.h >= 54 || slideT > 0)) {
     if (momentumDir !== move) { momentumDir = move; moveMomentum = Math.min(moveMomentum, 1.08); }
     else moveMomentum = Math.min(running ? 1.42 : 1.5, moveMomentum + (running ? 0.02 : 0.0032));
     if (!running && moveMomentum > 1.5) moveMomentum = Math.max(1.5, moveMomentum - 0.03);
@@ -3215,7 +3345,7 @@ function step() {
     moveMomentum = Math.max(1, moveMomentum - 0.012);
     if (moveMomentum <= 1.001) momentumDir = 0;
   }
-  const speedFactor = player.h < 54 ? 0.45 : Math.min(2.05, moveMomentum * (running ? 1.45 : 1));
+  const speedFactor = slideT > 0 && player.onGround ? 1.75 : player.h < 54 ? 0.45 : Math.min(2.05, moveMomentum * (running ? 1.45 : 1));
   player.vx = move * SPEED * speedFactor;
   if (move !== 0) {
     player.dir = move; walkCycle += speedFactor > 1.25 ? 2 : 1;
@@ -4965,7 +5095,7 @@ function drawPlayerBody(g, frame, x, y) {
   const falling = air && p.vy >= 0;
   const shooting = shootT > 0 && !dying && !celebrating;
   const hurt = hurtT > 0 && !dying;
-  const crouch = (celebrating && winT > 35) || (keys.crouch && p.onGround && !dying && !celebrating); // ▼ agacha
+  const crouch = (celebrating && winT > 35) || ((keys.crouch || slideT > 0) && p.onGround && !dying && !celebrating); // ▼ agacha
   const victory = celebrating && winT <= 35; // braço erguido + pulinho (vencer)
   // morte: gira para trás e some (fade); o game over vem depois (startDeath)
   if (dying) {
@@ -5977,6 +6107,7 @@ function showScreen(id) {
   if (fx) { fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go'); }
   $('hud').style.display = (state === 'playing' || state === 'paused') ? 'flex' : 'none';
   $('touch').style.display = (state === 'playing') ? 'flex' : 'none';
+  const gl = $('gestureLayer'); if (gl) gl.style.display = (state === 'playing') ? 'block' : 'none';
   if (id === 'scrMenu') updateMenuCoins();
 }
 function updateMenuCoins() {
@@ -6136,7 +6267,7 @@ function updatePortraitPanel() { // FASE B2: objetivo visível no retrato
     '<br>👹 Chefão: ' + def.icon + ' ' + def.name + ' • fraqueza: <b>' + WEAPONS[def.weak].name + '</b>' +
     (VEHICLE_SPOTS[levelIndex] ? '<br>' + VEHICLE_TYPES[VEHICLE_SPOTS[levelIndex]].icon + ' <b>' + VEHICLE_TYPES[VEHICLE_SPOTS[levelIndex]].name + '</b> nesta fase — botão VEÍCULO (V) entra/sai' : '') +
     (CHASE_LEVELS[levelIndex] ? '<br>⚠ <b>Perseguição:</b> o gigante destrói o cenário atrás de você!' : '') +
-    '<br>Segure ◀▶ e toque ⬆ PULAR junto • velocidade aumenta segurando a direção • ▼ agacha • ★ especial • 💣 granada • FUNÇÃO ARMA troca';
+    '<br>👆 Gesto: segure a direita p/ andar/correr • deslize ⬆ pula • ⬇ agacha/desliza • toque atira • botões também funcionam';
 }
 function goMenu() {
   revertBossArsenal(); // FASE B1
@@ -6958,7 +7089,8 @@ window.__game = {
   get destructibles() { return level ? level.destructibles : []; },
   enterExitVehicle, nearestVehicle, damageVehicle, vehicleFire, damageGiant,
   bossCorePos, bossPatternAttack, checkBossStage, isWorldBossLevel,
-  get physics() { return { grav: GRAV, speed: SPEED, jumpV: JUMP_V, momentum: moveMomentum, momentumDir }; }
+  get physics() { return { grav: GRAV, speed: SPEED, jumpV: JUMP_V, momentum: moveMomentum, momentumDir }; },
+  get gesture() { return { pointers: gesturePointers.size, slideT }; }
 };
 
 // FASE 9: registra o service worker do jogo (offline: HTML + ícones + música).
