@@ -1,9 +1,15 @@
 // ============================================================================
-// Loja Íntima — telegram-adult-shop-bot (Supabase Edge Function, Deno)
-// Bot do Telegram que vende produtos adultos (sex shop) com pagamento
-// via PIX do Mercado Pago. PROJETO SEPARADO do Elevart VIP: outro bot,
-// outras tabelas (adult_products / adult_orders / adult_age_confirmations),
-// outra função. Nada aqui fala de cursos ou de Elevart.
+// Perfumaria — telegram-adult-shop-bot (Supabase Edge Function, Deno)
+// Bot do Telegram que vende perfumaria (perfumes, body splash,
+// hidratantes, kits e cuidados) com pagamento via PIX do Mercado Pago.
+//
+// Transformado em 2026-12-13 a pedido do Renato: antes era a lojinha
+// adulta (@desejointimobot). A ARQUITETURA foi preservada de propósito
+// para não quebrar nada que já funciona: mesmo bot, mesma função, mesmos
+// segredos (TELEGRAM_ADULT_BOT_TOKEN etc.) e mesmas tabelas
+// (adult_products / adult_orders) — só os nomes internos ficaram os
+// antigos; tudo que o cliente vê é perfumaria. Sem produtos adultos e
+// sem portão 18+ (perfumaria não precisa).
 //
 // IMPORTANTE — API usada: Orders API (POST /v1/orders), NÃO a Payments API
 // (POST /v1/payments). É o mesmo fluxo que já funciona no telegram-vip-bot
@@ -18,10 +24,7 @@
 //   1. O Telegram manda cada mensagem e cada toque de botão para cá
 //      (webhook). A função responde 200 rapidinho para o Telegram não
 //      mandar de novo.
-//   2. /start no privado: primeiro o PORTÃO 18+ — "Este bot é só para
-//      maiores de 18 anos" com botões [Sim, tenho 18+ | Não]. Se "Não",
-//      encerra educadamente. Se "Sim", registra a confirmação em
-//      adult_age_confirmations e mostra o menu.
+//   2. /start no privado: mostra o menu da perfumaria direto.
 //   3. Menu: catálogo por categoria → produto → botão "Comprar".
 //   4. Botão "Comprar": cria a linha em adult_orders (status
 //      awaiting_email) e pede o e-mail do comprador (o Mercado Pago
@@ -36,23 +39,17 @@
 //      aprovado, com endereço, e o bot confirma que a entrega será
 //      combinada pelo chat.
 //
-// Textos discretos: sem fotos de produtos, sem linguagem vulgar.
-// O nome da loja é "Loja Íntima" (o Renato pode trocar depois).
+// Catálogo inicial de perfumaria (preços de base, editáveis no banco):
+// ver supabase/perfumaria-catalogo-migracao.sql — rodar uma vez no
+// SQL Editor para desativar os produtos antigos e inserir os novos.
 //
 // Segredos (nunca coloque no código):
-//   TELEGRAM_ADULT_BOT_TOKEN — o token do NOVO bot (o Renato cria o
-//     bot no BotFather e cola o token no Supabase, nunca no chat).
-//     É OUTRO segredo, diferente do TELEGRAM_BOT_TOKEN do VIP.
-//   TELEGRAM_ADULT_WEBHOOK_SECRET — opcional, mas recomendado: uma
-//     senha inventada que o Telegram manda em todo webhook; se estiver
-//     configurada, pedidos sem ela são recusados (403).
+//   TELEGRAM_ADULT_BOT_TOKEN — token do bot (nome antigo, mantido).
+//   TELEGRAM_ADULT_WEBHOOK_SECRET — opcional, mas recomendado.
 //   MERCADO_PAGO_ACCESS_TOKEN — já existe no Supabase (o mesmo do VIP).
-//   SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já vêm prontos em toda
-//   Edge Function — não precisa configurar.
+//   SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já vêm prontos.
 //
 // Deploy: supabase functions deploy telegram-adult-shop-bot --no-verify-jwt
-// (o Telegram não manda JWT: o webhook precisa ser PÚBLICO. A segurança
-// aqui é o TELEGRAM_ADULT_WEBHOOK_SECRET, não o JWT.)
 // ============================================================================
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -64,7 +61,7 @@ const corsHeaders = {
 
 const MP_ORDERS_API = "https://api.mercadopago.com/v1/orders";
 const PIX_VALID_MINUTES = 30; // validade do QR Code
-const SHOP_NAME = "Loja Íntima";
+const SHOP_NAME = "ESSENZA Perfumaria";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -294,43 +291,25 @@ async function createPixOrder(
 // Categorias com apelidos curtos (o callback_data do Telegram aceita no
 // máximo 64 bytes, e o nome completo da categoria não caberia).
 const CATEGORIES: { slug: string; label: string }[] = [
-  { slug: "vib", label: "Vibradores" },
-  { slug: "lub", label: "Lubrificantes e géis" },
-  { slug: "ane", label: "Anéis" },
-  { slug: "plu", label: "Plugs e bolinhas" },
-  { slug: "lin", label: "Lingerie" },
-  { slug: "ace", label: "Acessórios" },
-  { slug: "pre", label: "Preservativos" },
+  { slug: "fem", label: "Perfumes femininos" },
+  { slug: "mas", label: "Perfumes masculinos" },
+  { slug: "spl", label: "Body splash" },
+  { slug: "hid", label: "Hidratantes corporais" },
+  { slug: "kit", label: "Kits e presentes" },
+  { slug: "cui", label: "Cuidados e banho" },
 ];
 
 function categoryLabel(slug: string): string {
   return CATEGORIES.find((c) => c.slug === slug)?.label ?? slug;
 }
 
-// --- Textos do bot (discretos, sem fotos explícitas) ------------------------
-
-const AGE_GATE_TEXT =
-  "🔞 <b>Este bot é só para maiores de 18 anos.</b>\n\n" +
-  "Aqui você encontra produtos íntimos com total discrição: " +
-  "embalagem neutra, sem nada escrito por fora, e atendimento privado.\n\n" +
-  "Você confirma que tem <b>18 anos ou mais</b>?";
-
-const AGE_GATE_BUTTONS = {
-  inline_keyboard: [
-    [{ text: "Sim, tenho 18 anos ou mais", callback_data: "age_yes" }],
-    [{ text: "Não, sou menor de idade", callback_data: "age_no" }],
-  ],
-};
-
-const AGE_NO_TEXT =
-  "Sem problemas! Este bot é só para maiores de 18 anos.\n\n" +
-  "Quando fizer 18 anos, pode voltar aqui. 😊";
+// --- Textos do bot (perfumaria) ---------------------------------------------
 
 const MENU_TEXT =
-  "🛍️ Bem-vindo à <b>Loja Íntima</b>!\n\n" +
+  "🌸 Bem-vindo à <b>ESSENZA Perfumaria</b>!\n\n" +
+  "Perfumes, body splash, hidratantes e kits para presentear. " +
   "Escolha uma categoria para ver os produtos. " +
-  "O pagamento é via PIX e a entrega é combinada aqui no chat, " +
-  "com embalagem totalmente discreta.";
+  "O pagamento é via PIX e a entrega é combinada aqui no chat.";
 
 function menuKeyboard() {
   const rows = CATEGORIES.map((c) => [{
@@ -342,13 +321,13 @@ function menuKeyboard() {
 }
 
 const HELP_TEXT =
-  "❓ <b>Como funciona a Loja Íntima</b>\n\n" +
+  "❓ <b>Como funciona a ESSENZA Perfumaria</b>\n\n" +
   "1️⃣ Escolha uma categoria e depois o produto.\n" +
   "2️⃣ Toque em \"Comprar\" e me mande o seu e-mail.\n" +
   "3️⃣ Pague com PIX (QR Code ou Copia e Cola).\n" +
   "4️⃣ Toque em \"Já paguei\" e me mande o endereço de entrega.\n\n" +
-  "📦 A entrega é combinada aqui no chat, com embalagem neutra " +
-  "e sem nenhuma identificação por fora.\n\n" +
+  "📦 A entrega é combinada aqui no chat, com embalagem caprichada, " +
+  "pronta para presentear.\n\n" +
   "Para voltar ao catálogo, toque em /catalogo.";
 
 function checkButton(rowId: string) {
@@ -365,13 +344,6 @@ function looksLikeEmail(text: string): boolean {
 
 type Admin = ReturnType<typeof createClient>;
 
-async function ageConfirmed(admin: Admin, userId: number): Promise<boolean> {
-  const { data } = await admin.from("adult_age_confirmations")
-    .select("telegram_user_id")
-    .eq("telegram_user_id", userId)
-    .maybeSingle();
-  return !!data;
-}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -427,37 +399,10 @@ Deno.serve(async (req: Request) => {
       if (!chatId || !fromId) return json({ ok: true });
       const data = callback.data;
 
-      // Portão 18+: "Não" — encerra educadamente.
-      if (data === "age_no") {
+      // Botões antigos do portão 18+ (mensagens velhas): levam ao menu.
+      if (data === "age_no" || data === "age_yes") {
         await tg("answerCallbackQuery", { callback_query_id: callback.id });
-        await tgMessage(chatId, AGE_NO_TEXT);
-        return json({ ok: true });
-      }
-
-      // Portão 18+: "Sim" — registra e mostra o menu.
-      if (data === "age_yes") {
-        const { error } = await admin.from("adult_age_confirmations")
-          .upsert({
-            telegram_user_id: fromId,
-            telegram_username: callback.from?.username ?? null,
-            confirmed_at: new Date().toISOString(),
-          });
-        if (error) {
-          console.error("adult_age_confirmations upsert failed", error.message);
-        }
-        await tg("answerCallbackQuery", { callback_query_id: callback.id });
-        await tgMessage(
-          chatId,
-          "Perfeito! 🔞 Sua idade foi confirmada.\n\n" + MENU_TEXT,
-          menuKeyboard(),
-        );
-        return json({ ok: true });
-      }
-
-      // A partir daqui, só quem já passou pelo portão 18+.
-      if (!(await ageConfirmed(admin, fromId))) {
-        await tg("answerCallbackQuery", { callback_query_id: callback.id });
-        await tgMessage(chatId, AGE_GATE_TEXT, AGE_GATE_BUTTONS);
+        await tgMessage(chatId, MENU_TEXT, menuKeyboard());
         return json({ ok: true });
       }
 
@@ -527,7 +472,7 @@ Deno.serve(async (req: Request) => {
           `<b>${product.name}</b>\n` +
             `${product.description}\n\n` +
             `💰 <b>${formatBRL(product.price_cents as number)}</b> — pagamento via PIX\n` +
-            `📦 Entrega combinada aqui no chat, embalagem discreta.`,
+            `📦 Entrega combinada aqui no chat, embalagem caprichada.`,
           {
             inline_keyboard: [[
               {
@@ -669,8 +614,8 @@ Deno.serve(async (req: Request) => {
               `Seu pedido (${row.product_name}) está confirmado.\n\n` +
               "Agora me manda o <b>endereço de entrega</b> aqui na " +
               "conversa (rua, número, bairro e cidade) para combinarmos " +
-              "a entrega. A embalagem é totalmente discreta, sem " +
-              "nenhuma identificação por fora.",
+              "a entrega. A embalagem vai caprichada, pronta " +
+              "para presentear.",
           );
           return json({ ok: true });
         }
@@ -721,39 +666,15 @@ Deno.serve(async (req: Request) => {
 
       // Conversa privada.
       if (chatType === "private") {
-        // /start — portão 18+ (ou menu, se já confirmou).
-        if (text === "/start") {
-          if (await ageConfirmed(admin, message.from.id)) {
-            await tgMessage(chatId, MENU_TEXT, menuKeyboard());
-          } else {
-            await tgMessage(chatId, AGE_GATE_TEXT, AGE_GATE_BUTTONS);
-          }
+        // /start e /catalogo — menu da perfumaria direto.
+        if (text === "/start" || text === "/catalogo") {
+          await tgMessage(chatId, MENU_TEXT, menuKeyboard());
           return json({ ok: true });
         }
 
-        // /catalogo — menu (só depois do portão 18+).
-        if (text === "/catalogo") {
-          if (await ageConfirmed(admin, message.from.id)) {
-            await tgMessage(chatId, MENU_TEXT, menuKeyboard());
-          } else {
-            await tgMessage(chatId, AGE_GATE_TEXT, AGE_GATE_BUTTONS);
-          }
-          return json({ ok: true });
-        }
-
-        // /ajuda — explica como funciona (só depois do portão 18+).
+        // /ajuda — explica como funciona.
         if (text === "/ajuda") {
-          if (await ageConfirmed(admin, message.from.id)) {
-            await tgMessage(chatId, HELP_TEXT, menuKeyboard());
-          } else {
-            await tgMessage(chatId, AGE_GATE_TEXT, AGE_GATE_BUTTONS);
-          }
-          return json({ ok: true });
-        }
-
-        // Sem idade confirmada: qualquer outra mensagem volta ao portão.
-        if (!(await ageConfirmed(admin, message.from.id))) {
-          await tgMessage(chatId, AGE_GATE_TEXT, AGE_GATE_BUTTONS);
+          await tgMessage(chatId, HELP_TEXT, menuKeyboard());
           return json({ ok: true });
         }
 
