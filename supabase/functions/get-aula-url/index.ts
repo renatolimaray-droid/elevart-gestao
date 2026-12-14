@@ -13,10 +13,10 @@
 // - Service role só no servidor (variável de ambiente da função),
 //   nunca no cliente. URL assinada expira em 2 horas.
 //
-// PARA VENDER DEPOIS (pagamento): inserir aqui, antes de assinar,
-// a checagem de compra/assinatura do usuário (ex.: tabela
-// course_access user_id+curso com status approved, padrão das
-// apostilas/escola). Nada nas páginas precisa mudar.
+// VENDA (2026-12-14, R$ 49,90 aprovado por Renato): videoaula da
+// Universidade (aula-*) só assina para quem tem linha em
+// curso_acessos (curso='universidade') ou é admin. Matemática
+// (matematica-*) e Inglês (ingles-up-*) seguem só com login.
 // ============================================================================
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -67,8 +67,32 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Aula não encontrada." }, 404);
     }
 
-    // TODO(venda): checar aqui se userData.user.id comprou o curso
-    // do arquivo (matematica-* x aula-* x ingles-up-*) antes de assinar.
+    // Trava de compra da Universidade: aula-* exige acesso pago.
+    if (file.startsWith("aula-")) {
+      const { data: perfil } = await admin
+        .from("profiles")
+        .select("role")
+        .eq("id", userData.user.id)
+        .maybeSingle();
+      if (perfil?.role !== "admin") {
+        const { data: acesso } = await admin
+          .from("curso_acessos")
+          .select("curso")
+          .eq("user_id", userData.user.id)
+          .eq("curso", "universidade")
+          .maybeSingle();
+        if (!acesso) {
+          return json(
+            {
+              error:
+                "Esta aula faz parte do acesso pago da Universidade Digital (R$ 49,90, pagamento único).",
+              codigo: "sem-acesso",
+            },
+            403,
+          );
+        }
+      }
+    }
 
     const { data, error } = await admin.storage
       .from(BUCKET)

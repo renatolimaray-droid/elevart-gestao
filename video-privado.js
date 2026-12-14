@@ -75,10 +75,15 @@
       },
       body: JSON.stringify({ file: arquivo })
     }).then(function (r) {
-      if (r.status === 401 || r.status === 403) {
+      if (r.status === 401) {
         var e = new Error("Entre na sua conta para assistir.");
         e.codigo = "sem-login";
         throw e;
+      }
+      if (r.status === 403) {
+        var e3 = new Error("Aula do acesso pago da Universidade Digital.");
+        e3.codigo = "sem-acesso";
+        throw e3;
       }
       if (!r.ok) {
         var e2 = new Error("Não foi possível abrir a aula agora.");

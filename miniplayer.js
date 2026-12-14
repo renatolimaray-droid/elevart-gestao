@@ -92,16 +92,21 @@
     a.carregando = false;
     if (!a.msg) return;
     var semLogin = a.erro && a.erro.codigo === "sem-login";
+    var semAcesso = a.erro && a.erro.codigo === "sem-acesso";
     a.msg.innerHTML = "";
     var p = document.createElement("div");
     p.textContent = semLogin
       ? "🔒 Entre na sua conta para assistir a esta aula."
-      : "⚠️ Não foi possível abrir o vídeo agora. Confira a internet e tente de novo.";
+      : semAcesso
+        ? "🎓 Esta aula faz parte do acesso pago da Universidade Digital (R$ 49,90, pagamento único)."
+        : "⚠️ Não foi possível abrir o vídeo agora. Confira a internet e tente de novo.";
     a.msg.appendChild(p);
-    if (semLogin) {
+    if (semLogin || semAcesso) {
       var link = document.createElement("a");
-      link.href = "matematica.html";
-      link.textContent = "Ir para o login";
+      link.href = semAcesso
+        ? "universidade-digital.html#comprar-universidade"
+        : "matematica.html";
+      link.textContent = semAcesso ? "Comprar acesso — R$ 49,90" : "Ir para o login";
       a.msg.appendChild(link);
     }
     var retry = document.createElement("button");
