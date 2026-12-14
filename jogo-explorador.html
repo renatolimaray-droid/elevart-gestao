@@ -644,6 +644,19 @@
     #touch .actions .tbtn { width: 54px; height: 54px; font-size: 18px; }
     #touch .actions #tFire { width: 68px; height: 68px; font-size: 22px; }
   }
+
+  /* OPERAÇÃO TERRA: HUD minimalista + botões discretos + interação contextual */
+  #hud .chip { transition: opacity .45s; }
+  #hud.hud-min #hudSecretsChip, #hud.hud-min #hudScoreChip, #hud.hud-min #hudSpecial,
+  #hud.hud-min #hudGrenade, #hud.hud-min #hudVehicle, #hud.hud-min #hudAllies,
+  #hud.hud-min #hudMission, #hud.hud-min #hudTimeChip { opacity: 0; }
+  #touch .tbtn { opacity: .38; transition: opacity .25s; }
+  #touch .tbtn.pressed, #touch .tbtn.running { opacity: 1; }
+  #contextBtn { position:absolute; left:50%; bottom:14%; transform:translateX(-50%); z-index:65;
+    display:none; border:2px solid #40c4ff; background:rgba(5,18,28,.88); color:#fff;
+    border-radius:999px; padding:12px 20px; font-weight:900; font-size:16px; cursor:pointer;
+    box-shadow:0 0 18px rgba(64,196,255,.55); }
+  #contextBtn.show { display:block; }
 </style>
 </head>
 <body>
@@ -653,7 +666,7 @@
     <canvas id="game" width="960" height="540"></canvas>
     <div id="gestureLayer" aria-label="Controles por gesto: segure para andar, deslize para cima para pular, para baixo para agachar, toque rápido para atirar">
       <div id="gestureMark"></div>
-      <div id="gestureTip">👆 Segure ▶ anda/corre • ⬆ pula • ⬇ agacha • toque atira</div>
+      <div id="gestureTip">👆 Esquerda: arraste p/ andar/correr • Direita: arraste câmera • toque atira/vasculha • ⬆ pula ⬇ agacha</div>
     </div>
     <div id="hud">
       <span id="hudHero"><img src="%C3%8Dcone%20do%20jogo%20192.png" alt="" onerror="this.style.display='none'"><span class="hero-meta"><span class="hero-name">RYUJI <b id="hudHeroLv">Lv. 1</b></span><span class="hero-bar"><i id="hudHpFill"></i></span><span class="hero-bar energy"><i id="hudEnergyFill"></i></span></span></span>
@@ -678,12 +691,13 @@
          e o .below-boss não cobrir a #bossBar durante a entrada do chefe. -->
     <div id="toast"></div>
     <div id="nexusBubble" aria-live="polite"></div>
+    <button id="contextBtn" type="button">🔍 Vasculhar</button>
 
     <!-- Menu -->
     <div class="screen show" id="scrMenu">
       <div class="card">
         <img class="hero-ryuji" src="%C3%8Dcone%20do%20jogo%20512.png" alt="Ryuji Aventureiro" onerror="this.style.display='none'">
-        <div class="elevart-tag">✦ ELEVART ✦</div><h1 class="game-title"><span class="t-white">RYUJI</span><br><span class="t-yellow">AVENTURA</span></h1><p class="invasion-tag">👽 INVASÃO ALIENÍGENA 👽</p><p class="invasion-tag" style="color:#40c4ff">🤖 HUMANITY &amp; AI — NEXUS · ORION · MED-X · TITAN</p>
+        <div class="elevart-tag">✦ ELEVART ✦</div><h1 class="game-title"><span class="t-white">RYUJI</span><br><span class="t-yellow">AVENTURA</span></h1><p class="invasion-tag">👽 INVASÃO ALIENÍGENA 👽</p><p class="invasion-tag" style="color:#40c4ff">🌍 OPERAÇÃO TERRA — HUMANITY &amp; AI</p>
         <p>Os alienígenas invadiram! Guie <b>Ryuji combatente</b> por <b>5 mundos e 25 fases</b> (Selva, Cidade Destruída, Laboratório, Nave Mãe e Planeta dos Invasores): corra (toque 2× na direção), atire em todas as direções, jogue <b>granadas 💣</b>, ache áreas secretas, derrote o chefão de cada fase e abra o baú.</p>
         <p>🏆 Troféus de bronze, prata e ouro aguardam em cada fase.</p>
         <p class="balance" id="menuCoins">🪙 0 moedas</p>
@@ -1108,7 +1122,8 @@ function defaultSave() {
     volMaster: 1, volSfx: 1, volMusic: 0.8, musicTrack: 0, // FASE 6: volumes + faixa salva (padrão: a música do Renato)
     reduceShake: false, quality: 'alta', // FASE 7: reduzir tremor + qualidade dos efeitos
     difficulty: 'normal', startLives: 10, humanityVersion: 1, // HUMANITY & AI
-    rescuedAllies: 0, rescues: 0, coopBest: 0 // HUMANITY & AI: resgates + recorde coop local
+    rescuedAllies: 0, rescues: 0, coopBest: 0, // HUMANITY & AI
+    terraVersion: 1, terraStash: {} // OPERAÇÃO TERRA: esconderijos já vasculhados por fase
   };
 }
 function loadSave() {
@@ -1130,6 +1145,8 @@ function loadSave() {
     if (!merged.rescuedAllies) merged.rescuedAllies = 0;
     if (!merged.rescues) merged.rescues = 0;
     if (!merged.coopBest) merged.coopBest = 0;
+    if (!merged.terraStash || typeof merged.terraStash !== 'object') merged.terraStash = {}; // OPERAÇÃO TERRA
+    merged.terraVersion = 1;
     // ETAPA ALIEN (migração): saves antigos ganham granadas guardadas = 0 e
     // a marca da invasão; nenhuma arma/moeda/troféu é removido. Arma salva
     // desconhecida (save corrompido) volta p/ Pistola sem apagar o resto.
@@ -2315,6 +2332,7 @@ function fireWeapon() {
     }
   }
   fireCd = w.rate;
+  terraNoise = { x: player.x + player.w / 2, t: 300 }; terraHudWake(); // OPERAÇÃO TERRA: tiro faz barulho (IA investiga)
   if (a) {
     a.mag -= 1;
     if (a.mag === 0 && a.res > 0) startReload();
@@ -2968,6 +2986,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyP' && !e.repeat) { togglePause(); }
   if (e.code === 'KeyV' && !e.repeat) { enterExitVehicle(); e.preventDefault(); } // ETAPA 3
   if (e.code === 'KeyB' && !e.repeat) { tryDodge(keys.left ? -1 : keys.right ? 1 : player.dir); e.preventDefault(); } // EVOLUÇÃO PRO esquiva
+  if ((e.code === 'KeyT' || e.code === 'Enter') && !e.repeat) { terraInteract(); } // OPERAÇÃO TERRA vasculhar
 });
 window.addEventListener('keyup', (e) => {
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') setHeld('left', 'kbd', false);
@@ -3050,7 +3069,7 @@ let gestureSeq = 0;
 function gestureSync() {
   let movePtr = null, crouch = false, aimUp = false, latest = null;
   gesturePointers.forEach((ptr) => {
-    if (ptr.dir !== 0 && (!movePtr || ptr.seq > movePtr.seq)) movePtr = ptr;
+    if (ptr.side === 'move' && ptr.dir !== 0 && (!movePtr || ptr.seq > movePtr.seq)) movePtr = ptr;
     if (ptr.crouch) crouch = true;
     if (ptr.aimUp) aimUp = true;
     if (!latest || ptr.seq > latest.seq) latest = ptr;
@@ -3083,10 +3102,13 @@ function gestureSync() {
     try { layer.setPointerCapture(e.pointerId); } catch (err) {}
     Sound.init();
     const rel = relX(e);
-    const dir = rel < 0.48 ? -1 : rel > 0.52 ? 1 : 0;
+    // OPERAÇÃO TERRA: metade esquerda = movimento (arrasto), direita = câmera
+    const side = rel < 0.5 ? 'move' : 'look';
+    const dir = side === 'move' ? (rel < 0.22 ? -1 : 1) : 0;
+    terraHudWake();
     gesturePointers.set(e.pointerId, {
       id: e.pointerId, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY,
-      t0: Date.now(), dir, run: rel < 0.2 || rel > 0.8,
+      t0: Date.now(), dir, side, run: false,
       crouch: false, aimUp: false, jumped: false, swiped: false, moved: 0, seq: ++gestureSeq,
     });
     gestureSync();
@@ -3098,12 +3120,16 @@ function gestureSync() {
     ptr.x = e.clientX; ptr.y = e.clientY;
     const dx = e.clientX - ptr.startX, dy = e.clientY - ptr.startY;
     ptr.moved = Math.max(ptr.moved, Math.hypot(dx, dy));
-    // arrastar p/ o lado troca/mantém a direção (vale cruzar o meio)
-    if (dx > 28 && ptr.dir !== 1) { ptr.dir = 1; ptr.seq = ++gestureSeq; }
-    else if (dx < -28 && ptr.dir !== -1) { ptr.dir = -1; ptr.seq = ++gestureSeq; }
-    // correr: beirada da tela ou arrasto longo na direção
-    const rel = relX(e);
-    ptr.run = rel < 0.2 || rel > 0.8 || (Math.abs(dx) > 64 && Math.sign(dx) === ptr.dir);
+    if (ptr.side === 'look') {
+      // lado direito arrasta a câmera (olhar à frente/atrás) sem andar
+      terraCamLookTarget = clamp(dx * 1.35, -190, 240);
+      ptr.moved = Math.max(ptr.moved, Math.abs(dx));
+    } else {
+      // lado esquerdo: arrasto manda na direção; arrasto longo = corre
+      if (dx > 24 && ptr.dir !== 1) { ptr.dir = 1; ptr.seq = ++gestureSeq; }
+      else if (dx < -24 && ptr.dir !== -1) { ptr.dir = -1; ptr.seq = ++gestureSeq; }
+      ptr.run = Math.abs(dx) > 62 && Math.sign(dx) === ptr.dir;
+    }
     // deslizar p/ cima = pula (uma vez por deslize; voltar o dedo rearma)
     if (dy < -42 && Math.abs(dy) > Math.abs(dx) * 0.7) {
       ptr.aimUp = true; ptr.swiped = true;
@@ -3123,8 +3149,8 @@ function gestureSync() {
     e.preventDefault();
     gesturePointers.delete(e.pointerId);
     gestureSync();
-    // toque rápido sem deslizar = atira
-    if (!cancelled && state === 'playing' && !ptr.swiped && ptr.moved < 16 && Date.now() - ptr.t0 < 280) fireWeapon();
+    // toque rápido: perto de esconderijo vasculha (contextual); senão atira
+    if (!cancelled && state === 'playing' && !ptr.swiped && ptr.moved < 16 && Date.now() - ptr.t0 < 280) { if (!terraInteract()) fireWeapon(); }
   };
   layer.addEventListener('pointerup', (e) => endGesture(e, false));
   layer.addEventListener('pointercancel', (e) => endGesture(e, true));
@@ -3506,7 +3532,7 @@ function step() {
 
   } // fim do movimento a pé (ETAPA 3)
   // câmera
-  const target = clamp(player.x + player.w / 2 - VW / 2 + (player.vx || 0) * 16 + (player.dir || 1) * 34, 0, Math.max(0, level.width - VW)); // câmera antecipa direção/velocidade
+  const target = clamp(player.x + player.w / 2 - VW / 2 + (player.vx || 0) * 16 + (player.dir || 1) * 34 + (typeof terraCamLook !== 'undefined' ? terraCamLook : 0), 0, Math.max(0, level.width - VW)); // câmera antecipa + olhar OPERAÇÃO TERRA (lado direito)
   camX += (target - camX) * 0.12;
 
   // inimigos (clássicos + ETAPA ALIEN: cada invasor com comportamento próprio)
@@ -6142,7 +6168,8 @@ function draw() {
     ctx.shadowColor = '#FF2E9A'; ctx.shadowBlur = 14; ctx.fillText(emoji, hx, hy + 10); ctx.restore();
   };
   if (level.shields) level.shields.forEach((h) => drawPickup(h, '🛡'));
-  drawHumanityPickups(); // HUMANITY & AI: kits, células, beacons
+  drawHumanityPickups(); // HUMANITY & AI: células, beacons
+  drawTerraStashes(); // OPERAÇÃO TERRA: esconderijos vasculháveis
   if (level.goldHearts) level.goldHearts.forEach((h) => drawPickup(h, '💛'));
   if (level.destructibles) level.destructibles.forEach((d) => drawDestructible(d, frameCount)); // ETAPA 3
   level.enemies.forEach((e) => { if (e.alive) drawEnemy(e, frameCount); }); // B2
@@ -6172,6 +6199,7 @@ function draw() {
     ctx.beginPath(); ctx.arc(player.x - camX + player.w / 2, player.y + player.h / 2, 42 + Math.sin(frameCount / 8) * 3, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   }
   drawHumanity(); // HUMANITY & AI: companheiros, armadura cibernética, escudo holográfico, parceiro coop
+  drawTerraFx(); // OPERAÇÃO TERRA: emboscada/investigação visíveis
   drawMuzzleFlash(); // flash de disparo por cima do jogador (FASE 4)
   drawParticles();
   drawDynamicLight();
@@ -6189,6 +6217,7 @@ function draw() {
   drawBossIntro(); // FASE 5: banner da entrada do chefe (em espaço de tela, sem tremor)
   // vinheta escura nas bordas (mata fechada, pré-renderizada)
   if (bgCache.vignette) ctx.drawImage(bgCache.vignette, 0, 0);
+  drawTerraWeather(); // OPERAÇÃO TERRA: dia/noite + chuva/névoa/vento
   // flash vermelho na borda ao perder vida (FASE 4); com reduced-motion, metade do alpha
   if (hurtFlashT > 0) {
     const a = 0.28 * (hurtFlashT / 14) * (REDUCED_MOTION ? 0.5 : 1);
@@ -7104,6 +7133,7 @@ function resetHumanity(i) {
   const at = (arr, idx, dx) => arr[idx] ? { x: clamp(arr[idx].x + dx, 40, level.width - 40), y: 440, got: false } : null;
   level.medKits = [at(H, 1, 110), at(H, 3, -110)].filter(Boolean);
   level.energyCells = [at(SH, 0, 120), at(GH, 0, -120), at(H, 2, 130)].filter(Boolean);
+  resetTerra(i); // OPERAÇÃO TERRA: esconderijos/clima/IA (kits médicos saem do chão exposto)
 }
 function respawnPoint() {
   let best = null;
@@ -7299,6 +7329,7 @@ function updateHumanity() {
       updateHUD();
     }
   });
+  updateTerra(); // OPERAÇÃO TERRA: IA investiga/embosca, clima, HUD minimalista
   coopTick(); // coop: interpola parceiro / envia estado (timers próprios cuidam da rede)
 }
 function missionText() {
@@ -7837,6 +7868,165 @@ $('setLivesCfg').addEventListener('click', () => {
   showToast('❤️ Próxima fase começa com ' + save.startLives + ' vidas');
 });
 
+
+/* =====================================================================
+   OPERAÇÃO TERRA (2026-12-14) — etapa 1 aditiva sobre Humanity & AI.
+   HUD minimalista, gestos esquerda/direita, esconderijos com itens
+   raros (sem kit médico exposto), IA que investiga barulho e embosca,
+   dia/noite + clima. Nada das 25 fases/progresso/coop foi removido.
+   Multiplayer: arquitetura atual é coop 2P real (Supabase Realtime);
+   até 4 jogadores é a etapa 3 do plano — não simulado aqui.
+   ===================================================================== */
+let terraStashes = [], terraNoise = null, terraCamLook = 0, terraCamLookTarget = 0;
+let terraHudT = 0, terraWeather = 'limpo', terraDayK = 0, terraNearStash = null;
+let terraStats = { opened: 0, investigations: 0, ambushes: 0 };
+const TERRA_STASH_TYPES = [
+  { kind: 'mochila', icon: '🎒', name: 'Mochila abandonada', loot: 'medkit' },
+  { kind: 'armario', icon: '🗄️', name: 'Armário enferrujado', loot: 'grenades' },
+  { kind: 'deposito', icon: '📦', name: 'Depósito secreto', loot: 'coins' },
+  { kind: 'construcao', icon: '🏚️', name: 'Construção abandonada', loot: 'rare' }
+];
+function terraHudWake() {
+  terraHudT = 210; // ~3,5 s de HUD completo, depois volta ao mínimo
+  const hud = $('hud'); if (hud) hud.classList.remove('hud-min');
+}
+function resetTerra(i) {
+  terraNoise = null; terraCamLook = 0; terraCamLookTarget = 0; terraNearStash = null;
+  terraStats = { opened: 0, investigations: 0, ambushes: 0 };
+  level.medKits = []; // OPERAÇÃO TERRA: kit médico não fica exposto no chão
+  const openedMask = (save.terraStash && save.terraStash[i]) || 0;
+  terraStashes = TERRA_STASH_TYPES.map((t, idx) => ({
+    kind: t.kind, icon: t.icon, name: t.name, loot: t.loot, idx,
+    x: safeCheckpointX(level, Math.floor(level.width * [0.18, 0.38, 0.62, 0.86][idx])),
+    y: 480, opened: !!(openedMask & (1 << idx))
+  }));
+  // clima/dia determinísticos por fase (mundo 4 nave = interior, sem chuva)
+  const world = Math.floor(i / 5);
+  terraWeather = world === 3 ? 'nevoa' : ['limpo', 'chuva', 'vento', 'nevoa', 'chuva'][i % 5];
+  terraDayK = [0.12, 0.35, 0.62, 0.85, 0.5][i % 5]; // 0 dia claro → 1 noite
+  // emboscada: alguns invasores esperam escondidos até o herói chegar perto
+  level.enemies.forEach((e, idx) => {
+    e.terraState = (idx % 3 === 1 && isAlienKind(e.kind)) ? 'ambush' : 'patrol';
+    e.terraHomeX = e.x; e.investigateX = null;
+  });
+  terraHudWake();
+  const btn = $('contextBtn'); if (btn) btn.classList.remove('show');
+}
+function terraInteract() {
+  if (state !== 'playing' || !player || !terraNearStash || terraNearStash.opened) return false;
+  const st = terraNearStash; st.opened = true; terraStats.opened += 1;
+  if (!save.terraStash) save.terraStash = {};
+  save.terraStash[levelIndex] = (save.terraStash[levelIndex] || 0) | (1 << st.idx);
+  let msg = '';
+  if (st.loot === 'medkit') { save.tools.medkit = (save.tools.medkit || 0) + 1; msg = '🩹 Kit médico escondido! (' + save.tools.medkit + ')'; }
+  else if (st.loot === 'grenades') { grenadeCount += 3; msg = '💣 +3 granadas no armário!'; }
+  else if (st.loot === 'coins') { save.coins += 40; save.totalCoins += 40; score += 200; msg = '🪙 Depósito secreto: +40 moedas!'; }
+  else { energia = energiaMax; tempShield = Math.max(tempShield, 600); score += 500; msg = '💎 Item raro: energia cheia + escudo!'; }
+  Sound.synth('energyCell'); spawnSpark(st.x, st.y - 40, 16);
+  showToast(st.icon + ' ' + st.name + ' — ' + msg);
+  nexusSay('stash', 'Esconderijo vasculhado: ' + msg, true);
+  persist(); updateHUD(); terraHudWake();
+  return true;
+}
+function updateTerra() {
+  if (!player || !level || state !== 'playing') return;
+  // câmera do lado direito volta suave ao centro ao soltar
+  terraCamLook += (terraCamLookTarget - terraCamLook) * 0.14;
+  if (![...gesturePointers.values()].some((p) => p.side === 'look')) terraCamLookTarget *= 0.92;
+  // HUD minimalista: some o secundário; volta em dano/chefe/esconderijo
+  if (terraHudT > 0) terraHudT -= 1;
+  const hud = $('hud');
+  if (hud) hud.classList.toggle('hud-min', terraHudT <= 0 && !(boss && boss.alive) && lives > 2);
+  // esconderijo próximo → botão contextual (só quando necessário)
+  const pcx = player.x + player.w / 2;
+  terraNearStash = terraStashes.find((st) => !st.opened && Math.abs(st.x - pcx) < 78 && player.onGround) || null;
+  const btn = $('contextBtn');
+  if (btn) {
+    btn.classList.toggle('show', !!terraNearStash);
+    if (terraNearStash) btn.textContent = '🔍 Vasculhar ' + terraNearStash.icon + ' ' + terraNearStash.name;
+  }
+  if (terraNoise && terraNoise.t > 0) terraNoise.t -= 1; else terraNoise = null;
+  // IA: investigar barulho do tiro; emboscada dispara de perto
+  level.enemies.forEach((e) => {
+    if (!e.alive || e === boss) return;
+    const adx = Math.abs(pcx - (e.x + e.w / 2));
+    if (e.terraState === 'ambush') {
+      e.x = e.terraHomeX; // espera escondido, sem patrulhar
+      if (adx < 230 || (terraNoise && Math.abs(terraNoise.x - e.x) < 260)) {
+        e.terraState = 'chase'; e.alertT = 360; e.shootCd = Math.min(e.shootCd || 999, 30);
+        e.dir = pcx >= e.x ? 1 : -1; terraStats.ambushes += 1;
+        nexusSay('ambush', 'Emboscada! Invasor escondido atacou — TITAN, escudo!', true);
+        Sound.synth('nexusAlert'); terraHudWake();
+      }
+      return;
+    }
+    if (terraNoise && adx > 300 && Math.abs(terraNoise.x - e.x) < 460 && e.terraState !== 'investigate') {
+      e.terraState = 'investigate'; e.investigateX = terraNoise.x; terraStats.investigations += 1;
+    }
+    if (e.terraState === 'investigate' && e.investigateX !== null) {
+      const dx = e.investigateX - (e.x + e.w / 2);
+      if (Math.abs(dx) < 36 || adx < 280) { e.terraState = 'patrol'; e.investigateX = null; if (adx < 280) e.alertT = Math.max(e.alertT || 0, 180); }
+      else { e.dir = dx > 0 ? 1 : -1; e.x = clamp(e.x + e.dir * (e.speed || 1) * 1.35, e.minX - 120, e.maxX + 120); }
+    }
+  });
+}
+function drawTerraStashes() {
+  terraStashes.forEach((st) => {
+    const x = st.x - camX; if (x < -70 || x > VW + 70) return;
+    ctx.save(); ctx.textAlign = 'center';
+    ctx.globalAlpha = st.opened ? 0.45 : 1;
+    ctx.font = '40px sans-serif';
+    ctx.fillText(st.icon, x, st.y - 6);
+    if (!st.opened) {
+      const tw = 0.45 + 0.35 * Math.sin(frameCount / 13 + st.x);
+      ctx.globalAlpha = tw; ctx.fillStyle = '#40c4ff'; ctx.font = 'bold 17px sans-serif';
+      ctx.fillText('?', x, st.y - 52 + Math.sin(frameCount / 16) * 3);
+    }
+    ctx.restore();
+  });
+}
+function drawTerraFx() {
+  level.enemies.forEach((e) => {
+    if (!e.alive || (e.terraState !== 'investigate' && e.terraState !== 'ambush')) return;
+    const x = e.x - camX + e.w / 2; if (x < -40 || x > VW + 40) return;
+    ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 18px sans-serif';
+    ctx.fillStyle = e.terraState === 'ambush' ? 'rgba(255,80,80,.85)' : '#ffd54f';
+    ctx.fillText(e.terraState === 'ambush' ? '👁' : '?', x, e.y - 10);
+    ctx.restore();
+  });
+}
+function drawTerraWeather() {
+  // ciclo dia/noite: véu azulado proporcional à fase do dia da fase
+  if (terraDayK > 0.03) { ctx.fillStyle = 'rgba(8,14,48,' + (terraDayK * 0.34) + ')'; ctx.fillRect(0, 0, VW, VH); }
+  if (terraWeather === 'chuva' && save.quality !== 'baixa') {
+    ctx.save(); ctx.strokeStyle = 'rgba(150,200,255,.5)'; ctx.lineWidth = 1.4; ctx.beginPath();
+    for (let i = 0; i < 70; i++) {
+      const x = ((i * 137 + frameCount * 7) % (VW + 60)) - 30;
+      const y = ((i * 89 + frameCount * 13) % (VH + 40)) - 20;
+      ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 15);
+    }
+    ctx.stroke(); ctx.restore();
+  } else if (terraWeather === 'nevoa') {
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const y = 120 + i * 105, off = Math.sin(frameCount / 90 + i * 2) * 60;
+      const g = ctx.createLinearGradient(0, y - 46, 0, y + 46);
+      g.addColorStop(0, 'rgba(200,220,235,0)'); g.addColorStop(0.5, 'rgba(200,220,235,.16)'); g.addColorStop(1, 'rgba(200,220,235,0)');
+      ctx.fillStyle = g; ctx.fillRect(off - 80, y - 46, VW + 160, 92);
+    }
+    ctx.restore();
+  } else if (terraWeather === 'vento' && save.quality !== 'baixa' && frameCount % 5 === 0) {
+    spawnLeaf();
+  }
+}
+function terraState() {
+  return { weather: terraWeather, dayK: terraDayK, camLook: Math.round(terraCamLook),
+    stashes: terraStashes.map((st) => ({ kind: st.kind, x: Math.round(st.x), opened: st.opened })),
+    nearStash: terraNearStash ? terraNearStash.kind : null,
+    stats: Object.assign({}, terraStats),
+    enemies: level ? level.enemies.filter((e) => e.alive).map((e) => e.terraState || 'patrol') : [] };
+}
+
 /* ---------------- loop principal ---------------- */
 // Tempo fixo (FASE 1): a lógica roda sempre em passos de 1/60 s, não importa
 // a taxa de quadros da tela. O acumulador soma o tempo real e roda até 3
@@ -7873,6 +8063,7 @@ function loop(t) {
   if (state === 'playing') updateHUD();
 }
 
+const _ctxBtn = $('contextBtn'); if (_ctxBtn) _ctxBtn.addEventListener('click', () => terraInteract()); // OPERAÇÃO TERRA
 /* ---------------- início ---------------- */
 updateSoundBtn();
 loadLevel(0);
@@ -7974,7 +8165,7 @@ window.__game = {
   enterExitVehicle, nearestVehicle, damageVehicle, vehicleFire, damageGiant,
   bossCorePos, bossPatternAttack, checkBossStage, isWorldBossLevel,
   get physics() { return { grav: GRAV, speed: SPEED, jumpV: JUMP_V, momentum: moveMomentum, momentumDir }; },
-  get gesture() { return { pointers: gesturePointers.size, slideT, dodgeT, dodgeCd }; }, tryDodge, get camX() { return camX; },
+  get gesture() { return { pointers: gesturePointers.size, slideT, dodgeT, dodgeCd }; }, tryDodge, terraState, terraInteract, get terraStashes() { return terraStashes; }, get camX() { return camX; },
   // HUMANITY & AI
   get humanity() { return humanityState(); },
   get companions() { return companions; },
