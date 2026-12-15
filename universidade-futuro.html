@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universidade do Futuro — Formação 2027 • Método DOM</title>
+<meta name="description" content="Formação de 12 meses em tecnologia, IA, dados, economia digital e carreira. Método DOM: entender, compreender, memorizar, praticar, construir e revisar.">
+<meta name="theme-color" content="#0a0a0a">
+<style>
+:root{--bg:#0a0a0a;--card:#171717;--card2:#1f1f1f;--line:#3d0a26;--txt:#fff;--mut:#c9c9c9;
+--pink:#e6007e;--pink2:#ff2e9a;--pink3:#ff5cb8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(900px 500px at 90% -10%,rgba(230,0,126,.25),transparent 60%),var(--bg);
+color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+a{color:var(--pink3)} button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:50;background:rgba(10,10,10,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:960px;margin:auto;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.badge{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;font-size:22px;
+background:linear-gradient(135deg,var(--pink),var(--pink3));box-shadow:0 6px 22px rgba(255,46,154,.45)}
+h1{font-size:17px;line-height:1.15} h1 span{color:var(--pink3)} header small{color:var(--mut);display:block;font-size:12px}
+.hwrap nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.hwrap nav a{color:var(--mut);text-decoration:none;border:1px solid var(--line);padding:7px 13px;border-radius:999px;font-size:13.5px}
+.hwrap nav a:hover{color:#fff;border-color:var(--pink2)}
+main{max-width:960px;margin:auto;padding:22px 16px 70px}
+.hero{background:linear-gradient(135deg,rgba(230,0,126,.22),rgba(255,92,184,.10));border:1px solid var(--line);
+border-radius:22px;padding:28px 22px;margin-bottom:18px}
+.hero h2{font-size:clamp(25px,5.5vw,40px);line-height:1.12;margin-bottom:8px}
+.hero h2 span{color:var(--pink3)} .hero p{color:var(--mut);max-width:680px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.45)}
+.seq{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;align-items:center;font-weight:800;font-size:13px}
+.seq b{background:linear-gradient(90deg,var(--pink),var(--pink2));padding:6px 12px;border-radius:999px}
+.seq i{color:var(--pink3);font-style:normal}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.card h3{font-size:19px;margin-bottom:8px}.card h4{margin:16px 0 6px}
+.mut{color:var(--mut)} .small{font-size:13.5px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:11px 18px;font-weight:700;
+color:#fff;background:linear-gradient(90deg,var(--pink),var(--pink2));text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn.sm{padding:7px 13px;font-size:13.5px;border-radius:10px}
+.bar{height:12px;background:#0d0d0d;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.bar>i{display:block;height:100%;width:0;border-radius:999px;transition:width .5s;
+background:linear-gradient(90deg,var(--pink),var(--pink3))}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.mod{border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:linear-gradient(180deg,var(--card2),var(--card))}
+.mod .num{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:900;
+background:linear-gradient(135deg,var(--pink),var(--pink2));margin-bottom:10px}
+.mod h4{margin:0 0 4px;font-size:16.5px}.mod p{color:var(--mut);font-size:13.5px}
+.mod ul{margin:10px 0 0 18px;color:var(--mut);font-size:13.5px}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;margin-top:12px}
+.tag.soon{background:rgba(251,191,36,.14);color:var(--warn);border:1px solid rgba(251,191,36,.45)}
+.tag.open{background:rgba(52,211,153,.14);color:var(--ok);border:1px solid rgba(52,211,153,.5)}
+video{width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:16px}
+.timeline{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
+.era{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:14px;text-align:left}
+.era b{color:var(--pink3);display:block}.era.on{border-color:var(--pink2);background:rgba(230,0,126,.14)}
+.era-detail{background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:14px;padding:16px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{color:var(--pink3)}
+.q{margin-bottom:20px}.q h4{margin-top:0}
+.alt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+color:var(--txt);border-radius:12px;padding:12px 14px;margin-top:8px}
+.alt.right{border-color:var(--ok);background:rgba(52,211,153,.13)}
+.alt.wrong{border-color:var(--bad);background:rgba(248,113,113,.13)}
+.feedback{margin-top:10px;font-size:14px;display:none}.feedback.show{display:block}
+input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);
+border-radius:12px;padding:11px 14px;font-size:15px;margin-top:6px}
+label.check{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+border-radius:12px;padding:12px 14px;margin-top:10px;cursor:pointer}
+label.check input{width:20px;height:20px;flex:0 0 20px;accent-color:var(--pink2)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+footer{max-width:960px;margin:auto;padding:0 16px 40px;color:var(--mut);font-size:13.5px;text-align:center}
+@media(max-width:560px){.card{padding:16px}.hero{padding:22px 16px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="badge" aria-hidden="true">🎓</div>
+  <div><h1>UNIVERSIDADE <span>DO FUTURO</span></h1><small>Formação 2027 • Método DOM • dentro da Universidade Digital</small></div>
+  <nav>
+    <a href="#grade">12 módulos</a><a href="#aula">Aula modelo</a>
+    <a href="universidade-digital.html">← Universidade Digital</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="hero">
+  <h2>12 meses para dominar o <span>novo mundo digital</span></h2>
+  <p>Uma formação completa: tecnologia, inteligência artificial, dados, economia digital,
+  finanças, empreendedorismo e carreira — do zero absoluto ao projeto final.
+  Cada aula segue o Método DOM, com vídeo curto, prática de verdade e revisão programada.</p>
+  <div class="seq" aria-label="Sequência do Método DOM">
+    <b>ENTENDER</b><i>→</i><b>COMPREENDER</b><i>→</i><b>MEMORIZAR</b><i>→</i>
+    <b>PRATICAR</b><i>→</i><b>CONSTRUIR</b><i>→</i><b>REVISAR</b>
+  </div>
+  <div class="chips">
+    <span class="chip">📅 12 meses • 12 módulos</span>
+    <span class="chip">🎬 Vídeo de ~1 min por aula</span>
+    <span class="chip">🧪 Laboratório prático</span>
+    <span class="chip">🏆 Certificado só com avaliação + projeto</span>
+  </div>
+  <div class="row"><a class="btn" href="#aula">▶ Fazer a aula modelo do Módulo 1</a>
+  <a class="btn ghost" href="#grade">Ver a grade completa</a></div>
+</section>
+
+<section class="card" aria-label="Seu progresso">
+  <h3>⭐ Seu progresso nesta página</h3>
+  <p class="mut small">Salvo neste aparelho. Complete as etapas da aula modelo e veja a barra andar.</p>
+  <div class="bar"><i id="prog-bar"></i></div>
+  <p class="small"><b id="prog-txt">0%</b> da aula modelo concluído</p>
+</section>
+
+<section id="grade" class="card">
+  <h3>🗺️ Grade da Formação 2027 — 12 módulos</h3>
+  <p class="mut small" style="margin-bottom:16px">Um módulo por mês. Sendo honesto com você:
+  hoje só a <b>aula modelo do Módulo 1</b> está pronta e aberta abaixo. Os demais módulos
+  mostram os temas previstos e estão marcados <b>EM BREVE</b> — nada aqui finge estar pronto.</p>
+  <div class="grid" id="mods"></div>
+</section>
+
+<section id="aula" class="card">
+  <h3>🎬 Aula modelo — Módulo 1 • Novo Mundo Digital</h3>
+  <h4 style="font-size:20px;margin-top:4px">A evolução da internet — e a tal “internet morta”: fato ou hipótese?</h4>
+  <p><b>Objetivo:</b> entender como a internet mudou (de rede de computadores a rede de pessoas
+  e robôs) e aprender a separar <b>fato comprovado</b> de <b>hipótese</b> — a habilidade mais
+  importante para não ser enganado no mundo digital.</p>
+  <p class="mut small" style="margin-top:8px"><b>Pré-requisitos:</b> nenhum. Só curiosidade.
+  Tempo estimado da aula completa: 20–30 minutos, no seu ritmo.</p>
+
+  <h4>1 • ENTENDER — vídeo de 1 minuto com o professor virtual</h4>
+  <video id="aula-video" controls playsinline preload="metadata"
+         src="universidade-futuro-aula01.mp4"></video>
+  <p class="mut small" style="margin-top:8px">Professor virtual = personagem animado com narração
+  gravada em português. Não é uma IA conversando ao vivo com você — e a gente não finge que é.</p>
+  <label class="check"><input type="checkbox" data-step="video">
+    <span>Assisti ao vídeo até o fim</span></label>
+
+  <h4>2 • COMPREENDER — linha do tempo interativa (toque em cada era)</h4>
+  <div class="timeline" id="timeline"></div>
+  <div class="era-detail" id="era-detail">Toque numa era acima para ver a explicação.</div>
+  <label class="check"><input type="checkbox" data-step="diagrama">
+    <span>Explorei as 4 eras da linha do tempo</span></label>
+
+  <h4>Explicação com calma (e uma analogia)</h4>
+  <p>Pense na internet como uma <b>cidade</b>. No começo, era só o asfalto e as ruas:
+  computadores ligados trocando mensagens por regras comuns (os protocolos). Depois vieram
+  as <b>lojas e casas</b> (os sites), o <b>mapa da cidade</b> (os buscadores, como o Google)
+  e as <b>praças</b> (as redes sociais), onde todo mundo passou a falar e publicar.</p>
+  <p style="margin-top:10px">Hoje, essa cidade ganhou <b>robôs trabalhando nela</b>: programas
+  que escrevem textos, geram imagens, respondem comentários e até criam vídeos — em quantidade
+  enorme e sem cansar. Isso é <b>fato</b>: qualquer pessoa pode ver conteúdo automatizado todos os dias.</p>
+  <p style="margin-top:10px">A teoria da <b>“internet morta”</b> vai além: ela afirma que
+  <i>quase tudo</i> que vemos já seria feito por robôs e que as pessoas de verdade quase sumiram.
+  Isso é uma <b>hipótese</b> — uma ideia que circula muito, mas que <b>não foi provada</b> com
+  medições confiáveis. Confundir hipótese com fato é o erro que faz muita gente acreditar em
+  qualquer vídeo assustador que aparece no celular.</p>
+
+  <div style="overflow-x:auto;margin-top:14px"><table>
+    <tr><th></th><th>✅ Fato (comprovado)</th><th>❓ Hipótese (não provado)</th></tr>
+    <tr><td><b>Exemplo</b></td>
+        <td>Robôs e IAs produzem textos, imagens e vídeos em massa.</td>
+        <td>“Quase 100% da internet já é robô; humanos sumiram.”</td></tr>
+    <tr><td><b>Como sei?</b></td>
+        <td>Posso ver, medir e testar eu mesmo.</td>
+        <td>Alguém afirmou; falta medição confiável e pública.</td></tr>
+    <tr><td><b>O que faço?</b></td>
+        <td>Uso a informação para decidir.</td>
+        <td>Guardo como possibilidade e continuo verificando.</td></tr>
+  </table></div>
+
+  <h4>3 • MEMORIZAR — pergunte ao professor (glossário da aula)</h4>
+  <p class="mut small">Este professor responde buscando no conteúdo real desta aula
+  (regras e glossário, sem IA generativa). Se não souber, ele admite — como deve ser.
+  Experimente: <i>fato</i>, <i>hipótese</i>, <i>internet morta</i>, <i>robô</i>, <i>fonte</i>.</p>
+  <div class="row" style="margin-top:10px">
+    <input type="text" id="prof-input" placeholder="Escreva sua dúvida…" style="flex:1;min-width:200px;margin-top:0"
+      onkeydown="if(event.key==='Enter')perguntar()">
+    <button class="btn" type="button" onclick="perguntar()">Perguntar</button>
+  </div>
+  <p class="feedback" id="prof-resp" role="status"></p>
+
+  <h4>4 • PRATICAR — laboratório: verifique uma publicação de verdade</h4>
+  <p class="mut small">Pegue qualquer publicação que você viu hoje no celular e responda.
+  É o mesmo ritual de verificação que jornalistas e cientistas usam.</p>
+  <label class="small">Quem publicou? (nome da conta/página)
+    <input type="text" id="lab-quem" placeholder="Ex.: página de notícias, perfil desconhecido…"></label>
+  <label class="small" style="display:block;margin-top:10px">Qual é a fonte original da informação?
+    <input type="text" id="lab-fonte" placeholder="Ex.: site oficial, vídeo sem origem, “me contaram”…"></label>
+  <label class="small" style="display:block;margin-top:10px">Outra fonte independente confirma?
+    <input type="text" id="lab-confirma" placeholder="Ex.: sim, vi em dois lugares diferentes / não achei"></label>
+  <div class="row"><button class="btn sm" type="button" onclick="avaliarLab()">Avaliar minha verificação</button></div>
+  <p class="feedback" id="lab-feedback" role="status"></p>
+  <label class="check"><input type="checkbox" data-step="lab">
+    <span>Fiz o laboratório de verificação</span></label>
+
+  <h4>Exercício comentado — fato ou hipótese?</h4>
+  <p class="mut small">Classifique cada afirmação. A correção é imediata, com explicação.</p>
+  <div id="exercicio"></div>
+  <label class="check"><input type="checkbox" data-step="exercicio">
+    <span>Completei o exercício de classificação</span></label>
+
+  <h4>Quiz da aula — 5 perguntas, correção imediata</h4>
+  <div id="quiz"></div>
+  <p class="small"><b id="quiz-score">Quiz: 0 de 5 respondidas</b></p>
+  <label class="check"><input type="checkbox" data-step="quiz">
+    <span>Respondi ao quiz inteiro</span></label>
+
+  <h4>5 • CONSTRUIR — desafio da semana</h4>
+  <p>Durante 7 dias, antes de compartilhar qualquer notícia ou vídeo, faça as 3 perguntas:
+  <b>quem publicou? qual é a fonte? outra fonte confirma?</b> Anote num caderno ou no bloco de
+  notas do celular quantas publicações passaram no teste e quantas caíram. No fim da semana,
+  você terá o seu primeiro “relatório de verificação” — o embrião do seu projeto no
+  Laboratório de Inovação (Módulo 12).</p>
+  <label class="check"><input type="checkbox" data-step="desafio">
+    <span>Aceitei o desafio (vou registrar por 7 dias)</span></label>
+
+  <h4>Resumo da aula</h4>
+  <ul style="margin-left:20px" class="mut">
+    <li>A internet evoluiu: rede de computadores → sites e buscadores → redes sociais → robôs e IA publicando em massa.</li>
+    <li>Conteúdo automatizado em grande quantidade é <b>fato</b>.</li>
+    <li>“Internet morta” (quase tudo seria robô) é <b>hipótese não provada</b>.</li>
+    <li>Defesa prática: verificar quem publicou, a fonte e a confirmação independente.</li>
+  </ul>
+
+  <h4>6 • REVISAR — revisão espaçada</h4>
+  <p class="mut small">Memória forte vem de revisar no momento certo: amanhã, em 3 dias,
+  em 7 dias e em 30 dias. Toque no botão e guardamos as datas neste aparelho.</p>
+  <div class="row"><button class="btn sm" type="button" onclick="agendarRevisao()">Concluí hoje — agendar revisões</button></div>
+  <p class="feedback" id="revisao-txt" role="status"></p>
+  <label class="check"><input type="checkbox" data-step="revisao">
+    <span>Li o resumo e agendei a revisão</span></label>
+
+  <h4>Avaliação e certificado (regra da formação)</h4>
+  <p class="mut">Nesta formação, <b>certificado não vem só de assistir</b>: ele exige
+  <b>avaliação aprovada + projeto construído</b> em cada módulo, e o projeto final no
+  Módulo 12. Esta aula modelo é a porta de entrada — concluir ela conta para o seu
+  progresso, mas não gera certificado sozinha.</p>
+</section>
+
+<section class="card">
+  <h3>👨‍🏫 Painéis do estudante e do professor</h3>
+  <p class="mut">A Universidade Digital já tem painel de progresso, XP, medalhas e painel do
+  professor. Para a Formação 2027, esses painéis serão reaproveitados e expandidos numa
+  próxima etapa. <span class="tag soon">EM BREVE</span></p>
+  <div class="row">
+    <a class="btn ghost sm" href="universidade-digital.html">Abrir a Universidade Digital</a>
+  </div>
+</section>
+</main>
+
+<footer>Universidade do Futuro • Formação 2027 • Método DOM<br>
+Seu progresso fica salvo neste aparelho.</footer>
+
+<script>
+"use strict";
+/* ===== Grade: 12 módulos (temas previstos; só a aula modelo é conteúdo real) ===== */
+const MODULOS=[
+["Novo Mundo Digital","Como a internet, a IA e as plataformas mudaram o trabalho e a vida.",
+ ["Evolução da internet e “internet morta” (aula modelo aberta)","Plataformas e algoritmos","Identidade e reputação digital","Segurança básica no celular"]],
+["Lógica e Fundamentos","Pensar com clareza antes de programar: a base de tudo.",
+ ["Lógica do dia a dia","Números, conjuntos e padrões","Como o computador “pensa”","Resolução de problemas"]],
+["Programação","Escrever seus primeiros programas e construir coisas reais.",
+ ["Primeiros códigos (do zero)","Variáveis, condições e repetições","Funções e organização","Primeiro projeto publicado"]],
+["Inteligência Artificial","Entender e usar IA com inteligência — sem cair em promessa falsa.",
+ ["O que a IA faz e o que não faz","Prompts que funcionam","IA para estudo e trabalho","Limites, erros e ética"]],
+["Automação e Agentes","Fazer o computador trabalhar por você, com segurança.",
+ ["Tarefas repetitivas automatizadas","Agentes de IA na prática","Integrações entre ferramentas","Automação com supervisão humana"]],
+["Dados e Cibersegurança","Dados valem ouro: guardar, organizar e proteger.",
+ ["Banco de dados do zero","Planilhas e análise de dados","Senhas, golpes e proteção","Privacidade e LGPD na prática"]],
+["Economia Digital","Como o dinheiro se move no mundo online.",
+ ["Pix, bancos digitais e taxas","Marketplaces e lojas online","Assinaturas e modelos de receita","Golpes financeiros: como evitar"]],
+["Inteligência Financeira","Organizar o próprio dinheiro e fazer ele trabalhar.",
+ ["Orçamento pessoal simples","Dívidas: sair e não voltar","Reserva de emergência","Investimentos para iniciantes (sem promessa milagrosa)"]],
+["Empreendedorismo Tech","Transformar ideia em produto que as pessoas pagam.",
+ ["Encontrar um problema real","Produto mínimo viável","Vender online com honestidade","Atendimento e reputação"]],
+["Educação, Ciência e Criatividade","Aprender a aprender — e criar com tecnologia.",
+ ["Métodos de estudo que funcionam","Pensamento científico","Criatividade com IA","Ensinar o que aprendeu"]],
+["Carreira","Entrar e crescer no mercado de tecnologia.",
+ ["Portfólio que prova habilidade","Currículo e LinkedIn","Entrevistas sem medo","Trabalho remoto e freelas"]],
+["Laboratório de Inovação","Projeto final: construir, apresentar e defender sua criação.",
+ ["Escolha e planejamento do projeto","Construção acompanhada","Apresentação pública","Avaliação final + certificado"]],
+];
+document.getElementById("mods").innerHTML=MODULOS.map(function(m,i){
+  const aberto=i===0;
+  return '<article class="mod"><div class="num">'+String(i+1).padStart(2,"0")+'</div>'+
+  '<h4>Módulo '+(i+1)+' — '+m[0]+'</h4><p>'+m[1]+'</p><ul>'+
+  m[2].map(function(t){return "<li>"+t+"</li>"}).join("")+'</ul>'+
+  (aberto?'<span class="tag open">AULA MODELO ABERTA ↓</span><div class="row"><a class="btn sm" href="#aula">Fazer a aula modelo</a></div>'
+         :'<span class="tag soon">EM BREVE</span>')+"</article>";
+}).join("");
+
+/* ===== Linha do tempo interativa ===== */
+const ERAS=[
+["1 • A rede","Computadores ligados","A internet nasce como uma rede de computadores trocando mensagens por regras comuns (protocolos). Pouca gente usava; era coisa de universidades e governos. Analogia: só existia o asfalto da cidade."],
+["2 • Os sites","Lojas e casas da cidade","Surgem os sites e os buscadores. Empresas e jornais publicam; as pessoas leem e pesquisam. Analogia: a cidade ganha lojas, casas e um mapa para se achar."],
+["3 • As praças","Redes sociais","Todo mundo passa a publicar: fotos, vídeos, opiniões. A atenção vira o produto mais disputado. Analogia: as praças enchem de gente falando ao mesmo tempo."],
+["4 • Os robôs","IA publicando em massa","Programas e IAs produzem textos, imagens e vídeos em quantidade enorme. Fato comprovado. Já dizer que “quase tudo é robô” (internet morta) continua sendo hipótese não provada."],
+];
+const tl=document.getElementById("timeline"),ed=document.getElementById("era-detail");
+tl.innerHTML=ERAS.map(function(e,i){
+  return '<button type="button" class="era" data-era="'+i+'"><b>'+e[0]+'</b>'+e[1]+"</button>";
+}).join("");
+tl.addEventListener("click",function(ev){
+  const b=ev.target.closest("[data-era]"); if(!b)return;
+  tl.querySelectorAll(".era").forEach(function(x){x.classList.remove("on")});
+  b.classList.add("on");
+  const e=ERAS[Number(b.dataset.era)];
+  ed.innerHTML="<b>"+e[0]+" — "+e[1]+"</b><p class='mut' style='margin-top:6px'>"+e[2]+"</p>";
+});
+
+/* ===== Professor por regras/glossário (honesto, sem IA generativa) ===== */
+const GLOSSARIO=[
+[["internet morta"],"“Internet morta” é a hipótese de que quase todo o conteúdo da internet já seria feito por robôs. Ela circula muito, mas não foi provada com medições confiáveis. Trate como hipótese, não como fato."],
+[["hipotese","hipótese"],"Hipótese é uma ideia ainda não provada. Ela pode virar fato se for testada e confirmada — ou ser descartada. Na aula: “quase tudo é robô” é hipótese."],
+[["fato"],"Fato é algo comprovado, que dá para ver, medir ou testar. Na aula: robôs e IAs publicando em massa é fato."],
+[["robo","robô","bot","automacao","automação"],"Robô (ou bot) é um programa que faz tarefas sozinho: postar, responder, gerar texto e imagem. Eles produzem muito conteúdo hoje — isso é fato."],
+[["fonte","verificar","checar","confirmar"],"Verificar é fazer 3 perguntas: quem publicou? qual é a fonte original? outra fonte independente confirma? É o laboratório desta aula."],
+[["algoritmo"],"Algoritmo é um conjunto de regras que o computador segue. Nas redes sociais, ele decide o que aparece para você — por isso verificar a fonte importa tanto."],
+[["rede social","redes sociais"],"Redes sociais são as “praças” da cidade digital: lugares onde as pessoas publicam e conversam. Nelas, robôs também publicam — daí a importância de checar."],
+[["certificado"],"Na Formação 2027, certificado exige avaliação aprovada + projeto construído. Só assistir às aulas não gera certificado."],
+];
+function perguntar(){
+  const inp=document.getElementById("prof-input"),out=document.getElementById("prof-resp");
+  const q=inp.value.trim().toLowerCase(); if(!q)return;
+  let resp=null;
+  for(const [chaves,texto] of GLOSSARIO){
+    if(chaves.some(function(c){return q.indexOf(c)!==-1})){resp=texto;break;}
+  }
+  out.textContent=resp||"Isso eu ainda não sei responder com o conteúdo desta aula — e prefiro admitir a inventar. Tente perguntar sobre: fato, hipótese, internet morta, robô, fonte, algoritmo ou certificado.";
+  out.classList.add("show");
+}
+
+/* ===== Laboratório ===== */
+function avaliarLab(){
+  const quem=document.getElementById("lab-quem").value.trim();
+  const fonte=document.getElementById("lab-fonte").value.trim();
+  const conf=document.getElementById("lab-confirma").value.trim();
+  const out=document.getElementById("lab-feedback");
+  const feitos=[quem,fonte,conf].filter(Boolean).length;
+  out.textContent = feitos===3
+    ? "✅ Verificação completa! Você respondeu as 3 perguntas. Se a fonte era fraca ou ninguém confirmou, o correto é NÃO compartilhar até confirmar. É assim que se vence a desinformação."
+    : "Você respondeu "+feitos+" de 3 perguntas. Complete as que faltam — verificação pela metade ainda deixa a porta aberta para o engano.";
+  out.classList.add("show");
+}
+
+/* ===== Exercício de classificação (correção imediata) ===== */
+const EXERCICIO=[
+["“IAs já geram imagens e textos em grande quantidade.”",true,
+ "Fato: dá para ver e testar isso hoje, em qualquer rede social."],
+["“90% de tudo na internet já é feito por robôs.”",false,
+ "Hipótese: ninguém mediu isso de forma confiável e pública. Número exato sem medição é sinal de alerta."],
+["“Redes sociais usam algoritmos para escolher o que mostrar.”",true,
+ "Fato: as próprias plataformas explicam que ordenam o conteúdo por regras automáticas."],
+["“As pessoas de verdade praticamente sumiram da internet.”",false,
+ "Hipótese (a tal “internet morta”): ideia sem prova. Pessoas continuam publicando todos os dias."],
+];
+document.getElementById("exercicio").innerHTML=EXERCICIO.map(function(e,i){
+  return '<div class="q"><h4>'+(i+1)+". "+e[0]+'</h4>'+
+  '<button type="button" class="alt" data-ex="'+i+'" data-v="fato">✅ É fato comprovado</button>'+
+  '<button type="button" class="alt" data-ex="'+i+'" data-v="hipotese">❓ É hipótese não provada</button>'+
+  '<p class="feedback" id="ex-fb-'+i+'"></p></div>';
+}).join("");
+document.getElementById("exercicio").addEventListener("click",function(ev){
+  const b=ev.target.closest("[data-ex]"); if(!b)return;
+  const i=Number(b.dataset.ex),e=EXERCICIO[i];
+  const acertou=(b.dataset.v==="fato")===e[1];
+  b.classList.add(acertou?"right":"wrong");
+  const fb=document.getElementById("ex-fb-"+i);
+  fb.textContent=(acertou?"✅ Acertou! ":"❌ Não foi dessa vez. ")+e[2];
+  fb.classList.add("show");
+});
+
+/* ===== Quiz (correção imediata) ===== */
+const QUIZ=[
+["Qual foi a primeira fase da internet?",
+ ["Redes sociais","Computadores ligados trocando mensagens por regras comuns","Vídeos gerados por IA"],1,
+ "No começo, era só a “rua” da cidade: computadores conectados por protocolos."],
+["O que é um fato, no sentido desta aula?",
+ ["Algo que muita gente compartilha","Algo comprovado, que dá para ver, medir ou testar","Algo dito por um influenciador"],1,
+ "Fato se comprova. Compartilhamento não é prova."],
+["A “internet morta” é…",
+ ["Um fato medido e provado","Uma hipótese ainda não provada","O nome de um site"],1,
+ "A ideia de que quase tudo seria robô não tem medição confiável. É hipótese."],
+["Antes de compartilhar uma notícia, o ritual correto é:",
+ ["Compartilhar rápido, antes que apaguem","Ver quem publicou, qual é a fonte e se outra fonte confirma","Ver se tem muitos likes"],1,
+ "Quem publicou? Qual é a fonte? Outra fonte confirma? Esse é o ritual."],
+["Na Formação 2027, o certificado exige:",
+ ["Só assistir aos vídeos","Avaliação aprovada + projeto construído","Pagar uma taxa extra"],1,
+ "Certificado aqui é prova de habilidade: avaliação + projeto."],
+];
+const quizState={};
+document.getElementById("quiz").innerHTML=QUIZ.map(function(q,i){
+  return '<div class="q"><h4>'+(i+1)+". "+q[0]+"</h4>"+
+  q[1].map(function(a,j){
+    return '<button type="button" class="alt" data-q="'+i+'" data-a="'+j+'">'+a+"</button>";
+  }).join("")+'<p class="feedback" id="q-fb-'+i+'"></p></div>';
+}).join("");
+document.getElementById("quiz").addEventListener("click",function(ev){
+  const b=ev.target.closest("[data-q]"); if(!b)return;
+  const i=Number(b.dataset.q),j=Number(b.dataset.a),q=QUIZ[i];
+  if(quizState[i]!==undefined)return; /* primeira resposta vale */
+  quizState[i]=(j===q[2]);
+  b.classList.add(quizState[i]?"right":"wrong");
+  document.querySelectorAll('[data-q="'+i+'"]')[q[2]].classList.add("right");
+  const fb=document.getElementById("q-fb-"+i);
+  fb.textContent=(quizState[i]?"✅ Acertou! ":"❌ Errou. ")+q[3];
+  fb.classList.add("show");
+  const resp=Object.keys(quizState).length;
+  const acertos=Object.values(quizState).filter(Boolean).length;
+  document.getElementById("quiz-score").textContent=
+    "Quiz: "+resp+" de 5 respondidas • "+acertos+" acerto(s)"+
+    (resp===5?(acertos>=4?" — mandou bem! 🎉":" — revise o resumo e tente de novo outro dia."):"");
+  salvar();
+});
+
+/* ===== Revisão espaçada ===== */
+function agendarRevisao(){
+  const hoje=new Date(),datas=[1,3,7,30].map(function(d){
+    const x=new Date(hoje); x.setDate(x.getDate()+d);
+    return x.toLocaleDateString("pt-BR");
+  });
+  const out=document.getElementById("revisao-txt");
+  out.textContent="📅 Revisões agendadas: "+datas.join(" • ")+
+    ". Volte nestas datas, refaça o quiz de cabeça e leia o resumo. É assim que o assunto fica.";
+  out.classList.add("show");
+  estado.revisoes=datas; salvar();
+}
+
+/* ===== Progresso local (chave própria, não mistura com a Universidade Digital) ===== */
+const CHAVE="universidade-futuro-v1";
+let estado={};
+try{estado=JSON.parse(localStorage.getItem(CHAVE)||"{}")}catch(e){estado={}}
+estado.etapas=estado.etapas||{};
+function salvar(){
+  estado.quiz=quizState;
+  try{localStorage.setItem(CHAVE,JSON.stringify(estado))}catch(e){}
+  atualizarBarra();
+}
+function atualizarBarra(){
+  const boxes=document.querySelectorAll("[data-step]");
+  let feitos=0;
+  boxes.forEach(function(b){if(b.checked)feitos++});
+  const pct=boxes.length?Math.round(feitos/boxes.length*100):0;
+  document.getElementById("prog-bar").style.width=pct+"%";
+  document.getElementById("prog-txt").textContent=pct+"% ("+feitos+" de "+boxes.length+" etapas)";
+}
+document.querySelectorAll("[data-step]").forEach(function(b){
+  b.checked=!!estado.etapas[b.dataset.step];
+  b.addEventListener("change",function(){
+    estado.etapas[b.dataset.step]=b.checked; salvar();
+  });
+});
+if(estado.revisoes&&estado.revisoes.length){
+  const out=document.getElementById("revisao-txt");
+  out.textContent="📅 Suas revisões agendadas: "+estado.revisoes.join(" • ");
+  out.classList.add("show");
+}
+atualizarBarra();
+</script>
+</body>
+</html>
