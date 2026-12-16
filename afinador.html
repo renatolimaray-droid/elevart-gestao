@@ -209,6 +209,31 @@
   .sheet-box h3{font-size:22px;margin-bottom:10px}
   .sheet-box p{color:#ddd;line-height:1.6;margin-bottom:18px}
   @media(min-width:900px){.home,.app-head{width:min(900px,100%)}.tools-grid{grid-template-columns:repeat(4,1fr)}.quick{grid-template-columns:repeat(3,1fr)}}
+  /* ===== PLAYER (importar áudio + loop A-B + velocidade) ===== */
+  .pl-name{font-size:18px;font-weight:900;text-align:left;word-break:break-word}
+  .pl-meta{font-size:13px;color:var(--muted);text-align:left;margin-top:4px}
+  .pl-wave{width:100%;height:72px;display:block;margin-top:14px;background:#161616;border:1px solid #2a2a2a;border-radius:14px;touch-action:none;cursor:pointer}
+  .pl-times{display:flex;justify-content:space-between;font-size:14px;font-weight:800;margin-top:8px}
+  .pl-times span:last-child{color:var(--muted)}
+  .pl-seek{width:100%;margin-top:2px}
+  .pl-controls{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .pl-play{flex:1;padding:18px;font-size:20px;font-weight:900;color:#fff;background:var(--pink);border:none;border-radius:16px;cursor:pointer}
+  .pl-play:active{background:var(--pink-dark)}
+  .pl-skip{padding:16px 14px;border-radius:16px;border:2px solid #2a2a2a;background:#1a1a1a;color:#fff;font-size:15px;font-weight:900;cursor:pointer}
+  .pl-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .pl-chip{flex:1;min-width:64px;padding:12px 4px;border-radius:12px;border:2px solid #2a2a2a;background:#1a1a1a;color:#fff;font-size:14px;font-weight:900;cursor:pointer}
+  .pl-chip.active{border-color:var(--pink);color:var(--pink);background:#2a0a1e}
+  .pl-chip:disabled{opacity:.4}
+  #plRateChips .pl-chip{min-width:0;padding:12px 2px;font-size:13px}
+  .pl-speed{display:flex;align-items:center;gap:12px;margin-top:14px;text-align:left}
+  .pl-speed label{font-size:13px;color:var(--muted);font-weight:800;letter-spacing:1px;text-transform:uppercase}
+  .pl-speed output{font-size:18px;font-weight:900;color:var(--pink);min-width:58px;text-align:right}
+  .pl-list{list-style:none;text-align:left;margin-top:6px}
+  .pl-item{display:flex;gap:10px;align-items:center;padding:13px 12px;border:1px solid #2a2a2a;border-radius:14px;margin-top:9px;background:#161616;cursor:pointer}
+  .pl-item.active{border-color:var(--pink);background:#2a0a1e}
+  .pl-item .nm{flex:1;font-weight:800;font-size:15px;word-break:break-word}
+  .pl-item .sz{font-size:12px;color:var(--muted);display:block;margin-top:2px;font-weight:700}
+  .pl-del{background:none;border:2px solid #333;color:#fff;border-radius:10px;padding:9px 11px;font-weight:900;cursor:pointer}
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
 </style>
 </head>
@@ -219,15 +244,15 @@
     <div class="hero"><h2>Afine. Grave. Crie.</h2><p>Sua central de ferramentas musicais, no bolso e sem internet.</p><div class="wave">▂▅▃▇▅▂▆▃▅▇▂</div></div>
     <div class="sec-t">Acesso rápido</div>
     <div class="quick">
-      <button class="qbtn" data-name="Importar áudio"><span class="ic">⬆</span>Importar áudio<br><span class="badge dev">EM BREVE</span></button>
+      <button class="qbtn" data-go="player"><span class="ic">⬆</span>Importar áudio<br><span class="badge">DISPONÍVEL</span></button>
       <button class="qbtn" data-go="ideias"><span class="ic">●</span>Gravar voz/instrumento<br><span class="badge">DISPONÍVEL</span></button>
       <button class="qbtn" data-name="Novo projeto"><span class="ic">＋</span>Novo projeto<br><span class="badge dev">EM BREVE</span></button>
     </div>
     <div class="sec-t">Central de ferramentas</div>
-    <div class="tools-grid"><button class="tool-card" data-go="afinar" data-name="Afinador"><span class="ic">♫</span>Afinador<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="metronomo" data-name="Metrônomo"><span class="ic">◉</span>Metrônomo<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="Masterização"><span class="ic">✦</span>Masterização<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Separador de instrumentos"><span class="ic">≣</span>Separador de instrumentos<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="AudioStretch"><span class="ic">⏭</span>AudioStretch<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="ferramentas" data-name="Paleta musical"><span class="ic">◐</span>Paleta musical<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="SongStarter"><span class="ic">✧</span>SongStarter<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Treinador vocal"><span class="ic">♩</span>Treinador vocal<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Vídeo Mix"><span class="ic">▣</span>Vídeo Mix<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Vídeo IA"><span class="ic">⬢</span>Vídeo IA<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="treino" data-name="Quiz musical"><span class="ic">?</span>Quiz musical<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="Identificador de acordes"><span class="ic">♬</span>Identificador de acordes<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Analisador de tonalidade"><span class="ic">◎</span>Analisador de tonalidade<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Gravador multipista"><span class="ic">☰</span>Gravador multipista<br><span class="badge dev">EM DESENVOLVIMENTO</span></button></div>
+    <div class="tools-grid"><button class="tool-card" data-go="afinar" data-name="Afinador"><span class="ic">♫</span>Afinador<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="metronomo" data-name="Metrônomo"><span class="ic">◉</span>Metrônomo<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="Masterização"><span class="ic">✦</span>Masterização<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Separador de instrumentos"><span class="ic">≣</span>Separador de instrumentos<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="player" data-name="AudioStretch"><span class="ic">⏭</span>AudioStretch<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="ferramentas" data-name="Paleta musical"><span class="ic">◐</span>Paleta musical<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="SongStarter"><span class="ic">✧</span>SongStarter<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Treinador vocal"><span class="ic">♩</span>Treinador vocal<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Vídeo Mix"><span class="ic">▣</span>Vídeo Mix<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Vídeo IA"><span class="ic">⬢</span>Vídeo IA<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="treino" data-name="Quiz musical"><span class="ic">?</span>Quiz musical<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="Identificador de acordes"><span class="ic">♬</span>Identificador de acordes<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Analisador de tonalidade"><span class="ic">◎</span>Analisador de tonalidade<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Gravador multipista"><span class="ic">☰</span>Gravador multipista<br><span class="badge dev">EM DESENVOLVIMENTO</span></button></div>
     <div class="sec-t">Minhas coleções</div>
     <div class="cols">
-      <button class="col-btn" data-name="Músicas importadas">♫ Músicas importadas<br><span class="badge dev">EM BREVE</span></button>
+      <button class="col-btn" data-go="player">♫ Músicas importadas<br><span class="badge" id="colMusicas">0 NO APARELHO</span></button>
       <button class="col-btn" data-go="ideias">● Gravações pessoais</button>
       <button class="col-btn" data-name="Projetos musicais">▤ Projetos musicais<br><span class="badge dev">EM BREVE</span></button>
       <button class="col-btn" data-go="treino">↗ Exercícios salvos</button>
@@ -653,9 +678,48 @@
     <button class="btn" id="histClearBtn">🗑 Limpar histórico</button>
   </div>
   </section>
+  <section class="tab-panel" id="panel-player" data-tab="player" hidden>
+  <div class="card" id="cardPlayer">
+    <h2>⏭ Player de estudo</h2>
+    <p class="hint" style="margin-top:0">Importe uma música do aparelho e estude devagar: a velocidade muda <b>sem mudar o tom</b>. Fica guardada só no seu celular, funciona offline.</p>
+    <input type="file" id="plFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden>
+    <button class="big-btn" id="plImportBtn" style="margin-top:14px">⬆ Importar música</button>
+    <div class="status" id="plStatus">Nenhuma música importada ainda.</div>
+    <div id="plNow" hidden>
+      <div class="pl-name" id="plName">—</div>
+      <div class="pl-meta" id="plMeta"></div>
+      <canvas class="pl-wave" id="plWave" width="640" height="144" aria-label="Forma da onda — toque para pular"></canvas>
+      <div class="pl-times"><span id="plCur">0:00</span><span id="plDur">0:00</span></div>
+      <input type="range" class="pl-seek" id="plSeek" min="0" max="1000" value="0" aria-label="Posição da música">
+      <div class="pl-controls">
+        <button class="pl-skip" id="plBack" aria-label="Voltar 10 segundos">−10s</button>
+        <button class="pl-play" id="plPlay">▶ Tocar</button>
+        <button class="pl-skip" id="plFwd" aria-label="Avançar 10 segundos">+10s</button>
+      </div>
+      <div class="pl-speed"><label for="plRate">Velocidade</label><input type="range" id="plRate" min="50" max="150" step="5" value="100"><output id="plRateOut">1,00×</output></div>
+      <div class="pl-row" id="plRateChips">
+        <button class="pl-chip" data-rate="0.5">0,50×</button><button class="pl-chip" data-rate="0.75">0,75×</button><button class="pl-chip" data-rate="0.9">0,90×</button><button class="pl-chip" data-rate="1">1,00×</button><button class="pl-chip" data-rate="1.25">1,25×</button>
+      </div>
+      <div class="sec-t" style="margin-top:20px">Repetir um trecho (loop A–B)</div>
+      <div class="pl-row">
+        <button class="pl-chip" id="plSetA">Marcar A</button>
+        <button class="pl-chip" id="plSetB">Marcar B</button>
+        <button class="pl-chip" id="plLoopBtn" disabled>↻ Loop</button>
+        <button class="pl-chip" id="plClearAB">Limpar</button>
+      </div>
+      <div class="status" id="plLoopStatus">Toque em “Marcar A” no começo do trecho e “Marcar B” no fim.</div>
+      <div class="pl-row"><button class="pl-chip" id="plRepeatBtn">↻ Repetir música toda</button></div>
+    </div>
+  </div>
+  <div class="card" id="cardMusicas">
+    <h2>♫ Músicas importadas</h2>
+    <ul class="pl-list" id="plList"></ul>
+    <div class="status" id="plEmpty">Importe a primeira música para começar.</div>
+  </div>
+  </section>
   <nav class="bottom-nav">
     <button class="bn-btn" data-nav="inicio"><span class="ic">⌂</span>Início</button>
-    <button class="bn-btn" data-nav="ideias"><span class="ic">●</span>Estúdio</button>
+    <button class="bn-btn" data-nav="player"><span class="ic">⏭</span>Estúdio</button>
     <button class="bn-btn" data-nav="ferramentas"><span class="ic">⚙</span>Ferramentas</button>
     <button class="bn-btn" data-nav="treino"><span class="ic">△</span>Aprendizado</button>
     <button class="bn-btn" data-nav="inicio" data-scroll="cols"><span class="ic">▦</span>Biblioteca</button>
@@ -2706,7 +2770,7 @@ function stopGen() {
 // ==================== ABAS (Fase 3B) ====================
 // Afinar · Metrônomo · Ferramentas · Treino — Afinar ativa por padrão.
 // A aba atual é salva no Store e restaurada na abertura.
-const TABS = ["inicio", "afinar", "metronomo", "ferramentas", "treino", "ideias"];
+const TABS = ["inicio", "afinar", "metronomo", "ferramentas", "treino", "ideias", "player"];
 function showTab(name) {
   if (!TABS.includes(name)) name = "inicio";
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
@@ -3075,6 +3139,273 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.go){showTab(b.dataset.go);window.scrollTo(0,0);}else{document.getElementById("devTitle").textContent=b.dataset.name+" — em desenvolvimento";document.getElementById("devSheet").classList.add("open");}}));
 document.getElementById("devClose").addEventListener("click",()=>document.getElementById("devSheet").classList.remove("open"));
 document.getElementById("devSheet").addEventListener("click",e=>{if(e.target.id==="devSheet")e.target.classList.remove("open");});
+// ==================== PLAYER DE ESTUDO (importar + loop A-B + velocidade) ====================
+// Otimizado p/ celular: arquivos no IndexedDB (não pesam no localStorage),
+// URL do arquivo criada só da música aberta e revogada ao trocar, onda
+// calculada 1 vez e guardada, progresso atualizado só quando o segundo muda.
+App.state.player = { tracks: [], currentId: null, url: null, a: null, b: null, loop: false, repeat: false, seeking: false, lastSec: -1 };
+const PlayerDB = {
+  _db: null,
+  open() {
+    if (this._db) return Promise.resolve(this._db);
+    if (typeof indexedDB === "undefined") return Promise.reject(new Error("sem IndexedDB"));
+    return new Promise((res, rej) => {
+      const rq = indexedDB.open("elevart-afinador", 1);
+      rq.onupgradeneeded = () => { rq.result.createObjectStore("musicas", { keyPath: "id" }); };
+      rq.onsuccess = () => { this._db = rq.result; res(this._db); };
+      rq.onerror = () => rej(rq.error);
+    });
+  },
+  tx(mode, fn) {
+    return this.open().then(db => new Promise((res, rej) => {
+      const t = db.transaction("musicas", mode);
+      const rq = fn(t.objectStore("musicas"));
+      t.oncomplete = () => res(rq && rq.result);
+      t.onerror = () => rej(t.error);
+    }));
+  },
+  all() { return this.tx("readonly", st => st.getAll()); },
+  put(rec) { return this.tx("readwrite", st => st.put(rec)); },
+  del(id) { return this.tx("readwrite", st => st.delete(id)); },
+};
+function fmtTime(sec) {
+  if (!isFinite(sec) || sec < 0) sec = 0;
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m + ":" + String(s).padStart(2, "0");
+}
+function fmtSize(bytes) {
+  if (bytes >= 1048576) return (bytes / 1048576).toFixed(1).replace(".", ",") + " MB";
+  return Math.max(1, Math.round(bytes / 1024)) + " KB";
+}
+(function initPlayer() {
+  const $ = id => document.getElementById(id);
+  const fileIn = $("plFile"), status = $("plStatus");
+  if (!fileIn || !status || typeof fileIn.addEventListener !== "function") return;
+  const P = App.state.player;
+  const audio = document.createElement("audio");
+  audio.preload = "metadata";
+  // Velocidade SEM mudar o tom (Chrome/Android): preservesPitch ligado.
+  audio.preservesPitch = true;
+  if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
+  P.audio = audio;
+  const saved = Store.load();
+  let rate = (typeof saved.playerRate === "number") ? Math.min(1.5, Math.max(0.5, saved.playerRate)) : 1;
+
+  function setStatus(t) { status.textContent = t; }
+  function applyRate(r, save) {
+    rate = Math.min(1.5, Math.max(0.5, r));
+    audio.playbackRate = rate;
+    audio.preservesPitch = true;
+    $("plRate").value = Math.round(rate * 100);
+    $("plRateOut").textContent = rate.toFixed(2).replace(".", ",") + "×";
+    document.querySelectorAll("#plRateChips .pl-chip").forEach(c =>
+      c.classList.toggle("active", Math.abs(parseFloat(c.dataset.rate) - rate) < 0.001));
+    if (save) Store.save({ playerRate: rate });
+  }
+  function drawWave(peaks, frac) {
+    const cv = $("plWave");
+    if (!cv || typeof cv.getContext !== "function") return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const W = cv.width, H = cv.height, mid = H / 2;
+    ctx.fillStyle = "#161616"; ctx.fillRect(0, 0, W, H);
+    const n = peaks ? peaks.length : 0;
+    if (!n) { ctx.fillStyle = "#E6007E"; ctx.fillRect(0, mid - 2, W * (frac || 0), 4); return; }
+    const bw = W / n;
+    for (let i = 0; i < n; i++) {
+      const h = Math.max(4, peaks[i] * (H - 16));
+      ctx.fillStyle = (i / n) <= (frac || 0) ? "#E6007E" : "#ffffff";
+      ctx.globalAlpha = (i / n) <= (frac || 0) ? 1 : 0.45;
+      ctx.fillRect(i * bw + 1, mid - h / 2, Math.max(1, bw - 2), h);
+    }
+    ctx.globalAlpha = 1;
+    // marcas A/B
+    const dur = audio.duration || 0;
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 22px sans-serif";
+    if (P.a != null && dur) ctx.fillText("A", (P.a / dur) * W - 6, 24);
+    if (P.b != null && dur) ctx.fillText("B", (P.b / dur) * W - 6, 24);
+  }
+  function currentTrack() { return P.tracks.find(t => t.id === P.currentId) || null; }
+  function updateLoopUI() {
+    const ok = P.a != null && P.b != null && P.b > P.a;
+    $("plLoopBtn").disabled = !ok;
+    $("plLoopBtn").classList.toggle("active", P.loop && ok);
+    $("plLoopBtn").textContent = (P.loop && ok) ? "↻ Loop ligado" : "↻ Loop";
+    $("plSetA").textContent = P.a != null ? "A = " + fmtTime(P.a) : "Marcar A";
+    $("plSetB").textContent = P.b != null ? "B = " + fmtTime(P.b) : "Marcar B";
+    $("plSetA").classList.toggle("active", P.a != null);
+    $("plSetB").classList.toggle("active", P.b != null);
+    $("plLoopStatus").textContent = ok
+      ? "Trecho " + fmtTime(P.a) + " → " + fmtTime(P.b) + (P.loop ? " repetindo. Toque em Loop para parar." : ". Toque em Loop para repetir.")
+      : "Toque em “Marcar A” no começo do trecho e “Marcar B” no fim.";
+    const t = currentTrack();
+    drawWave(t && t.peaks, audio.duration ? audio.currentTime / audio.duration : 0);
+  }
+  function saveLoop() {
+    const t = currentTrack(); if (!t) return;
+    t.a = P.a; t.b = P.b;
+    PlayerDB.put(t).catch(() => {});
+  }
+  function renderList() {
+    const list = $("plList");
+    list.innerHTML = "";
+    $("plEmpty").hidden = P.tracks.length > 0;
+    const col = $("colMusicas");
+    if (col) col.textContent = P.tracks.length + (P.tracks.length === 1 ? " NO APARELHO" : " NO APARELHO");
+    P.tracks.forEach(t => {
+      const li = document.createElement("li");
+      li.className = "pl-item" + (t.id === P.currentId ? " active" : "");
+      const nm = document.createElement("span"); nm.className = "nm";
+      nm.textContent = (t.id === P.currentId ? "▶ " : "♫ ") + t.name;
+      const sz = document.createElement("span"); sz.className = "sz";
+      sz.textContent = fmtSize(t.size) + (t.duration ? " · " + fmtTime(t.duration) : "");
+      nm.appendChild(sz);
+      const del = document.createElement("button");
+      del.className = "pl-del"; del.textContent = "✕"; del.setAttribute("aria-label", "Apagar " + t.name);
+      del.addEventListener("click", ev => {
+        ev.stopPropagation();
+        PlayerDB.del(t.id).then(() => {
+          P.tracks = P.tracks.filter(x => x.id !== t.id);
+          if (P.currentId === t.id) { audio.pause(); audio.removeAttribute("src"); P.currentId = null; $("plNow").hidden = true; }
+          renderList(); setStatus("Música apagada do aparelho.");
+        }).catch(() => setStatus("Não consegui apagar agora."));
+      });
+      li.appendChild(nm); li.appendChild(del);
+      li.addEventListener("click", () => openTrack(t, true));
+      list.appendChild(li);
+    });
+  }
+  // Onda: decodifica 1 vez (só arquivos até 30 MB p/ não pesar), guarda os picos.
+  function computePeaks(track) {
+    if (track.peaks || track.size > 30 * 1048576) { drawWave(track.peaks, 0); return; }
+    const run = () => {
+      track.blob.arrayBuffer()
+        .then(buf => AudioEngine.ctx().decodeAudioData(buf))
+        .then(ab => {
+          const ch = ab.getChannelData(0), N = 120, block = Math.floor(ch.length / N) || 1, peaks = [];
+          for (let i = 0; i < N; i++) {
+            let max = 0; const start = i * block;
+            for (let j = 0; j < block; j += 64) { const v = Math.abs(ch[start + j] || 0); if (v > max) max = v; }
+            peaks.push(Math.round(max * 100) / 100);
+          }
+          track.peaks = peaks; track.duration = ab.duration;
+          PlayerDB.put(track).catch(() => {});
+          if (P.currentId === track.id) { drawWave(peaks, 0); renderList(); }
+        }).catch(() => drawWave(null, 0));
+    };
+    if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 2000 }); else setTimeout(run, 300);
+  }
+  function openTrack(track, autoplay) {
+    if (P.url) URL.revokeObjectURL(P.url);
+    P.currentId = track.id;
+    P.url = URL.createObjectURL(track.blob);
+    P.a = (typeof track.a === "number") ? track.a : null;
+    P.b = (typeof track.b === "number") ? track.b : null;
+    P.loop = false; P.lastSec = -1;
+    audio.src = P.url;
+    applyRate(rate, false);
+    $("plNow").hidden = false;
+    $("plName").textContent = track.name;
+    $("plMeta").textContent = fmtSize(track.size) + " · guardada no aparelho · offline";
+    $("plPlay").textContent = "▶ Tocar";
+    updateLoopUI(); renderList(); computePeaks(track);
+    if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: track.name, artist: "Afinador Elevart" });
+        navigator.mediaSession.setActionHandler("play", () => audio.play());
+        navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+        navigator.mediaSession.setActionHandler("seekbackward", () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
+        navigator.mediaSession.setActionHandler("seekforward", () => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10); });
+      } catch (e) {}
+    }
+    if (autoplay) audio.play().catch(() => setStatus("Toque em ▶ Tocar."));
+  }
+  function importFiles(files) {
+    const arr = Array.from(files || []).filter(f => /^audio\//.test(f.type) || /\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(f.name));
+    if (!arr.length) { setStatus("Esse arquivo não é áudio. Escolha MP3, M4A, WAV ou OGG."); return; }
+    setStatus("Importando " + arr.length + (arr.length === 1 ? " música…" : " músicas…"));
+    let chain = Promise.resolve(), last = null;
+    arr.forEach(f => {
+      chain = chain.then(() => {
+        const rec = { id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), name: f.name.replace(/\.[^.]+$/, ""), size: f.size, type: f.type, blob: f, added: Date.now(), a: null, b: null, peaks: null, duration: 0 };
+        return PlayerDB.put(rec).then(() => { P.tracks.unshift(rec); last = rec; });
+      });
+    });
+    chain.then(() => {
+      renderList();
+      setStatus(arr.length === 1 ? "Música importada ✓ Guardada no aparelho." : arr.length + " músicas importadas ✓");
+      if (last) openTrack(last, false);
+    }).catch(() => setStatus("Não consegui guardar no aparelho (memória cheia?)."));
+  }
+
+  $("plImportBtn").addEventListener("click", () => fileIn.click());
+  fileIn.addEventListener("change", () => { importFiles(fileIn.files); fileIn.value = ""; });
+  $("plPlay").addEventListener("click", () => {
+    if (!P.currentId) { fileIn.click(); return; }
+    if (audio.paused) { if (typeof stopMetro === "function" && metroOn) stopMetro(); audio.play().catch(() => setStatus("Não consegui tocar esse arquivo.")); }
+    else audio.pause();
+  });
+  $("plBack").addEventListener("click", () => { audio.currentTime = Math.max(0, audio.currentTime - 10); });
+  $("plFwd").addEventListener("click", () => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10); });
+  $("plRate").addEventListener("input", e => applyRate(e.target.value / 100, true));
+  document.querySelectorAll("#plRateChips .pl-chip").forEach(c =>
+    c.addEventListener("click", () => applyRate(parseFloat(c.dataset.rate), true)));
+  $("plSetA").addEventListener("click", () => { P.a = audio.currentTime; if (P.b != null && P.b <= P.a) P.b = null; updateLoopUI(); saveLoop(); });
+  $("plSetB").addEventListener("click", () => { P.b = audio.currentTime; if (P.a != null && P.b <= P.a) { P.a = null; } updateLoopUI(); saveLoop(); });
+  function loopTimer(on) {
+    if (P.loopTimer) { clearInterval(P.loopTimer); P.loopTimer = null; }
+    if (on) P.loopTimer = setInterval(() => {
+      if (P.loop && P.a != null && P.b != null && !audio.paused && audio.currentTime >= P.b) audio.currentTime = P.a;
+    }, 50);
+  }
+  $("plLoopBtn").addEventListener("click", () => {
+    P.loop = !P.loop;
+    loopTimer(P.loop);
+    if (P.loop && P.a != null) { audio.currentTime = P.a; audio.play().catch(() => {}); }
+    updateLoopUI();
+  });
+  $("plClearAB").addEventListener("click", () => { P.a = null; P.b = null; P.loop = false; loopTimer(false); updateLoopUI(); saveLoop(); });
+  $("plRepeatBtn").addEventListener("click", e => {
+    P.repeat = !P.repeat; audio.loop = P.repeat;
+    e.currentTarget.classList.toggle("active", P.repeat);
+    e.currentTarget.textContent = P.repeat ? "↻ Repetindo a música toda" : "↻ Repetir música toda";
+  });
+  const seek = $("plSeek");
+  seek.addEventListener("input", () => { P.seeking = true; if (audio.duration) $("plCur").textContent = fmtTime(seek.value / 1000 * audio.duration); });
+  seek.addEventListener("change", () => { if (audio.duration) audio.currentTime = seek.value / 1000 * audio.duration; P.seeking = false; });
+  $("plWave").addEventListener("pointerdown", e => {
+    if (!audio.duration) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    audio.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * audio.duration;
+  });
+  audio.addEventListener("loadedmetadata", () => {
+    $("plDur").textContent = fmtTime(audio.duration);
+    const t = currentTrack();
+    if (t && !t.duration) { t.duration = audio.duration; PlayerDB.put(t).catch(() => {}); renderList(); }
+    updateLoopUI();
+  });
+  audio.addEventListener("play", () => { $("plPlay").textContent = "⏸ Pausar"; });
+  audio.addEventListener("pause", () => { $("plPlay").textContent = "▶ Tocar"; });
+  audio.addEventListener("ended", () => { $("plPlay").textContent = "▶ Tocar de novo"; });
+  audio.addEventListener("error", () => { if (P.currentId) setStatus("Esse arquivo não tocou. Tente MP3 ou M4A."); });
+  audio.addEventListener("timeupdate", () => {
+    if (P.loop && P.a != null && P.b != null && audio.currentTime >= P.b) { audio.currentTime = P.a; return; }
+    const sec = Math.floor(audio.currentTime);
+    if (sec === P.lastSec) return; // otimização: só redesenha 1×/segundo
+    P.lastSec = sec;
+    $("plCur").textContent = fmtTime(audio.currentTime);
+    if (!P.seeking && audio.duration) seek.value = Math.round(audio.currentTime / audio.duration * 1000);
+    const t = currentTrack();
+    drawWave(t && t.peaks, audio.duration ? audio.currentTime / audio.duration : 0);
+  });
+  applyRate(rate, false);
+  PlayerDB.all().then(rows => {
+    P.tracks = (rows || []).sort((x, y) => y.added - x.added);
+    renderList();
+    if (P.tracks.length) setStatus(P.tracks.length + (P.tracks.length === 1 ? " música guardada no aparelho." : " músicas guardadas no aparelho."));
+  }).catch(() => setStatus("Importe uma música para estudar."));
+})();
+
 buildInstrumentSelect();
 buildTuningSelect();
 buildStringButtons();
