@@ -724,7 +724,7 @@
     <canvas id="game" width="960" height="540"></canvas>
     <div id="gestureLayer" aria-label="Controles por gesto: segure para andar, deslize para cima para pular, para baixo para agachar, toque rápido para atirar">
       <div id="gestureMark"></div>
-      <div id="gestureTip">segure direita = corre • toque atira • ⬆ pula • ⬇ agacha • 2 dedos = pausa</div>
+      <div id="gestureTip">toque = pula • segure direita = corre • deslize ▶ atira • ⬇ agacha • 2 dedos segurando = pausa</div>
     </div>
     <div id="levelProgressBar"><div id="levelProgressFill"></div></div>
     <div id="hud">
@@ -3128,14 +3128,14 @@ bindHold('tRun', () => { setHeld('run', 'btn', true); },
    • arrastar p/ o lado troca a direção; soltou o dedo, para.
    Multi-touch: cada dedo é rastreado por pointerId; o dedo de movimento
    mais recente manda na direção. Botões seguem como alternativa. */
-const gesturePointers = new Map();
+const gesturePointers = new Map(); let lastGestureDebug = '';
 let gestureSeq = 0;
 function gestureSync() {
   let movePtr = null, crouch = false, aimUp = false, latest = null;
   gesturePointers.forEach((ptr) => {
-    if (ptr.side === 'move' && ptr.dir !== 0 && (!movePtr || ptr.seq > movePtr.seq)) movePtr = ptr;
-    if (ptr.crouch) crouch = true;
-    if (ptr.aimUp) aimUp = true;
+    if (ptr.active && ptr.side === 'move' && ptr.dir !== 0 && (!movePtr || ptr.seq > movePtr.seq)) movePtr = ptr;
+    if (ptr.active && ptr.crouch) crouch = true;
+    if (ptr.active && ptr.aimUp) aimUp = true;
     if (!latest || ptr.seq > latest.seq) latest = ptr;
   });
   setHeld('left', 'gesture', !!(movePtr && movePtr.dir < 0));
@@ -3177,15 +3177,17 @@ function gestureSync() {
       id: e.pointerId, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY,
       t0: Date.now(), dir, side, run: rel >= 0.55,
       crouch: false, aimUp: false, jumped: false, swiped: false, moved: 0, seq: ++gestureSeq,
-      held: false, holdTimer: null,
+      held: false, holdTimer: null, active: false,
     };
-    // INTERFACE LIMPA: segurar parado ~0,45s = ação secundária (Especial).
-    // Se arrastar/deslizar antes, o timer é cancelado no pointermove.
+    // 2026-12-17 Renato: pulo não funcionava no deslize. Agora simples:
+    // TOQUE rápido em qualquer lugar = PULA; SEGURAR (>=160ms) = corre
+    // (direita) / anda pra trás (esquerda). Antes dos 160ms nada move,
+    // então o toque não empurra o personagem antes de pular.
     ptr.holdTimer = setTimeout(() => {
-      if (state === 'playing' && gesturePointers.get(e.pointerId) === ptr && ptr.moved < 18 && !ptr.swiped && !ptr.run) {
-        ptr.held = true; fireSpecial();
+      if (state === 'playing' && gesturePointers.get(e.pointerId) === ptr && !ptr.swiped) {
+        ptr.active = true; ptr.held = true; gestureSync();
       }
-    }, 450);
+    }, 160);
     gesturePointers.set(e.pointerId, ptr);
     // INTERFACE LIMPA: 2 dedos juntos e parados = pausa. Exige pouso quase
     // simultâneo p/ não confundir com andar (1 dedo) + atirar (outro dedo).
@@ -3194,8 +3196,8 @@ function gestureSync() {
       if (other && Date.now() - other.t0 < 220 && other.moved < 18) {
         ptr.twoFinger = true; other.twoFinger = true;
         setTimeout(() => {
-          if (state === 'playing' && gesturePointers.has(ptr.id) && gesturePointers.has(other.id) && ptr.moved < 18 && other.moved < 18) togglePause();
-        }, 320);
+          if (state === 'playing' && gesturePointers.has(ptr.id) && gesturePointers.has(other.id) && ptr.moved < 18 && other.moved < 18) { ptr.paused2 = true; other.paused2 = true; togglePause(); }
+        }, 450);
       }
     }
     gestureSync();
@@ -3207,7 +3209,7 @@ function gestureSync() {
     ptr.x = e.clientX; ptr.y = e.clientY;
     const dx = e.clientX - ptr.startX, dy = e.clientY - ptr.startY;
     ptr.moved = Math.max(ptr.moved, Math.hypot(dx, dy));
-    if (ptr.moved >= 18 && ptr.holdTimer) { clearTimeout(ptr.holdTimer); ptr.holdTimer = null; }
+    if (ptr.moved >= 18) { ptr.active = true; if (ptr.holdTimer) { clearTimeout(ptr.holdTimer); ptr.holdTimer = null; } }
     // arrasto manda: >12px anda na direção, >34px CORRE (limiar curto,
     // dedo natural do celular). Sem arrasto, vale o lado segurado.
     if (dx > 12 && ptr.dir !== 1) { ptr.dir = 1; ptr.seq = ++gestureSeq; }
@@ -3221,6 +3223,9 @@ function gestureSync() {
       ptr.aimUp = true; ptr.swiped = true;
       if (!ptr.jumped) { ptr.jumped = true; pressJump(); }
     } else if (dy > -16) { ptr.aimUp = false; ptr.jumped = false; }
+    // deslize rápido p/ frente = atira (o toque simples agora pula)
+    if (dx > 46 && Math.abs(dx) > Math.abs(dy) * 1.6 && !ptr.fired) { ptr.fired = true; ptr.swiped = true; fireWeapon(); }
+    else if (dx < 20) ptr.fired = false;
     // deslizar p/ baixo = agacha; correndo no chão vira deslize rápido
     if (dy > 32 && Math.abs(dy) > Math.abs(dx) * 0.5) {
       if (!ptr.crouch && player && player.onGround && Math.abs(player.vx) > 4.2) { slideT = 28; tryDodge(player.dir); }
@@ -3237,22 +3242,19 @@ function gestureSync() {
     const wasMulti = gesturePointers.size > 1;
     gesturePointers.delete(e.pointerId);
     gestureSync();
-    if (cancelled || state !== 'playing' || ptr.held) return;
+    if (cancelled || state !== 'playing' || ptr.paused2) return;
     // deslize rápido p/ cima pode não gerar pointermove suficiente no
     // celular: confere também ao soltar o dedo
     const upDx = e.clientX - ptr.startX, upDy = e.clientY - ptr.startY;
     if (!ptr.jumped && upDy < -24 && Math.abs(upDy) > Math.abs(upDx) * 0.35) { pressJump(); return; }
-    const quickTap = !ptr.swiped && ptr.moved < 16 && Date.now() - ptr.t0 < 280;
-    // INTERFACE LIMPA: toque com 2 dedos = pausa (sem botão na tela)
-    if (quickTap && wasMulti) {
-      if (Date.now() - twoFingerAt > 600) { twoFingerAt = Date.now(); togglePause(); }
-      return;
-    }
+    lastGestureDebug = 'end dt=' + (Date.now()-ptr.t0) + ' moved=' + Math.round(ptr.moved) + ' swiped=' + ptr.swiped + ' held=' + ptr.held;
+    const quickTap = !ptr.swiped && ptr.moved < 24 && Date.now() - ptr.t0 < 700; // toque natural pode ser lento; segurar p/ correr é mais longo
     if (!quickTap) return;
-    // toque duplo = trocar de arma; toque simples = vasculhar/veículo/atirar
-    if (Date.now() - lastTapAt < 400) { lastTapAt = 0; cycleWeapon(); return; }
-    lastTapAt = Date.now();
-    if (!terraInteract() && !(typeof nearestVehicle === 'function' && (riding || nearestVehicle()) && enterExitVehicle())) fireWeapon();
+    // TOQUE SIMPLES EM QUALQUER LUGAR = PULA (2026-12-17, Renato).
+    // Esconderijo/veículo continuam no toque quando estão por perto.
+    if (terraInteract()) return;
+    if (typeof nearestVehicle === 'function' && (riding || nearestVehicle()) && enterExitVehicle()) return;
+    pressJump();
   };
   layer.addEventListener('pointerup', (e) => endGesture(e, false));
   layer.addEventListener('pointercancel', (e) => endGesture(e, true));
@@ -6507,7 +6509,7 @@ function updatePortraitPanel() { // FASE B2: objetivo visível no retrato
     '<br>👹 Chefão: ' + def.icon + ' ' + def.name + ' • fraqueza: <b>' + WEAPONS[def.weak].name + '</b>' +
     (VEHICLE_SPOTS[levelIndex] ? '<br>' + VEHICLE_TYPES[VEHICLE_SPOTS[levelIndex]].icon + ' <b>' + VEHICLE_TYPES[VEHICLE_SPOTS[levelIndex]].name + '</b> nesta fase — botão VEÍCULO (V) entra/sai' : '') +
     (CHASE_LEVELS[levelIndex] ? '<br>⚠ <b>Perseguição:</b> o gigante destrói o cenário atrás de você!' : '') +
-    '<br>👆 Gesto: segure a direita p/ andar/correr • deslize ⬆ pula • ⬇ agacha/desliza • toque atira • botões também funcionam';
+    '<br>👆 Gesto: toque em qualquer lugar pula • segure a direita p/ correr • deslize ▶ atira • ⬇ agacha/desliza • botões também funcionam';
 }
 function goMenu() {
   revertBossArsenal(); // FASE B1
@@ -7530,106 +7532,12 @@ function drawCompanionLabelUnused(x, y, name, color) {
   ctx.restore();
 }
 function drawHumanity() {
+  // 2026-12-17 Renato: "imagens acompanhando o personagem" — companheiros
+  // (NEXUS/ORION/MED-X/TITAN) e armadura NÃO são mais desenhados seguindo
+  // o Ryuji. A ajuda deles segue invisível (cura/bloqueio/coletas).
+  // Só o parceiro coop real (outro jogador) aparece na tela.
   if (!player || !level) return;
-  const dir = player.dir || 1;
-  // parceiro coop (atrás dos companheiros)
   if (coop.remote && coop.remote.visible) drawRemotePlayer();
-  // --- NEXUS: holograma orbital ---
-  {
-    const c = companions.nexus, x = c.x - camX, y = c.y;
-    if (x > -70 && x < VW + 70) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(64,196,255,.9)'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(x, y, 17, frameCount / 16, frameCount / 16 + 4.6); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, y, 11, -frameCount / 12, -frameCount / 12 + 4.2); ctx.stroke();
-      const g = ctx.createRadialGradient(x, y, 0, x, y, 16);
-      g.addColorStop(0, 'rgba(179,229,252,.95)'); g.addColorStop(1, 'rgba(64,196,255,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + dir * 3, y - 2, 3.4, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      drawCompanionLabel(x, y - 26, 'NEXUS', '#81d4fa');
-    }
-  }
-  // --- ORION: drone de combate ---
-  {
-    const c = companions.orion, x = c.x - camX, y = c.y;
-    if (x > -80 && x < VW + 80) {
-      ctx.save(); ctx.translate(x, y); ctx.scale(1.3, 1.3);
-      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3;
-      const rot = Math.sin(frameCount * 1.7) * 16;
-      ctx.beginPath(); ctx.moveTo(-24 - rot, -15); ctx.lineTo(-8 + rot, -15); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(8 - rot, -15); ctx.lineTo(24 + rot, -15); ctx.stroke();
-      ctx.fillStyle = '#263238'; ctx.strokeStyle = '#40c4ff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(0, 0, 21, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#FF2E9A'; ctx.beginPath(); ctx.arc(dir * 8, -2, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(dir * 9.5, -3.5, 1.8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#90a4ae'; ctx.fillRect(dir * 14 - 2, 7, dir * 14, 5); // canhão
-      ctx.fillStyle = (frameCount % 40 < 20) ? '#69f0ae' : '#1b5e20';
-      ctx.beginPath(); ctx.arc(-dir * 14, 6, 3, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      drawCompanionLabel(x, y - 30, 'ORION', '#81d4fa');
-    }
-  }
-  // --- MED-X: robô médico hover ---
-  {
-    const c = companions.medx, x = c.x - camX, y = c.y;
-    if (x > -90 && x < VW + 90) {
-      if (c.beamT > 0) { // feixe de cura até o Ryuji
-        ctx.save();
-        ctx.strokeStyle = 'rgba(105,240,174,' + (0.35 + 0.4 * Math.sin(frameCount / 4)) + ')';
-        ctx.lineWidth = 5; ctx.beginPath();
-        ctx.moveTo(x + dir * 16, y - 18);
-        ctx.lineTo(player.x - camX + player.w / 2, player.y + 22);
-        ctx.stroke(); ctx.restore();
-      }
-      ctx.save(); ctx.translate(x, y);
-      ctx.fillStyle = 'rgba(105,240,174,.25)';
-      ctx.beginPath(); ctx.ellipse(0, 30, 26, 7, 0, 0, Math.PI * 2); ctx.fill(); // colchão hover
-      ctx.fillStyle = '#eceff1'; ctx.strokeStyle = '#69f0ae'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.roundRect(-19, -34, 38, 52, 12); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#e53935';
-      ctx.fillRect(-4, -26, 8, 22); ctx.fillRect(-11, -19, 22, 8); // cruz médica
-      ctx.fillStyle = '#263238'; ctx.beginPath(); ctx.arc(dir * 9, -40, 10, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#69f0ae'; ctx.beginPath(); ctx.arc(dir * 12, -41, 3.6, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#90a4ae'; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(dir * 16, -8); ctx.lineTo(dir * 30, 2 + Math.sin(frameCount / 10) * 3); ctx.stroke();
-      ctx.restore();
-      drawCompanionLabel(x, y - 58, 'MED-X', '#69f0ae');
-    }
-  }
-  // --- TITAN: robô de defesa ---
-  {
-    const c = companions.titan, x = c.x - camX, y = c.y;
-    if (x > -110 && x < VW + 110) {
-      ctx.save(); ctx.translate(x, y);
-      const step = Math.sin(frameCount / 9) * 4;
-      ctx.fillStyle = '#37474f';
-      ctx.fillRect(-20, 44, 16, 22 + step * 0.4); ctx.fillRect(6, 44, 16, 22 - step * 0.4); // pernas
-      ctx.fillStyle = '#263238'; ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.roundRect(-27, -16, 54, 64, 10); ctx.fill(); ctx.stroke(); // torso blindado
-      ctx.fillStyle = '#ffb300'; ctx.beginPath(); ctx.arc(0, 12, 8 + Math.sin(frameCount / 8) * 1.6, 0, Math.PI * 2); ctx.fill(); // núcleo
-      ctx.fillStyle = '#37474f'; ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(-15, -42, 30, 26, 7); ctx.fill(); ctx.stroke(); // cabeça
-      ctx.fillStyle = '#40c4ff'; ctx.fillRect(dir > 0 ? 2 : -13, -33, 11, 5); // visor
-      ctx.restore();
-      drawCompanionLabel(x, y - 52, 'TITAN', '#ffca28');
-    }
-  }
-  // --- armadura cibernética do Ryuji + escudo holográfico pessoal ---
-  if (!riding && !dying) {
-    const cx = player.x - camX + player.w / 2, cy = player.y + player.h / 2;
-    ctx.save(); ctx.translate(cx, cy); ctx.scale(dir, 1);
-    ctx.strokeStyle = 'rgba(64,196,255,.95)'; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.arc(13, -16, 8, -0.6, 2.2); ctx.stroke(); // ombreira
-    ctx.beginPath(); ctx.moveTo(-9, -8); ctx.lineTo(10, -8); ctx.lineTo(7, 9); ctx.lineTo(-7, 9); ctx.closePath();
-    ctx.strokeStyle = 'rgba(255,46,154,.9)'; ctx.stroke(); // peitoral
-    ctx.fillStyle = '#40c4ff';
-    ctx.beginPath(); ctx.arc(1, 0, 3.4 + Math.sin(frameCount / 7) * 0.8, 0, Math.PI * 2); ctx.fill(); // núcleo
-    ctx.strokeStyle = 'rgba(64,196,255,.8)';
-    ctx.beginPath(); ctx.moveTo(6, -20); ctx.lineTo(15, -20); ctx.stroke(); // visor
-    ctx.beginPath(); ctx.moveTo(-6, 12); ctx.lineTo(-8, 24); ctx.moveTo(7, 12); ctx.lineTo(9, 24); ctx.stroke(); // pernas
-    ctx.restore();
-  }
 }
 function drawRemotePlayer() {
   const r = coop.remote, x = r.x - camX + 18, y = r.y + 54;
@@ -8264,7 +8172,7 @@ window.__game = {
   enterExitVehicle, nearestVehicle, damageVehicle, vehicleFire, damageGiant,
   bossCorePos, bossPatternAttack, checkBossStage, isWorldBossLevel,
   get physics() { return { grav: GRAV, speed: SPEED, jumpV: JUMP_V, momentum: moveMomentum, momentumDir }; },
-  get gesture() { return { pointers: gesturePointers.size, slideT, dodgeT, dodgeCd }; }, tryDodge, terraState, terraInteract, get terraStashes() { return terraStashes; }, get camX() { return camX; },
+  get gesture() { return { pointers: gesturePointers.size, slideT, dodgeT, dodgeCd, jumpBuffer, onGround: !!(player && player.onGround), nearStash: !!terraNearStash, last: lastGestureDebug }; }, tryDodge, terraState, terraInteract, get terraStashes() { return terraStashes; }, get camX() { return camX; },
   // HUMANITY & AI
   get humanity() { return humanityState(); },
   get companions() { return companions; },
