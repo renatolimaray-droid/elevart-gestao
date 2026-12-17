@@ -657,6 +657,56 @@
     border-radius:999px; padding:12px 20px; font-weight:900; font-size:16px; cursor:pointer;
     box-shadow:0 0 18px rgba(64,196,255,.55); }
   #contextBtn.show { display:block; }
+
+  /* ===== INTERFACE LIMPA (2026-12-17, brief do Renato) =====
+     Durante a partida: ZERO botão permanente, ZERO texto fixo.
+     Só HUD mínimo transparente (vidas/pontos/moedas) + barra fina de
+     progresso. Botões antigos seguem no DOM (nada removido) e podem
+     voltar como opção em Configurações > Botões na tela. */
+  body.is-playing #touch, body.is-paused #touch { display: none !important; }
+  body.is-playing.buttons-on #touch { display: flex !important; }
+  body.is-playing #btnFull, body.is-paused #btnFull { display: none !important; }
+  body.is-playing #rotateHint, body.is-paused #rotateHint { display: none !important; }
+  body.is-playing #portraitPanel, body.is-paused #portraitPanel { display: none !important; }
+  body.is-playing #musicBar { display: none !important; }
+  #contextBtn { display: none !important; } /* toque contextual substitui */
+  #btnPause, #btnSound { display: none !important; } /* pausa: 2 dedos/ESC/P; som: pausa/config */
+  #gestureTip { opacity: 0; transition: opacity .6s; }
+  #gestureTip.show-tip { opacity: .92; }
+  #gestureMark { width: 44px; height: 44px; margin: -22px 0 0 -22px; font-size: 18px;
+    border-width: 2px; background: rgba(8,26,51,.32); box-shadow: 0 0 10px rgba(64,196,255,.45); }
+  /* HUD mínimo: sem caixa, sem borda, texto pequeno com sombra */
+  #hud { padding: 5px 10px; gap: 10px; font-size: 13px; flex-wrap: nowrap; }
+  #hud .chip { background: transparent; border: none; box-shadow: none; backdrop-filter: none;
+    padding: 1px 2px; opacity: .92; }
+  #hudHero { background: transparent; border: none; box-shadow: none; padding: 0; }
+  #hudHero img, #hudHero .hero-name { display: none; }
+  .hero-bar { width: 64px; height: 5px; background: rgba(255,255,255,.25); }
+  .hero-bar.energy { height: 3px; }
+  /* secundário some de verdade (sem buraco no layout); volta no "wake" */
+  #hud.hud-min #hudSecretsChip, #hud.hud-min #hudSpecial, #hud.hud-min #hudGrenade,
+  #hud.hud-min #hudVehicle, #hud.hud-min #hudAllies, #hud.hud-min #hudMission,
+  #hud.hud-min #hudTimeChip, #hud.hud-min #hudWeapon { display: none !important; }
+  /* barra fina de progresso da fase */
+  #levelProgressBar { position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 41;
+    background: rgba(255,255,255,.14); display: none; pointer-events: none; }
+  body.is-playing #levelProgressBar { display: block; }
+  #levelProgressFill { height: 100%; width: 0; background: #FF2E9A; transition: width .25s linear; }
+  /* palco maior: sem margem da barra de música em paisagem durante o jogo */
+  body.is-playing #stage { margin-top: 0; }
+
+  /* missão/aliados/tempo/secretas: nunca na partida (info nos menus) */
+  body.is-playing #hud #hudAllies, body.is-playing #hud #hudMission,
+  body.is-playing #hud #hudTimeChip, body.is-playing #hud #hudSecretsChip { display: none !important; }
+  #hud { overflow: hidden; }
+  /* avisos transitórios discretos, nunca cobrindo o centro */
+  #nexusBubble { bottom: 8px; max-width: 72%; font-size: 11px; font-weight: 700;
+    background: rgba(4,24,48,.55); border-width: 1px; padding: 3px 9px; border-radius: 999px; }
+  #toast { font-size: 12.5px; padding: 5px 12px; background: rgba(13,13,13,.72); border-width: 1px; }
+  body.is-playing #hud #hudScoreChip { display: inline-block !important; }
+  @media (orientation: landscape) {
+    body.is-playing #stage { width: min(100%, calc(var(--appH, 100dvh) * 16 / 9)); }
+  }
 </style>
 </head>
 <body>
@@ -666,8 +716,9 @@
     <canvas id="game" width="960" height="540"></canvas>
     <div id="gestureLayer" aria-label="Controles por gesto: segure para andar, deslize para cima para pular, para baixo para agachar, toque rápido para atirar">
       <div id="gestureMark"></div>
-      <div id="gestureTip">👆 Esquerda: arraste p/ andar/correr • Direita: arraste câmera • toque atira/vasculha • ⬆ pula ⬇ agacha</div>
+      <div id="gestureTip">👆 arraste anda • toque atira • ⬆ pula • ⬇ agacha • segure = especial • 2 dedos = pausa</div>
     </div>
+    <div id="levelProgressBar"><div id="levelProgressFill"></div></div>
     <div id="hud">
       <span id="hudHero"><img src="%C3%8Dcone%20do%20jogo%20192.png" alt="" onerror="this.style.display='none'"><span class="hero-meta"><span class="hero-name">RYUJI <b id="hudHeroLv">Lv. 1</b></span><span class="hero-bar"><i id="hudHpFill"></i></span><span class="hero-bar energy"><i id="hudEnergyFill"></i></span></span></span>
       <span class="chip" id="hudLevel">Fase 1</span>
@@ -762,6 +813,7 @@
         <h2>❓ Como jogar</h2>
         <p><b>Objetivo:</b> repele a invasão alienígena 👽, derrote o chefe 👹 no fim da fase, alcance o baú 🏆 e colete moedas 🪙.</p>
         <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">X</span> para atirar &nbsp;•&nbsp; <span class="kbd">W</span>/<span class="kbd">↑</span> segurado + atirar = tiro diagonal para cima &nbsp;•&nbsp; <span class="kbd">S</span>/<span class="kbd">↓</span> no ar + atirar = diagonal para baixo (no chão, agacha) &nbsp;•&nbsp; <span class="kbd">F</span> especial ★ &nbsp;•&nbsp; <span class="kbd">G</span> granada 💣 &nbsp;•&nbsp; <span class="kbd">Shift</span> correr &nbsp;•&nbsp; <span class="kbd">R</span> recarregar &nbsp;•&nbsp; <span class="kbd">Q</span> troca de arma &nbsp;•&nbsp; <span class="kbd">P</span> pausa. No ar sem direção: ▲+atirar = reto p/ cima, ▼+atirar = reto p/ baixo.</p>
+        <p><b>Tela limpa (padrão):</b> nenhum botão na partida. Toque = atirar/vasculhar/entrar no veículo • toque duplo = trocar de arma • segurar parado = Especial ★ • deslize ⬆ pula, ⬇ agacha/desliza, lateral rápido = esquiva • toque com <b>2 dedos = pausa</b> (ou <span class="kbd">ESC</span>/<span class="kbd">P</span>). Botões antigos: Configurações → Botões na tela.</p>
         <p><b>Por gesto (sem botão):</b> toque e <b>segure na metade direita da tela</b> para andar para frente (bem na beirada, ou arrastando longe, ele <b>corre</b>); segure na metade esquerda para voltar. Sem soltar, <b>deslize o dedo para cima para pular</b> andando e <b>para baixo para agachar/deslizar</b> (correndo, vira deslize rápido). <b>Toque rápido atira</b> — pode tocar com outro dedo enquanto segura a direção. Soltou o dedo, para.</p>
         <p><b>No celular (botões, alternativa):</b> segure ◀ ou ▶ para andar e, sem soltar a seta, toque <b>⬆ PULAR</b> com o outro dedo para pular andando. Segurando a direção, a velocidade aumenta aos poucos; 🏃 CORRER segurado sozinho já faz o Ryuji correr na direção que ele está olhando — com a seta, corre na direção da seta (o botão acende ciano; soltou, para). ▼ AGACHAR desvia dos tiros (no ar mira p/ baixo), ATIRAR atira em 5 direções, 💣 GRANADA explode em área, FUNÇÃO ARMA troca entre 8 armas — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar. 10 vidas + corações ❤️ pelo caminho. Armas e itens no 🎒 Inventário.</p>
         <p>👽 Invasores: soldado (rajada), rastejante (avanço rápido), voador (mergulha), aranha extraterrestre (salta), robô de combate (tanque, não pise!), criatura de energia (teleporta, não pise!) e o divisor (vira 2 minis) — e 1 inimigo novo por mundo: Fera da Selva, Drone de Guerra, Mutante, Caçador da Nave e Titã Invasor. Pise nos outros ou atire!</p>
@@ -785,6 +837,7 @@
         <div class="set-row"><label>✨ Qualidade dos efeitos</label><button class="btn small" id="setQuality">Alta</button></div>
         <div class="set-row"><label>🎚 Dificuldade</label><button class="btn small" id="setDifficulty">Normal</button></div>
         <div class="set-row"><label>❤️ Vidas ao começar a fase</label><button class="btn small" id="setLivesCfg">10 vidas</button></div>
+        <div class="set-row"><label>🎮 Botões na tela (opcional)</label><button class="btn small" id="setTouchButtons">Desligado</button></div>
         <p style="font-size:12.5px;color:#cfcfcf">Fácil: companheiros mais rápidos e mais tempo invencível. Difícil: invasores +1 de vida e companheiros mais lentos. Vale a partir da próxima fase.</p>
         <button class="btn" id="btnWipe">🗑 Apagar progresso</button><br>
         <button class="btn ghost" id="btnSettingsBack">⬅ Voltar</button>
@@ -810,7 +863,9 @@
         <button class="btn" id="btnRestart">↻ Recomeçar fase</button>
         <button class="btn ghost" id="btnQuit">🏠 Menu</button><br>
         <button class="btn" id="btnInventoryPause">🎒 Inventário</button>
-        <button class="btn" id="btnSettingsPause">⚙️ Configurações</button>
+        <button class="btn" id="btnSettingsPause">⚙️ Configurações</button><br>
+        <button class="btn ghost" id="btnFullPause">⛶ Tela cheia</button>
+        <button class="btn ghost" id="btnSoundPause">🔊 Som</button>
       </div>
     </div>
 
@@ -1123,7 +1178,8 @@ function defaultSave() {
     reduceShake: false, quality: 'alta', // FASE 7: reduzir tremor + qualidade dos efeitos
     difficulty: 'normal', startLives: 10, humanityVersion: 1, // HUMANITY & AI
     rescuedAllies: 0, rescues: 0, coopBest: 0, // HUMANITY & AI
-    terraVersion: 1, terraStash: {} // OPERAÇÃO TERRA: esconderijos já vasculhados por fase
+    terraVersion: 1, terraStash: {}, // OPERAÇÃO TERRA: esconderijos já vasculhados por fase
+    touchButtons: false // INTERFACE LIMPA: botões na tela só se o jogador ligar
   };
 }
 function loadSave() {
@@ -2983,7 +3039,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyG') { if (!e.repeat) throwGrenade(); e.preventDefault(); }
   if (e.code === 'KeyR') { if (!e.repeat) startReload(); e.preventDefault(); }
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') setHeld('run', 'kbd', true);
-  if (e.code === 'KeyP' && !e.repeat) { togglePause(); }
+  if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) { togglePause(); }
   if (e.code === 'KeyV' && !e.repeat) { enterExitVehicle(); e.preventDefault(); } // ETAPA 3
   if (e.code === 'KeyB' && !e.repeat) { tryDodge(keys.left ? -1 : keys.right ? 1 : player.dir); e.preventDefault(); } // EVOLUÇÃO PRO esquiva
   if ((e.code === 'KeyT' || e.code === 'Enter') && !e.repeat) { terraInteract(); } // OPERAÇÃO TERRA vasculhar
@@ -3106,11 +3162,31 @@ function gestureSync() {
     const side = rel < 0.5 ? 'move' : 'look';
     const dir = side === 'move' ? (rel < 0.22 ? -1 : 1) : 0;
     terraHudWake();
-    gesturePointers.set(e.pointerId, {
+    const ptr = {
       id: e.pointerId, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY,
       t0: Date.now(), dir, side, run: false,
       crouch: false, aimUp: false, jumped: false, swiped: false, moved: 0, seq: ++gestureSeq,
-    });
+      held: false, holdTimer: null,
+    };
+    // INTERFACE LIMPA: segurar parado ~0,45s = ação secundária (Especial).
+    // Se arrastar/deslizar antes, o timer é cancelado no pointermove.
+    ptr.holdTimer = setTimeout(() => {
+      if (state === 'playing' && gesturePointers.get(e.pointerId) === ptr && ptr.moved < 18 && !ptr.swiped) {
+        ptr.held = true; fireSpecial();
+      }
+    }, 450);
+    gesturePointers.set(e.pointerId, ptr);
+    // INTERFACE LIMPA: 2 dedos juntos e parados = pausa. Exige pouso quase
+    // simultâneo p/ não confundir com andar (1 dedo) + atirar (outro dedo).
+    if (gesturePointers.size === 2) {
+      const other = [...gesturePointers.values()].find((q) => q !== ptr);
+      if (other && Date.now() - other.t0 < 220 && other.moved < 18) {
+        ptr.twoFinger = true; other.twoFinger = true;
+        setTimeout(() => {
+          if (state === 'playing' && gesturePointers.has(ptr.id) && gesturePointers.has(other.id) && ptr.moved < 18 && other.moved < 18) togglePause();
+        }, 320);
+      }
+    }
     gestureSync();
   });
   layer.addEventListener('pointermove', (e) => {
@@ -3120,6 +3196,7 @@ function gestureSync() {
     ptr.x = e.clientX; ptr.y = e.clientY;
     const dx = e.clientX - ptr.startX, dy = e.clientY - ptr.startY;
     ptr.moved = Math.max(ptr.moved, Math.hypot(dx, dy));
+    if (ptr.moved >= 18 && ptr.holdTimer) { clearTimeout(ptr.holdTimer); ptr.holdTimer = null; }
     if (ptr.side === 'look') {
       // lado direito arrasta a câmera (olhar à frente/atrás) sem andar
       terraCamLookTarget = clamp(dx * 1.35, -190, 240);
@@ -3143,14 +3220,27 @@ function gestureSync() {
     } else if (dy < 20) ptr.crouch = false;
     gestureSync();
   });
+  let lastTapAt = 0, twoFingerAt = 0;
   const endGesture = (e, cancelled) => {
     const ptr = gesturePointers.get(e.pointerId);
     if (!ptr) return;
     e.preventDefault();
+    if (ptr.holdTimer) { clearTimeout(ptr.holdTimer); ptr.holdTimer = null; }
+    const wasMulti = gesturePointers.size > 1;
     gesturePointers.delete(e.pointerId);
     gestureSync();
-    // toque rápido: perto de esconderijo vasculha (contextual); senão atira
-    if (!cancelled && state === 'playing' && !ptr.swiped && ptr.moved < 16 && Date.now() - ptr.t0 < 280) { if (!terraInteract()) fireWeapon(); }
+    if (cancelled || state !== 'playing' || ptr.held) return;
+    const quickTap = !ptr.swiped && ptr.moved < 16 && Date.now() - ptr.t0 < 280;
+    // INTERFACE LIMPA: toque com 2 dedos = pausa (sem botão na tela)
+    if (quickTap && wasMulti) {
+      if (Date.now() - twoFingerAt > 600) { twoFingerAt = Date.now(); togglePause(); }
+      return;
+    }
+    if (!quickTap) return;
+    // toque duplo = trocar de arma; toque simples = vasculhar/veículo/atirar
+    if (Date.now() - lastTapAt < 400) { lastTapAt = 0; cycleWeapon(); return; }
+    lastTapAt = Date.now();
+    if (!terraInteract() && !(typeof nearestVehicle === 'function' && (riding || nearestVehicle()) && enterExitVehicle())) fireWeapon();
   };
   layer.addEventListener('pointerup', (e) => endGesture(e, false));
   layer.addEventListener('pointercancel', (e) => endGesture(e, true));
@@ -6235,6 +6325,9 @@ function showScreen(id) {
   SCREENS.forEach((s) => $(s).classList.toggle('show', s === id));
   const fx = $('fadeFx'); // B2: transição suave entre telas
   if (fx) { fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go'); }
+  document.body.classList.toggle('is-playing', state === 'playing');
+  document.body.classList.toggle('is-paused', state === 'paused');
+  document.body.classList.toggle('buttons-on', !!save.touchButtons);
   $('hud').style.display = (state === 'playing' || state === 'paused') ? 'flex' : 'none';
   $('touch').style.display = (state === 'playing') ? 'flex' : 'none';
   const gl = $('gestureLayer'); if (gl) gl.style.display = (state === 'playing') ? 'block' : 'none';
@@ -6255,6 +6348,8 @@ const hudCache = { level: null, coins: null, secrets: null, score: null, lives: 
 let hudCoinsPrev = 0, hudLivesPrev = null, hudPulseTimer = null, hudHurtTimer = null; // FASE 7: detecção de mudança p/ animações do HUD
 function hudEl(id) { return hudEls[id] || (hudEls[id] = $(id)); }
 function updateHUD() {
+  const _pf = document.getElementById('levelProgressFill');
+  if (_pf && level && player) _pf.style.width = Math.min(100, Math.max(0, (player.x / Math.max(1, level.width)) * 100)) + '%';
   const vLevel = level ? (WORLDS[worldOf(levelIndex)].icon + ' ' + (worldOf(levelIndex) + 1) + '-' + (levelIndex % 5 + 1) + ' · Fase ' + (levelIndex + 1)) : ''; // B2: chip curto (nome completo no banner/painel)
   if (hudCache.level !== vLevel) { hudCache.level = vLevel; hudEl('hudLevel').textContent = vLevel; }
   const vCoins = coinsGot + '/' + (level ? level.coins.length : 0);
@@ -6388,6 +6483,8 @@ function startLevel(i) {
     banner._t = setTimeout(() => banner.classList.remove('show'), 1600);
   }
   updatePortraitPanel();
+  const _tip = $('gestureTip');
+  if (_tip) { _tip.classList.add('show-tip'); clearTimeout(_tip._t); _tip._t = setTimeout(() => _tip.classList.remove('show-tip'), 4000); }
   nexusSay('start', 'Equipe Humanity & AI a postos: ORION cobre o fogo, MED-X cuida de você, TITAN bloqueia tiros.', true);
   coopOnLevelStart(i); // HUMANITY & AI: avisa o parceiro (se houver sala)
   Music.resumeAll(); // FASE 6: volta a música se ela estava tocando
@@ -7860,6 +7957,16 @@ $('setDifficulty').addEventListener('click', () => {
   persist(); $('setDifficulty').textContent = difficultyLabel(); Sound.click();
   showToast('🎚 Dificuldade: ' + difficultyLabel() + ' (vale na próxima fase)');
 });
+const _setTB = $('setTouchButtons');
+function refreshTouchButtonsBtn() { if (_setTB) _setTB.textContent = save.touchButtons ? 'Ligado' : 'Desligado'; }
+if (_setTB) _setTB.addEventListener('click', () => {
+  save.touchButtons = !save.touchButtons; persist(); refreshTouchButtonsBtn();
+  document.body.classList.toggle('buttons-on', !!save.touchButtons); Sound.click();
+  showToast(save.touchButtons ? '🎮 Botões na tela ligados (opcional)' : '✨ Tela limpa: só gestos');
+});
+refreshTouchButtonsBtn();
+const _bfp = $('btnFullPause'); if (_bfp) _bfp.addEventListener('click', () => { const b = $('btnFull'); if (b) b.click(); });
+const _bsp = $('btnSoundPause'); if (_bsp) _bsp.addEventListener('click', () => { const b = $('btnSound'); if (b) b.click(); });
 $('setLivesCfg').addEventListener('click', () => {
   const opts = [5, 8, 10, 12, 15];
   const idx = opts.indexOf(save.startLives);
@@ -7936,7 +8043,7 @@ function updateTerra() {
   // HUD minimalista: some o secundário; volta em dano/chefe/esconderijo
   if (terraHudT > 0) terraHudT -= 1;
   const hud = $('hud');
-  if (hud) hud.classList.toggle('hud-min', terraHudT <= 0 && !(boss && boss.alive) && lives > 2);
+  if (hud) hud.classList.toggle('hud-min', terraHudT <= 0 && !(boss && boss.alive && Math.abs(boss.x - player.x) < 700) && lives > 2);
   // esconderijo próximo → botão contextual (só quando necessário)
   const pcx = player.x + player.w / 2;
   terraNearStash = terraStashes.find((st) => !st.opened && Math.abs(st.x - pcx) < 78 && player.onGround) || null;
@@ -8173,7 +8280,8 @@ window.__game = {
   get extraCheckpoints() { return extraCheckpoints; },
   get coop() { return coopState(); },
   nexusSay, medxRevive, doRescue, rescueCost, diffCfg, difficultyLabel,
-  coopCreate, coopJoin, coopLeave, coopStartTogether
+  coopCreate, coopJoin, coopLeave, coopStartTogether,
+  get touchButtons() { return !!save.touchButtons; }
 };
 
 // FASE 9: registra o service worker do jogo (offline: HTML + ícones + música).
