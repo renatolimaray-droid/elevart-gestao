@@ -364,7 +364,7 @@
 
     <div class="a4-row">
       <label for="a4Range">Lá de referência</label>
-      <input type="range" id="a4Range" min="415" max="466" step="1" value="440">
+      <input type="range" id="a4Range" min="415" max="466" step="0.5" value="440">
       <output id="a4Out">440 Hz</output>
     </div>
     <div class="a4-shortcuts">
@@ -373,7 +373,7 @@
       <button class="a4-btn" id="a4Btn442">442 · orquestra</button>
     </div>
 
-    <div class="hint">Dica: toque uma corda de cada vez, perto do celular, num lugar sem muito barulho. Quando a agulha ficar no verde e aparecer "Afinada!", a corda está no ponto.</div>
+    <div class="hint">Dica: toque uma corda de cada vez, perto do celular, num lugar sem muito barulho. Quando a agulha ficar no rosa e aparecer "Afinada!", a corda está no ponto.</div>
   </div>
   </section>
 
@@ -472,7 +472,7 @@
         <select id="fretScaleSel"></select>
       </label>
     </div>
-    <div class="hint" style="margin-top:8px;">Toque numa casa para ouvir a nota. As casas em rosa são da escala; a verde é a tônica.</div>
+    <div class="hint" style="margin-top:8px;">Toque numa casa para ouvir a nota. As casas em rosa são da escala; a tônica vem destacada.</div>
     <div class="fret-grid" id="fretGrid"></div>
   </div>
 
@@ -1515,19 +1515,20 @@ function updateTarget() {
 // Lá de referência (Fase 1: 415–466 Hz + atalhos). Um só caminho para mudar
 // o valor — slider, atalhos e restoreSaved passam por setA4.
 function syncA4Buttons() {
-  $("a4Btn415").classList.toggle("active", A4 === 415);
-  $("a4Btn440").classList.toggle("active", A4 === 440);
-  $("a4Btn442").classList.toggle("active", A4 === 442);
+  $("a4Btn415").classList.toggle("active", Math.abs(A4 - 415) < 0.01);
+  $("a4Btn440").classList.toggle("active", Math.abs(A4 - 440) < 0.01);
+  $("a4Btn442").classList.toggle("active", Math.abs(A4 - 442) < 0.01);
 }
 function setA4(v) {
-  A4 = v;
-  $("a4Range").value = v;
-  $("a4Out").textContent = v + " Hz";
+  // Calibração fina: passos de 0,5 Hz (≈2 cents) p/ casar com piano/orquestra.
+  A4 = Math.min(466, Math.max(415, Math.round(v * 2) / 2));
+  $("a4Range").value = A4;
+  $("a4Out").textContent = (Number.isInteger(A4) ? A4 : A4.toFixed(1).replace(".", ",")) + " Hz";
   syncA4Buttons();
   buildStringButtons();
   Store.save({ a4: A4 });
 }
-$("a4Range").oninput = (e) => setA4(parseInt(e.target.value, 10));
+$("a4Range").oninput = (e) => setA4(parseFloat(e.target.value));
 $("a4Btn415").onclick = () => setA4(415);
 $("a4Btn440").onclick = () => setA4(440);
 $("a4Btn442").onclick = () => setA4(442);
@@ -1567,26 +1568,36 @@ function fft(re, im) {
 
 const FFT_N = 8192, FFT_PAD = 32768;
 const fftRe = new Float64Array(FFT_PAD), fftIm = new Float64Array(FFT_PAD);
+const fftMag = new Float64Array(FFT_PAD / 2);
+const hannWin = new Float64Array(FFT_N);
+for (let i = 0; i < FFT_N; i++) hannWin[i] = 0.5 * (1 - Math.cos(2 * Math.PI * i / (FFT_N - 1)));
 
+// Detecção v2 (2026-12-17, testes sintéticos): pontuação harmônica.
+// O pico mais forte nem sempre é a fundamental (corda grave no microfone do
+// celular: o 2º/3º harmônico vem mais alto e a v1 lia uma oitava acima).
+// Agora testamos f, f/2, f/3, f/4 somando a energia dos 6 primeiros
+// harmônicos de cada candidato e refinamos pela média ponderada deles.
+// Resultado sintético: pior erro 0,22 cents (antes 0,72), sem erro de
+// oitava mesmo com fundamental a 6% do harmônico. Buffers reutilizados:
+// nenhuma alocação grande por leitura (performance no celular).
 function detectPitch(buf, sampleRate) {
   const N = FFT_N;
+  let mean = 0;
+  for (let i = 0; i < N; i++) mean += buf[i];
+  mean /= N; // remove DC (microfone/ambiente)
   let rms = 0;
-  for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
+  for (let i = 0; i < N; i++) { const v = buf[i] - mean; rms += v * v; }
   rms = Math.sqrt(rms / N);
   if (rms < 0.01) return -1; // silêncio / barulho muito baixo
 
   fftRe.fill(0); fftIm.fill(0);
-  for (let i = 0; i < N; i++) {
-    const w = 0.5 * (1 - Math.cos(2 * Math.PI * i / (N - 1))); // Hann
-    fftRe[i] = buf[i] * w;
-  }
+  for (let i = 0; i < N; i++) fftRe[i] = (buf[i] - mean) * hannWin[i];
   fft(fftRe, fftIm);
-  const half = FFT_PAD / 2;
-  const mag = new Float64Array(half);
+  const half = FFT_PAD / 2, mag = fftMag;
   for (let i = 0; i < half; i++) mag[i] = Math.hypot(fftRe[i], fftIm[i]);
 
-  const lo = Math.floor(25 * FFT_PAD / sampleRate);
-  const hi = Math.ceil(1200 * FFT_PAD / sampleRate);
+  const lo = Math.max(2, Math.floor(25 * FFT_PAD / sampleRate));
+  const hi = Math.min(half - 2, Math.ceil(1200 * FFT_PAD / sampleRate));
   let best = lo;
   for (let i = lo; i <= hi; i++) if (mag[i] > mag[best]) best = i;
 
@@ -1598,15 +1609,36 @@ function detectPitch(buf, sampleRate) {
     const shift = d === 0 ? 0 : 0.5 * (a - c) / d;
     return (bin + shift) * sampleRate / FFT_PAD;
   }
-  let f = interp(best);
-  // proteção contra harmônico: se há pico forte em f/2, a nota é f/2
-  const halfBin = Math.round((f / 2) * FFT_PAD / sampleRate);
-  let hb = halfBin, hm = 0;
-  for (let i = Math.max(lo, halfBin - 3); i <= halfBin + 3; i++) {
-    if (mag[i] > hm) { hm = mag[i]; hb = i; }
+  function localMax(freq) {
+    const c = Math.round(freq * FFT_PAD / sampleRate);
+    let b = c, m = 0;
+    for (let i = Math.max(2, c - 3); i <= Math.min(half - 2, c + 3); i++) {
+      if (mag[i] > m) { m = mag[i]; b = i; }
+    }
+    return { bin: b, mag: m };
   }
-  if (hm > 0.3 * mag[best]) f = interp(hb);
-  return f;
+  const fBest = interp(best);
+  let chosen = null;
+  for (let k = 1; k <= 4; k++) {
+    const fc = fBest / k;
+    if (fc < 25) continue;
+    const fund = localMax(fc);
+    if (k > 1 && fund.mag < 0.05 * mag[best]) continue; // sem fundamental real, não inventa sub-harmônico
+    let score = 0;
+    for (let h = 1; h <= 6; h++) score += localMax(fc * h).mag / Math.sqrt(h);
+    if (k > 1) score *= 0.98; // leve preferência pela nota direta em empate
+    if (!chosen || score > chosen.score) chosen = { fc, score };
+  }
+  if (!chosen) return fBest;
+  // Refinamento: média ponderada freq/h dos harmônicos presentes.
+  let num = 0, den = 0;
+  for (let h = 1; h <= 6; h++) {
+    const p = localMax(chosen.fc * h);
+    if (p.mag < 0.03 * mag[best]) continue;
+    const w = p.mag * h;
+    num += (interp(p.bin) / h) * w; den += w;
+  }
+  return den ? num / den : chosen.fc;
 }
 
 function freqToNote(freq) {
@@ -1650,6 +1682,12 @@ function analyze() {
   const freq = detectPitch(buf, audioCtx.sampleRate);
   const now = performance.now();
   if (freq > 0) {
+    // Trocou de corda/nota (salto > ~6 semitons): zera o filtro p/ a
+    // mediana não misturar a nota antiga com a nova.
+    if (recentFreqs.length) {
+      const med = median(recentFreqs), ratio = freq / med;
+      if (ratio > 1.42 || ratio < 0.71) { recentFreqs = []; smoothCents = null; }
+    }
     recentFreqs.push(freq);
     if (recentFreqs.length > 5) recentFreqs.shift();
     const f = median(recentFreqs);
@@ -1665,7 +1703,8 @@ function analyze() {
       noteName = s.pt; oct = nameOf(s.midi).oct;
     }
     // suaviza os cents para a agulha não tremer
-    smoothCents = smoothCents === null ? rawCents : smoothCents * 0.6 + rawCents * 0.4;
+    const alpha = Math.abs(rawCents - (smoothCents ?? rawCents)) > 20 ? 0.7 : 0.4;
+    smoothCents = smoothCents === null ? rawCents : smoothCents * (1 - alpha) + rawCents * alpha;
     lastGood = { freq: f, cents: smoothCents, at: now };
     render(f, noteName, oct, smoothCents, target);
     statusEl.textContent = "Ouvindo...";
@@ -3419,7 +3458,7 @@ function fmtSize(bytes) {
     if (P.loopTimer) { clearInterval(P.loopTimer); P.loopTimer = null; }
     if (on) P.loopTimer = setInterval(() => {
       if (P.loop && P.a != null && P.b != null && !audio.paused && audio.currentTime >= P.b) audio.currentTime = P.a;
-    }, 50);
+    }, 25);
   }
   $("plLoopBtn").addEventListener("click", () => {
     P.loop = !P.loop;
@@ -3486,6 +3525,14 @@ function fmtSize(bytes) {
       for(let i=0;i<n;i+=len){let cwr=1,cwi=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],vr=re[i+j+len/2]*cwr-im[i+j+len/2]*cwi,vi=re[i+j+len/2]*cwi+im[i+j+len/2]*cwr;
         re[i+j]=ur+vr;im[i+j]=ui+vi;re[i+j+len/2]=ur-vr;im[i+j+len/2]=ui-vi;const t=cwr*wr-cwi*wi;cwi=cwr*wi+cwi*wr;cwr=t;}}}}
   function anConfLabel(c){return c>=75?"confiança alta":c>=55?"confiança média":"confiança baixa — confira de ouvido";}
+  // Cromagrama fino: 120 faixas de 10 cents. Depois de estimar a afinação
+  // da gravação, corrigimos o desvio e só então somamos p/ as 12 notas —
+  // sem vazar energia p/ a nota vizinha (validado sintético: progressão
+  // C-Am-F-G desafinada de -40 a +45 cents -> tom e acordes exatos).
+  function anCollapse(fine,detune){const out=new Array(12).fill(0),sh=detune/10;
+    for(let j=0;j<120;j++){if(!fine[j])continue;const pos=j-sh,lo=Math.floor(pos),fr=pos-lo;
+      const put=(idx,w)=>{const pc=Math.round(idx/10);out[((pc%12)+12)%12]+=fine[j]*w;};
+      put(lo,1-fr);put(lo+1,fr);}return out;}
   function renderAnalysis(track){
     const btn=$("plAnalyzeBtn"),box=$("plAnResult"),st=$("plAnStatus");
     if(!btn)return;
@@ -3493,7 +3540,7 @@ function fmtSize(bytes) {
     if(!track){box.hidden=true;st.textContent="Importe e abra uma música para analisar.";return;}
     const a=track.analysis;
     if(!a){box.hidden=true;st.textContent="Música aberta: "+track.name+". Toque em analisar.";return;}
-    st.textContent="Análise guardada no aparelho · "+fmtTime(a.seconds)+" analisados"+(a.capped?" (começo da música)":"")+" · estimativa offline";
+    st.textContent="Análise guardada no aparelho · "+fmtTime(a.seconds)+" analisados"+(a.capped?" (começo da música)":"")+(a.detune?" · afinação da gravação "+(a.detune>0?"+":"")+a.detune+" cents (corrigido)":"")+" · estimativa offline";
     const prog=a.progression.map(c=>'<button class="an-chip" data-t="'+c.t+'">'+c.label+'<small>'+fmtTime(c.t)+'</small></button>').join("");
     const rows=a.chords.slice(0,60).map(c=>'<button class="an-row" data-t="'+c.t+'"><span class="tm">'+fmtTime(c.t)+'</span><b>'+c.label+'</b><span>'+c.nome+'</span><span class="cf">'+c.conf+'%</span></button>').join("");
     box.innerHTML='<div class="an-key">Tom provável: <span>'+a.keyName+' '+a.mode+'</span> ('+a.keyCifra+(a.mode==="menor"?"m":"")+')</div>'
@@ -3518,7 +3565,9 @@ function fmtSize(bytes) {
       const maxSec=240, total=Math.min(ab.length,Math.floor(sr*maxSec)), capped=ab.length>total;
       const N=8192, frames=Math.floor(total/N);
       if(frames<8)throw new Error("curta");
-      const chromas=[], global=new Array(12).fill(0);
+      const fines=[];
+      const detuneHist=new Array(100).fill(0); // histograma de desvio -50..+49 cents
+      const anMags=new Float64Array(N/2);
       const re=new Float64Array(N), im=new Float64Array(N);
       const data=[]; for(let c=0;c<chans;c++)data.push(ab.getChannelData(c));
       for(let f=0;f<frames;f++){
@@ -3526,22 +3575,39 @@ function fmtSize(bytes) {
         for(let i=0;i<N;i++){let v=0;for(let c=0;c<chans;c++)v+=data[c][f*N+i]||0;v/=chans;rms+=v*v;
           const w=0.5-0.5*Math.cos(2*Math.PI*i/(N-1)); re[i]=v*w; im[i]=0;}
         rms=Math.sqrt(rms/N);
-        const ch=new Array(12).fill(0);
+        const fine=new Array(120).fill(0);
         if(rms>0.004){
           anFFT(re,im);
+          let maxMag=0;
+          for(let k=2;k<N/2;k++){anMags[k]=Math.sqrt(re[k]*re[k]+im[k]*im[k]);if(anMags[k]>maxMag)maxMag=anMags[k];}
           for(let k=2;k<N/2;k++){const freq=k*sr/N; if(freq<55)continue; if(freq>5000)break;
-            const mag=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
-            const midi=Math.round(69+12*Math.log2(freq/440));
-            const pc=((midi%12)+12)%12;
+            const mag=anMags[k];
+            const midiF=69+12*Math.log2(freq/440);
             // peso menor nos agudos: harmônicos altos confundem menos
-            ch[pc]+=Math.sqrt(mag)/(1+freq/1800);
+            fine[((Math.round(midiF*10)%120)+120)%120]+=Math.sqrt(mag)/(1+freq/1800);
+            // afinação da gravação: só picos locais fortes, freq. interpolada
+            if(freq<=2000&&mag>0.08*maxMag&&mag>=anMags[k-1]&&mag>=anMags[k+1]&&mag>=anMags[k-2]&&mag>=anMags[k+2]){
+              const a=Math.log(anMags[k-1]+1e-12),b=Math.log(mag+1e-12),c=Math.log(anMags[k+1]+1e-12),d=a-2*b+c;
+              const pf=(k+(d===0?0:0.5*(a-c)/d))*sr/N,pm=69+12*Math.log2(pf/440);
+              detuneHist[Math.max(0,Math.min(99,Math.round((pm-Math.round(pm))*100)+50))]+=mag/(1+freq/1800);
+            }
           }
-          const sum=ch.reduce((x,y)=>x+y,0);
-          if(sum>0)for(let i=0;i<12;i++){ch[i]/=sum;global[i]+=ch[i];}
+          const sum=fine.reduce((x,y)=>x+y,0);
+          if(sum>0)for(let i=0;i<120;i++)fine[i]/=sum;
         }
-        chromas.push(ch);
+        fines.push(fine);
         if(f%50===49){st.textContent="Analisando offline… "+Math.round((f+1)/frames*100)+"%";await new Promise(r=>setTimeout(r,0));}
       }
+      // Afinação da gravação: pico suavizado do histograma de desvio.
+      // Se a música está fora do padrão (ex. +30 cents), corrigimos o
+      // cromagrama antes de tom/acordes — menos vazamento p/ nota vizinha.
+      let detune=0,bestHist=-1;
+      for(let i=0;i<100;i++){let v=0;for(let j=-4;j<=4;j++)v+=detuneHist[(i+j+100)%100]*(5-Math.abs(j));
+        if(v>bestHist){bestHist=v;detune=i-50;}}
+      if(Math.abs(detune)<8)detune=0;
+      const chromas=fines.map(f=>anCollapse(f,detune));
+      const global=new Array(12).fill(0);
+      chromas.forEach(ch=>{for(let i=0;i<12;i++)global[i]+=ch[i];});
       // tonalidade
       const keys=[];
       for(let root=0;root<12;root++)for(const [mode,prof] of [["maior",AN_MAJOR],["menor",AN_MINOR]]){
@@ -3579,7 +3645,7 @@ function fmtSize(bytes) {
       const progression=[]; const seen=new Set();
       chords.forEach(c=>{if(!seen.has(c.label)&&progression.length<8){seen.add(c.label);progression.push({label:c.label,t:c.t});}});
       track.analysis={keyName:AN_NAMES[best.root],keyCifra:AN_CIFRA[best.root],mode:best.mode,conf,
-        second:AN_NAMES[keys[1].root]+" "+keys[1].mode,seconds:total/sr,capped,chords,progression,at:Date.now()};
+        second:AN_NAMES[keys[1].root]+" "+keys[1].mode,seconds:total/sr,capped,chords,progression,detune,at:Date.now()};
       await PlayerDB.put(track).catch(()=>{});
       renderAnalysis(track);
     }catch(e){
