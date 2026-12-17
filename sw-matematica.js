@@ -1,5 +1,5 @@
 // Service worker do Matemática Brutal — funciona sem internet depois da primeira visita.
-const CACHE = "matematica-brutal-v18";
+const CACHE = "matematica-brutal-v19";
 const FILES = ["matematica-brutal.html", "ingles.html", "central.html", "progresso-nuvem.js", "video-privado.js", "miniplayer.js", "guia-escola.js", "manifest-matematica.json", "images/logo-matematica-v2.svg"];
 
 self.addEventListener("install", (e) => {

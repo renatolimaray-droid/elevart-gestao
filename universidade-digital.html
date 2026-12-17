@@ -464,11 +464,11 @@ const MODULES=[
 ["Índices","Acelerar buscas com índices, como o índice de um livro.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-14-indices.mp4","4:23"],
 ["Transações","Garantir que operações aconteçam por completo ou não aconteçam.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-15-transacoes.mp4","4:38"]]},
 {id:"m3",n:3,title:"PostgreSQL e Supabase",icon:"🐘",desc:"Banco profissional na nuvem, com autenticação e APIs prontas.",lessons:[
-["Conhecendo PostgreSQL","Por que o PostgreSQL é um dos bancos mais usados do mundo."],
-["Instalação e configuração","Instalar e deixar o PostgreSQL pronto para uso."],
-["Conhecendo Supabase","O que o Supabase entrega além do banco de dados."],
-["Criando projetos","Criar seu primeiro projeto no Supabase."],
-["Criando tabelas","Criar tabelas pelo painel e por SQL."],
+["Conhecendo PostgreSQL","Por que o PostgreSQL é um dos bancos mais usados do mundo.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-01-conhecendo-postgresql.mp4","4:31"],
+["Instalação e configuração","Instalar e deixar o PostgreSQL pronto para uso.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-02-instalacao-e-configuracao-postgresql.mp4","4:38"],
+["Conhecendo Supabase","O que o Supabase entrega além do banco de dados.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-03-conhecendo-supabase.mp4","4:35"],
+["Criando projetos","Criar seu primeiro projeto no Supabase.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-04-criando-projetos-supabase.mp4","4:33"],
+["Criando tabelas","Criar tabelas pelo painel e por SQL.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-05-criando-tabelas-supabase.mp4","4:29"],
 ["Relacionamentos","Ligar tabelas com chaves estrangeiras no Supabase."],
 ["Autenticação","Login de usuários pronto e seguro."],
 ["Row Level Security","Proteger linha por linha: cada usuário vê só o que é dele."],
@@ -543,7 +543,7 @@ const MODULES=[
 ["Manutenção","Cuidar do sistema depois do lançamento."]]}
 ];
 /* ============ QUIZZES (a cada 5 aulas) ============ */
-/* Perguntas escritas: Módulos 1 e 2. Demais: estrutura pronta, "em breve". */
+/* Perguntas escritas: Módulos 1, 2 e 3 (aulas 1 a 5). Demais: em breve. */
 const QUIZZES=[
 {id:"q-m1-a",module:"m1",range:"Aulas 1 a 5",title:"Quiz — Fundamentos (parte 1)",questions:[
 {q:"Um nome solto, como “Maria”, guardado sozinho, é melhor descrito como:",
@@ -625,13 +625,28 @@ const QUIZZES=[
  a:["Confirma tudo mesmo assim","Desfaz tudo o que a transação fez, voltando ao estado anterior","Apaga o banco inteiro","Reinicia o computador"],right:1,
  why:"Transação é tudo ou nada: COMMIT confirma de vez; ROLLBACK desfaz tudo, sem deixar o banco pela metade."}]}
 
-];
+,{id:"q-m3-a",module:"m3",range:"Aulas 1 a 5",title:"Quiz — PostgreSQL e Supabase (parte 1)",questions:[
+{q:"O PostgreSQL é melhor descrito como:",
+ a:["Um editor de textos","Um banco relacional profissional, gratuito e de código aberto","Um aplicativo de mensagens","Uma linguagem de programação"],
+ right:1,why:"Ele guarda dados em tabelas com regras, sem custo de licença, mantido por uma comunidade mundial."},
+{q:"Na instalação local, a senha do usuário postgres é:",
+ a:["Um detalhe sem importância","A chave-mestra do banco: forte e guardada em local seguro","A mesma senha do e-mail, para facilitar","Algo para compartilhar com a equipe toda"],
+ right:1,why:"Quem tem essa senha manda no banco inteiro. Ela nunca deve ser compartilhada nem reutilizada."},
+{q:"O Supabase entrega, além do PostgreSQL na nuvem:",
+ a:["Só um painel bonito","Autenticação, armazenamento de arquivos e API prontos","Um computador novo","Aulas de programação"],
+ right:1,why:"Login, arquivos e API vêm montados ao redor do banco, para você focar nas regras do sistema."},
+{q:"A chave secreta (service role) do projeto deve ficar:",
+ a:["Na tela do aplicativo, visível para todos","Só no servidor, nunca compartilhada","Numa mensagem para os alunos","No nome do projeto"],
+ right:1,why:"Ela ignora as regras de acesso e manda em tudo: vazou, entregou o cofre inteiro."},
+{q:"Ao criar a tabela alunos, a coluna mensalidade deve ser:",
+ a:["Texto livre, para aceitar qualquer coisa","NUMERIC(10,2), número exato com centavos","Verdadeiro ou falso","Uma imagem"],
+ right:1,why:"Dinheiro pede número exato com duas casas decimais, sem arredondamento escondido."}]}];
 /* quizzes futuros: um a cada 5 aulas, perguntas a preencher */
 MODULES.forEach(m=>{
   const total=m.lessons.length;
   for(let s=1;s<=total;s+=5){
     const e=Math.min(s+4,total);
-    if(m.id==="m1"||m.id==="m2") continue;
+    if(m.id==="m1"||m.id==="m2"||(m.id==="m3"&&s===1)) continue;
     QUIZZES.push({id:"q-"+m.id+"-"+s,module:m.id,range:"Aulas "+s+" a "+e,
       title:"Quiz — "+m.title+" (aulas "+s+"–"+e+")",questions:[]});
   }
