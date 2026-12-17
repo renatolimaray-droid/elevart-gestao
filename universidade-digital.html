@@ -469,11 +469,11 @@ const MODULES=[
 ["Conhecendo Supabase","O que o Supabase entrega além do banco de dados.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-03-conhecendo-supabase.mp4","4:35"],
 ["Criando projetos","Criar seu primeiro projeto no Supabase.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-04-criando-projetos-supabase.mp4","4:33"],
 ["Criando tabelas","Criar tabelas pelo painel e por SQL.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-05-criando-tabelas-supabase.mp4","4:29"],
-["Relacionamentos","Ligar tabelas com chaves estrangeiras no Supabase."],
-["Autenticação","Login de usuários pronto e seguro."],
-["Row Level Security","Proteger linha por linha: cada usuário vê só o que é dele."],
-["Políticas de acesso","Escrever regras de quem pode ler e escrever."],
-["Storage","Guardar arquivos e imagens ligados ao banco."],
+["Relacionamentos","Ligar tabelas com chaves estrangeiras no Supabase.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-06-relacionamentos-supabase.mp4","4:30"],
+["Autenticação","Login de usuários pronto e seguro.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-07-autenticacao-supabase.mp4","4:30"],
+["Row Level Security","Proteger linha por linha: cada usuário vê só o que é dele.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-08-row-level-security.mp4","4:29"],
+["Políticas de acesso","Escrever regras de quem pode ler e escrever.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-09-politicas-de-acesso.mp4","4:28"],
+["Storage","Guardar arquivos e imagens ligados ao banco.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-10-storage-supabase.mp4","4:34"],
 ["APIs","Acessar os dados por API sem escrever servidor."],
 ["Backups","Cópias de segurança e restauração de dados."],
 ["Logs","Ler registros do sistema para encontrar problemas."]]},
@@ -543,7 +543,7 @@ const MODULES=[
 ["Manutenção","Cuidar do sistema depois do lançamento."]]}
 ];
 /* ============ QUIZZES (a cada 5 aulas) ============ */
-/* Perguntas escritas: Módulos 1, 2 e 3 (aulas 1 a 5). Demais: em breve. */
+/* Perguntas escritas: Módulos 1, 2 e 3 (aulas 1 a 10). Demais: em breve. */
 const QUIZZES=[
 {id:"q-m1-a",module:"m1",range:"Aulas 1 a 5",title:"Quiz — Fundamentos (parte 1)",questions:[
 {q:"Um nome solto, como “Maria”, guardado sozinho, é melhor descrito como:",
@@ -640,13 +640,28 @@ const QUIZZES=[
  right:1,why:"Ela ignora as regras de acesso e manda em tudo: vazou, entregou o cofre inteiro."},
 {q:"Ao criar a tabela alunos, a coluna mensalidade deve ser:",
  a:["Texto livre, para aceitar qualquer coisa","NUMERIC(10,2), número exato com centavos","Verdadeiro ou falso","Uma imagem"],
- right:1,why:"Dinheiro pede número exato com duas casas decimais, sem arredondamento escondido."}]}];
+ right:1,why:"Dinheiro pede número exato com duas casas decimais, sem arredondamento escondido."}]},{id:"q-m3-b",module:"m3",range:"Aulas 6 a 10",title:"Quiz — PostgreSQL e Supabase (parte 2)",questions:[
+{q:"Um aluno faz vários cursos e um curso tem vários alunos. A solução é:",
+ a:["Repetir o nome do curso em cada aluno","Uma tabela ponte (matrículas) com aluno_id e curso_id","Uma coluna de texto com todos os cursos","Apagar a tabela de cursos"],
+ right:1,why:"Relação muitos para muitos pede tabela ponte: cada linha liga um aluno a um curso, só pelos ids."},
+{q:"Na autenticação do Supabase, a senha do usuário deve ficar:",
+ a:["Numa coluna da tabela alunos, em texto puro","Com o serviço de autenticação, protegida — nunca na sua tabela","No nome do projeto","Num arquivo público do Storage"],
+ right:1,why:"Senha é responsabilidade da plataforma de autenticação. Guardar senha por conta própria é o vazamento esperando acontecer."},
+{q:"Com o RLS ligado e nenhuma política criada, o que acontece?",
+ a:["Todo mundo lê tudo","Ninguém acessa as linhas pela API (padrão: negar)","Só o primeiro usuário acessa","A tabela é apagada"],
+ right:1,why:"RLS ligado sem política fecha a porta. As políticas é que abrem o acesso certo para cada pessoa."},
+{q:"Numa política de INSERT, quem confere a linha nova é:",
+ a:["USING","WITH CHECK","ORDER BY","A chave primária"],
+ right:1,why:"USING filtra linhas existentes; WITH CHECK confere a linha que está sendo gravada, impedindo cadastrar no nome de outro."},
+{q:"Comprovante de pagamento de aluno deve morar:",
+ a:["Num bucket público, para abrir fácil","Num bucket privado, aberto por link assinado temporário","Dentro da tabela, como texto","No nome do arquivo da foto do curso"],
+ right:1,why:"Documento pessoal é privado: bucket privado, pasta do dono e link temporário que expira."}]}];
 /* quizzes futuros: um a cada 5 aulas, perguntas a preencher */
 MODULES.forEach(m=>{
   const total=m.lessons.length;
   for(let s=1;s<=total;s+=5){
     const e=Math.min(s+4,total);
-    if(m.id==="m1"||m.id==="m2"||(m.id==="m3"&&s===1)) continue;
+    if(m.id==="m1"||m.id==="m2"||(m.id==="m3"&&(s===1||s===6))) continue;
     QUIZZES.push({id:"q-"+m.id+"-"+s,module:m.id,range:"Aulas "+s+" a "+e,
       title:"Quiz — "+m.title+" (aulas "+s+"–"+e+")",questions:[]});
   }
