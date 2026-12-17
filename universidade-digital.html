@@ -474,9 +474,9 @@ const MODULES=[
 ["Row Level Security","Proteger linha por linha: cada usuário vê só o que é dele.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-08-row-level-security.mp4","4:29"],
 ["Políticas de acesso","Escrever regras de quem pode ler e escrever.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-09-politicas-de-acesso.mp4","4:28"],
 ["Storage","Guardar arquivos e imagens ligados ao banco.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-10-storage-supabase.mp4","4:34"],
-["APIs","Acessar os dados por API sem escrever servidor."],
-["Backups","Cópias de segurança e restauração de dados."],
-["Logs","Ler registros do sistema para encontrar problemas."]]},
+["APIs","Acessar os dados por API sem escrever servidor.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-11-apis-supabase.mp4","4:39"],
+["Backups","Cópias de segurança e restauração de dados.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-12-backups-supabase.mp4","4:39"],
+["Logs","Ler registros do sistema para encontrar problemas.","https://qpbrzruafinsktztwiax.supabase.co/storage/v1/object/public/aulas/aula-13-logs-supabase.mp4","4:34"]]},
 {id:"m4",n:4,title:"Programação e Integração",icon:"🐍",desc:"Lógica, Python e a ligação entre código e banco.",lessons:[
 ["Lógica de programação","Pensar em passos antes de escrever qualquer código."],
 ["Variáveis","Guardar valores com nome para usar depois."],
@@ -543,7 +543,7 @@ const MODULES=[
 ["Manutenção","Cuidar do sistema depois do lançamento."]]}
 ];
 /* ============ QUIZZES (a cada 5 aulas) ============ */
-/* Perguntas escritas: Módulos 1, 2 e 3 (aulas 1 a 10). Demais: em breve. */
+/* Perguntas escritas: Módulos 1, 2 e 3 (aulas 1 a 13). Demais: em breve. */
 const QUIZZES=[
 {id:"q-m1-a",module:"m1",range:"Aulas 1 a 5",title:"Quiz — Fundamentos (parte 1)",questions:[
 {q:"Um nome solto, como “Maria”, guardado sozinho, é melhor descrito como:",
@@ -655,13 +655,28 @@ const QUIZZES=[
  right:1,why:"USING filtra linhas existentes; WITH CHECK confere a linha que está sendo gravada, impedindo cadastrar no nome de outro."},
 {q:"Comprovante de pagamento de aluno deve morar:",
  a:["Num bucket público, para abrir fácil","Num bucket privado, aberto por link assinado temporário","Dentro da tabela, como texto","No nome do arquivo da foto do curso"],
- right:1,why:"Documento pessoal é privado: bucket privado, pasta do dono e link temporário que expira."}]}];
+ right:1,why:"Documento pessoal é privado: bucket privado, pasta do dono e link temporário que expira."}]},{id:"q-m3-c",module:"m3",range:"Aulas 11 a 13",title:"Quiz — PostgreSQL e Supabase (parte 3)",questions:[
+{q:"A chave pública do projeto, que vai no aplicativo, serve para:",
+ a:["Ignorar todas as regras de acesso","Identificar o projeto — quem protege é o RLS","Guardar a senha dos usuários","Apagar tabelas sem login"],
+ right:1,why:"Chave pública identifica; permissão quem decide é o Row Level Security com as políticas."},
+{q:"A chave de serviço (service role) deve ficar:",
+ a:["No navegador, para facilitar","No celular do aluno","Somente no servidor, nunca no cliente","No nome do projeto"],
+ right:2,why:"Ela ignora as regras de acesso. Exposta no cliente, entrega o banco inteiro."},
+{q:"Backup de verdade é aquele que:",
+ a:["Existe numa pasta do projeto","Foi restaurado em teste e conferido","Tem nome com a data de hoje","Fica na mesma conta do banco"],
+ right:1,why:"Sem teste de restauração, backup é esperança, não prova."},
+{q:"RPO e RTO significam, respectivamente:",
+ a:["Quanto dado posso perder e quanto tempo posso parar","Preço do plano e tamanho do banco","Número de tabelas e de usuários","Velocidade da rede e do disco"],
+ right:0,why:"São as duas perguntas que decidem a estratégia de backup."},
+{q:"Diante de um erro relatado por um usuário, o primeiro passo é:",
+ a:["Desligar a segurança","Anotar a hora exata e ler o log da camada certa","Apagar a tabela e recriar","Ignorar se acontecer uma vez só"],
+ right:1,why:"Log sem janela de tempo é oceano; com a hora, a causa aparece sem chute."}]}];
 /* quizzes futuros: um a cada 5 aulas, perguntas a preencher */
 MODULES.forEach(m=>{
   const total=m.lessons.length;
   for(let s=1;s<=total;s+=5){
     const e=Math.min(s+4,total);
-    if(m.id==="m1"||m.id==="m2"||(m.id==="m3"&&(s===1||s===6))) continue;
+    if(m.id==="m1"||m.id==="m2"||(m.id==="m3"&&(s===1||s===6||s===11))) continue;
     QUIZZES.push({id:"q-"+m.id+"-"+s,module:m.id,range:"Aulas "+s+" a "+e,
       title:"Quiz — "+m.title+" (aulas "+s+"–"+e+")",questions:[]});
   }
