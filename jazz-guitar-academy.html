@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jazz Guitar Academy — Elevart</title>
+<meta name="description" content="Plataforma audiovisual de Guitarra Jazz: temporadas, episódios em cenas, braço interativo, biblioteca de acordes e escalas, exercícios e certificado.">
+<style>
+:root{--bg:#070708;--panel:#111114;--panel2:#17171c;--pink:#ff2e9a;--pink2:#e6007e;--gold:#d4af37;--txt:#fff;--mut:#b9b9c4;--line:#2a2a33;--ok:#37d67a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(900px 420px at 85% -80px,rgba(255,46,154,.22),transparent 60%),radial-gradient(700px 380px at 0 0,rgba(212,175,55,.10),transparent 55%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+a{color:var(--pink)}button{font:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 90px}
+header.top{position:sticky;top:0;z-index:50;background:rgba(7,7,8,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:.04em;font-size:18px}.logo b{color:var(--pink)}.logo span{color:var(--gold)}
+nav.main{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav.main button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:7px 13px;font-size:14px}
+nav.main button.on{border-color:var(--pink);color:var(--pink)}
+.hero{padding:44px 0 10px}
+.kicker{color:var(--gold);letter-spacing:.28em;font-size:12px;font-weight:700;text-transform:uppercase}
+h1{font-size:clamp(34px,7vw,62px);line-height:1.05;margin:10px 0}
+h1 .p{color:var(--pink)}h1 .g{color:var(--gold)}
+.sub{color:var(--mut);max-width:640px;font-size:17px}
+.method{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.method span{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;background:var(--panel)}
+.method b{color:var(--pink)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.btn{background:linear-gradient(135deg,var(--pink),var(--pink2));color:#fff;border:0;border-radius:12px;padding:13px 20px;font-weight:800}
+.btn.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.btn.small{padding:9px 14px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+h2{font-size:26px;margin:38px 0 6px}h2 .g{color:var(--gold)}
+.lead{color:var(--mut);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;color:var(--txt);width:100%}
+.card:hover{border-color:var(--pink)}
+.card .num{color:var(--gold);font-weight:900;letter-spacing:.15em;font-size:12px}
+.card h3{margin:6px 0 6px;font-size:19px}
+.card p{color:var(--mut);margin:0;font-size:14px}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;margin-top:12px}
+.badge.live{background:rgba(255,46,154,.16);color:var(--pink);border:1px solid var(--pink)}
+.badge.soon{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.badge.done{background:rgba(55,214,122,.14);color:var(--ok);border:1px solid var(--ok)}
+.bar{height:8px;background:#22222a;border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));width:0;transition:width .4s}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+.hidden{display:none!important}
+/* player */
+.stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(700px 300px at 80% 0,rgba(255,46,154,.25),transparent 60%),linear-gradient(160deg,#15151b,#0a0a0c);min-height:340px;padding:26px}
+.stage .scene-k{color:var(--gold);letter-spacing:.25em;font-size:12px;font-weight:800}
+.stage h3{font-size:clamp(24px,5vw,38px);margin:8px 0;line-height:1.15}
+.stage .body{color:#e8e8ef;max-width:720px;font-size:17px}
+.stage .mapa{background:rgba(0,0,0,.45);border:1px solid var(--line);border-left:4px solid var(--pink);border-radius:12px;padding:12px 16px;margin-top:16px;max-width:720px;font-size:15px}
+.stage .mapa b{color:var(--gold)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.dots button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--mut);font-size:13px}
+.dots button.on{border-color:var(--pink);color:#fff;background:var(--pink2)}
+.dots button.seen{border-color:var(--gold);color:var(--gold)}
+.playerctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.caption{background:#000;border-radius:10px;padding:10px 14px;text-align:center;font-weight:700;margin-top:14px;border:1px solid var(--line)}
+/* fretboard */
+.fb{overflow-x:auto;padding:8px 0}
+.fb table{border-collapse:separate;border-spacing:3px;min-width:640px;width:100%}
+.fb td,.fb th{text-align:center;font-size:12px}
+.fb th{color:var(--mut);font-weight:600}
+.fb td button{width:100%;min-width:42px;height:34px;border-radius:8px;border:1px solid #33333f;background:linear-gradient(180deg,#1d1d24,#121218);color:#888;font-size:12px}
+.fb td button.root{background:var(--pink2);color:#fff;border-color:var(--pink);font-weight:900}
+.fb td button.in{background:rgba(212,175,55,.22);color:var(--gold);border-color:var(--gold)}
+select,input[type=text]{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+label{color:var(--mut);font-size:14px}
+.chordgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.chord{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;color:var(--txt);width:100%}
+.chord:hover{border-color:var(--gold)}
+.chord h4{margin:0 0 8px;font-size:18px}.chord .notes{color:var(--mut);font-size:13px}
+.diagram{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:8px 0}
+.diagram i{height:22px;border:1px solid #33333f;border-radius:5px;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center;color:#777}
+.diagram i.on{background:var(--pink2);color:#fff;border-color:var(--pink);font-weight:900}
+.diagram i.open{color:var(--gold);border-color:var(--gold)}
+.quizopt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px 16px;margin:8px 0}
+.quizopt.right{border-color:var(--ok);color:var(--ok)}.quizopt.wrong{border-color:#ff5252;color:#ff8a8a}
+.feedback{font-weight:700;margin-top:10px}
+.cert{border:2px solid var(--gold);border-radius:18px;padding:34px;text-align:center;background:radial-gradient(600px 260px at 50% 0,rgba(212,175,55,.14),transparent 65%),#0c0c0f}
+.cert h3{color:var(--gold);letter-spacing:.2em;margin:0}
+.cert .name{font-size:34px;font-weight:900;margin:14px 0 4px}
+footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding:22px 0;margin-top:50px}
+@media(max-width:560px){.stage{padding:18px;min-height:300px}nav.main{margin-left:0}}
+@media print{header.top,footer,.no-print{display:none!important}body{background:#fff;color:#000}.cert{border-color:#000;background:#fff}.cert h3{color:#000}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+<div class="logo">JAZZ <b>GUITAR</b> <span>ACADEMY</span></div>
+<nav class="main" id="mainnav">
+<button data-view="inicio" class="on">Início</button>
+<button data-view="temporadas">Temporadas</button>
+<button data-view="biblioteca">Biblioteca</button>
+<button data-view="progresso">Meu progresso</button>
+</nav>
+</div></header>
+<div class="wrap">
+
+<section id="view-inicio">
+<div class="hero">
+<div class="kicker">Elevart · Plataforma audiovisual</div>
+<h1>Guitarra <span class="p">Jazz</span>,<br>como uma <span class="g">série</span>.</h1>
+<p class="sub">Dez temporadas progressivas. Cada episódio em cenas: história, teoria, mapa mental, braço interativo, demonstração com áudio real sintetizado nota a nota, exercício, aplicação e desafio. Sem fórmula solta: você entende a construção, a função e o uso musical.</p>
+<div class="method"><span><b>1</b> Compreender</span><span><b>2</b> Visualizar</span><span><b>3</b> Ouvir</span><span><b>4</b> Executar</span><span><b>5</b> Aplicar</span><span><b>6</b> Improvisar</span></div>
+<div class="cta">
+<button class="btn" onclick="openSeason(1)">▶ Começar a Temporada 1</button>
+<button class="btn ghost" onclick="showView('biblioteca')">Biblioteca de acordes e escalas</button>
+</div>
+<div class="panel" id="home-progress"></div>
+</div>
+<h2>Como funciona <span class="g">cada episódio</span></h2>
+<p class="lead">Nove cenas, sempre na mesma ordem — você sabe onde está e para onde vai.</p>
+<div class="grid" id="scene-model"></div>
+</section>
+
+<section id="view-temporadas" class="hidden">
+<h2>Temporadas</h2>
+<p class="lead">A Temporada 1 está completa e aberta. As seguintes mostram a grade real do curso e entram em produção em ordem — nada fictício apresentado como pronto.</p>
+<div class="grid" id="season-grid"></div>
+<div id="season-detail"></div>
+</section>
+
+<section id="view-player" class="hidden">
+<button class="btn ghost small no-print" onclick="showView('temporadas')">← Temporadas</button>
+<h2 id="ep-title"></h2>
+<p class="lead" id="ep-sub"></p>
+<div class="bar"><i id="ep-bar"></i></div>
+<div class="stage" id="stage"></div>
+<div class="caption" id="caption"></div>
+<div class="dots" id="dots"></div>
+<div class="playerctl no-print">
+<button class="btn ghost small" id="btn-prev" onclick="stepScene(-1)">← Cena anterior</button>
+<button class="btn small" id="btn-next" onclick="stepScene(1)">Próxima cena →</button>
+<button class="btn ghost small" onclick="playDemo(false)">🔊 Demonstração lenta</button>
+<button class="btn ghost small" onclick="playDemo(true)">🔊 Demonstração normal</button>
+<button class="btn ghost small" onclick="toggleMetro()" id="btn-metro">Metrônomo: desligado</button>
+<label>BPM <input type="range" id="bpm" min="40" max="180" value="80" style="vertical-align:middle"> <b id="bpmv">80</b></label>
+</div>
+<div class="panel" id="ep-exercise"></div>
+<div class="panel" id="ep-quiz"></div>
+</section>
+
+<section id="view-biblioteca" class="hidden">
+<h2>Biblioteca de <span class="g">acordes</span></h2>
+<p class="lead">Toque num acorde para ouvir o arpejo real, nota a nota. Diagramas com cordas da 6ª (Mi grave) para a 1ª (Mi agudo); × = não tocar, ○ = solta.</p>
+<div class="chordgrid" id="chord-grid"></div>
+<h2>Braço interativo e <span class="g">escalas</span></h2>
+<p class="lead">Escolha a tônica e a escala: o braço acende as notas (rosa = tônica, dourado = demais notas). Toque em qualquer casa para ouvir a nota.</p>
+<div class="row">
+<label>Tônica <select id="scale-root"></select></label>
+<label>Escala <select id="scale-type"></select></label>
+<button class="btn small" onclick="playScale()">🔊 Ouvir a escala</button>
+<span id="scale-notes" style="color:var(--gold);font-weight:700"></span>
+</div>
+<div class="fb" id="fretboard"></div>
+<div class="panel"><h3 style="margin-top:0">Percepção musical</h3>
+<p class="lead">Ouça o intervalo e escolha a resposta. Treino de ouvido com placar salvo.</p>
+<div class="row"><button class="btn small" onclick="playInterval()">🔊 Tocar intervalo</button><b id="ear-score"></b></div>
+<div id="ear-opts"></div><div class="feedback" id="ear-feed"></div></div>
+</section>
+
+<section id="view-progresso" class="hidden">
+<h2>Meu <span class="g">progresso</span></h2>
+<div class="panel" id="progress-panel"></div>
+<h2>Certificado da <span class="g">Temporada 1</span></h2>
+<p class="lead">Libera ao concluir os 5 episódios e acertar pelo menos 4 das 5 avaliações. O certificado é gerado aqui, com seu nome, pronto para imprimir ou salvar em PDF.</p>
+<div class="row no-print"><label>Seu nome <input type="text" id="cert-name" placeholder="Nome completo"></label>
+<button class="btn small" id="btn-cert" onclick="makeCert()">Gerar certificado</button></div>
+<div id="cert-area"></div>
+</section>
+
+<footer>Jazz Guitar Academy · Instituto Musical Elevart · Demonstrações em áudio sintetizado original, nota a nota — nenhuma execução simulada sem áudio correspondente. Progresso salvo neste aparelho.</footer>
+</div>
+<script>
+"use strict";
+const SEASONS=[
+{n:1,t:"Fundamentos do Jazz",d:"Mapa do braço, tríades, tétrades, II–V–I e swing. A base de tudo.",live:true,eps:["O mapa do braço: notas sem mistério","Tríades e o sistema CAGED","Tétrades: os acordes do jazz","II–V–I: a frase mais importante","Swing e comping: o ritmo que balança"]},
+{n:2,t:"Blues e Fraseado",d:"Blues de 12 compassos, motivo, espaço, pergunta e resposta.",eps:["Blues de 12 compassos","Pentatônica com intenção","Motivo e desenvolvimento","Pergunta e resposta","Blues jazzístico: acordes de passagem"]},
+{n:3,t:"Modos e Campo Harmônico",d:"Modos gregos sem decoreba, ligados ao acorde do momento.",eps:["Campo harmônico maior","Dórico e mixolídio na prática","Lídio e frígio","Modos da menor melódica","Escolher a escala pelo acorde"]},
+{n:4,t:"Harmonia em Movimento",d:"Dominantes secundários, substituição tritonal, cadências.",eps:["Dominantes secundários","Substituição tritonal","Empréstimo modal","Cadências e turnarounds","Rearmonização simples"]},
+{n:5,t:"Bebop",d:"A linguagem de Charlie Parker na guitarra: cromatismo e alvo.",eps:["Notas-alvo e aproximação","Escala bebop dominante","Frases II–V–I bebop","Ritmo e acentuação","Estudo de linguagem original"]},
+{n:6,t:"Acorde-Melodia",d:"Melodia e harmonia juntas: drop 2, voicings e arranjo solo.",eps:["Voicings drop 2","Acorde-melodia passo a passo","Baixo e melodia","Arranjo solo I","Arranjo solo II"]},
+{n:7,t:"Improvisação Avançada",d:"Tocar as mudanças: arpejos, células e desenvolvimento.",eps:["Arpejos sobre mudanças","Células melódicas","Desenvolvimento de ideia","Fora e dentro (outside)","Improvisar um standard"]},
+{n:8,t:"Guitarra Solo e Standards",d:"Repertório: forma, harmonia e interpretação de standards.",eps:["Análise de um standard","Forma AABA","Introduções e finais","Interpretação e dinâmica","Recital solo"]},
+{n:9,t:"Fusão e Contemporâneo",d:"Fusion, harmonia quartal, ritmos ímpares e timbre moderno.",eps:["Harmonia quartal","Pentatônicas sobrepostas","Ritmos ímpares","Timbre e efeitos com critério","Fusion na prática"]},
+{n:10,t:"Projeto Final",d:"Compor, arranjar, gravar e apresentar. O certificado final.",eps:["Composição própria","Arranjo completo","Gravação caseira","Mixagem básica","Apresentação final"]}];
+const SCENE_MODEL=["Abertura cinematográfica","Contexto e história","Teoria clara","Mapa mental","Braço e diagramas","Demonstração","Exercício progressivo","Aplicação musical","Desafio e revisão"];
+/* demo: notas MIDI tocadas em sequência; chords: índices da biblioteca */
+const EPISODES=[
+{id:"s1e1",t:"O mapa do braço: notas sem mistério",sub:"Temporada 1 · Episódio 1 · Compreender → Visualizar",demo:[40,45,50,55,59,64],demoLabel:"Cordas soltas: Mi Lá Ré Sol Si Mi",
+scenes:[
+["Abertura","Antes de qualquer escala, o jazz pede uma coisa: saber onde você está. Neste episódio você aprende a enxergar o braço inteiro como um mapa de 12 notas que se repete — e nunca mais toca 'no escuro'.","Mapa: 12 notas → se repetem em oitavas → cada corda é uma linha do mapa."],
+["Contexto","Os guitarristas de jazz dos anos 40, como Charlie Christian, tocavam linhas longas atravessando o braço inteiro. Isso só é possível porque o mapa é lógico: cada casa sobe meio tom, e a casa 12 repete a corda solta uma oitava acima.","História → linhas longas → exigem mapa, não desenho decorado."],
+["Teoria","As notas naturais são Dó Ré Mi Fá Sol Lá Si. Entre Mi–Fá e Si–Dó não há sustenido: são meios-tons naturais. Todas as outras distâncias têm uma nota no meio. As cordas soltas, da grave para a aguda: Mi Lá Ré Sol Si Mi.","Regra de ouro: Mi–Fá e Si–Dó = vizinhos sem nota no meio."],
+["Mapa mental","Pense em três âncoras: cordas soltas, casa 5 (quase sempre a nota da corda seguinte solta) e casa 12 (oitava). Com três âncoras, qualquer nota está a no máximo 2 casas de distância de algo que você já conhece.","Âncoras: solta → casa 5 → casa 12. O resto é vizinhança."],
+["Braço e diagramas","Na Biblioteca desta plataforma, abra o braço interativo e escolha a escala de Dó maior: veja como as notas naturais formam um desenho que se repete. Toque nas casas e ouça cada nota: o ouvido confirma o que o olho vê.","Olho vê o desenho → dedo toca → ouvido confirma."],
+["Demonstração","Ouça as cordas soltas em sequência, devagar e depois no andamento normal, usando os botões de demonstração abaixo do palco. Cante o nome de cada nota junto: Mi, Lá, Ré, Sol, Si, Mi.","Ouvir + cantar o nome = mapa gravado no ouvido."],
+["Exercício progressivo","Nível 1: ache todos os Dó do braço até a casa 12. Nível 2: ache todos os Fá. Nível 3: um parceiro (ou você, de olhos fechados) diz uma nota e você acha em menos de 3 segundos, em duas cordas diferentes.","Meta: qualquer nota natural em menos de 3 segundos."],
+["Aplicação musical","Toque uma melodia simples que você já sabe — por exemplo, as notas Dó Mi Sol Mi — em três regiões diferentes do braço. A melodia é a mesma; o mapa é que muda. É assim que o jazzista escolhe o timbre e a região.","Mesma ideia, três regiões: liberdade de escolha."],
+["Desafio e revisão","Desafio da semana: 5 minutos por dia achando uma nota por dia em todo o braço. Revisão: 12 notas, meios-tons naturais Mi–Fá e Si–Dó, âncoras solta/5/12. Próximo episódio: tríades e o sistema CAGED.","Resumo: mapa → âncoras → velocidade."]],
+exercise:"Ache todos os Dó e todos os Fá até a casa 12, dizendo o nome em voz alta. Depois cronometre: 10 notas naturais sorteadas, menos de 3 segundos cada.",
+quiz:{q:"Entre quais notas naturais NÃO existe sustenido?",opts:["Dó–Ré e Fá–Sol","Mi–Fá e Si–Dó","Lá–Si e Ré–Mi"],a:1,why:"Mi–Fá e Si–Dó são meios-tons naturais: vizinhos sem nota no meio."}},
+{id:"s1e2",t:"Tríades e o sistema CAGED",sub:"Temporada 1 · Episódio 2 · Visualizar → Ouvir",demo:[48,52,55,60,64,67],demoLabel:"Arpejo de Dó maior subindo: Dó Mi Sol Dó Mi Sol",
+scenes:[
+["Abertura","Um acorde de três notas parece pouco para o jazz — mas a tríade é o tijolo de tudo. Quem domina tríades em todo o braço enxerga qualquer acorde maior, menor ou dominante por dentro.","Tríade = tijolo. Tétrade e extensões = construção sobre ela."],
+["Contexto","O sistema CAGED nasceu da observação de que os cinco desenhos de acorde aberto — Dó, Lá, Sol, Mi e Ré — se encaixam como peças ao longo do braço, na mesma ordem, repetindo-se na oitava.","C–A–G–E–D: cinco formas, uma ordem, o braço inteiro."],
+["Teoria","Tríade maior = fundamental, terça maior e quinta justa (Dó Mi Sol). Tríade menor = terça menor (Dó Mib Sol). A terça decide o humor: maior soa aberto, menor soa introspectivo. A quinta sustenta.","Terça = humor. Quinta = sustentação. Fundamental = casa."],
+["Mapa mental","Cada forma do CAGED tem a fundamental num lugar conhecido. Ao tocar, pergunte sempre: onde está a fundamental desta forma? Quem sabe isso transpõe qualquer desenho para qualquer tom.","Pergunta-chave: onde está a fundamental?"],
+["Braço e diagramas","Na Biblioteca, compare os diagramas de Cmaj7 e Am7: dentro deles moram as tríades de Dó maior e Lá menor. No braço interativo, acenda a escala de Dó maior e localize os pontos Dó–Mi–Sol.","Acorde grande por fora, tríade simples por dentro."],
+["Demonstração","Ouça o arpejo de Dó maior subindo duas oitavas. Depois toque você: fundamental, terça, quinta, oitava — devagar, nomeando os graus: 1, 3, 5, 8.","Nomear graus enquanto toca liga teoria e dedo."],
+["Exercício progressivo","Nível 1: tríade de Dó maior nas cinco formas, só as três notas. Nível 2: o mesmo em Sol e Fá. Nível 3: tríades maiores e menores alternando no mesmo desenho, mudando só a terça.","Uma nota muda, o humor inteiro muda: é a terça."],
+["Aplicação musical","Sobre um backing em Dó, improvise usando só Dó Mi Sol em duas regiões do braço. Poucas notas, fraseado com ritmo e espaço: é o começo do fraseado jazzístico — dizer muito com pouco.","Limitação criativa: 3 notas, infinitas frases."],
+["Desafio e revisão","Desafio: uma tríade por dia em cinco formas, maior e menor. Revisão: 1–3–5 maior, 1–♭3–5 menor, CAGED na ordem. Próximo: as tétrades, os acordes com sétima que são a assinatura do jazz.","Resumo: tríade → formas → transposição."]],
+exercise:"Toque a tríade de Dó maior (1–3–5) em três regiões do braço e depois a de Dó menor mudando só a terça. Nomeie os graus em voz alta.",
+quiz:{q:"O que diferencia a tríade maior da menor?",opts:["A quinta","A terça (maior ou menor)","A fundamental"],a:1,why:"A terça decide o humor: terça maior = acorde maior; terça menor = acorde menor."}},
+{id:"s1e3",t:"Tétrades: os acordes do jazz",sub:"Temporada 1 · Episódio 3 · Ouvir → Executar",demo:[50,53,57,60,55,59,62,65,48,52,55,59],demoLabel:"Dm7 → G7 → Cmaj7 em arpejos",
+scenes:[
+["Abertura","Acrescente uma nota à tríade — a sétima — e o acorde ganha sobrenome jazzístico. Maj7, m7 e 7 são as três famílias que você vai usar em praticamente todo standard.","Tríade + sétima = tétrade. Três famílias resolvem 90% do repertório."],
+["Contexto","Nos anos 30 e 40, pianistas e guitarristas de big band passaram a colorir os acordes com sétimas e extensões. O som 'sofisticado' do jazz nasce dessa quarta nota e da maneira suave de ligar um acorde no outro.","A quarta nota trouxe a cor que virou a marca do estilo."],
+["Teoria","Cmaj7 = Dó Mi Sol Si (sétima maior). Dm7 = Ré Fá Lá Dó (sétima menor). G7 = Sol Si Ré Fá (terça maior + sétima menor: o dominante, que pede resolução). A combinação terça+sétima define a família.","Terça e sétima juntas = identidade do acorde."],
+["Mapa mental","Guarde o mapa das famílias: maj7 repousa, m7 prepara, 7 tensiona e pede a casa seguinte. É esse movimento tensão → repouso que faz a harmonia andar.","Repouso (maj7) ← tensão (7) ← preparação (m7)."],
+["Braço e diagramas","Na Biblioteca, toque Cmaj7, Dm7 e G7 e observe os diagramas. Repare: são desenhos vizinhos, com dedos que quase não se movem. Essa economia de movimento chama-se condução de vozes.","Dedos que pouco se movem = som que muito se liga."],
+["Demonstração","Ouça os arpejos Dm7, G7 e Cmaj7 em sequência. Perceba o Fá do G7 'querendo' descer para o Mi do Cmaj7: é a tensão resolvendo, o motor do jazz.","Ouça a nota que pede resolução: ela conta a história."],
+["Exercício progressivo","Nível 1: os três acordes em posição aberta, 4 tempos cada, metrônomo a 60. Nível 2: arpejos subindo e descendo. Nível 3: o mesmo ciclo em Fá maior (Gm7 C7 Fmaj7) achando os desenhos pela fundamental.","Ciclo em dois tons = desenho virou conhecimento."],
+["Aplicação musical","Toque Dm7–G7–Cmaj7 como acompanhamento, com batidas suaves nos tempos 2 e 4. Depois grave no celular e improvise por cima com a tríade de Dó: você virou sua própria banda.","Acompanhar-se é a escola mais rápida de harmonia."],
+["Desafio e revisão","Desafio: ciclo II–V–I em Dó e Fá todos os dias, lento e limpo. Revisão: maj7 repousa, m7 prepara, 7 tensiona. Próximo episódio: por que essa sequência é a frase mais importante do jazz.","Resumo: três famílias, um movimento."]],
+exercise:"Toque Dm7 → G7 → Cmaj7 em arpejo e depois em acorde, 4 tempos cada, com o metrônomo a 60 BPM. Repita em Fá maior.",
+quiz:{q:"Qual acorde cria tensão e pede resolução?",opts:["Cmaj7","Dm7","G7 (dominante)"],a:2,why:"O dominante (terça maior + sétima menor) tensiona e pede a casa seguinte."}},
+{id:"s1e4",t:"II–V–I: a frase mais importante",sub:"Temporada 1 · Episódio 4 · Executar → Aplicar",demo:[57,60,62,65,59,62,65,67,60,64,67,71],demoLabel:"Frase sobre Dm7 G7 Cmaj7 mirando as terças",
+scenes:[
+["Abertura","Se o jazz fosse uma língua, o II–V–I seria a frase 'bom dia': aparece em todo standard, em todo tom, o tempo todo. Dominar essa frase é dominar a gramática do estilo.","II–V–I = a frase que o jazz repete em todas as conversas."],
+["Contexto","Do bebop aos standards de hoje, compositores constroem melodias sobre II–V–I encadeados, mudando de tom a cada poucos compassos. Quem reconhece a frase de ouvido nunca se perde na forma.","Reconhecer a frase = nunca se perder na música."],
+["Teoria","Em Dó maior: II = Dm7, V = G7, I = Cmaj7. As notas-guia são as terças e sétimas: Fá–Dó (Dm7), Si–Fá (G7), Mi–Si (Cmaj7). Ligando as notas-guia, você ouve a harmonia andar quase sem se mover.","Notas-guia: terça e sétima contam a história do acorde."],
+["Mapa mental","Mapa da frase: preparação (II) → tensão (V) → casa (I). Antes de tocar, cante mentalmente onde a frase quer chegar: a fundamental do I. Improvisar é mirar esse alvo.","Improvisar = saber o alvo antes da frase."],
+["Braço e diagramas","No braço interativo, acenda Ré dórico, Sol mixolídio e Dó maior: repare que são as mesmas notas de Dó maior, só muda o centro. O II–V–I mora dentro de uma única escala-mãe.","Três acordes, uma escala-mãe, três centros."],
+["Demonstração","Ouça a frase da demonstração: ela mira as terças de cada acorde (Fá, Si, Mi). Tocar a terça no tempo forte faz o ouvido 'ver' a harmonia, mesmo sem acompanhamento.","Terça no tempo forte = harmonia audível na melodia."],
+["Exercício progressivo","Nível 1: só notas-guia, um acorde por compasso. Nível 2: arpejos completos ligando o mais perto possível. Nível 3: frase livre terminando sempre na terça ou fundamental do Cmaj7.","Regra do nível 3: a frase termina em casa."],
+["Aplicação musical","Grave um loop Dm7–G7–Cmaj7 e improvise 5 minutos com uma regra: pausar um compasso inteiro entre frases. Espaço é parte da frase — os grandes do jazz respiram.","Frase + silêncio = discurso. Só frase = atropelo."],
+["Desafio e revisão","Desafio: II–V–I em três tons (Dó, Fá, Sib) com notas-guia. Revisão: preparação, tensão, casa; notas-guia mandam. Próximo: o swing, o ritmo que faz tudo balançar.","Resumo: alvo, notas-guia, respiro."]],
+exercise:"Sobre Dm7–G7–Cmaj7, toque só as terças (Fá, Si, Mi) no tempo 1 de cada compasso. Depois improvise terminando as frases em Mi ou Dó.",
+quiz:{q:"Quais são as notas-guia de um acorde?",opts:["Fundamental e quinta","Terça e sétima","Quinta e nona"],a:1,why:"Terça e sétima definem a família do acorde e ligam a harmonia."}},
+{id:"s1e5",t:"Swing e comping: o ritmo que balança",sub:"Temporada 1 · Episódio 5 · Aplicar → Improvisar",demo:[48,55,52,55,50,57,53,57,48,55,52,59],demoLabel:"Comping em Dó: baixo e acorde alternando",
+scenes:[
+["Abertura","Jazz não é só nota certa: é onde a nota cai no tempo. O swing divide o tempo de forma desigual — longo-curto — e esse balanço transforma o mesmo acorde em outra música.","Swing: o tempo dividido em longo-curto. É o sotaque do jazz."],
+["Contexto","Nas big bands dos anos 30, a seção rítmica — bateria, baixo, piano e guitarra — criou o balanço que fazia o salão dançar. O guitarrista Freddie Green ficou famoso tocando acordes secos nos 4 tempos, a 'batida' da Count Basie Orchestra.","Freddie Green: quatro batidas, zero exibição, balanço total."],
+["Teoria","Em compasso 4/4 com swing, as colcheias viram tercina disfarçada: a primeira dura o dobro da segunda. Comping é acompanhar com acordes rítmicos, respondendo ao solista sem atropelar: menos notas, mais intenção.","Comping = conversar com acordes, sem gritar."],
+["Mapa mental","Mapa do comping: tempo firme por dentro, acordes curtos por fora, ouvidos no solista. Se você não está ouvindo quem sola, não está acompanhando — está só tocando junto.","Acompanhar é ouvir primeiro, tocar depois."],
+["Braço e diagramas","Use os diagramas da Biblioteca com menos cordas: Dm7, G7 e Cmaj7 só nas quatro cordas do meio soam limpos e deixam espaço para baixo e piano. No jazz, acorde pequeno é acorde profissional.","Acorde enxuto = espaço para a banda respirar."],
+["Demonstração","Ouça o padrão baixo–acorde da demonstração e perceba o balanço longo-curto. Ligue o metrônomo a 100 BPM e bata palmas só nos tempos 2 e 4: é onde a caixa da bateria mora no swing.","Palmas no 2 e 4: você achou o coração do swing."],
+["Exercício progressivo","Nível 1: Dm7–G7–Cmaj7, um acorde seco por tempo, metrônomo a 80. Nível 2: só tempos 2 e 4. Nível 3: padrão sincopado (antecipar o acorde seguinte meio tempo antes), sem perder o pulso.","Síncope com pulso firme = comping de verdade."],
+["Aplicação musical","Grave-se acompanhando um II–V–I em loop por 2 minutos sem parar nem acelerar. Depois ouça: o balanço se manteve? Acompanhamento estável é o cartão de visita do guitarrista de jazz.","Estabilidade rítmica vale mais que acorde difícil."],
+["Desafio e revisão","Desafio final da temporada: grave um II–V–I completo — comping por 4 voltas e improviso por 4 voltas mirando as terças. Revisão da Temporada 1: mapa, tríades, tétrades, II–V–I e swing. Você já fala a primeira frase do jazz.","Temporada 1 completa: mapa → acorde → frase → balanço."]],
+exercise:"Com o metrônomo a 90 BPM, toque Dm7–G7–Cmaj7 com acordes curtos nos tempos 2 e 4 por 2 minutos sem parar. Depois antecipe cada troca em meio tempo.",
+quiz:{q:"O que é o swing?",opts:["Tocar mais rápido","Dividir o tempo em longo-curto, com balanço","Tocar só nos tempos fortes"],a:1,why:"Swing é a divisão desigual do tempo: primeira colcheia longa, segunda curta."}}];
+const CHORDS=[
+{name:"Cmaj7",frets:[-1,3,2,0,0,0],notes:"Dó Mi Sol Si"},
+{name:"Dm7",frets:[-1,-1,0,2,1,1],notes:"Ré Fá Lá Dó"},
+{name:"G7",frets:[3,2,0,0,0,1],notes:"Sol Si Ré Fá"},
+{name:"Am7",frets:[-1,0,2,0,1,0],notes:"Lá Mi Sol Dó Mi"},
+{name:"Fmaj7",frets:[-1,-1,3,2,1,0],notes:"Fá Lá Dó Mi"},
+{name:"Em7",frets:[0,2,2,0,3,0],notes:"Mi Si Mi Sol Ré Mi"},
+{name:"Bm7♭5",frets:[-1,2,3,2,3,-1],notes:"Si Fá Si Ré"},
+{name:"E7",frets:[0,2,0,1,0,0],notes:"Mi Si Ré Sol# Si Mi"},
+{name:"A7",frets:[-1,0,2,0,2,0],notes:"Lá Mi Sol Dó# Mi"},
+{name:"D7",frets:[-1,-1,0,2,1,2],notes:"Ré Lá Dó Fá#"},
+{name:"C7",frets:[-1,3,2,3,1,0],notes:"Dó Mi Sib Dó Mi"},
+{name:"Gm7",frets:[3,5,3,3,3,3],notes:"Sol Ré Fá Sib Ré Sol"}];
+const SCALES={"Maior":[0,2,4,5,7,9,11],"Menor natural":[0,2,3,5,7,8,10],"Pentatônica maior":[0,2,4,7,9],"Pentatônica menor":[0,3,5,7,10],"Dórico":[0,2,3,5,7,9,10],"Mixolídio":[0,2,4,5,7,9,10],"Blues":[0,3,5,6,7,10]};
+const NOTE_NAMES=["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
+const OPEN_MIDI=[40,45,50,55,59,64]; /* Mi Lá Ré Sol Si Mi */
+let store={done:{},quiz:{},ear:{right:0,total:0},name:""};
+try{store=Object.assign(store,JSON.parse(localStorage.getItem("jazz-academy-v1")||"{}"))}catch(e){}
+function save(){try{localStorage.setItem("jazz-academy-v1",JSON.stringify(store))}catch(e){}}
+let curEp=0,curScene=0,seen={};
+const $=id=>document.getElementById(id);
+function showView(v){
+["inicio","temporadas","player","biblioteca","progresso"].forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
+document.querySelectorAll("#mainnav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v||(v==="player"&&b.dataset.view==="temporadas")));
+window.scrollTo({top:0,behavior:"smooth"});
+if(v==="progresso")renderProgress();
+if(v==="inicio")renderHome();
+}
+document.querySelectorAll("#mainnav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+/* áudio: síntese original nota a nota */
+let AC=null;
+function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function tone(midi,when,dur,vol){
+const c=ac(),t=c.currentTime+when,f=440*Math.pow(2,(midi-69)/12);
+const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();
+o.type="triangle";o.frequency.value=f;o2.type="sine";o2.frequency.value=f*2;
+fl.type="lowpass";fl.frequency.value=2600;
+const g2=c.createGain();g2.gain.value=.25;
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.22,t+.012);
+g.gain.exponentialRampToValueAtTime(.0001,t+(dur||1.1));
+o.connect(fl);o2.connect(g2);g2.connect(fl);fl.connect(g);g.connect(c.destination);
+o.start(t);o2.start(t);o.stop(t+(dur||1.1)+.05);o2.stop(t+(dur||1.1)+.05);
+}
+function playSeq(notes,gap){notes.forEach((m,i)=>tone(m,i*gap,Math.max(.7,gap*2.2)))}
+function playDemo(fast){const ep=EPISODES[curEp];playSeq(ep.demo,fast?.34:.62);
+$("caption").textContent="♪ "+ep.demoLabel+(fast?" (andamento normal)":" (lento, ouça e cante junto)");}
+/* metrônomo */
+let metroTimer=null;
+function toggleMetro(){
+if(metroTimer){clearInterval(metroTimer);metroTimer=null;$("btn-metro").textContent="Metrônomo: desligado";return}
+let beat=0;const tick=()=>{tone(beat%4===0?96:88,0,.09,.16);beat++};
+tick();metroTimer=setInterval(tick,60000/Number($("bpm").value));
+$("btn-metro").textContent="Metrônomo: ligado ("+$("bpm").value+" BPM)";
+}
+$("bpm").oninput=e=>{$("bpmv").textContent=e.target.value;
+if(metroTimer){toggleMetro();toggleMetro()}};
+/* home */
+function doneCount(){return EPISODES.filter(e=>store.done[e.id]).length}
+function quizCount(){return EPISODES.filter(e=>store.quiz[e.id]).length}
+function renderHome(){
+const d=doneCount();
+$("home-progress").innerHTML="<b>Temporada 1 — Fundamentos do Jazz</b> · "+d+" de 5 episódios concluídos · "+quizCount()+" de 5 avaliações aprovadas"+
+'<div class="bar"><i style="width:'+(d*20)+'%"></i></div>'+
+(d===5?"Temporada completa! Gere seu certificado em Meu progresso.":"Continue de onde parou: o progresso fica salvo neste aparelho.");
+$("scene-model").innerHTML=SCENE_MODEL.map((s,i)=>'<div class="card"><div class="num">CENA '+(i+1)+'</div><h3>'+s+'</h3></div>').join("");
+}
+/* temporadas */
+function renderSeasons(){
+$("season-grid").innerHTML=SEASONS.map(s=>{
+const done=s.live&&doneCount()===5;
+return '<button class="card" onclick="openSeason('+s.n+')"><div class="num">TEMPORADA '+s.n+'</div><h3>'+s.t+'</h3><p>'+s.d+'</p>'+
+'<span class="badge '+(done?"done":s.live?"live":"soon")+'">'+(done?"✓ Concluída":s.live?"Aberta · 5 episódios":"EM BREVE · grade definida")+'</span></button>'}).join("");
+}
+function openSeason(n){
+showView("temporadas");const s=SEASONS[n-1];
+$("season-detail").innerHTML='<div class="panel"><h3 style="margin-top:0">Temporada '+s.n+' — '+s.t+'</h3><p class="lead">'+s.d+'</p>'+
+s.eps.map((t,i)=>{
+if(s.live){const ep=EPISODES[i];return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px"><span><b>Episódio '+(i+1)+'</b> · '+t+(store.done[ep.id]?' <span class="badge done">✓ concluído</span>':"")+(store.quiz[ep.id]?' <span class="badge done">avaliação ✓</span>':"")+'</span><button class="btn small" onclick="openEpisode('+i+')">▶ Assistir</button></div>'}
+return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px"><span><b>Episódio '+(i+1)+'</b> · '+t+'</span><span class="badge soon">EM BREVE</span></div>'}).join("")+
+(s.live?"":'<p class="lead" style="margin-top:14px">Esta temporada entra em produção após a anterior, com o mesmo modelo de 9 cenas por episódio. Nada aqui é apresentado como pronto antes de existir.</p>')+"</div>";
+$("season-detail").scrollIntoView({behavior:"smooth"});
+}
+/* player */
+function openEpisode(i){curEp=i;curScene=0;seen={};showView("player");renderScene();renderExercise();renderQuiz()}
+function renderScene(){
+const ep=EPISODES[curEp],sc=ep.scenes[curScene];
+seen[curScene]=true;
+$("ep-title").textContent="Episódio "+(curEp+1)+" — "+ep.t;
+$("ep-sub").textContent=ep.sub+" · Cena "+(curScene+1)+" de 9";
+$("ep-bar").style.width=((curScene+1)/9*100)+"%";
+$("stage").innerHTML='<div class="scene-k">CENA '+(curScene+1)+' · '+SCENE_MODEL[curScene].toUpperCase()+'</div><h3>'+sc[0]+'</h3><p class="body">'+sc[1]+'</p><div class="mapa"><b>Mapa mental:</b> '+sc[2]+'</div>';
+$("caption").textContent="Legenda: "+sc[0]+" — "+ep.t;
+$("dots").innerHTML=ep.scenes.map((s,i)=>'<button class="'+(i===curScene?"on":seen[i]?"seen":"")+'" onclick="goScene('+i+')" title="'+s[0]+'">'+(i+1)+'</button>').join("");
+$("btn-prev").disabled=curScene===0;
+$("btn-next").textContent=curScene===8?"Concluir episódio ✓":"Próxima cena →";
+}
+function goScene(i){curScene=i;renderScene()}
+function stepScene(d){
+if(d>0&&curScene===8){
+store.done[EPISODES[curEp].id]=true;save();renderSeasons();renderHome();
+$("caption").textContent="✓ Episódio concluído! Faça a avaliação abaixo para registrar o aprendizado.";
+$("ep-quiz").scrollIntoView({behavior:"smooth"});return;
+}
+curScene=Math.min(8,Math.max(0,curScene+d));renderScene();
+}
+function renderExercise(){
+$("ep-exercise").innerHTML='<h3 style="margin-top:0">Exercício do episódio</h3><p>'+EPISODES[curEp].exercise+'</p>'+
+'<div class="row"><button class="btn ghost small" onclick="playDemo(false)">🔊 Ouvir referência lenta</button>'+
+'<button class="btn ghost small" onclick="showView(\'biblioteca\')">Abrir braço interativo</button></div>';
+}
+function renderQuiz(){
+const q=EPISODES[curEp].quiz,ok=store.quiz[EPISODES[curEp].id];
+$("ep-quiz").innerHTML='<h3 style="margin-top:0">Avaliação rápida</h3><p>'+q.q+'</p>'+
+q.opts.map((o,i)=>'<button class="quizopt" onclick="answerQuiz('+i+',this)">'+o+'</button>').join("")+
+'<div class="feedback" id="quiz-feed">'+(ok?"✓ Avaliação já aprovada neste episódio.":"")+'</div>';
+}
+function answerQuiz(i,btn){
+const q=EPISODES[curEp].quiz;
+document.querySelectorAll(".quizopt").forEach(b=>b.classList.remove("right","wrong"));
+if(i===q.a){btn.classList.add("right");store.quiz[EPISODES[curEp].id]=true;save();
+$("quiz-feed").textContent="✓ Correto! "+q.why;renderSeasons();renderHome();}
+else{btn.classList.add("wrong");$("quiz-feed").textContent="Ainda não. Reveja a cena de teoria e tente de novo — sem pressa.";}
+}
+/* biblioteca */
+function chordDiagram(frets){
+let cells="";
+for(let r=0;r<5;r++)for(let s=0;s<6;s++){
+const f=frets[s];
+if(r===0)cells+='<i class="'+(f===0?"open":"")+'">'+(f<0?"×":f===0?"○":"")+"</i>";
+else cells+='<i class="'+(f===r?"on":"")+'">'+(f===r?"●":"")+"</i>";
+}
+return '<div class="diagram">'+cells+"</div>";
+}
+function renderChords(){
+$("chord-grid").innerHTML=CHORDS.map((c,i)=>'<button class="chord" onclick="playChord('+i+')"><h4>'+c.name+'</h4>'+chordDiagram(c.frets)+'<div class="notes">'+c.notes+'</div><div class="notes">🔊 ouvir arpejo</div></button>').join("");
+}
+function playChord(i){
+const notes=CHORDS[i].frets.map((f,s)=>f<0?null:OPEN_MIDI[s]+f).filter(x=>x!==null);
+playSeq(notes,.30);
+}
+function renderScaleControls(){
+$("scale-root").innerHTML=NOTE_NAMES.map((n,i)=>'<option value="'+i+'"'+(i===0?" selected":"")+">"+n+"</option>").join("");
+$("scale-type").innerHTML=Object.keys(SCALES).map(s=>"<option>"+s+"</option>").join("");
+$("scale-root").onchange=renderFretboard;$("scale-type").onchange=renderFretboard;
+}
+function renderFretboard(){
+const root=Number($("scale-root").value),steps=SCALES[$("scale-type").value];
+const pcs=steps.map(s=>(root+s)%12);
+$("scale-notes").textContent=pcs.map(p=>NOTE_NAMES[p]).join(" · ");
+let html="<table><tr><th></th>"+Array.from({length:13},(_,f)=>"<th>"+(f===0?"solta":f)+"</th>").join("")+"</tr>";
+for(let s=5;s>=0;s--){
+html+="<tr><th>"+NOTE_NAMES[OPEN_MIDI[s]%12]+"</th>";
+for(let f=0;f<=12;f++){
+const midi=OPEN_MIDI[s]+f,pc=midi%12;
+const cls=pc===root?"root":pcs.includes(pc)?"in":"";
+html+='<td><button class="'+cls+'" onclick="tone('+midi+',0,1.1)">'+NOTE_NAMES[pc]+"</button></td>";
+}
+html+="</tr>";
+}
+$("fretboard").innerHTML=html+"</table>";
+}
+function playScale(){
+const root=Number($("scale-root").value),steps=SCALES[$("scale-type").value];
+const base=48+root,notes=steps.map(s=>base+s);notes.push(base+12);
+playSeq(notes,.36);
+}
+/* percepção */
+let earAnswer=null;
+const INTERVALS=[[3,"Terça menor"],[4,"Terça maior"],[5,"Quarta justa"],[7,"Quinta justa"],[12,"Oitava"]];
+function playInterval(){
+const pick=INTERVALS[Math.floor(Math.random()*INTERVALS.length)];
+earAnswer=pick[1];tone(57,0,1);tone(57+pick[0],.75,1.2);
+$("ear-opts").innerHTML=INTERVALS.map(x=>'<button class="quizopt" onclick="answerEar(\''+x[1]+'\',this)">'+x[1]+"</button>").join("");
+$("ear-feed").textContent="Ouça e escolha o intervalo.";
+}
+function answerEar(v,btn){
+if(earAnswer===null)return;
+store.ear.total++;
+if(v===earAnswer){store.ear.right++;btn.classList.add("right");$("ear-feed").textContent="✓ Isso! "+v+".";}
+else{btn.classList.add("wrong");$("ear-feed").textContent="Era "+earAnswer+". Toque outro intervalo e continue.";}
+earAnswer=null;save();renderEarScore();
+}
+function renderEarScore(){$("ear-score").textContent="Placar: "+store.ear.right+" de "+store.ear.total+" acertos"}
+/* progresso e certificado */
+function renderProgress(){
+const d=doneCount(),q=quizCount();
+$("progress-panel").innerHTML=
+EPISODES.map((e,i)=>'<div class="row" style="justify-content:space-between"><span>Episódio '+(i+1)+" — "+e.t+'</span><span>'+(store.done[e.id]?'<span class="badge done">✓ concluído</span>':'<span class="badge soon">pendente</span>')+" "+(store.quiz[e.id]?'<span class="badge done">avaliação ✓</span>':"")+"</span></div>").join("")+
+'<div class="bar"><i style="width:'+(d*20)+'%"></i></div><p class="lead">Temporada 1: '+d+'/5 episódios · '+q+'/5 avaliações · Percepção musical: '+store.ear.right+"/"+store.ear.total+" acertos.</p>";
+$("btn-cert").disabled=!(d===5&&q>=4);
+if(store.name)$("cert-name").value=store.name;
+}
+function makeCert(){
+const name=$("cert-name").value.trim();
+if(!name){$("cert-area").innerHTML='<p class="feedback">Escreva seu nome para gerar o certificado.</p>';return}
+store.name=name;save();
+const date=new Date().toLocaleDateString("pt-BR");
+$("cert-area").innerHTML='<div class="cert"><h3>CERTIFICADO</h3><p>Jazz Guitar Academy · Instituto Musical Elevart</p>'+
+'<div class="name">'+name.replace(/</g,"&lt;")+'</div>'+
+"<p>concluiu a <b>Temporada 1 — Fundamentos do Jazz</b>: mapa do braço, tríades e CAGED, tétrades, II–V–I e swing/comping, com avaliações aprovadas.</p>"+
+"<p>Manaus, "+date+"</p><p style='color:var(--gold)'>♪ Compreender → Visualizar → Ouvir → Executar → Aplicar → Improvisar ♪</p></div>"+
+'<div class="row no-print"><button class="btn small" onclick="window.print()">Imprimir / salvar em PDF</button></div>';
+}
+renderHome();renderSeasons();renderChords();renderScaleControls();renderFretboard();renderEarScore();
+</script>
+</body>
+</html>
