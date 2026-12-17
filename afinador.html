@@ -281,6 +281,9 @@
   .st-btn:disabled{opacity:.4}
   .st-vol{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:#bbb;font-weight:800}
   .st-out{font-size:15px;line-height:1.65;text-align:left;margin-top:12px;color:#ddd}
+  .ia-text{width:100%;box-sizing:border-box;margin-top:10px;padding:12px;border-radius:12px;border:2px solid #2a2a2a;background:#1a1a1a;color:var(--text);font-size:16px;font-family:inherit;resize:vertical}
+  .ia-text:focus{outline:none;border-color:var(--pink)}
+  .ia-audio{width:100%;margin-top:12px}
   .st-out b{color:var(--pink)}
   .st-big{font-size:44px;font-weight:900;text-align:center;margin-top:8px}
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
@@ -815,6 +818,19 @@
     </div>
     <div class="pl-row"><button class="pl-chip" id="ssGenBtn">✧ Gerar ideia</button><button class="pl-chip" id="ssPlayBtn" disabled>▶ Ouvir ideia</button><button class="pl-chip" id="ssStopBtn">■ Parar</button></div>
     <div class="st-out" id="ssOut">Toque em “Gerar ideia”.</div>
+  </div>
+  <div class="card" id="cardSongIA">
+    <h2>✧ SongStarter IA <span class="badge premium">💎 PREMIUM</span> <span class="badge dev">EM PREPARAÇÃO</span></h2>
+    <p class="hint" style="margin-top:0">Música completa criada por <b>IA (Lyria, do Google)</b> a partir da sua ideia: descreva o clima, o estilo e o tema. Precisa de <b>internet e conta Elevart</b> (o resto do afinador segue offline). Desenho de preço: <b>1 crédito = 1 música, R$ 2,90</b> via Pix — <b>ainda não estamos cobrando</b>: falta ligar a chave do servidor e testar.</p>
+    <textarea class="ia-text" id="iaPrompt" rows="3" maxlength="500" placeholder="Ex.: sertanejo romântico sobre saudade de Manaus, violão e sanfona, refrão marcante"></textarea>
+    <div class="tool-row">
+      <label class="mini-label">Estilo<select id="iaStyle"><option value="pop">Pop</option><option value="sertanejo">Sertanejo</option><option value="bossa">Bossa / MPB</option><option value="rock">Rock</option><option value="jazz">Jazz</option><option value="gospel">Gospel</option><option value="forro">Forró</option></select></label>
+      <label class="mini-label">Voz<select id="iaVocal"><option value="voz">Com voz</option><option value="instrumental">Instrumental</option></select></label>
+    </div>
+    <div class="pl-row"><button class="pl-chip" id="iaGenBtn">✧ Criar música com IA</button></div>
+    <div class="st-out" id="iaOut">Em preparação: a tela já está pronta; a geração liga quando a chave do servidor for configurada e testada.</div>
+    <audio class="ia-audio" id="iaAudio" controls hidden></audio>
+    <div class="pl-row"><a class="pl-chip" id="iaDownload" hidden download="musica-elevart-ia.mp3">⬇ Baixar música</a></div>
   </div>
   </section>
   <section class="tab-panel plan-wrap" id="panel-planos" data-tab="planos" hidden>
@@ -4024,6 +4040,62 @@ $("ssPlayBtn").onclick = async () => {
   });
   idea.melody.forEach(m => ssState.timers.push(setTimeout(() => AudioEngine.tone(freqOf(m.midi), beatMs / 1000 * 0.9), (m.bar * 4 + m.beat) * beatMs)));
 };
+
+// --- SongStarter IA (Lyria) — tela pronta, servidor em preparação ---
+// A chave do Google NUNCA fica no navegador: a tela chama a Edge
+// Function "gerar-musica-lyria" com a sessão Elevart do usuário;
+// a função guarda a chave em segredo, confere créditos e gera.
+(function () {
+  var SUPABASE_URL = "https://qpbrzruafinsktztwiax.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwYnJ6cnVhZmluc2t0enR3aWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDY5NzUsImV4cCI6MjExMjAyMjk3NX0.9MMBoKPUdkMnkXjJE5joNbiIs-yE19s4OB5UP0ymmeA";
+  var AUTH_KEY = "sb-qpbrzruafinsktztwiax-auth-token";
+  function sessaoToken() {
+    try {
+      var s = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+      s = s && (s.currentSession || s);
+      if (!s || !s.access_token) return null;
+      if (s.expires_at && s.expires_at * 1000 < Date.now()) return null;
+      return s.access_token;
+    } catch (e) { return null; }
+  }
+  var btn = $("iaGenBtn"), out = $("iaOut");
+  if (!btn) return;
+  btn.onclick = async function () {
+    var prompt = ($("iaPrompt").value || "").trim();
+    if (prompt.length < 10) { out.textContent = "Descreva sua ideia com pelo menos 10 letras: clima, estilo e tema."; return; }
+    var token = sessaoToken();
+    if (!token) { out.innerHTML = "Entre na sua <b>conta Elevart</b> (mesmo login dos cursos) e volte aqui: a música IA fica ligada à sua conta e aos seus créditos."; return; }
+    btn.disabled = true;
+    out.textContent = "Criando sua música com IA… pode levar 1 a 3 minutos. Não feche esta tela.";
+    try {
+      var r = await fetch(SUPABASE_URL + "/functions/v1/gerar-musica-lyria", {
+        method: "POST",
+        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: prompt, estilo: $("iaStyle").value, vocal: $("iaVocal").value })
+      });
+      var d = await r.json().catch(function () { return {}; });
+      if (r.status === 503 || d.codigo === "nao-configurado") {
+        out.innerHTML = "<b>Em preparação:</b> falta ligar a chave do servidor e testar. Nada foi cobrado.";
+      } else if (r.status === 402 || d.codigo === "sem-creditos") {
+        out.innerHTML = "<b>Sem créditos:</b> cada música usa 1 crédito (desenho: R$ 2,90 via Pix). A compra de créditos ainda não está ligada — nada foi cobrado.";
+      } else if (r.status === 401) {
+        out.textContent = "Sessão vencida: entre de novo na sua conta Elevart e tente outra vez.";
+      } else if (!r.ok || !d.audioBase64) {
+        out.textContent = d.error || "Não foi possível criar agora. Tente de novo em alguns minutos; crédito não é gasto em erro.";
+      } else {
+        var bin = atob(d.audioBase64), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([bytes], { type: d.mimeType || "audio/mpeg" }));
+        var audio = $("iaAudio"); audio.src = url; audio.hidden = false;
+        var dl = $("iaDownload"); dl.href = url; dl.hidden = false;
+        out.innerHTML = "<b>Sua música ficou pronta!</b> Ouça e baixe abaixo." +
+          (typeof d.creditosRestantes === "number" ? " Créditos restantes: <b>" + d.creditosRestantes + "</b>." : "");
+      }
+    } catch (e) {
+      out.textContent = "Sem conexão com o servidor agora. Confira a internet e tente de novo; nada foi cobrado.";
+    } finally { btn.disabled = false; }
+  };
+})();
 
 buildInstrumentSelect();
 buildTuningSelect();
