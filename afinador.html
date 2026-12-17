@@ -286,6 +286,12 @@
   .ia-audio{width:100%;margin-top:12px}
   .st-out b{color:var(--pink)}
   .st-big{font-size:44px;font-weight:900;text-align:center;margin-top:8px}
+  /* ===== VÍDEO MIX offline + servidor IA 2026-12-17 ===== */
+  .vm-video{width:100%;max-height:52vh;border-radius:16px;background:#000;margin-top:12px}
+  .vm-vol{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:#bbb;font-weight:800;text-align:left}
+  .vm-vol input{flex:1;accent-color:var(--pink)}
+  .vm-prog{height:10px;border-radius:6px;background:#222;margin-top:12px;overflow:hidden}
+  .vm-prog i{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
 </style>
 </head>
@@ -301,9 +307,9 @@
       <button class="qbtn" data-go="estudio"><span class="ic">＋</span>Novo projeto<br><span class="badge premium">💎 PREMIUM</span></button>
     </div>
     <div class="sec-t">Central de ferramentas</div>
-    <div class="tools-grid"><button class="tool-card" data-go="afinar" data-name="Afinador"><span class="ic">♫</span>Afinador<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="metronomo" data-name="Metrônomo"><span class="ic">◉</span>Metrônomo<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Masterização"><span class="ic">✦</span>Masterização<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card premium-card" data-go="" data-name="Separador de instrumentos" data-premium="1"><span class="ic">≣</span>Separador de instrumentos<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="player" data-name="AudioStretch"><span class="ic">⏭</span>AudioStretch<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="ferramentas" data-name="Paleta musical"><span class="ic">◐</span>Paleta musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="SongStarter"><span class="ic">✧</span>SongStarter<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card" data-go="estudio" data-name="Treinador vocal"><span class="ic">♩</span>Treinador vocal<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="" data-name="Vídeo Mix" data-premium="1"><span class="ic">▣</span>Vídeo Mix<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card premium-card" data-go="" data-name="Vídeo IA" data-premium="1"><span class="ic">⬢</span>Vídeo IA<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="treino" data-name="Quiz musical"><span class="ic">?</span>Quiz musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Identificador de acordes"><span class="ic">♬</span>Identificador de acordes<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Analisador de tonalidade"><span class="ic">◎</span>Analisador de tonalidade<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Gravador multipista"><span class="ic">☰</span>Gravador multipista<br><span class="badge premium">💎 PREMIUM</span></button></div>
+    <div class="tools-grid"><button class="tool-card" data-go="afinar" data-name="Afinador"><span class="ic">♫</span>Afinador<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="metronomo" data-name="Metrônomo"><span class="ic">◉</span>Metrônomo<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Masterização"><span class="ic">✦</span>Masterização<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Separador de instrumentos"><span class="ic">≣</span>Separador de instrumentos<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM PREPARAÇÃO</span></button><button class="tool-card" data-go="player" data-name="AudioStretch"><span class="ic">⏭</span>AudioStretch<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="ferramentas" data-name="Paleta musical"><span class="ic">◐</span>Paleta musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="SongStarter"><span class="ic">✧</span>SongStarter<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card" data-go="estudio" data-name="Treinador vocal"><span class="ic">♩</span>Treinador vocal<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Vídeo Mix"><span class="ic">▣</span>Vídeo Mix<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Vídeo IA"><span class="ic">⬢</span>Vídeo IA<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM PREPARAÇÃO</span></button><button class="tool-card" data-go="treino" data-name="Quiz musical"><span class="ic">?</span>Quiz musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Identificador de acordes"><span class="ic">♬</span>Identificador de acordes<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Analisador de tonalidade"><span class="ic">◎</span>Analisador de tonalidade<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Gravador multipista"><span class="ic">☰</span>Gravador multipista<br><span class="badge premium">💎 PREMIUM</span></button></div>
     <div class="sec-t">Planos</div>
-    <button class="plans-cta" data-go="planos"><b>💎 Elevart Premium — em breve</b><span>Grátis: afinador, metrônomo, player, quiz, tonalidade e acordes. Premium: masterização, multipista e SongStarter já funcionam offline (liberados nesta fase, sem cobrança). Separador, Vídeo Mix e Vídeo IA seguem em desenvolvimento (servidor/IA).</span><span class="go">Ver planos e comparação →</span></button>
+    <button class="plans-cta" data-go="planos"><b>💎 Elevart Premium — em breve</b><span>Grátis: afinador, metrônomo, player, quiz, tonalidade e acordes. Premium: masterização, multipista, SongStarter e Vídeo Mix já funcionam offline (liberados nesta fase, sem cobrança). Separador e Vídeo IA estão em preparação (servidor/IA).</span><span class="go">Ver planos e comparação →</span></button>
     <div class="sec-t">Minhas coleções</div>
     <div class="cols">
       <button class="col-btn" data-go="player">♫ Músicas importadas<br><span class="badge" id="colMusicas">0 NO APARELHO</span></button>
@@ -832,12 +838,56 @@
     <audio class="ia-audio" id="iaAudio" controls hidden></audio>
     <div class="pl-row"><a class="pl-chip" id="iaDownload" hidden download="musica-elevart-ia.mp3">⬇ Baixar música</a></div>
   </div>
+  <div class="card" id="cardVideoMix">
+    <h2>▣ Vídeo Mix <span class="badge premium">💎 PREMIUM</span></h2>
+    <p class="hint" style="margin-top:0">Junte um <b>vídeo</b> com uma <b>música/áudio novo</b> direto no aparelho, <b>offline</b>: ajuste os volumes, escolha o formato (9:16 pra Reels, 16:9, 1:1), ponha um texto e exporte. A exportação roda <b>em tempo real</b> (um vídeo de 1 minuto leva ~1 minuto) e sai em MP4 ou WebM, conforme o celular aceita. Liberado nesta fase, sem cobrança.</p>
+    <input type="file" id="vmVideoFile" accept="video/*,.mp4,.mov,.webm,.mkv" hidden>
+    <input type="file" id="vmAudioFile" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden>
+    <div class="pl-row"><button class="pl-chip" id="vmVideoBtn">⬆ Importar vídeo</button><button class="pl-chip" id="vmAudioBtn">⬆ Importar música</button></div>
+    <video class="vm-video" id="vmPreview" controls playsinline hidden></video>
+    <audio id="vmAudioEl" hidden></audio>
+    <label class="vm-vol">Som original do vídeo <input type="range" id="vmVolOrig" min="0" max="100" value="20"><span id="vmVolOrigVal">20%</span></label>
+    <label class="vm-vol">Música nova <input type="range" id="vmVolNovo" min="0" max="100" value="100"><span id="vmVolNovoVal">100%</span></label>
+    <div class="tool-row">
+      <label class="mini-label">Formato<select id="vmFmt"><option value="9:16">9:16 vertical (Reels)</option><option value="original">Original do vídeo</option><option value="16:9">16:9 horizontal</option><option value="1:1">1:1 quadrado</option></select></label>
+      <label class="mini-label">Texto na tela (opcional)<input id="vmTexto" type="text" maxlength="60" placeholder="Ex.: @renato_lima_oficial_"></label>
+    </div>
+    <div class="pl-row"><button class="pl-chip" id="vmPlayBtn" disabled>▶ Ouvir mistura</button><button class="pl-chip" id="vmExportBtn" disabled>▣ Exportar vídeo</button><button class="pl-chip" id="vmStopBtn" disabled>■ Parar</button></div>
+    <div class="vm-prog" id="vmProg" hidden><i id="vmProgBar"></i></div>
+    <div class="status" id="vmStatus">Importe um vídeo pra começar. A música é opcional (sem ela, exporta com o som original + texto/formato).</div>
+    <video class="vm-video" id="vmResult" controls playsinline hidden></video>
+    <div class="pl-row"><a class="pl-chip" id="vmDownload" hidden download="video-mix-elevart.webm" style="text-align:center;text-decoration:none">⬇ Baixar vídeo pronto</a></div>
+  </div>
+  <div class="card" id="cardSeparador">
+    <h2>≣ Separador de instrumentos <span class="badge premium">💎 PREMIUM</span> <span class="badge dev">EM PREPARAÇÃO</span></h2>
+    <p class="hint" style="margin-top:0">Separa a música em <b>voz, bateria, baixo e resto</b> (ou só voz × instrumental) com IA no servidor (Demucs). Precisa de <b>internet e conta Elevart</b>. Desenho de preço: <b>1 crédito = 1 música</b> (mesmos créditos do SongStarter IA) — <b>ainda não estamos cobrando</b>: falta ligar o servidor e testar.</p>
+    <input type="file" id="sepFile" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden>
+    <div class="pl-row"><button class="pl-chip" id="sepImportBtn">⬆ Escolher música</button></div>
+    <label class="sel-label" for="sepModo">Modo</label>
+    <select id="sepModo"><option value="4">4 pistas — voz, bateria, baixo, resto</option><option value="2">2 pistas — voz × instrumental</option></select>
+    <div class="pl-row"><button class="pl-chip" id="sepBtn" disabled>≣ Separar instrumentos</button></div>
+    <div class="st-out" id="sepOut">Em preparação: a tela já está pronta; a separação liga quando o servidor for configurado e testado. Nenhum arquivo sai do aparelho antes disso.</div>
+    <div id="sepLinks"></div>
+  </div>
+  <div class="card" id="cardVideoIA">
+    <h2>⬢ Vídeo IA <span class="badge premium">💎 PREMIUM</span> <span class="badge dev">EM PREPARAÇÃO</span></h2>
+    <p class="hint" style="margin-top:0">Vídeo curto criado por <b>IA (Google)</b> a partir da sua descrição, pra capa, Reels e divulgação. Precisa de <b>internet e conta Elevart</b>. Desenho de preço: <b>4 créditos = 1 vídeo</b> — <b>ainda não estamos cobrando</b>: falta ligar a chave do servidor e testar.</p>
+    <textarea class="ia-text" id="viaPrompt" rows="3" maxlength="500" placeholder="Ex.: guitarrista tocando ao pôr do sol em Manaus, câmera girando devagar, clima de show"></textarea>
+    <div class="tool-row">
+      <label class="mini-label">Formato<select id="viaFmt"><option value="9:16">9:16 vertical</option><option value="16:9">16:9 horizontal</option></select></label>
+      <label class="mini-label">Duração<select id="viaDur"><option value="8">8 segundos</option><option value="4">4 segundos</option></select></label>
+    </div>
+    <div class="pl-row"><button class="pl-chip" id="viaBtn">⬢ Criar vídeo com IA</button></div>
+    <div class="st-out" id="viaOut">Em preparação: a tela já está pronta; a geração liga quando a chave do servidor for configurada e testada.</div>
+    <video class="vm-video" id="viaResult" controls playsinline hidden></video>
+    <div class="pl-row"><a class="pl-chip" id="viaDownload" hidden download="video-ia-elevart.mp4" style="text-align:center;text-decoration:none">⬇ Baixar vídeo</a></div>
+  </div>
   </section>
   <section class="tab-panel plan-wrap" id="panel-planos" data-tab="planos" hidden>
-    <div class="plan-hero"><span class="badge premium">💎 PREMIUM EM BREVE</span><h2>Planos do Afinador Elevart</h2><p>Preço <b>sugerido</b>, ainda <b>não estamos cobrando</b>. Masterização, multipista e SongStarter já funcionam offline e estão liberados nesta fase; a cobrança só liga com pagamento e entrega testados.</p></div>
+    <div class="plan-hero"><span class="badge premium">💎 PREMIUM EM BREVE</span><h2>Planos do Afinador Elevart</h2><p>Preço <b>sugerido</b>, ainda <b>não estamos cobrando</b>. Masterização, multipista, SongStarter e Vídeo Mix já funcionam offline e estão liberados nesta fase; a cobrança só liga com pagamento e entrega testados.</p></div>
     <div class="plan-grid">
       <div class="plan-card"><span class="badge free">GRÁTIS</span><h3 style="margin-top:10px">Essencial</h3><div class="plan-price">R$ 0</div><ul><li>Afinador e metrônomo</li><li>Importar música e player</li><li>AudioStretch e loop A–B</li><li>Quiz, paleta musical</li><li>Tonalidade e acordes</li><li>Gravar ideias</li><li>Treinador vocal</li></ul></div>
-      <div class="plan-card hot"><span class="badge premium">💎 PREMIUM</span><h3 style="margin-top:10px">Mensal sugerido</h3><div class="plan-price">R$ 14,90<small>/mês</small></div><ul><li>Masterização básica offline ✓</li><li>Gravador multipista ✓</li><li>SongStarter local ✓</li><li>Separador (servidor/IA, em desenvolvimento)</li><li>Vídeo Mix e Vídeo IA (em desenvolvimento)</li></ul></div>
+      <div class="plan-card hot"><span class="badge premium">💎 PREMIUM</span><h3 style="margin-top:10px">Mensal sugerido</h3><div class="plan-price">R$ 14,90<small>/mês</small></div><ul><li>Masterização básica offline ✓</li><li>Gravador multipista ✓</li><li>SongStarter local ✓</li><li>Vídeo Mix offline ✓</li><li>Separador (servidor/IA, em preparação)</li><li>Vídeo IA (servidor/IA, em preparação)</li></ul></div>
       <div class="plan-card"><span class="badge premium">💎 PREMIUM</span><h3 style="margin-top:10px">Anual sugerido</h3><div class="plan-price">R$ 99,90<small>/ano</small></div><ul><li>Tudo do mensal</li><li>Equivale a R$ 8,33/mês</li><li>Economia de R$ 78,90/ano</li></ul></div>
     </div>
     <div class="plan-note"><b>Comparação de referência (preços EUA, dez/2026):</b>
@@ -4095,6 +4145,270 @@ $("ssPlayBtn").onclick = async () => {
       out.textContent = "Sem conexão com o servidor agora. Confira a internet e tente de novo; nada foi cobrado.";
     } finally { btn.disabled = false; }
   };
+})();
+
+// ==================== VÍDEO MIX offline + SERVIDOR IA (2026-12-17) ====================
+// Vídeo Mix: 100% no aparelho (canvas + WebAudio + MediaRecorder), sem
+// servidor e sem internet. Separador/Vídeo IA: telas prontas chamando as
+// Edge Functions; sem servidor configurado elas respondem 503 e a tela
+// avisa "em preparação" — nada é cobrado, nenhum botão falso.
+function vmComputeSize(vw, vh, fmt) {
+  vw = Math.max(2, vw | 0); vh = Math.max(2, vh | 0);
+  var maxSide = 1280, w, h;
+  if (fmt === "9:16") { w = 720; h = 1280; }
+  else if (fmt === "16:9") { w = 1280; h = 720; }
+  else if (fmt === "1:1") { w = 960; h = 960; }
+  else { var k = Math.min(1, maxSide / Math.max(vw, vh)); w = Math.round(vw * k); h = Math.round(vh * k); }
+  return { w: w - (w % 2), h: h - (h % 2) };
+}
+function vmMimeCandidates() {
+  return ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4",
+    "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+}
+function vmPickMime(isSupported) {
+  var list = vmMimeCandidates();
+  for (var i = 0; i < list.length; i++) if (isSupported(list[i])) return list[i];
+  return "";
+}
+(function () {
+  var vid = $("vmPreview"), aud = $("vmAudioEl");
+  if (!vid) return;
+  var st = { videoName: "", audioName: "", ctx: null, gOrig: null, gNovo: null,
+             rec: null, raf: 0, exporting: false, resultUrl: "" };
+  function status(t) { $("vmStatus").textContent = t; }
+  function dur() { return isFinite(vid.duration) ? vid.duration : 0; }
+  function refresh() {
+    var ok = !!st.videoName;
+    $("vmPlayBtn").disabled = !ok || st.exporting;
+    $("vmExportBtn").disabled = !ok || st.exporting;
+    $("vmStopBtn").disabled = !st.exporting && vid.paused;
+  }
+  function ensureCtx() {
+    if (st.ctx) return st.ctx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    st.ctx = new AC();
+    st.gOrig = st.ctx.createGain(); st.gNovo = st.ctx.createGain();
+    st.gOrig.connect(st.ctx.destination); st.gNovo.connect(st.ctx.destination);
+    try { st.ctx.createMediaElementSource(vid).connect(st.gOrig); } catch (e) {}
+    try { st.ctx.createMediaElementSource(aud).connect(st.gNovo); } catch (e) {}
+    applyVols(); return st.ctx;
+  }
+  function applyVols() {
+    $("vmVolOrigVal").textContent = $("vmVolOrig").value + "%";
+    $("vmVolNovoVal").textContent = $("vmVolNovo").value + "%";
+    if (st.gOrig) st.gOrig.gain.value = $("vmVolOrig").value / 100;
+    if (st.gNovo) st.gNovo.gain.value = $("vmVolNovo").value / 100;
+    if (!st.ctx) { vid.volume = $("vmVolOrig").value / 100; aud.volume = $("vmVolNovo").value / 100; }
+  }
+  $("vmVolOrig").oninput = applyVols; $("vmVolNovo").oninput = applyVols; applyVols();
+  $("vmVideoBtn").onclick = function () { $("vmVideoFile").click(); };
+  $("vmAudioBtn").onclick = function () { $("vmAudioFile").click(); };
+  $("vmVideoFile").onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    st.videoName = f.name; vid.src = URL.createObjectURL(f); vid.hidden = false;
+    vid.onloadedmetadata = function () {
+      status("Vídeo: " + f.name + " (" + Math.round(dur()) + "s, " + vid.videoWidth + "×" + vid.videoHeight + ")" +
+        (st.audioName ? " + música: " + st.audioName : ". Agora importe a música (opcional)."));
+      refresh();
+    };
+  };
+  $("vmAudioFile").onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    st.audioName = f.name; aud.src = URL.createObjectURL(f);
+    status("Música: " + f.name + (st.videoName ? ". Toque em Ouvir mistura ou Exportar." : ". Agora importe o vídeo."));
+    refresh();
+  };
+  function stopAll() {
+    vid.pause(); aud.pause();
+    if (st.rec && st.rec.state !== "inactive") st.rec.stop();
+    cancelAnimationFrame(st.raf); refresh();
+  }
+  $("vmStopBtn").onclick = stopAll;
+  $("vmPlayBtn").onclick = async function () {
+    var ctx = ensureCtx(); if (ctx) await ctx.resume();
+    aud.currentTime = vid.currentTime || 0;
+    await vid.play().catch(function () {});
+    if (st.audioName) aud.play().catch(function () {});
+    $("vmStopBtn").disabled = false;
+    status("Ouvindo a mistura — ajuste os volumes ao vivo.");
+  };
+  vid.addEventListener("ended", function () { aud.pause(); if (!st.exporting) refresh(); });
+  $("vmExportBtn").onclick = async function () {
+    if (!st.videoName || st.exporting) return;
+    if (typeof MediaRecorder === "undefined") { status("Este navegador não grava vídeo (MediaRecorder). Tente no Chrome do celular."); return; }
+    var mime = vmPickMime(function (m) { return MediaRecorder.isTypeSupported(m); });
+    if (!mime) { status("Este navegador não aceita exportar vídeo. Tente no Chrome do celular."); return; }
+    if (dur() > 600) { status("Vídeo muito longo pra exportar no aparelho (máx. 10 min). Corte antes e tente de novo."); return; }
+    var ctx = ensureCtx(); if (!ctx) { status("Áudio não suportado neste navegador."); return; }
+    await ctx.resume();
+    var size = vmComputeSize(vid.videoWidth || 720, vid.videoHeight || 1280, $("vmFmt").value);
+    var canvas = document.createElement("canvas"); canvas.width = size.w; canvas.height = size.h;
+    var c2 = canvas.getContext("2d");
+    var stream = canvas.captureStream(30);
+    var dest = ctx.createMediaStreamDestination();
+    st.gOrig.connect(dest); st.gNovo.connect(dest);
+    dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+    var chunks = [];
+    var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5000000, audioBitsPerSecond: 128000 });
+    st.rec = rec; st.exporting = true; refresh();
+    $("vmProg").hidden = false; $("vmProgBar").style.width = "0%";
+    $("vmResult").hidden = true; $("vmDownload").hidden = true;
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = function () {
+      st.exporting = false; cancelAnimationFrame(st.raf);
+      try { st.gOrig.disconnect(dest); st.gNovo.disconnect(dest); } catch (e) {}
+      var ext = mime.indexOf("mp4") >= 0 ? "mp4" : "webm";
+      var blob = new Blob(chunks, { type: mime.split(";")[0] });
+      if (st.resultUrl) URL.revokeObjectURL(st.resultUrl);
+      st.resultUrl = URL.createObjectURL(blob);
+      var r = $("vmResult"); r.src = st.resultUrl; r.hidden = false;
+      var dl = $("vmDownload"); dl.href = st.resultUrl;
+      dl.download = "video-mix-elevart." + ext; dl.hidden = false;
+      $("vmProg").hidden = true;
+      status("Pronto! Vídeo exportado em " + ext.toUpperCase() + " (" + (blob.size / 1048576).toFixed(1) +
+        " MB, " + size.w + "×" + size.h + "). Baixe e poste onde quiser." +
+        (ext === "webm" ? " Se o Instagram não aceitar WebM, converta pra MP4 antes de postar." : ""));
+      refresh();
+    };
+    var texto = ($("vmTexto").value || "").trim();
+    function draw() {
+      var vw = vid.videoWidth || size.w, vh = vid.videoHeight || size.h;
+      var k = Math.max(size.w / vw, size.h / vh);
+      var dw = vw * k, dh = vh * k;
+      c2.fillStyle = "#000"; c2.fillRect(0, 0, size.w, size.h);
+      c2.drawImage(vid, (size.w - dw) / 2, (size.h - dh) / 2, dw, dh);
+      if (texto) {
+        c2.font = "900 " + Math.round(size.w * 0.045) + "px sans-serif";
+        c2.textAlign = "center";
+        c2.fillStyle = "rgba(0,0,0,.55)";
+        var tw = c2.measureText(texto).width + 36;
+        c2.fillRect((size.w - tw) / 2, size.h - size.h * 0.11, tw, size.w * 0.075);
+        c2.fillStyle = "#fff";
+        c2.fillText(texto, size.w / 2, size.h - size.h * 0.11 + size.w * 0.052);
+      }
+      if (dur()) $("vmProgBar").style.width = Math.min(100, vid.currentTime / dur() * 100) + "%";
+      if (st.exporting) st.raf = requestAnimationFrame(draw);
+    }
+    vid.pause(); aud.pause(); vid.currentTime = 0; aud.currentTime = 0;
+    status("Exportando em tempo real (" + Math.round(dur()) + "s)… não feche esta tela.");
+    rec.start(500); draw();
+    await vid.play().catch(function () {});
+    if (st.audioName) aud.play().catch(function () {});
+    var fim = function () { if (st.exporting) { vid.removeEventListener("ended", fim); stopAll(); } };
+    vid.addEventListener("ended", fim);
+  };
+  refresh();
+})();
+// --- Separador + Vídeo IA: servidor em preparação (mesmo padrão do Lyria) ---
+(function () {
+  var SUPABASE_URL = "https://qpbrzruafinsktztwiax.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwYnJ6cnVhZmluc2t0enR3aWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDY5NzUsImV4cCI6MjExMjAyMjk3NX0.9MMBoKPUdkMnkXjJE5joNbiIs-yE19s4OB5UP0ymmeA";
+  var AUTH_KEY = "sb-qpbrzruafinsktztwiax-auth-token";
+  function sessao() {
+    try {
+      var s = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+      s = s && (s.currentSession || s);
+      if (!s || !s.access_token) return null;
+      if (s.expires_at && s.expires_at * 1000 < Date.now()) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  async function chamar(fn, token, body) {
+    var r = await fetch(SUPABASE_URL + "/functions/v1/" + fn, {
+      method: "POST",
+      headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    return { status: r.status, d: await r.json().catch(function () { return {}; }) };
+  }
+  function msgErro(out, res, nome) {
+    if (res.status === 503 || res.d.codigo === "nao-configurado") {
+      out.innerHTML = "<b>Em preparação:</b> falta ligar o servidor do " + nome + " e testar. Nada foi cobrado e nenhum arquivo saiu do aparelho.";
+      return true;
+    }
+    if (res.status === 402 || res.d.codigo === "sem-creditos") {
+      out.innerHTML = "<b>Sem créditos:</b> a compra de créditos ainda não está ligada — nada foi cobrado.";
+      return true;
+    }
+    if (res.status === 401) { out.textContent = "Sessão vencida: entre de novo na sua conta Elevart e tente outra vez."; return true; }
+    if (res.status >= 400) { out.textContent = res.d.error || "Não foi possível agora. Crédito não é gasto em erro."; return true; }
+    return false;
+  }
+  var sepFile = null;
+  if ($("sepImportBtn")) {
+    $("sepImportBtn").onclick = function () { $("sepFile").click(); };
+    $("sepFile").onchange = function () {
+      sepFile = this.files && this.files[0]; if (!sepFile) return;
+      $("sepBtn").disabled = false;
+      $("sepOut").textContent = "Música escolhida: " + sepFile.name + " (" + (sepFile.size / 1048576).toFixed(1) + " MB). Toque em Separar.";
+    };
+    $("sepBtn").onclick = async function () {
+      var out = $("sepOut"), btn = $("sepBtn");
+      if (!sepFile) return;
+      if (sepFile.size > 26214400) { out.textContent = "Arquivo maior que 25 MB: use uma versão menor (MP3)."; return; }
+      var s = sessao();
+      if (!s) { out.innerHTML = "Entre na sua <b>conta Elevart</b> (mesmo login dos cursos) e volte aqui: a separação fica ligada à sua conta e aos seus créditos."; return; }
+      btn.disabled = true;
+      try {
+        // 1) Confere se o servidor já ligou ANTES de enviar o arquivo.
+        var st = await chamar("separar-instrumentos", s.access_token, { acao: "status" });
+        if (msgErro(out, st, "Separador")) return;
+        out.textContent = "Enviando a música pro servidor…";
+        var uid = (s.user && s.user.id) || "";
+        var caminho = uid + "/" + Date.now() + "-" + sepFile.name.replace(/[^\w.\-]+/g, "_");
+        var up = await fetch(SUPABASE_URL + "/storage/v1/object/servidor-ia/" + caminho, {
+          method: "POST",
+          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + s.access_token,
+                     "Content-Type": sepFile.type || "audio/mpeg", "x-upsert": "true" },
+          body: sepFile
+        });
+        if (!up.ok) { out.textContent = "Não consegui enviar o arquivo. Confira a internet e tente de novo; nada foi cobrado."; return; }
+        out.textContent = "Separando com IA… pode levar 1 a 4 minutos. Não feche esta tela.";
+        var res = await chamar("separar-instrumentos", s.access_token,
+          { acao: "separar", caminho: caminho, modo: $("sepModo").value });
+        if (msgErro(out, res, "Separador")) return;
+        var html = "<b>Pistas prontas!</b> Baixe cada uma:<br>";
+        (res.d.pistas || []).forEach(function (p) {
+          html += '<a class="pl-chip" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="' +
+            p.url + '" download>⬇ ' + p.nome + "</a>";
+        });
+        $("sepLinks").innerHTML = html;
+        out.innerHTML = "Separação concluída." +
+          (typeof res.d.creditosRestantes === "number" ? " Créditos restantes: <b>" + res.d.creditosRestantes + "</b>." : "");
+      } catch (e) {
+        out.textContent = "Sem conexão com o servidor agora. Confira a internet e tente de novo; nada foi cobrado.";
+      } finally { btn.disabled = false; }
+    };
+  }
+  if ($("viaBtn")) {
+    $("viaBtn").onclick = async function () {
+      var out = $("viaOut"), btn = $("viaBtn");
+      var prompt = ($("viaPrompt").value || "").trim();
+      if (prompt.length < 10) { out.textContent = "Descreva o vídeo com pelo menos 10 letras: cena, clima e movimento."; return; }
+      var s = sessao();
+      if (!s) { out.innerHTML = "Entre na sua <b>conta Elevart</b> (mesmo login dos cursos) e volte aqui: o vídeo IA fica ligado à sua conta e aos seus créditos."; return; }
+      btn.disabled = true;
+      try {
+        var st = await chamar("gerar-video-ia", s.access_token, { acao: "status" });
+        if (msgErro(out, st, "Vídeo IA")) return;
+        out.textContent = "Criando seu vídeo com IA… pode levar alguns minutos. Não feche esta tela.";
+        var res = await chamar("gerar-video-ia", s.access_token,
+          { acao: "gerar", prompt: prompt, formato: $("viaFmt").value, duracao: Number($("viaDur").value) });
+        if (msgErro(out, res, "Vídeo IA")) return;
+        if (!res.d.videoBase64) { out.textContent = "A IA não devolveu o vídeo. Crédito não é gasto em erro."; return; }
+        var bin = atob(res.d.videoBase64), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([bytes], { type: res.d.mimeType || "video/mp4" }));
+        var v = $("viaResult"); v.src = url; v.hidden = false;
+        var dl = $("viaDownload"); dl.href = url; dl.hidden = false;
+        out.innerHTML = "<b>Seu vídeo ficou pronto!</b> Assista e baixe abaixo." +
+          (typeof res.d.creditosRestantes === "number" ? " Créditos restantes: <b>" + res.d.creditosRestantes + "</b>." : "");
+      } catch (e) {
+        out.textContent = "Sem conexão com o servidor agora. Confira a internet e tente de novo; nada foi cobrado.";
+      } finally { btn.disabled = false; }
+    };
+  }
 })();
 
 buildInstrumentSelect();

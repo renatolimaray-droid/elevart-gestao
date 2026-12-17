@@ -608,6 +608,44 @@ results.push({ name: "T37z CSS desktop 2 colunas (≥900 px, grid 1fr 1fr)", ok:
 // --- T39: Fase 6 — viewport não bloqueia o zoom (acessibilidade) ---
 results.push({ name: "T39 viewport permite zoom (sem maximum-scale/user-scalable=no)", ok: html.indexOf("user-scalable=no") === -1 && html.indexOf("maximum-scale") === -1 && html.indexOf("width=device-width, initial-scale=1.0") >= 0, detail: "zoom liberado" });
 
+// --- T41: Estúdio final (2026-12-17) — master/multipista/song/vocal/wav ---
+(function(){
+  const sb={console,setInterval,clearInterval,setTimeout,clearTimeout,performance,
+    document:{getElementById:()=>makeEl("div"),createElement:t=>makeEl(t),querySelectorAll:()=>[]},
+    navigator:{serviceWorker:{register:()=>Promise.resolve()},mediaDevices:{}},window:{},
+    localStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{},clear:()=>{}}};
+  sb.window=sb; vm.createContext(sb);
+  try{
+    vm.runInContext(scriptSrc+`
+      const quiet=[new Float32Array(4800).map((_,i)=>0.1*Math.sin(i/10))];
+      const m=masterProcess(quiet,{drive:1.5,ceiling:0.89,fade:100});
+      const mix=mixTracksData([{channels:[new Float32Array([0.8,0.8])],gain:1},{channels:[new Float32Array([0.8])],gain:1,mute:true},{channels:[new Float32Array([0.1,0.1,0.1])],gain:0.5,solo:false}]);
+      const mixSolo=mixTracksData([{channels:[new Float32Array([0.5])],solo:true},{channels:[new Float32Array([0.5])]}]);
+      const song=songStarterGenerate("jazz",0,96,42), song2=songStarterGenerate("jazz",0,96,42);
+      const wav=encodeWAV([new Float32Array([0,0.5,-0.5])],44100);
+      globalThis.__t41={peakAfter:m.peakAfter,rmsUp:m.rmsAfter>m.rmsBefore,fade0:m.channels[0][0],
+        mixLen:mix.channels[0].length,mixPeak:mix.peak,mixActive:mix.active,soloActive:mixSolo.active,
+        chords:song.chords.map(c=>c.label).join(","),mel:song.melody.length,det:JSON.stringify(song)===JSON.stringify(song2),
+        wavLen:wav.byteLength,wavHead:String.fromCharCode(...new Uint8Array(wav.slice(0,4))),
+        vocal:vocalScore([0,10,-20,100]),vocalEmpty:vocalScore([]).n,
+        vm916:vmComputeSize(1920,1080,"9:16"),vm169:vmComputeSize(720,1280,"16:9"),vmOrig:vmComputeSize(1920,1080,"original"),vmMime:vmPickMime(m=>m.indexOf("webm")>=0),vmMimeMp4:vmPickMime(()=>true)};
+    `,sb,{filename:"afinador.html<script>#t41"});
+    const t=sb.__t41;
+    results.push({name:"T41 master normaliza sem passar do teto",ok:t.peakAfter<=0.89&&t.peakAfter>0.5,detail:"pico="+t.peakAfter.toFixed(3)});
+    results.push({name:"T41b master sobe volume médio + fade",ok:t.rmsUp&&t.fade0===0,detail:"rmsUp="+t.rmsUp});
+    results.push({name:"T41c multipista mistura respeita mudo/teto",ok:t.mixActive===2&&t.mixLen===3&&t.mixPeak<=0.89,detail:JSON.stringify(t)});
+    results.push({name:"T41d multipista solo isola",ok:t.soloActive===1,detail:String(t.soloActive)});
+    results.push({name:"T41e SongStarter jazz II-V-I determinístico",ok:t.chords==="Dm7,G7,Cmaj7,Am7"&&t.mel===16&&t.det,detail:t.chords});
+    results.push({name:"T41f WAV válido",ok:t.wavHead==="RIFF"&&t.wavLen===44+6,detail:t.wavHead+" "+t.wavLen});
+    results.push({name:"T41g treinador vocal pontua",ok:t.vocal.inTunePct===75&&t.vocalEmpty===0,detail:JSON.stringify(t.vocal)});
+    results.push({name:"T41h nenhum EM DESENVOLVIMENTO; servidor/IA em preparação",ok:(html.match(/EM DESENVOLVIMENTO/g)||[]).length===0&&(html.match(/EM PREPARAÇÃO/g)||[]).length===5,detail:String((html.match(/EM PREPARAÇÃO/g)||[]).length)});
+    results.push({name:"T42 Vídeo Mix tamanhos 9:16/16:9/original pares",ok:t.vm916.w===720&&t.vm916.h===1280&&t.vm169.w===1280&&t.vm169.h===720&&t.vmOrig.w===1280&&t.vmOrig.h===720,detail:JSON.stringify([t.vm916,t.vm169,t.vmOrig])});
+    results.push({name:"T42b Vídeo Mix escolhe MP4 se der, senão WebM",ok:t.vmMimeMp4.indexOf("mp4")>=0&&t.vmMime.indexOf("webm")>=0,detail:t.vmMimeMp4+" | "+t.vmMime});
+    results.push({name:"T42c cards Vídeo Mix/Separador/Vídeo IA presentes",ok:["cardVideoMix","cardSeparador","cardVideoIA","vmExportBtn","sepBtn","viaBtn"].every(id=>html.indexOf('id="'+id+'"')>=0),detail:"cards+botões"});
+  }catch(e){results.push({name:"T41 estúdio final (erro)",ok:false,detail:String(e)});}
+})();
+
+
 let fails = 0;
 for (const r of results) {
   console.log((r.ok ? "PASS" : "FAIL") + "  " + r.name + (r.detail ? "  [" + r.detail + "]" : ""));
