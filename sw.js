@@ -5,8 +5,8 @@
 // apaga caches com o prefixo "afinador-". Nunca apagar os caches dos outros
 // apps (ex.: "elevart-app-v5") — o activate antigo apagava TODOS os caches
 // exceto o dele e quebrava o offline do App Elevart.
-const CACHE = "afinador-elevart-v14";
-const FILES = ["afinador.html", "logo-elevart.png", "manifest-afinador.json", "images/icon-afinador.svg", "images/icon-afinador-192.png", "images/icon-afinador-512.png"];
+const CACHE = "afinador-elevart-v15";
+const FILES = ["afinador.html", "jazz-guitar-academy.html", "logo-elevart.png", "manifest-afinador.json", "images/icon-afinador.svg", "images/icon-afinador-192.png", "images/icon-afinador-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));

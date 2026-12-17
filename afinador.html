@@ -292,6 +292,10 @@
   .vm-vol input{flex:1;accent-color:var(--pink)}
   .vm-prog{height:10px;border-radius:6px;background:#222;margin-top:12px;overflow:hidden}
   .vm-prog i{display:block;height:100%;width:0;background:var(--pink);transition:width .3s}
+  .jazz-cta{width:100%;text-align:left;background:linear-gradient(135deg,#1c1408,#111);border:1px solid #d4af37;color:#fff;border-radius:20px;padding:18px;cursor:pointer;margin-bottom:14px}
+  .jazz-cta b{font-size:19px;display:block}.jazz-cta b .g{color:#d4af37}.jazz-cta span{color:#ddd;font-size:13px;line-height:1.5;display:block;margin-top:5px}
+  .jazz-cta .go{color:var(--pink);font-weight:900;margin-top:10px}
+  .jazz-frame{width:100%;height:calc(100dvh - 210px);min-height:480px;border:1px solid #2a2a2a;border-radius:18px;background:#070708}
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
 </style>
 </head>
@@ -308,6 +312,8 @@
     </div>
     <div class="sec-t">Central de ferramentas</div>
     <div class="tools-grid"><button class="tool-card" data-go="afinar" data-name="Afinador"><span class="ic">♫</span>Afinador<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="metronomo" data-name="Metrônomo"><span class="ic">◉</span>Metrônomo<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Masterização"><span class="ic">✦</span>Masterização<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Separador de instrumentos"><span class="ic">≣</span>Separador de instrumentos<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM PREPARAÇÃO</span></button><button class="tool-card" data-go="player" data-name="AudioStretch"><span class="ic">⏭</span>AudioStretch<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="ferramentas" data-name="Paleta musical"><span class="ic">◐</span>Paleta musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="SongStarter"><span class="ic">✧</span>SongStarter<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card" data-go="estudio" data-name="Treinador vocal"><span class="ic">♩</span>Treinador vocal<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Vídeo Mix"><span class="ic">▣</span>Vídeo Mix<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Vídeo IA"><span class="ic">⬢</span>Vídeo IA<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM PREPARAÇÃO</span></button><button class="tool-card" data-go="treino" data-name="Quiz musical"><span class="ic">?</span>Quiz musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Identificador de acordes"><span class="ic">♬</span>Identificador de acordes<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Analisador de tonalidade"><span class="ic">◎</span>Analisador de tonalidade<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Gravador multipista"><span class="ic">☰</span>Gravador multipista<br><span class="badge premium">💎 PREMIUM</span></button></div>
+    <div class="sec-t">Aprendizado</div>
+    <button class="jazz-cta" data-go="jazz"><b>🎸 Jazz <span class="g">Guitar Academy</span></b><span>Temporada 1 completa: 5 episódios em cenas, braço interativo, biblioteca de acordes e certificado. Dentro do afinador, funciona offline.</span><span class="go">Abrir a Academy →</span></button>
     <div class="sec-t">Planos</div>
     <button class="plans-cta" data-go="planos"><b>💎 Elevart Premium — em breve</b><span>Grátis: afinador, metrônomo, player, quiz, tonalidade e acordes. Premium: masterização, multipista, SongStarter e Vídeo Mix já funcionam offline (liberados nesta fase, sem cobrança). Separador e Vídeo IA estão em preparação (servidor/IA).</span><span class="go">Ver planos e comparação →</span></button>
     <div class="sec-t">Minhas coleções</div>
@@ -606,6 +612,7 @@
 
   <!-- ============ TREINO DE OUVIDO ============ -->
   <section class="tab-panel" id="panel-treino" data-tab="treino" hidden>
+  <button class="jazz-cta" data-go="jazz"><b>🎸 Jazz <span class="g">Guitar Academy</span></b><span>Curso audiovisual de guitarra jazz: temporadas, episódios em cenas, exercícios e certificado — sem sair do afinador.</span><span class="go">Abrir a Academy →</span></button>
   <div class="card" id="cardTreino">
     <h2>👂 Treino de ouvido</h2>
     <div class="status" id="quizStatus">Aperte o botão e descubra qual nota tocou.</div>
@@ -882,6 +889,11 @@
     <video class="vm-video" id="viaResult" controls playsinline hidden></video>
     <div class="pl-row"><a class="pl-chip" id="viaDownload" hidden download="video-ia-elevart.mp4" style="text-align:center;text-decoration:none">⬇ Baixar vídeo</a></div>
   </div>
+  </section>
+  <section class="tab-panel" id="panel-jazz" data-tab="jazz" hidden>
+    <button class="big-btn ghost" data-go="treino" style="margin-bottom:12px">← Voltar ao Aprendizado</button>
+    <iframe class="jazz-frame" id="jazzFrame" title="Jazz Guitar Academy" loading="lazy"></iframe>
+    <p class="hint">A Academy fica guardada no aparelho junto do afinador: depois da primeira visita, abre sem internet. O progresso das aulas é salvo neste celular.</p>
   </section>
   <section class="tab-panel plan-wrap" id="panel-planos" data-tab="planos" hidden>
     <div class="plan-hero"><span class="badge premium">💎 PREMIUM EM BREVE</span><h2>Planos do Afinador Elevart</h2><p>Preço <b>sugerido</b>, ainda <b>não estamos cobrando</b>. Masterização, multipista, SongStarter e Vídeo Mix já funcionam offline e estão liberados nesta fase; a cobrança só liga com pagamento e entrega testados.</p></div>
@@ -2991,12 +3003,13 @@ function stopGen() {
 // ==================== ABAS (Fase 3B) ====================
 // Afinar · Metrônomo · Ferramentas · Treino — Afinar ativa por padrão.
 // A aba atual é salva no Store e restaurada na abertura.
-const TABS = ["inicio", "afinar", "metronomo", "ferramentas", "treino", "ideias", "player", "estudio", "planos"];
+const TABS = ["inicio", "afinar", "metronomo", "ferramentas", "treino", "ideias", "player", "estudio", "planos", "jazz"];
 function showTab(name) {
   if (!TABS.includes(name)) name = "inicio";
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".bn-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === name && !b.dataset.scroll));
   document.querySelectorAll(".tab-panel").forEach(p => { p.hidden = p.dataset.tab !== name; });
+  if (name === "jazz") { const f = document.getElementById("jazzFrame"); if (f && !f.src) f.src = "jazz-guitar-academy.html"; }
   Store.save({ tab: name });
 }
 document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
