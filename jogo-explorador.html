@@ -704,6 +704,14 @@
     background: rgba(4,24,48,.55); border-width: 1px; padding: 3px 9px; border-radius: 999px; }
   #toast { font-size: 12.5px; padding: 5px 12px; background: rgba(13,13,13,.72); border-width: 1px; }
   body.is-playing #hud #hudScoreChip { display: inline-block !important; }
+  /* 2026-12-17 Renato: "apareceram coisas tipo salva-vidas" — fora tudo:
+     círculo do gesto, avisos, balão, dica, banner e chips extras. */
+  #gestureMark, #gestureTip { display: none !important; }
+  body.is-playing #toast, body.is-playing #nexusBubble,
+  body.is-playing #levelBanner { display: none !important; }
+  body.is-playing #hud #hudLevel, body.is-playing #hud #hudWeapon,
+  body.is-playing #hud #hudSpecial, body.is-playing #hud #hudGrenade,
+  body.is-playing #hud #hudVehicle { display: none !important; }
   @media (orientation: landscape) {
     body.is-playing #stage { width: min(100%, calc(var(--appH, 100dvh) * 16 / 9)); }
   }
@@ -716,7 +724,7 @@
     <canvas id="game" width="960" height="540"></canvas>
     <div id="gestureLayer" aria-label="Controles por gesto: segure para andar, deslize para cima para pular, para baixo para agachar, toque rápido para atirar">
       <div id="gestureMark"></div>
-      <div id="gestureTip">👆 arraste anda • toque atira • ⬆ pula • ⬇ agacha • segure = especial • 2 dedos = pausa</div>
+      <div id="gestureTip">segure direita = corre • toque atira • ⬆ pula • ⬇ agacha • 2 dedos = pausa</div>
     </div>
     <div id="levelProgressBar"><div id="levelProgressFill"></div></div>
     <div id="hud">
@@ -3158,20 +3166,23 @@ function gestureSync() {
     try { layer.setPointerCapture(e.pointerId); } catch (err) {}
     Sound.init();
     const rel = relX(e);
-    // OPERAÇÃO TERRA: metade esquerda = movimento (arrasto), direita = câmera
-    const side = rel < 0.5 ? 'move' : 'look';
-    const dir = side === 'move' ? (rel < 0.22 ? -1 : 1) : 0;
+    // 2026-12-17 Renato: correr não funcionava (só arrasto longo na
+    // esquerda; direita era câmera). Agora simples, tipo Zombie Tsunami:
+    // segurar o lado direito CORRE pra frente na hora; lado esquerdo anda
+    // pra trás; arrastar p/ qualquer lado corre naquela direção.
+    const side = 'move';
+    const dir = rel < 0.45 ? -1 : 1;
     terraHudWake();
     const ptr = {
       id: e.pointerId, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY,
-      t0: Date.now(), dir, side, run: false,
+      t0: Date.now(), dir, side, run: rel >= 0.55,
       crouch: false, aimUp: false, jumped: false, swiped: false, moved: 0, seq: ++gestureSeq,
       held: false, holdTimer: null,
     };
     // INTERFACE LIMPA: segurar parado ~0,45s = ação secundária (Especial).
     // Se arrastar/deslizar antes, o timer é cancelado no pointermove.
     ptr.holdTimer = setTimeout(() => {
-      if (state === 'playing' && gesturePointers.get(e.pointerId) === ptr && ptr.moved < 18 && !ptr.swiped) {
+      if (state === 'playing' && gesturePointers.get(e.pointerId) === ptr && ptr.moved < 18 && !ptr.swiped && !ptr.run) {
         ptr.held = true; fireSpecial();
       }
     }, 450);
@@ -3197,16 +3208,12 @@ function gestureSync() {
     const dx = e.clientX - ptr.startX, dy = e.clientY - ptr.startY;
     ptr.moved = Math.max(ptr.moved, Math.hypot(dx, dy));
     if (ptr.moved >= 18 && ptr.holdTimer) { clearTimeout(ptr.holdTimer); ptr.holdTimer = null; }
-    if (ptr.side === 'look') {
-      // lado direito arrasta a câmera (olhar à frente/atrás) sem andar
-      terraCamLookTarget = clamp(dx * 1.35, -190, 240);
-      ptr.moved = Math.max(ptr.moved, Math.abs(dx));
-    } else {
-      // lado esquerdo: arrasto manda na direção; arrasto longo = corre
-      if (dx > 24 && ptr.dir !== 1) { ptr.dir = 1; ptr.seq = ++gestureSeq; }
-      else if (dx < -24 && ptr.dir !== -1) { ptr.dir = -1; ptr.seq = ++gestureSeq; }
-      ptr.run = Math.abs(dx) > 62 && Math.sign(dx) === ptr.dir;
-    }
+    // arrasto manda: >12px anda na direção, >34px CORRE (limiar curto,
+    // dedo natural do celular). Sem arrasto, vale o lado segurado.
+    if (dx > 12 && ptr.dir !== 1) { ptr.dir = 1; ptr.seq = ++gestureSeq; }
+    else if (dx < -12 && ptr.dir !== -1) { ptr.dir = -1; ptr.seq = ++gestureSeq; }
+    if (Math.abs(dx) > 34) ptr.run = true;
+    else if (Math.abs(dx) > 12) ptr.run = false;
     // deslizar p/ cima = pula (uma vez por deslize; voltar o dedo rearma)
     // 2026-12-17 Renato A54: limiar curto e diagonal aceita (antes 42px
     // quase vertical falhava no deslize natural andando)
@@ -3214,7 +3221,6 @@ function gestureSync() {
       ptr.aimUp = true; ptr.swiped = true;
       if (!ptr.jumped) { ptr.jumped = true; pressJump(); }
     } else if (dy > -16) { ptr.aimUp = false; ptr.jumped = false; }
-    if (Math.abs(dx) > 86 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - ptr.t0 < 280 && !ptr.dodged) { ptr.dodged = true; ptr.swiped = true; tryDodge(dx > 0 ? 1 : -1); }
     // deslizar p/ baixo = agacha; correndo no chão vira deslize rápido
     if (dy > 32 && Math.abs(dy) > Math.abs(dx) * 0.5) {
       if (!ptr.crouch && player && player.onGround && Math.abs(player.vx) > 4.2) { slideT = 28; tryDodge(player.dir); }
@@ -5903,7 +5909,6 @@ function drawBossIntro() {
   ctx.fillText(boss.icon + ' ' + boss.name, 0, 0);
   ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#ffd54f';
-  ctx.fillText('DERROTE O CHEFE!', 0, 40);
   ctx.restore();
 }
 
@@ -6054,7 +6059,6 @@ function drawGiant(g, frame) {
   const bw = 190, bx = x + g.w / 2 - bw / 2, by = Math.max(8, g.y - 42);
   ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(bx - 3, by - 16, bw + 6, 28);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('👾 GIGANTE DA PERSEGUIÇÃO — atire no olho!', x + g.w / 2, by - 4);
   ctx.fillStyle = '#3a0d2e'; ctx.fillRect(bx, by, bw, 9);
   ctx.fillStyle = '#FF2E9A'; ctx.fillRect(bx, by, bw * Math.max(0, g.hp / g.maxHp), 9);
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(bx, by, bw, 9);
@@ -6125,7 +6129,6 @@ function drawBossCore(b, frame) {
   ctx.beginPath(); ctx.arc(kx, ky, core.r + 6, frame / 14, frame / 14 + Math.PI * 1.45); ctx.stroke();
   ctx.beginPath(); ctx.arc(kx, ky, core.r + 6, frame / 14 + Math.PI, frame / 14 + Math.PI * 2.45); ctx.stroke();
   ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
-  ctx.fillText('NÚCLEO', kx, ky - core.r - 13);
   ctx.restore();
 }
 let frameCount = 0;
@@ -7501,7 +7504,6 @@ function drawHumanityPickups() {
     ctx.beginPath(); ctx.arc(bx, 382 + Math.sin(frameCount / 14) * 4, 5, 0, Math.PI * 2);
     ctx.fillStyle = cp.active ? '#40c4ff' : '#78909c'; ctx.fill();
     ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e1f5fe';
-    ctx.fillText(cp.active ? 'BEACON ✓' : 'BEACON', bx, 362);
     ctx.restore();
   });
   // painéis holográficos de laboratório/nave (mundos 3 e 4) sem remover cenário
@@ -7517,7 +7519,8 @@ function drawHumanityPickups() {
     ctx.restore();
   }
 }
-function drawCompanionLabel(x, y, name, color) {
+function drawCompanionLabel() {} // tela limpa: sem nomes sobre personagens
+function drawCompanionLabelUnused(x, y, name, color) {
   ctx.save();
   ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(0,0,0,.55)';
@@ -7608,13 +7611,6 @@ function drawHumanity() {
       ctx.fillStyle = '#37474f'; ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(-15, -42, 30, 26, 7); ctx.fill(); ctx.stroke(); // cabeça
       ctx.fillStyle = '#40c4ff'; ctx.fillRect(dir > 0 ? 2 : -13, -33, 11, 5); // visor
-      // escudo holográfico no braço da frente
-      const shA = c.flashT > 0 ? 0.85 : 0.4 + 0.14 * Math.sin(frameCount / 10);
-      ctx.strokeStyle = 'rgba(64,196,255,' + shA + ')'; ctx.lineWidth = c.flashT > 0 ? 6 : 3.5;
-      ctx.beginPath(); ctx.arc(dir * 40, 14, 40, dir > 0 ? -1.25 : Math.PI - 1.25, dir > 0 ? 1.25 : Math.PI + 1.25); ctx.stroke();
-      ctx.fillStyle = 'rgba(64,196,255,' + (shA * 0.16) + ')';
-      ctx.beginPath(); ctx.arc(dir * 40, 14, 40, dir > 0 ? -1.25 : Math.PI - 1.25, dir > 0 ? 1.25 : Math.PI + 1.25);
-      ctx.lineTo(dir * 40, 14); ctx.closePath(); ctx.fill();
       ctx.restore();
       drawCompanionLabel(x, y - 52, 'TITAN', '#ffca28');
     }
@@ -7633,16 +7629,6 @@ function drawHumanity() {
     ctx.beginPath(); ctx.moveTo(6, -20); ctx.lineTo(15, -20); ctx.stroke(); // visor
     ctx.beginPath(); ctx.moveTo(-6, 12); ctx.lineTo(-8, 24); ctx.moveTo(7, 12); ctx.lineTo(9, 24); ctx.stroke(); // pernas
     ctx.restore();
-    if (tempShield > 0 || holoShieldT > 0) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(64,196,255,' + (0.55 + 0.3 * Math.sin(frameCount / 6)) + ')';
-      ctx.lineWidth = 3;
-      for (let k = 0; k < 6; k++) {
-        const a0 = frameCount / 26 + k * Math.PI / 3;
-        ctx.beginPath(); ctx.arc(cx, cy, 46, a0, a0 + 0.72); ctx.stroke(); // hexágonos do escudo
-      }
-      ctx.restore();
-    }
   }
 }
 function drawRemotePlayer() {
