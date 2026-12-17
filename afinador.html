@@ -234,6 +234,19 @@
   .pl-item .nm{flex:1;font-weight:800;font-size:15px;word-break:break-word}
   .pl-item .sz{font-size:12px;color:var(--muted);display:block;margin-top:2px;font-weight:700}
   .pl-del{background:none;border:2px solid #333;color:#fff;border-radius:10px;padding:9px 11px;font-weight:900;cursor:pointer}
+  /* ===== ANÁLISE (tonalidade + acordes) ===== */
+  .an-key{font-size:30px;font-weight:900;text-align:left;margin-top:14px}
+  .an-key span{color:var(--pink)}
+  .an-conf{height:12px;background:#222;border-radius:99px;overflow:hidden;margin-top:10px}
+  .an-conf i{display:block;height:100%;background:var(--pink);border-radius:99px}
+  .an-note{font-size:13px;color:#ddd;line-height:1.55;text-align:left;margin-top:10px}
+  .an-prog{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .an-chip{padding:11px 13px;border-radius:12px;border:2px solid var(--pink);background:#2a0a1e;color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+  .an-chip small{display:block;font-size:11px;color:#ddd;font-weight:700;margin-top:2px}
+  .an-list{text-align:left;margin-top:12px}
+  .an-row{display:flex;gap:10px;align-items:center;width:100%;padding:11px 12px;margin-top:8px;border:1px solid #2a2a2a;border-radius:12px;background:#161616;color:#fff;cursor:pointer;text-align:left}
+  .an-row b{font-size:16px}.an-row .tm{color:var(--pink);font-weight:900;min-width:44px}
+  .an-row .cf{margin-left:auto;color:#bbb;font-size:12px;font-weight:800}
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
 </style>
 </head>
@@ -249,7 +262,7 @@
       <button class="qbtn" data-name="Novo projeto"><span class="ic">＋</span>Novo projeto<br><span class="badge dev">EM BREVE</span></button>
     </div>
     <div class="sec-t">Central de ferramentas</div>
-    <div class="tools-grid"><button class="tool-card" data-go="afinar" data-name="Afinador"><span class="ic">♫</span>Afinador<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="metronomo" data-name="Metrônomo"><span class="ic">◉</span>Metrônomo<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="Masterização"><span class="ic">✦</span>Masterização<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Separador de instrumentos"><span class="ic">≣</span>Separador de instrumentos<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="player" data-name="AudioStretch"><span class="ic">⏭</span>AudioStretch<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="ferramentas" data-name="Paleta musical"><span class="ic">◐</span>Paleta musical<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="SongStarter"><span class="ic">✧</span>SongStarter<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Treinador vocal"><span class="ic">♩</span>Treinador vocal<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Vídeo Mix"><span class="ic">▣</span>Vídeo Mix<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Vídeo IA"><span class="ic">⬢</span>Vídeo IA<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="treino" data-name="Quiz musical"><span class="ic">?</span>Quiz musical<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="Identificador de acordes"><span class="ic">♬</span>Identificador de acordes<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Analisador de tonalidade"><span class="ic">◎</span>Analisador de tonalidade<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Gravador multipista"><span class="ic">☰</span>Gravador multipista<br><span class="badge dev">EM DESENVOLVIMENTO</span></button></div>
+    <div class="tools-grid"><button class="tool-card" data-go="afinar" data-name="Afinador"><span class="ic">♫</span>Afinador<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="metronomo" data-name="Metrônomo"><span class="ic">◉</span>Metrônomo<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="Masterização"><span class="ic">✦</span>Masterização<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Separador de instrumentos"><span class="ic">≣</span>Separador de instrumentos<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="player" data-name="AudioStretch"><span class="ic">⏭</span>AudioStretch<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="ferramentas" data-name="Paleta musical"><span class="ic">◐</span>Paleta musical<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="SongStarter"><span class="ic">✧</span>SongStarter<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Treinador vocal"><span class="ic">♩</span>Treinador vocal<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Vídeo Mix"><span class="ic">▣</span>Vídeo Mix<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Vídeo IA"><span class="ic">⬢</span>Vídeo IA<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="treino" data-name="Quiz musical"><span class="ic">?</span>Quiz musical<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="player" data-name="Identificador de acordes"><span class="ic">♬</span>Identificador de acordes<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="player" data-name="Analisador de tonalidade"><span class="ic">◎</span>Analisador de tonalidade<br><span class="badge">DISPONÍVEL</span></button><button class="tool-card" data-go="" data-name="Gravador multipista"><span class="ic">☰</span>Gravador multipista<br><span class="badge dev">EM DESENVOLVIMENTO</span></button></div>
     <div class="sec-t">Minhas coleções</div>
     <div class="cols">
       <button class="col-btn" data-go="player">♫ Músicas importadas<br><span class="badge" id="colMusicas">0 NO APARELHO</span></button>
@@ -710,6 +723,13 @@
       <div class="status" id="plLoopStatus">Toque em “Marcar A” no começo do trecho e “Marcar B” no fim.</div>
       <div class="pl-row"><button class="pl-chip" id="plRepeatBtn">↻ Repetir música toda</button></div>
     </div>
+  </div>
+  <div class="card" id="cardAnalise">
+    <h2>◎ Tonalidade e acordes</h2>
+    <p class="hint" style="margin-top:0">Analisa a música aberta no player, <b>no seu aparelho e offline</b>. É uma estimativa automática: funciona melhor com harmonia clara; voz, bateria e efeitos podem confundir. Confira sempre de ouvido.</p>
+    <button class="big-btn" id="plAnalyzeBtn" style="margin-top:14px" disabled>◎ Analisar tonalidade e acordes</button>
+    <div class="status" id="plAnStatus">Importe e abra uma música para analisar.</div>
+    <div id="plAnResult" hidden></div>
   </div>
   <div class="card" id="cardMusicas">
     <h2>♫ Músicas importadas</h2>
@@ -3308,7 +3328,7 @@ function fmtSize(bytes) {
     $("plName").textContent = track.name;
     $("plMeta").textContent = fmtSize(track.size) + " · guardada no aparelho · offline";
     $("plPlay").textContent = "▶ Tocar";
-    updateLoopUI(); renderList(); computePeaks(track);
+    updateLoopUI(); renderList(); computePeaks(track); renderAnalysis(track);
     if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
       try {
         navigator.mediaSession.metadata = new MediaMetadata({ title: track.name, artist: "Afinador Elevart" });
@@ -3398,6 +3418,133 @@ function fmtSize(bytes) {
     const t = currentTrack();
     drawWave(t && t.peaks, audio.duration ? audio.currentTime / audio.duration : 0);
   });
+
+  // ===== ANÁLISE DE TONALIDADE + ACORDES (offline, aproximada) =====
+  // Cromagrama: FFT 8192 por trecho -> energia das 12 notas. Tonalidade por
+  // correlação com perfis maior/menor (Krumhansl); acordes por comparação do
+  // cromagrama de ~1s com modelos de acorde. Sem servidor, sem IA: é
+  // estimativa matemática, por isso mostramos confiança e aviso honesto.
+  const AN_NAMES = ["Dó","Dó#","Ré","Ré#","Mi","Fá","Fá#","Sol","Sol#","Lá","Lá#","Si"];
+  const AN_CIFRA = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  const AN_MAJOR = [6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+  const AN_MINOR = [6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+  const AN_CHORDS = [
+    {suf:"", nome:"maior", tpl:[1,0,0,0,.85,0,0,.9,0,0,0,0]},
+    {suf:"m", nome:"menor", tpl:[1,0,0,.85,0,0,0,.9,0,0,0,0]},
+    {suf:"7", nome:"dominante", tpl:[1,0,0,0,.8,0,0,.85,0,0,.7,0]},
+    {suf:"maj7", nome:"maior com sétima", tpl:[1,0,0,0,.8,0,0,.85,0,0,0,.7]},
+    {suf:"m7", nome:"menor com sétima", tpl:[1,0,0,.8,0,0,0,.85,0,0,.7,0]},
+    {suf:"dim", nome:"diminuto", tpl:[1,0,0,.8,0,0,.8,0,0,0,0,0]},
+    {suf:"sus4", nome:"suspenso", tpl:[1,0,0,0,0,.85,0,.9,0,0,0,0]},
+  ];
+  function anCorr(a,b){const n=a.length;let ma=0,mb=0;for(let i=0;i<n;i++){ma+=a[i];mb+=b[i];}ma/=n;mb/=n;let num=0,da=0,db=0;for(let i=0;i<n;i++){num+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2;}return da&&db?num/Math.sqrt(da*db):0;}
+  function anFFT(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}
+    for(let len=2;len<=n;len<<=1){const ang=-2*Math.PI/len,wr=Math.cos(ang),wi=Math.sin(ang);
+      for(let i=0;i<n;i+=len){let cwr=1,cwi=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],vr=re[i+j+len/2]*cwr-im[i+j+len/2]*cwi,vi=re[i+j+len/2]*cwi+im[i+j+len/2]*cwr;
+        re[i+j]=ur+vr;im[i+j]=ui+vi;re[i+j+len/2]=ur-vr;im[i+j+len/2]=ui-vi;const t=cwr*wr-cwi*wi;cwi=cwr*wi+cwi*wr;cwr=t;}}}}
+  function anConfLabel(c){return c>=75?"confiança alta":c>=55?"confiança média":"confiança baixa — confira de ouvido";}
+  function renderAnalysis(track){
+    const btn=$("plAnalyzeBtn"),box=$("plAnResult"),st=$("plAnStatus");
+    if(!btn)return;
+    btn.disabled=!track;
+    if(!track){box.hidden=true;st.textContent="Importe e abra uma música para analisar.";return;}
+    const a=track.analysis;
+    if(!a){box.hidden=true;st.textContent="Música aberta: "+track.name+". Toque em analisar.";return;}
+    st.textContent="Análise guardada no aparelho · "+fmtTime(a.seconds)+" analisados"+(a.capped?" (começo da música)":"")+" · estimativa offline";
+    const prog=a.progression.map(c=>'<button class="an-chip" data-t="'+c.t+'">'+c.label+'<small>'+fmtTime(c.t)+'</small></button>').join("");
+    const rows=a.chords.slice(0,60).map(c=>'<button class="an-row" data-t="'+c.t+'"><span class="tm">'+fmtTime(c.t)+'</span><b>'+c.label+'</b><span>'+c.nome+'</span><span class="cf">'+c.conf+'%</span></button>').join("");
+    box.innerHTML='<div class="an-key">Tom provável: <span>'+a.keyName+' '+a.mode+'</span> ('+a.keyCifra+(a.mode==="menor"?"m":"")+')</div>'
+      +'<div class="an-conf"><i style="width:'+a.conf+'%"></i></div>'
+      +'<p class="an-note">'+a.conf+'% · '+anConfLabel(a.conf)+'. Segunda possibilidade: '+a.second+'. Toque num acorde para ouvir naquele ponto.</p>'
+      +(prog?'<div class="sec-t">Progressão principal</div><div class="an-prog">'+prog+'</div>':"")
+      +(rows?'<div class="sec-t">Acordes ao longo da música</div><div class="an-list">'+rows+'</div>':"")
+      +'<p class="an-note">Resultado aproximado, sem internet e sem enviar sua música para ninguém. Modulação, afinação fora do padrão e mix cheia podem gerar erro.</p>';
+    box.hidden=false;
+    box.querySelectorAll("[data-t]").forEach(el=>el.addEventListener("click",()=>{audio.currentTime=parseFloat(el.dataset.t);audio.play().catch(()=>{});window.scrollTo(0,0);}));
+  }
+  async function analyzeTrack(){
+    const track=currentTrack(); if(!track)return;
+    const btn=$("plAnalyzeBtn"),st=$("plAnStatus");
+    btn.disabled=true; audio.pause();
+    try{
+      st.textContent="Lendo a música no aparelho…";
+      const buf=await track.blob.arrayBuffer();
+      const actx=await AudioEngine.resume();
+      const ab=await actx.decodeAudioData(buf);
+      const sr=ab.sampleRate, chans=Math.min(2,ab.numberOfChannels);
+      const maxSec=240, total=Math.min(ab.length,Math.floor(sr*maxSec)), capped=ab.length>total;
+      const N=8192, frames=Math.floor(total/N);
+      if(frames<8)throw new Error("curta");
+      const chromas=[], global=new Array(12).fill(0);
+      const re=new Float64Array(N), im=new Float64Array(N);
+      const data=[]; for(let c=0;c<chans;c++)data.push(ab.getChannelData(c));
+      for(let f=0;f<frames;f++){
+        let rms=0;
+        for(let i=0;i<N;i++){let v=0;for(let c=0;c<chans;c++)v+=data[c][f*N+i]||0;v/=chans;rms+=v*v;
+          const w=0.5-0.5*Math.cos(2*Math.PI*i/(N-1)); re[i]=v*w; im[i]=0;}
+        rms=Math.sqrt(rms/N);
+        const ch=new Array(12).fill(0);
+        if(rms>0.004){
+          anFFT(re,im);
+          for(let k=2;k<N/2;k++){const freq=k*sr/N; if(freq<55)continue; if(freq>5000)break;
+            const mag=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
+            const midi=Math.round(69+12*Math.log2(freq/440));
+            const pc=((midi%12)+12)%12;
+            // peso menor nos agudos: harmônicos altos confundem menos
+            ch[pc]+=Math.sqrt(mag)/(1+freq/1800);
+          }
+          const sum=ch.reduce((x,y)=>x+y,0);
+          if(sum>0)for(let i=0;i<12;i++){ch[i]/=sum;global[i]+=ch[i];}
+        }
+        chromas.push(ch);
+        if(f%50===49){st.textContent="Analisando offline… "+Math.round((f+1)/frames*100)+"%";await new Promise(r=>setTimeout(r,0));}
+      }
+      // tonalidade
+      const keys=[];
+      for(let root=0;root<12;root++)for(const [mode,prof] of [["maior",AN_MAJOR],["menor",AN_MINOR]]){
+        const rotated=prof.map((_,i)=>prof[(i-root+12)%12]);
+        keys.push({root,mode,corr:anCorr(global,rotated)});
+      }
+      keys.sort((x,y)=>y.corr-x.corr);
+      const best=keys[0], margin=best.corr-keys[1].corr;
+      const conf=Math.max(35,Math.min(92,Math.round(100*(0.5+0.5*Math.max(0,best.corr))*(0.72+0.28*Math.min(1,margin*6)))));
+      // acordes por segmento de ~1s (5 quadros)
+      const segFrames=5, segSec=segFrames*N/sr, segs=[];
+      for(let s0=0;s0<chromas.length;s0+=segFrames){
+        const ch=new Array(12).fill(0); let used=0;
+        for(let f=s0;f<Math.min(s0+segFrames,chromas.length);f++){if(chromas[f].some(v=>v>0)){used++;for(let i=0;i<12;i++)ch[i]+=chromas[f][i];}}
+        if(!used){segs.push(null);continue;}
+        let bl=null;
+        for(let root=0;root<12;root++)for(const ct of AN_CHORDS){
+          let dot=0,na=0,nb=0;
+          for(let i=0;i<12;i++){const tv=ct.tpl[(i-root+12)%12];dot+=ch[i]*tv;na+=ch[i]*ch[i];nb+=tv*tv;}
+          let sim=na&&nb?dot/Math.sqrt(na*nb):0;
+          if(ct.tpl.filter(v=>v>0).length>3)sim*=0.93; // acorde de 4 notas precisa provar a 4ª (harmônicos enganam)
+          if(!bl||sim>bl.sim)bl={root,ct,sim};
+        }
+        segs.push({label:AN_CIFRA[bl.root]+bl.ct.suf,nome:AN_NAMES[bl.root]+" "+bl.ct.nome,
+          conf:Math.max(30,Math.min(95,Math.round(bl.sim*100))),t:s0*N/sr});
+      }
+      // suaviza: troca ponto isolado pelo vizinho igual dos dois lados
+      for(let i=1;i<segs.length-1;i++)if(segs[i]&&segs[i-1]&&segs[i+1]&&segs[i-1].label===segs[i+1].label&&segs[i].label!==segs[i-1].label)segs[i]={...segs[i-1],t:segs[i].t};
+      const chords=[];
+      segs.forEach((sg,i)=>{if(!sg)return;const last=chords[chords.length-1];
+        if(last&&last.label===sg.label&&Math.abs(last.t+last.d-sg.t)<segSec*1.6){last.d+=segSec;last.conf=Math.round((last.conf+sg.conf)/2);}
+        else chords.push({...sg,d:segSec});});
+      const byLabel={};
+      chords.forEach(c=>{byLabel[c.label]=(byLabel[c.label]||0)+c.d;});
+      const progression=[]; const seen=new Set();
+      chords.forEach(c=>{if(!seen.has(c.label)&&progression.length<8){seen.add(c.label);progression.push({label:c.label,t:c.t});}});
+      track.analysis={keyName:AN_NAMES[best.root],keyCifra:AN_CIFRA[best.root],mode:best.mode,conf,
+        second:AN_NAMES[keys[1].root]+" "+keys[1].mode,seconds:total/sr,capped,chords,progression,at:Date.now()};
+      await PlayerDB.put(track).catch(()=>{});
+      renderAnalysis(track);
+    }catch(e){
+      st.textContent="Não consegui analisar esse arquivo. Tente MP3 ou M4A, com pelo menos alguns segundos.";
+    }finally{btn.disabled=!currentTrack();}
+  }
+  $("plAnalyzeBtn").addEventListener("click",analyzeTrack);
+
   applyRate(rate, false);
   PlayerDB.all().then(rows => {
     P.tracks = (rows || []).sort((x, y) => y.added - x.added);
