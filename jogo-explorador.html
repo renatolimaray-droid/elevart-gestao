@@ -715,6 +715,20 @@
   @media (orientation: landscape) {
     body.is-playing #stage { width: min(100%, calc(var(--appH, 100dvh) * 16 / 9)); }
   }
+
+  /* 2026-12-17 teste celular paisagem (915x412): o botao Jogar nascia
+     abaixo da dobra (bottom 447 > 412) e o Renato nao via como comecar.
+     Menu compacto so em paisagem baixa: nada removido, resto rola. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #scrMenu .card { padding: 8px 22px; }
+    #scrMenu .hero-ryuji { width: 40px; height: 40px; }
+    #scrMenu .elevart-tag { margin-bottom: 2px; padding: 2px 10px; font-size: 10px; }
+    #scrMenu h1 { font-size: 19px; margin-bottom: 0; }
+    #scrMenu .invasion-tag { font-size: 12px; margin: 1px 0; }
+    #scrMenu p { font-size: 12px; line-height: 1.3; margin: 3px 0; }
+    #scrMenu .balance { margin: 2px 0; }
+    #scrMenu .btn { padding: 7px 16px; font-size: 15px; }
+  }
 </style>
 </head>
 <body>
@@ -757,7 +771,7 @@
       <div class="card">
         <img class="hero-ryuji" src="%C3%8Dcone%20do%20jogo%20512.png" alt="Ryuji Aventureiro" onerror="this.style.display='none'">
         <div class="elevart-tag">✦ ELEVART ✦</div><h1 class="game-title"><span class="t-white">RYUJI</span><br><span class="t-yellow">AVENTURA</span></h1><p class="invasion-tag">👽 INVASÃO ALIENÍGENA 👽</p><p class="invasion-tag" style="color:#40c4ff">🌍 OPERAÇÃO TERRA — HUMANITY &amp; AI</p>
-        <p>Os alienígenas invadiram! Guie <b>Ryuji combatente</b> por <b>5 mundos e 25 fases</b> (Selva, Cidade Destruída, Laboratório, Nave Mãe e Planeta dos Invasores): corra (toque 2× na direção), atire em todas as direções, jogue <b>granadas 💣</b>, ache áreas secretas, derrote o chefão de cada fase e abra o baú.</p>
+        <p>Os alienígenas invadiram! Guie <b>Ryuji combatente</b> por <b>5 mundos e 25 fases</b> (Selva, Cidade Destruída, Laboratório, Nave Mãe e Planeta dos Invasores): <b>toque = pula</b> • <b>segure a direita = corre</b> • <b>deslize ▶ atira</b> • <b>⬇ agacha</b> • <b>2 dedos segurando = pausa</b>; jogue <b>granadas 💣</b>, ache áreas secretas, derrote o chefão de cada fase e abra o baú.</p>
         <p>🏆 Troféus de bronze, prata e ouro aguardam em cada fase.</p>
         <p class="balance" id="menuCoins">🪙 0 moedas</p>
         <button class="btn amber" id="btnPlay">▶ Continuar — Fase 1</button><br>
@@ -821,8 +835,8 @@
         <h2>❓ Como jogar</h2>
         <p><b>Objetivo:</b> repele a invasão alienígena 👽, derrote o chefe 👹 no fim da fase, alcance o baú 🏆 e colete moedas 🪙.</p>
         <p><b>Teclado:</b> <span class="kbd">←</span> <span class="kbd">→</span> ou <span class="kbd">A</span> <span class="kbd">D</span> para andar &nbsp;•&nbsp; <span class="kbd">Espaço</span> ou <span class="kbd">↑</span> para pular &nbsp;•&nbsp; <span class="kbd">X</span> para atirar &nbsp;•&nbsp; <span class="kbd">W</span>/<span class="kbd">↑</span> segurado + atirar = tiro diagonal para cima &nbsp;•&nbsp; <span class="kbd">S</span>/<span class="kbd">↓</span> no ar + atirar = diagonal para baixo (no chão, agacha) &nbsp;•&nbsp; <span class="kbd">F</span> especial ★ &nbsp;•&nbsp; <span class="kbd">G</span> granada 💣 &nbsp;•&nbsp; <span class="kbd">Shift</span> correr &nbsp;•&nbsp; <span class="kbd">R</span> recarregar &nbsp;•&nbsp; <span class="kbd">Q</span> troca de arma &nbsp;•&nbsp; <span class="kbd">P</span> pausa. No ar sem direção: ▲+atirar = reto p/ cima, ▼+atirar = reto p/ baixo.</p>
-        <p><b>Tela limpa (padrão):</b> nenhum botão na partida. Toque = atirar/vasculhar/entrar no veículo • toque duplo = trocar de arma • segurar parado = Especial ★ • deslize ⬆ pula, ⬇ agacha/desliza, lateral rápido = esquiva • toque com <b>2 dedos = pausa</b> (ou <span class="kbd">ESC</span>/<span class="kbd">P</span>). Botões antigos: Configurações → Botões na tela.</p>
-        <p><b>Por gesto (sem botão):</b> toque e <b>segure na metade direita da tela</b> para andar para frente (bem na beirada, ou arrastando longe, ele <b>corre</b>); segure na metade esquerda para voltar. Sem soltar, <b>deslize o dedo para cima para pular</b> andando e <b>para baixo para agachar/deslizar</b> (correndo, vira deslize rápido). <b>Toque rápido atira</b> — pode tocar com outro dedo enquanto segura a direção. Soltou o dedo, para.</p>
+        <p><b>Tela limpa (padrão):</b> nenhum botão na partida. <b>Toque rápido em qualquer lugar = pula</b> (correndo, toque com o outro dedo). <b>Segure a metade direita = corre</b> para frente; <b>segure a esquerda = anda para trás</b>; soltou, para (soltar não pula). <b>Deslize rápido ▶ = atira</b> • <b>⬇ = agacha/desliza</b> • <b>⬆ = pula</b> • <b>2 dedos juntos segurando = pausa</b> (ou <span class="kbd">ESC</span>/<span class="kbd">P</span>).</p>
+        <p><b>Por gesto (sem botão):</b> é o controle principal acima — toque pula, segurar corre/volta, deslize atira/agacha. Perto de esconderijo ou veículo, o toque vasculha / entra e sai do veículo.</p>
         <p><b>No celular (botões, alternativa):</b> segure ◀ ou ▶ para andar e, sem soltar a seta, toque <b>⬆ PULAR</b> com o outro dedo para pular andando. Segurando a direção, a velocidade aumenta aos poucos; 🏃 CORRER segurado sozinho já faz o Ryuji correr na direção que ele está olhando — com a seta, corre na direção da seta (o botão acende ciano; soltou, para). ▼ AGACHAR desvia dos tiros (no ar mira p/ baixo), ATIRAR atira em 5 direções, 💣 GRANADA explode em área, FUNÇÃO ARMA troca entre 8 armas — no chefão o arsenal completo é liberado só durante a luta — e ★ ESPECIAL solta a Rajada Estelar. 10 vidas + corações ❤️ pelo caminho. Armas e itens no 🎒 Inventário.</p>
         <p>👽 Invasores: soldado (rajada), rastejante (avanço rápido), voador (mergulha), aranha extraterrestre (salta), robô de combate (tanque, não pise!), criatura de energia (teleporta, não pise!) e o divisor (vira 2 minis) — e 1 inimigo novo por mundo: Fera da Selva, Drone de Guerra, Mutante, Caçador da Nave e Titã Invasor. Pise nos outros ou atire!</p>
         <p>🛒 No <b>Arsenal</b>: metralhadora, espingarda de combate, lança-chamas, lança-foguetes, energia, canhão laser, plasma especial e granadas. Capacete e escudo bloqueiam golpes!</p>
