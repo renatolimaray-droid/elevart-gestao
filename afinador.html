@@ -272,6 +272,17 @@
   .compare th{color:var(--pink);font-size:11px;letter-spacing:1px;text-transform:uppercase}
   .compare .us{color:#fff;font-weight:900}
   @media(min-width:900px){.plan-wrap{width:min(900px,100%)}.plan-grid{grid-template-columns:1fr 1fr 1fr}}
+  /* ===== ESTÚDIO FINAL 2026-12-17 — master/multipista/vocal/songstarter ===== */
+  .st-track{border:1px solid #2a2a2a;border-radius:16px;padding:14px;margin-top:12px;text-align:left;background:#161616}
+  .st-track h3{font-size:16px}.st-track h3 span{color:var(--pink)}
+  .st-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .st-btn{flex:1;min-width:92px;padding:12px 6px;border-radius:12px;border:2px solid #2a2a2a;background:#1a1a1a;color:#fff;font-size:14px;font-weight:900;cursor:pointer}
+  .st-btn.on{border-color:var(--pink);color:var(--pink);background:#2a0a1e}
+  .st-btn:disabled{opacity:.4}
+  .st-vol{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:#bbb;font-weight:800}
+  .st-out{font-size:15px;line-height:1.65;text-align:left;margin-top:12px;color:#ddd}
+  .st-out b{color:var(--pink)}
+  .st-big{font-size:44px;font-weight:900;text-align:center;margin-top:8px}
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
 </style>
 </head>
@@ -284,17 +295,17 @@
     <div class="quick">
       <button class="qbtn" data-go="player"><span class="ic">⬆</span>Importar áudio<br><span class="badge free">GRÁTIS</span></button>
       <button class="qbtn" data-go="ideias"><span class="ic">●</span>Gravar voz/instrumento<br><span class="badge free">GRÁTIS</span></button>
-      <button class="qbtn" data-name="Novo projeto"><span class="ic">＋</span>Novo projeto<br><span class="badge dev">EM BREVE</span></button>
+      <button class="qbtn" data-go="estudio"><span class="ic">＋</span>Novo projeto<br><span class="badge premium">💎 PREMIUM</span></button>
     </div>
     <div class="sec-t">Central de ferramentas</div>
-    <div class="tools-grid"><button class="tool-card" data-go="afinar" data-name="Afinador"><span class="ic">♫</span>Afinador<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="metronomo" data-name="Metrônomo"><span class="ic">◉</span>Metrônomo<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="" data-name="Masterização" data-premium="1"><span class="ic">✦</span>Masterização<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card premium-card" data-go="" data-name="Separador de instrumentos" data-premium="1"><span class="ic">≣</span>Separador de instrumentos<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="player" data-name="AudioStretch"><span class="ic">⏭</span>AudioStretch<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="ferramentas" data-name="Paleta musical"><span class="ic">◐</span>Paleta musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="" data-name="SongStarter" data-premium="1"><span class="ic">✧</span>SongStarter<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="" data-name="Treinador vocal"><span class="ic">♩</span>Treinador vocal<br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card premium-card" data-go="" data-name="Vídeo Mix" data-premium="1"><span class="ic">▣</span>Vídeo Mix<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card premium-card" data-go="" data-name="Vídeo IA" data-premium="1"><span class="ic">⬢</span>Vídeo IA<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="treino" data-name="Quiz musical"><span class="ic">?</span>Quiz musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Identificador de acordes"><span class="ic">♬</span>Identificador de acordes<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Analisador de tonalidade"><span class="ic">◎</span>Analisador de tonalidade<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="" data-name="Gravador multipista" data-premium="1"><span class="ic">☰</span>Gravador multipista<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button></div>
+    <div class="tools-grid"><button class="tool-card" data-go="afinar" data-name="Afinador"><span class="ic">♫</span>Afinador<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="metronomo" data-name="Metrônomo"><span class="ic">◉</span>Metrônomo<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Masterização"><span class="ic">✦</span>Masterização<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card premium-card" data-go="" data-name="Separador de instrumentos" data-premium="1"><span class="ic">≣</span>Separador de instrumentos<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="player" data-name="AudioStretch"><span class="ic">⏭</span>AudioStretch<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="ferramentas" data-name="Paleta musical"><span class="ic">◐</span>Paleta musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="SongStarter"><span class="ic">✧</span>SongStarter<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card" data-go="estudio" data-name="Treinador vocal"><span class="ic">♩</span>Treinador vocal<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="" data-name="Vídeo Mix" data-premium="1"><span class="ic">▣</span>Vídeo Mix<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card premium-card" data-go="" data-name="Vídeo IA" data-premium="1"><span class="ic">⬢</span>Vídeo IA<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM DESENVOLVIMENTO</span></button><button class="tool-card" data-go="treino" data-name="Quiz musical"><span class="ic">?</span>Quiz musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Identificador de acordes"><span class="ic">♬</span>Identificador de acordes<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Analisador de tonalidade"><span class="ic">◎</span>Analisador de tonalidade<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Gravador multipista"><span class="ic">☰</span>Gravador multipista<br><span class="badge premium">💎 PREMIUM</span></button></div>
     <div class="sec-t">Planos</div>
-    <button class="plans-cta" data-go="planos"><b>💎 Elevart Premium — em breve</b><span>Grátis: afinador, metrônomo, player, quiz, tonalidade e acordes. Premium futuro: separador, masterização, multipista, SongStarter, Vídeo Mix e Vídeo IA.</span><span class="go">Ver planos e comparação →</span></button>
+    <button class="plans-cta" data-go="planos"><b>💎 Elevart Premium — em breve</b><span>Grátis: afinador, metrônomo, player, quiz, tonalidade e acordes. Premium: masterização, multipista e SongStarter já funcionam offline (liberados nesta fase, sem cobrança). Separador, Vídeo Mix e Vídeo IA seguem em desenvolvimento (servidor/IA).</span><span class="go">Ver planos e comparação →</span></button>
     <div class="sec-t">Minhas coleções</div>
     <div class="cols">
       <button class="col-btn" data-go="player">♫ Músicas importadas<br><span class="badge" id="colMusicas">0 NO APARELHO</span></button>
       <button class="col-btn" data-go="ideias">● Gravações pessoais</button>
-      <button class="col-btn" data-name="Projetos musicais">▤ Projetos musicais<br><span class="badge dev">EM BREVE</span></button>
+      <button class="col-btn" data-go="estudio">▤ Projetos musicais<br><span class="badge premium">💎 PREMIUM</span></button>
       <button class="col-btn" data-go="treino">↗ Exercícios salvos</button>
       <button class="col-btn" data-go="ideias">↺ Histórico de atividades</button>
     </div>
@@ -764,11 +775,53 @@
     <div class="status" id="plEmpty">Importe a primeira música para começar.</div>
   </div>
   </section>
+
+  <section class="tab-panel" id="panel-estudio" data-tab="estudio" hidden>
+  <div class="card" id="cardMaster">
+    <h2>✦ Masterização básica <span class="badge premium">💎 PREMIUM</span></h2>
+    <p class="hint" style="margin-top:0">Offline, no aparelho: normaliza o volume, segura os picos (limitador suave) e faz fade nas pontas. É uma masterização <b>básica</b> — não substitui um estúdio, mas deixa a gravação pronta pra compartilhar. Liberada nesta fase, sem cobrança.</p>
+    <input type="file" id="msFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden>
+    <button class="big-btn" id="msImportBtn" style="margin-top:14px">⬆ Importar áudio pra masterizar</button>
+    <div class="status" id="msStatus">Nenhum áudio importado ainda.</div>
+    <label class="sel-label" for="msPreset">Preset</label>
+    <select id="msPreset"><option value="limpa">Limpa — volume certo, sem apertar</option><option value="quente">Quente — mais corpo e presença</option><option value="alta">Alta — bem alto pra rede social</option></select>
+    <div class="pl-row"><button class="pl-chip" id="msProcessBtn" disabled>✦ Masterizar</button><button class="pl-chip" id="msPlayBtn" disabled>▶ Ouvir resultado</button><button class="pl-chip" id="msDownloadBtn" disabled>⬇ Baixar WAV</button></div>
+    <div class="st-out" id="msOut"></div>
+  </div>
+  <div class="card" id="cardMulti">
+    <h2>☰ Gravador multipista <span class="badge premium">💎 PREMIUM</span></h2>
+    <p class="hint" style="margin-top:0">Até 4 pistas: grave pelo microfone ou importe um áudio em cada pista, ajuste volume, mudo e solo, toque tudo junto e baixe a mistura em WAV. Fica só nesta sessão — baixe a mistura pra guardar. Use fone ao gravar por cima pra não vazar o som.</p>
+    <div id="mtTracks"></div>
+    <div class="pl-row"><button class="pl-chip" id="mtPlayAllBtn">▶ Tocar tudo junto</button><button class="pl-chip" id="mtStopAllBtn">■ Parar</button><button class="pl-chip" id="mtMixBtn">⬇ Baixar mistura WAV</button></div>
+    <div class="status" id="mtStatus">Grave ou importe a primeira pista.</div>
+  </div>
+  <div class="card" id="cardVocal">
+    <h2>♩ Treinador vocal <span class="badge free">GRÁTIS</span></h2>
+    <p class="hint" style="margin-top:0">Ouça a nota alvo, cante junto e veja se está no tom. Funciona offline com o mesmo detector de precisão do afinador.</p>
+    <label class="sel-label" for="vcNoteSel">Nota alvo</label>
+    <select id="vcNoteSel"></select>
+    <div class="pl-row"><button class="pl-chip" id="vcRefBtn">▶ Ouvir nota</button><button class="pl-chip" id="vcMicBtn">🎤 Cantar e medir</button><button class="pl-chip" id="vcNextBtn">↻ Outra nota</button></div>
+    <div class="st-big" id="vcBig">—</div>
+    <div class="status" id="vcStatus">Escolha a nota, ouça e cante.</div>
+    <div class="st-out" id="vcScore"></div>
+  </div>
+  <div class="card" id="cardSong">
+    <h2>✧ SongStarter <span class="badge premium">💎 PREMIUM</span></h2>
+    <p class="hint" style="margin-top:0">Ideia de música gerada <b>no aparelho, sem IA e sem servidor</b>: progressão de acordes + melodia + ritmo no estilo escolhido. Toque, ouça e use como ponto de partida da sua composição.</p>
+    <div class="tool-row">
+      <label class="mini-label">Estilo<select id="ssStyle"><option value="pop">Pop</option><option value="sertanejo">Sertanejo</option><option value="bossa">Bossa / MPB</option><option value="rock">Rock</option><option value="jazz">Jazz (II–V–I)</option></select></label>
+      <label class="mini-label">Tom<select id="ssKey"></select></label>
+      <label class="mini-label">BPM<input id="ssBpm" type="number" min="50" max="180" value="96"></label>
+    </div>
+    <div class="pl-row"><button class="pl-chip" id="ssGenBtn">✧ Gerar ideia</button><button class="pl-chip" id="ssPlayBtn" disabled>▶ Ouvir ideia</button><button class="pl-chip" id="ssStopBtn">■ Parar</button></div>
+    <div class="st-out" id="ssOut">Toque em “Gerar ideia”.</div>
+  </div>
+  </section>
   <section class="tab-panel plan-wrap" id="panel-planos" data-tab="planos" hidden>
-    <div class="plan-hero"><span class="badge premium">💎 PREMIUM EM BREVE</span><h2>Planos do Afinador Elevart</h2><p>Preço <b>sugerido</b>, ainda <b>não estamos cobrando</b>. As ferramentas premium estão em desenvolvimento; quando entrarem, a cobrança só liga com pagamento e entrega testados.</p></div>
+    <div class="plan-hero"><span class="badge premium">💎 PREMIUM EM BREVE</span><h2>Planos do Afinador Elevart</h2><p>Preço <b>sugerido</b>, ainda <b>não estamos cobrando</b>. Masterização, multipista e SongStarter já funcionam offline e estão liberados nesta fase; a cobrança só liga com pagamento e entrega testados.</p></div>
     <div class="plan-grid">
-      <div class="plan-card"><span class="badge free">GRÁTIS</span><h3 style="margin-top:10px">Essencial</h3><div class="plan-price">R$ 0</div><ul><li>Afinador e metrônomo</li><li>Importar música e player</li><li>AudioStretch e loop A–B</li><li>Quiz, paleta musical</li><li>Tonalidade e acordes</li><li>Gravar ideias</li></ul></div>
-      <div class="plan-card hot"><span class="badge premium">💎 PREMIUM</span><h3 style="margin-top:10px">Mensal sugerido</h3><div class="plan-price">R$ 14,90<small>/mês</small></div><ul><li>Separador de instrumentos</li><li>Masterização</li><li>Gravador multipista</li><li>SongStarter</li><li>Vídeo Mix e Vídeo IA</li></ul></div>
+      <div class="plan-card"><span class="badge free">GRÁTIS</span><h3 style="margin-top:10px">Essencial</h3><div class="plan-price">R$ 0</div><ul><li>Afinador e metrônomo</li><li>Importar música e player</li><li>AudioStretch e loop A–B</li><li>Quiz, paleta musical</li><li>Tonalidade e acordes</li><li>Gravar ideias</li><li>Treinador vocal</li></ul></div>
+      <div class="plan-card hot"><span class="badge premium">💎 PREMIUM</span><h3 style="margin-top:10px">Mensal sugerido</h3><div class="plan-price">R$ 14,90<small>/mês</small></div><ul><li>Masterização básica offline ✓</li><li>Gravador multipista ✓</li><li>SongStarter local ✓</li><li>Separador (servidor/IA, em desenvolvimento)</li><li>Vídeo Mix e Vídeo IA (em desenvolvimento)</li></ul></div>
       <div class="plan-card"><span class="badge premium">💎 PREMIUM</span><h3 style="margin-top:10px">Anual sugerido</h3><div class="plan-price">R$ 99,90<small>/ano</small></div><ul><li>Tudo do mensal</li><li>Equivale a R$ 8,33/mês</li><li>Economia de R$ 78,90/ano</li></ul></div>
     </div>
     <div class="plan-note"><b>Comparação de referência (preços EUA, dez/2026):</b>
@@ -777,7 +830,7 @@
       <tr><td>Moises Premium</td><td>US$ 5,99/mês</td><td>US$ 39,99/ano</td></tr>
       <tr><td>BandLab Membership</td><td>US$ 14,99/mês</td><td>Estúdio completo</td></tr></table>
       <p style="margin-top:10px">Ou seja: o Elevart ficaria <b>abaixo dos dois em dólar convertido</b>, com o essencial grátis pra atrair e o premium só nas ferramentas que custam servidor/IA.</p></div>
-    <div class="plan-note">⚠️ <b>Sem cobrança agora:</b> não há botão de compra porque as ferramentas premium ainda não funcionam. Nada de botão falso.</div>
+    <div class="plan-note">⚠️ <b>Sem cobrança agora:</b> não há botão de compra ainda: as ferramentas premium offline estão liberadas nesta fase e as de servidor/IA seguem em desenvolvimento. Nada de botão falso.</div>
     <button class="big-btn ghost" data-go="inicio" style="margin-top:14px">← Voltar ao início</button>
   </section>
   <nav class="bottom-nav">
@@ -2872,7 +2925,7 @@ function stopGen() {
 // ==================== ABAS (Fase 3B) ====================
 // Afinar · Metrônomo · Ferramentas · Treino — Afinar ativa por padrão.
 // A aba atual é salva no Store e restaurada na abertura.
-const TABS = ["inicio", "afinar", "metronomo", "ferramentas", "treino", "ideias", "player", "planos"];
+const TABS = ["inicio", "afinar", "metronomo", "ferramentas", "treino", "ideias", "player", "estudio", "planos"];
 function showTab(name) {
   if (!TABS.includes(name)) name = "inicio";
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
@@ -3238,7 +3291,7 @@ if ("serviceWorker" in navigator) {
 
 // REDESIGN: navegação inferior + ferramentas honestas
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{showTab(b.dataset.nav);window.scrollTo({top:b.dataset.scroll?document.body.scrollHeight:0,behavior:"smooth"});}));
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.go){showTab(b.dataset.go);window.scrollTo(0,0);}else{document.getElementById("devTitle").textContent=b.dataset.name+(b.dataset.premium?" — 💎 Premium em desenvolvimento":" — em desenvolvimento");document.getElementById("devText").textContent=b.dataset.premium?"Esta ferramenta será Premium (sugerido R$ 14,90/mês ou R$ 99,90/ano) e ainda está em desenvolvimento. Não estamos cobrando nada agora. Veja em Planos na tela inicial.":"Esta ferramenta ainda está em desenvolvimento e não funciona por enquanto. Nada aqui é botão falso: quando ficar pronta, ela entra de verdade.";document.getElementById("devSheet").classList.add("open");}}));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.go){showTab(b.dataset.go);window.scrollTo(0,0);}else{document.getElementById("devTitle").textContent=b.dataset.name+(b.dataset.premium?" — 💎 Premium em desenvolvimento":" — em desenvolvimento");document.getElementById("devText").textContent=b.dataset.premium?"Esta ferramenta será Premium (sugerido R$ 14,90/mês ou R$ 99,90/ano) e precisa de servidor/IA, por isso ainda está em desenvolvimento. Não estamos cobrando nada agora. Veja em Planos na tela inicial.":"Esta ferramenta ainda está em desenvolvimento e não funciona por enquanto. Nada aqui é botão falso: quando ficar pronta, ela entra de verdade.";document.getElementById("devSheet").classList.add("open");}}));
 document.getElementById("devClose").addEventListener("click",()=>document.getElementById("devSheet").classList.remove("open"));
 document.getElementById("devSheet").addEventListener("click",e=>{if(e.target.id==="devSheet")e.target.classList.remove("open");});
 // ==================== PLAYER DE ESTUDO (importar + loop A-B + velocidade) ====================
@@ -3661,6 +3714,316 @@ function fmtSize(bytes) {
     if (P.tracks.length) setStatus(P.tracks.length + (P.tracks.length === 1 ? " música guardada no aparelho." : " músicas guardadas no aparelho."));
   }).catch(() => setStatus("Importe uma música para estudar."));
 })();
+
+
+// ==================== ESTÚDIO FINAL (2026-12-17) ====================
+// Masterização básica, multipista, treinador vocal e SongStarter local.
+// Tudo offline, no aparelho, sem servidor e sem IA simulada. As funções
+// puras (masterProcess, mixTracksData, songStarterGenerate, vocalScore,
+// encodeWAV) são testáveis em Node pela regressão.
+function masterProcess(channels, opts) {
+  opts = opts || {};
+  const drive = opts.drive || 1, ceiling = opts.ceiling || 0.89, fade = opts.fade || 0;
+  let peak = 0, sumSq = 0, count = 0;
+  channels.forEach(ch => { for (let i = 0; i < ch.length; i++) { const a = Math.abs(ch[i]); if (a > peak) peak = a; sumSq += ch[i] * ch[i]; count++; } });
+  const rmsBefore = count ? Math.sqrt(sumSq / count) : 0;
+  const norm = peak > 0 ? ceiling / peak : 1;
+  const out = channels.map(ch => {
+    const o = new Float32Array(ch.length);
+    const fadeN = Math.min(Math.floor(fade), Math.floor(ch.length / 2));
+    for (let i = 0; i < ch.length; i++) {
+      let v = Math.tanh(ch[i] * norm * drive) / Math.tanh(drive);
+      if (fadeN > 0 && i < fadeN) v *= i / fadeN;
+      if (fadeN > 0 && i >= ch.length - fadeN) v *= (ch.length - 1 - i) / fadeN;
+      o[i] = Math.max(-ceiling, Math.min(ceiling, v));
+    }
+    return o;
+  });
+  let peakAfter = 0, sq2 = 0;
+  out.forEach(ch => { for (let i = 0; i < ch.length; i++) { const a = Math.abs(ch[i]); if (a > peakAfter) peakAfter = a; sq2 += ch[i] * ch[i]; } });
+  return { channels: out, peakBefore: peak, peakAfter, rmsBefore, rmsAfter: count ? Math.sqrt(sq2 / count) : 0 };
+}
+function mixTracksData(tracks) {
+  // tracks: [{channels:[Float32Array], gain, mute, solo}]
+  const anySolo = tracks.some(t => t.solo && !t.mute);
+  const active = tracks.filter(t => t.channels && t.channels.length && !t.mute && (!anySolo || t.solo));
+  const nCh = Math.max(1, ...active.map(t => t.channels.length), 1);
+  const len = Math.max(0, ...active.map(t => t.channels[0].length), 0);
+  const out = Array.from({ length: nCh }, () => new Float32Array(len));
+  active.forEach(t => {
+    const g = typeof t.gain === "number" ? t.gain : 1;
+    for (let c = 0; c < nCh; c++) {
+      const src = t.channels[Math.min(c, t.channels.length - 1)];
+      for (let i = 0; i < src.length; i++) out[c][i] += src[i] * g;
+    }
+  });
+  let peak = 0;
+  out.forEach(ch => { for (let i = 0; i < ch.length; i++) peak = Math.max(peak, Math.abs(ch[i])); });
+  if (peak > 0.89) { const k = 0.89 / peak; out.forEach(ch => { for (let i = 0; i < ch.length; i++) ch[i] *= k; }); peak = 0.89; }
+  return { channels: out, peak, active: active.length };
+}
+function encodeWAV(channels, sampleRate) {
+  const nCh = channels.length, len = channels[0] ? channels[0].length : 0;
+  const buf = new ArrayBuffer(44 + len * nCh * 2), v = new DataView(buf);
+  const wstr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  wstr(0, "RIFF"); v.setUint32(4, 36 + len * nCh * 2, true); wstr(8, "WAVEfmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nCh, true);
+  v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * nCh * 2, true);
+  v.setUint16(32, nCh * 2, true); v.setUint16(34, 16, true); wstr(36, "data");
+  v.setUint32(40, len * nCh * 2, true);
+  let o = 44;
+  for (let i = 0; i < len; i++) for (let c = 0; c < nCh; c++) {
+    const s = Math.max(-1, Math.min(1, channels[c][i]));
+    v.setInt16(o, s < 0 ? s * 32768 : s * 32767, true); o += 2;
+  }
+  return buf;
+}
+const SS_STYLES = {
+  pop:       { label: "Pop", prog: [[0,""],[7,""],[9,"m"],[5,""]], scale: [0,2,4,7,9], rhythm: "bumbo nos tempos 1 e 3, caixa no 2 e 4" },
+  sertanejo: { label: "Sertanejo", prog: [[0,""],[7,""],[9,"m"],[5,""]], scale: [0,2,4,7,9], rhythm: "violão marcado, bumbo no 1, caixa no 2 e 4" },
+  bossa:     { label: "Bossa / MPB", prog: [[0,"maj7"],[9,"m7"],[2,"m7"],[7,"7"]], scale: [0,2,4,5,7,9,11], rhythm: "batida sincopada suave, chimbal fechado" },
+  rock:      { label: "Rock", prog: [[0,""],[10,""],[5,""],[7,""]], scale: [0,3,5,7,10], rhythm: "bateria reta e forte, guitarra com drive" },
+  jazz:      { label: "Jazz (II–V–I)", prog: [[2,"m7"],[7,"7"],[0,"maj7"],[9,"m7"]], scale: [0,2,4,5,7,9,11], rhythm: "swing no prato, baixo andando (walking bass)" },
+};
+const SS_CIFRA = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+function songStarterGenerate(style, keyPc, bpm, seed) {
+  const st = SS_STYLES[style] || SS_STYLES.pop;
+  keyPc = ((keyPc % 12) + 12) % 12;
+  let x = (seed || 1) >>> 0 || 1;
+  const rnd = () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+  const chords = st.prog.map(([deg, suf]) => ({ root: (keyPc + deg) % 12, label: SS_CIFRA[(keyPc + deg) % 12] + suf, suf }));
+  const melody = [];
+  let idx = 2;
+  for (let bar = 0; bar < 4; bar++) for (let beat = 0; beat < 4; beat++) {
+    idx = Math.max(0, Math.min(st.scale.length - 1, idx + Math.floor(rnd() * 3) - 1));
+    melody.push({ bar, beat, midi: 60 + keyPc + st.scale[idx] + (keyPc > 6 ? -12 : 0) });
+  }
+  return { style, label: st.label, keyPc, bpm: Math.max(50, Math.min(180, bpm || 96)), chords, melody, rhythm: st.rhythm };
+}
+function vocalScore(centsList) {
+  const list = (centsList || []).filter(c => isFinite(c));
+  if (!list.length) return { n: 0, meanAbs: null, inTunePct: 0, verdict: "Cante uma nota pra medir." };
+  const meanAbs = list.reduce((a, c) => a + Math.abs(c), 0) / list.length;
+  const inTunePct = Math.round(100 * list.filter(c => Math.abs(c) <= 25).length / list.length);
+  const verdict = inTunePct >= 80 ? "🎯 No tom! Voz firme." : inTunePct >= 50 ? "👍 Perto! Ajuste um pouquinho." : "🎤 Continue treinando — ouça a nota e tente de novo.";
+  return { n: list.length, meanAbs: Math.round(meanAbs), inTunePct, verdict };
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+async function decodeFileToChannels(file) {
+  const ctx = AudioEngine.ctx(); await AudioEngine.resume();
+  const ab = await file.arrayBuffer();
+  const buf = await ctx.decodeAudioData(ab.slice(0));
+  const channels = [];
+  for (let c = 0; c < buf.numberOfChannels; c++) channels.push(buf.getChannelData(c).slice());
+  return { channels, sampleRate: buf.sampleRate, duration: buf.duration };
+}
+// --- Masterização UI ---
+const msState = { file: null, result: null, source: null };
+$("msImportBtn").onclick = () => $("msFile").click();
+$("msFile").onchange = () => {
+  const f = $("msFile").files && $("msFile").files[0];
+  if (!f) return;
+  msState.file = f; msState.result = null;
+  $("msStatus").textContent = "Áudio: " + f.name + " — escolha o preset e toque em Masterizar.";
+  $("msProcessBtn").disabled = false; $("msPlayBtn").disabled = true; $("msDownloadBtn").disabled = true;
+};
+$("msProcessBtn").onclick = async () => {
+  if (!msState.file) return;
+  $("msStatus").textContent = "Masterizando no aparelho…";
+  try {
+    const dec = await decodeFileToChannels(msState.file);
+    const preset = $("msPreset").value || "limpa";
+    const cfg = preset === "alta" ? { drive: 2.2, ceiling: 0.95 } : preset === "quente" ? { drive: 1.5, ceiling: 0.89 } : { drive: 1.05, ceiling: 0.89 };
+    const r = masterProcess(dec.channels, { ...cfg, fade: Math.floor(dec.sampleRate * 0.02) });
+    msState.result = { channels: r.channels, sampleRate: dec.sampleRate };
+    const db = v => v > 0 ? (20 * Math.log10(v)).toFixed(1).replace(".", ",") + " dB" : "—";
+    $("msOut").innerHTML = "✓ Pronto (" + dec.duration.toFixed(1).replace(".", ",") + " s). Pico antes <b>" + db(r.peakBefore) + "</b> → depois <b>" + db(r.peakAfter) + "</b>. Volume médio " + db(r.rmsBefore) + " → <b>" + db(r.rmsAfter) + "</b>. Ouça e baixe o WAV.";
+    $("msStatus").textContent = "Masterização básica concluída, offline.";
+    $("msPlayBtn").disabled = false; $("msDownloadBtn").disabled = false;
+  } catch (e) { $("msStatus").textContent = "Não consegui ler esse áudio. Tente MP3, M4A ou WAV."; }
+};
+$("msPlayBtn").onclick = async () => {
+  if (!msState.result) return;
+  const ctx = AudioEngine.ctx(); await AudioEngine.resume();
+  if (msState.source) { try { msState.source.stop(); } catch (e) {} msState.source = null; $("msPlayBtn").textContent = "▶ Ouvir resultado"; return; }
+  const r = msState.result, buf = ctx.createBuffer(r.channels.length, r.channels[0].length, r.sampleRate);
+  r.channels.forEach((ch, c) => buf.copyToChannel(ch, c));
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+  src.onended = () => { msState.source = null; $("msPlayBtn").textContent = "▶ Ouvir resultado"; };
+  msState.source = src; src.start(); $("msPlayBtn").textContent = "■ Parar";
+};
+$("msDownloadBtn").onclick = () => {
+  if (!msState.result) return;
+  downloadBlob(new Blob([encodeWAV(msState.result.channels, msState.result.sampleRate)], { type: "audio/wav" }), "masterizada-elevart.wav");
+};
+// --- Multipista UI ---
+const mtState = { tracks: [0,1,2,3].map(i => ({ name: "Pista " + (i + 1), blob: null, url: null, audio: null, gain: 0.9, mute: false, solo: false, rec: null, chunks: [], stream: null })) };
+function mtRender() {
+  const wrap = $("mtTracks"); wrap.innerHTML = "";
+  mtState.tracks.forEach((t, i) => {
+    const div = document.createElement("div"); div.className = "st-track";
+    const h = document.createElement("h3");
+    h.innerHTML = "<span>●</span> " + t.name + (t.blob ? " — gravada/importada ✓" : " — vazia");
+    div.appendChild(h);
+    const row = document.createElement("div"); row.className = "st-row";
+    const rec = document.createElement("button"); rec.className = "st-btn" + (t.rec ? " on" : ""); rec.textContent = t.rec ? "■ Parar" : "🔴 Gravar";
+    rec.onclick = () => mtToggleRec(i);
+    const imp = document.createElement("button"); imp.className = "st-btn"; imp.textContent = "⬆ Importar";
+    const file = document.createElement("input"); file.type = "file"; file.accept = "audio/*,.mp3,.m4a,.wav,.ogg"; file.hidden = true;
+    file.onchange = () => { if (file.files && file.files[0]) mtSetBlob(i, file.files[0]); };
+    imp.onclick = () => file.click();
+    const mute = document.createElement("button"); mute.className = "st-btn" + (t.mute ? " on" : ""); mute.textContent = "Mudo";
+    mute.onclick = () => { t.mute = !t.mute; mtRender(); };
+    const solo = document.createElement("button"); solo.className = "st-btn" + (t.solo ? " on" : ""); solo.textContent = "Solo";
+    solo.onclick = () => { t.solo = !t.solo; mtRender(); };
+    row.appendChild(rec); row.appendChild(imp); row.appendChild(mute); row.appendChild(solo); row.appendChild(file); div.appendChild(row);
+    const vol = document.createElement("div"); vol.className = "st-vol";
+    const lab = document.createElement("span"); lab.textContent = "Volume";
+    const rng = document.createElement("input"); rng.type = "range"; rng.min = "0"; rng.max = "120"; rng.value = String(Math.round(t.gain * 100));
+    rng.oninput = () => { t.gain = Number(rng.value) / 100; if (t.audio) t.audio.volume = Math.min(1, t.gain); };
+    vol.appendChild(lab); vol.appendChild(rng); div.appendChild(vol);
+    wrap.appendChild(div);
+  });
+}
+function mtSetBlob(i, blob) {
+  const t = mtState.tracks[i];
+  if (t.url) URL.revokeObjectURL(t.url);
+  t.blob = blob; t.url = URL.createObjectURL(blob);
+  t.audio = new Audio(t.url); t.audio.volume = Math.min(1, t.gain);
+  $("mtStatus").textContent = t.name + " pronta. Grave a próxima ou toque tudo junto.";
+  mtRender();
+}
+async function mtToggleRec(i) {
+  const t = mtState.tracks[i];
+  if (t.rec) { t.rec.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("mtStatus").textContent = "Este navegador não permite gravar."; return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { $("mtStatus").textContent = micErr(e); return; }
+  t.stream = stream; t.chunks = [];
+  try { t.rec = new MediaRecorder(stream); } catch (e) { $("mtStatus").textContent = "Gravação não suportada neste navegador."; stream.getTracks().forEach(x => x.stop()); return; }
+  t.rec.ondataavailable = ev => { if (ev.data && ev.data.size) t.chunks.push(ev.data); };
+  t.rec.onstop = () => {
+    if (t.stream) t.stream.getTracks().forEach(x => x.stop());
+    const blob = new Blob(t.chunks, { type: (t.rec && t.rec.mimeType) || "audio/webm" });
+    t.rec = null; mtSetBlob(i, blob);
+  };
+  t.rec.start(); $("mtStatus").textContent = "Gravando " + t.name + "… toque em Parar pra terminar."; mtRender();
+}
+$("mtPlayAllBtn").onclick = () => {
+  const anySolo = mtState.tracks.some(t => t.solo && !t.mute);
+  let n = 0;
+  mtState.tracks.forEach(t => {
+    if (!t.audio || t.mute || (anySolo && !t.solo)) return;
+    t.audio.currentTime = 0; t.audio.volume = Math.min(1, t.gain);
+    const p = t.audio.play(); if (p && p.catch) p.catch(() => {}); n++;
+  });
+  $("mtStatus").textContent = n ? "Tocando " + n + " pista(s) juntas." : "Nenhuma pista pra tocar — grave ou importe primeiro.";
+};
+$("mtStopAllBtn").onclick = () => { mtState.tracks.forEach(t => { if (t.audio) { t.audio.pause(); t.audio.currentTime = 0; } }); $("mtStatus").textContent = "Parado."; };
+$("mtMixBtn").onclick = async () => {
+  const withBlob = mtState.tracks.filter(t => t.blob);
+  if (!withBlob.length) { $("mtStatus").textContent = "Grave ou importe pelo menos uma pista pra baixar a mistura."; return; }
+  $("mtStatus").textContent = "Misturando no aparelho…";
+  try {
+    const dec = [];
+    for (const t of mtState.tracks) {
+      if (!t.blob) { dec.push({ channels: null, gain: t.gain, mute: true, solo: false }); continue; }
+      const d = await decodeFileToChannels(t.blob);
+      dec.push({ channels: d.channels, gain: t.gain, mute: t.mute, solo: t.solo, sampleRate: d.sampleRate });
+    }
+    const sr = (dec.find(d => d.sampleRate) || {}).sampleRate || 44100;
+    const mix = mixTracksData(dec);
+    if (!mix.active || !mix.channels[0].length) { $("mtStatus").textContent = "Todas as pistas estão mudas — desmarque o mudo."; return; }
+    downloadBlob(new Blob([encodeWAV(mix.channels, sr)], { type: "audio/wav" }), "mistura-multipista-elevart.wav");
+    $("mtStatus").textContent = "✓ Mistura baixada (" + mix.active + " pista(s)).";
+  } catch (e) { $("mtStatus").textContent = "Não consegui misturar. Tente gravar/importar de novo."; }
+};
+mtRender();
+// --- Treinador vocal UI ---
+const vcState = { midi: 60, stream: null, analyser: null, timer: null, cents: [] };
+(function vcFill() {
+  const sel = $("vcNoteSel"); sel.innerHTML = "";
+  for (let m = 48; m <= 72; m++) {
+    const o = document.createElement("option"); o.value = String(m);
+    o.textContent = nameOf(m).pt + nameOf(m).oct + " (" + Math.round(freqOf(m)) + " Hz)";
+    sel.appendChild(o);
+  }
+  sel.value = "60";
+  sel.onchange = () => { vcState.midi = Number(sel.value) || 60; };
+})();
+$("vcRefBtn").onclick = () => { vcState.midi = Number($("vcNoteSel").value) || 60; playTone(freqOf(vcState.midi), 2.5); $("vcStatus").textContent = "Ouça e cante " + nameOf(vcState.midi).pt + nameOf(vcState.midi).oct + " junto."; };
+$("vcNextBtn").onclick = () => {
+  vcState.midi = 53 + Math.floor(Math.random() * 15);
+  $("vcNoteSel").value = String(vcState.midi); vcState.cents = []; $("vcScore").innerHTML = "";
+  playTone(freqOf(vcState.midi), 2.5);
+  $("vcStatus").textContent = "Nova nota: " + nameOf(vcState.midi).pt + nameOf(vcState.midi).oct + ". Cante!";
+};
+$("vcMicBtn").onclick = async () => {
+  if (vcState.timer) { vcStop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("vcStatus").textContent = "Este navegador não permite microfone."; return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { $("vcStatus").textContent = micErr(e); return; }
+  vcState.stream = stream; vcState.cents = [];
+  const ctx = AudioEngine.ctx(); await AudioEngine.resume();
+  const src = ctx.createMediaStreamSource(stream);
+  vcState.analyser = ctx.createAnalyser(); vcState.analyser.fftSize = 8192;
+  src.connect(vcState.analyser);
+  $("vcMicBtn").textContent = "■ Parar e ver resultado";
+  $("vcStatus").textContent = "Cante " + nameOf(vcState.midi).pt + nameOf(vcState.midi).oct + " e segure a nota…";
+  const buf = new Float32Array(8192);
+  vcState.timer = setInterval(() => {
+    vcState.analyser.getFloatTimeDomainData(buf);
+    const f = detectPitch(buf, ctx.sampleRate);
+    if (f > 0) {
+      const cents = Math.round(1200 * Math.log2(f / freqOf(vcState.midi)));
+      if (Math.abs(cents) <= 300) {
+        vcState.cents.push(cents); if (vcState.cents.length > 200) vcState.cents.shift();
+        const n = freqToNote(f);
+        $("vcBig").textContent = nameOf(n.midi).pt + nameOf(n.midi).oct;
+        $("vcStatus").textContent = (cents > 25 ? "⬆ Alto demais (" + cents + " cents) — desce um pouquinho." : cents < -25 ? "⬇ Baixo demais (" + cents + " cents) — sobe um pouquinho." : "🎯 No tom! (" + cents + " cents)");
+      }
+    }
+  }, 120);
+};
+function vcStop() {
+  clearInterval(vcState.timer); vcState.timer = null;
+  if (vcState.stream) vcState.stream.getTracks().forEach(t => t.stop());
+  $("vcMicBtn").textContent = "🎤 Cantar e medir";
+  const sc = vocalScore(vcState.cents);
+  $("vcScore").innerHTML = sc.n ? "<b>" + sc.verdict + "</b><br>No tom em " + sc.inTunePct + "% do tempo · desvio médio " + sc.meanAbs + " cents." : sc.verdict;
+  $("vcStatus").textContent = "Resultado abaixo. Toque em “Outra nota” pra continuar.";
+}
+// --- SongStarter UI ---
+const ssState = { idea: null, timers: [] };
+(function ssFill() {
+  const sel = $("ssKey"); sel.innerHTML = "";
+  SS_CIFRA.forEach((n, pc) => { const o = document.createElement("option"); o.value = String(pc); o.textContent = n; sel.appendChild(o); });
+  sel.value = "0";
+})();
+$("ssGenBtn").onclick = () => {
+  const idea = songStarterGenerate($("ssStyle").value || "pop", Number($("ssKey").value) || 0, Number($("ssBpm").value) || 96, (Date.now() % 100000) + 1);
+  ssState.idea = idea;
+  $("ssOut").innerHTML = "<b>" + idea.label + "</b> em " + SS_CIFRA[idea.keyPc] + " · " + idea.bpm + " BPM<br>Acordes (1 por compasso): <b>" + idea.chords.map(c => c.label).join(" → ") + "</b><br>Melodia: " + idea.melody.map(m => nameOf(m.midi).pt).join(" ") + "<br>Ritmo: " + idea.rhythm + ".<br>Toque em “Ouvir ideia” e depois toque por cima no seu instrumento.";
+  $("ssPlayBtn").disabled = false;
+};
+function ssStop() { ssState.timers.forEach(clearTimeout); ssState.timers = []; }
+$("ssStopBtn").onclick = ssStop;
+$("ssPlayBtn").onclick = async () => {
+  if (!ssState.idea) return;
+  ssStop(); await AudioEngine.resume();
+  const idea = ssState.idea, beatMs = 60000 / idea.bpm;
+  idea.chords.forEach((c, bar) => {
+    [0, 4, 7].forEach(iv => ssState.timers.push(setTimeout(() => AudioEngine.tone(freqOf(48 + c.root + iv + (c.suf.indexOf("m") === 0 ? -1 : 0)), beatMs / 1000 * 3.5), bar * 4 * beatMs)));
+  });
+  idea.melody.forEach(m => ssState.timers.push(setTimeout(() => AudioEngine.tone(freqOf(m.midi), beatMs / 1000 * 0.9), (m.bar * 4 + m.beat) * beatMs)));
+};
 
 buildInstrumentSelect();
 buildTuningSelect();
