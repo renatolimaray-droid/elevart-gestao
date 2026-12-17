@@ -3208,13 +3208,15 @@ function gestureSync() {
       ptr.run = Math.abs(dx) > 62 && Math.sign(dx) === ptr.dir;
     }
     // deslizar p/ cima = pula (uma vez por deslize; voltar o dedo rearma)
-    if (dy < -42 && Math.abs(dy) > Math.abs(dx) * 0.7) {
+    // 2026-12-17 Renato A54: limiar curto e diagonal aceita (antes 42px
+    // quase vertical falhava no deslize natural andando)
+    if (dy < -24 && Math.abs(dy) > Math.abs(dx) * 0.35) {
       ptr.aimUp = true; ptr.swiped = true;
       if (!ptr.jumped) { ptr.jumped = true; pressJump(); }
     } else if (dy > -16) { ptr.aimUp = false; ptr.jumped = false; }
     if (Math.abs(dx) > 86 && Math.abs(dx) > Math.abs(dy) * 1.6 && Date.now() - ptr.t0 < 280 && !ptr.dodged) { ptr.dodged = true; ptr.swiped = true; tryDodge(dx > 0 ? 1 : -1); }
     // deslizar p/ baixo = agacha; correndo no chão vira deslize rápido
-    if (dy > 42 && Math.abs(dy) > Math.abs(dx) * 0.7) {
+    if (dy > 32 && Math.abs(dy) > Math.abs(dx) * 0.5) {
       if (!ptr.crouch && player && player.onGround && Math.abs(player.vx) > 4.2) { slideT = 28; tryDodge(player.dir); }
       ptr.crouch = true; ptr.swiped = true;
     } else if (dy < 20) ptr.crouch = false;
@@ -3230,6 +3232,10 @@ function gestureSync() {
     gesturePointers.delete(e.pointerId);
     gestureSync();
     if (cancelled || state !== 'playing' || ptr.held) return;
+    // deslize rápido p/ cima pode não gerar pointermove suficiente no
+    // celular: confere também ao soltar o dedo
+    const upDx = e.clientX - ptr.startX, upDy = e.clientY - ptr.startY;
+    if (!ptr.jumped && upDy < -24 && Math.abs(upDy) > Math.abs(upDx) * 0.35) { pressJump(); return; }
     const quickTap = !ptr.swiped && ptr.moved < 16 && Date.now() - ptr.t0 < 280;
     // INTERFACE LIMPA: toque com 2 dedos = pausa (sem botão na tela)
     if (quickTap && wasMulti) {
