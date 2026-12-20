@@ -94,6 +94,7 @@ footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding:
 <nav class="main" id="mainnav">
 <button data-view="inicio" class="on">Início</button>
 <button data-view="temporadas">Temporadas</button>
+<button data-view="laboratorio">Laboratório</button>
 <button data-view="biblioteca">Biblioteca</button>
 <button data-view="progresso">Meu progresso</button>
 </nav>
@@ -104,10 +105,11 @@ footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding:
 <div class="hero">
 <div class="kicker">Elevart · Plataforma audiovisual</div>
 <h1>Guitarra <span class="p">Jazz</span>,<br>como uma <span class="g">série</span>.</h1>
-<p class="sub">Dez temporadas progressivas. Cada episódio em cenas: história, teoria, mapa mental, braço interativo, demonstração com áudio real sintetizado nota a nota, exercício, aplicação e desafio. Sem fórmula solta: você entende a construção, a função e o uso musical.</p>
+<p class="sub">Dez temporadas progressivas. Cada episódio em cenas: história, teoria, mapa mental, braço interativo, demonstração, e um laboratório de prática com samples reais, playback II–V–I e mixer por instrumento, exercício, aplicação e desafio. Sem fórmula solta: você entende a construção, a função e o uso musical.</p>
 <div class="method"><span><b>1</b> Compreender</span><span><b>2</b> Visualizar</span><span><b>3</b> Ouvir</span><span><b>4</b> Executar</span><span><b>5</b> Aplicar</span><span><b>6</b> Improvisar</span></div>
 <div class="cta">
 <button class="btn" onclick="openSeason(1)">▶ Começar a Temporada 1</button>
+<button class="btn ghost" onclick="showView('laboratorio')">🎧 Laboratório: playback + mixer</button>
 <button class="btn ghost" onclick="showView('biblioteca')">Biblioteca de acordes e escalas</button>
 </div>
 <div class="panel" id="home-progress"></div>
@@ -144,6 +146,55 @@ footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding:
 <div class="panel" id="ep-quiz"></div>
 </section>
 
+<!-- LABORATORIO FASE2 -->
+<section id="view-laboratorio" class="hidden">
+<h2>Laboratório de <span class="g">treinamento</span></h2>
+<p class="lead">Jazz Audio Engine: samples reais (piano, contrabaixo acústico, bateria jazz, guitarra jazz, guitarra blues e órgão Hammond), mixer por instrumento e playback II–V–I nas 12 tonalidades. Os samples carregam só quando você toca em carregar — nada pesa na abertura da academia.</p>
+<div class="panel">
+<div class="row">
+<button class="btn small" id="lab-load" onclick="Lab.load()">Carregar samples</button>
+<b id="lab-status">Samples ainda não carregados.</b>
+</div>
+<div class="row">
+<label>Treino <select id="lab-mode"><option value="maior">II–V–I maior</option><option value="menor">II–V–I menor</option></select></label>
+<label>Tonalidade <select id="lab-key"></select></label>
+<label>Estilo <select id="lab-style"><option value="swing">Medium Swing</option><option value="blues">Slow Blues (shuffle)</option><option value="bossa">Bossa Nova</option></select></label>
+<label>BPM <input type="range" id="lab-bpm" min="50" max="220" value="120" style="vertical-align:middle"> <b id="lab-bpmv">120</b></label>
+</div>
+<div class="row">
+<button class="btn small" id="lab-play" onclick="Lab.play()">▶ Play (loop)</button>
+<button class="btn ghost small" onclick="Lab.pause()">⏸ Pausar / continuar</button>
+<button class="btn ghost small" onclick="Lab.stop()">⏹ Stop</button>
+<label><input type="checkbox" id="lab-countin" checked> Contagem inicial</label>
+<label><input type="checkbox" id="lab-metro"> Metrônomo</label>
+<label>Volume geral <input type="range" id="lab-master" min="0" max="100" value="85" style="vertical-align:middle"></label>
+<label>Reverb <input type="range" id="lab-reverb" min="0" max="60" value="18" style="vertical-align:middle"></label>
+</div>
+<div class="row" id="lab-prog" aria-live="polite"></div>
+<p class="lead" id="lab-explain"></p>
+<div class="row">
+<button class="btn ghost small" onclick="Lab.phrase('jazzgtr')">🎸 Frase II–V–I (guitarra jazz)</button>
+<button class="btn ghost small" onclick="Lab.phrase('bluesgtr')">🎸 Mesma frase (guitarra blues)</button>
+<label><input type="checkbox" id="lab-dominated"> Marcar este treino como dominado</label>
+</div>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">Mixer — Full Band / Individual</h3>
+<div class="row">
+<button class="btn ghost small" onclick="Lab.preset('full')">Full Band</button>
+<button class="btn ghost small" onclick="Lab.preset('ritmo')">Só ritmo (baixo + bateria)</button>
+<button class="btn ghost small" onclick="Lab.preset('harmonia')">Só harmonia (piano + Hammond)</button>
+<button class="btn ghost small" onclick="Lab.preset('semguitarra')">Sem guitarra (você toca)</button>
+</div>
+<div id="lab-mixer"></div>
+<p class="lead">Solo isola o instrumento; Mute silencia; o controle deslizante é o volume só dele. Teste ▶ ouve o instrumento sozinho.</p>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">O que já é real aqui — e o que vem depois</h3>
+<p class="lead">Real nesta fase: engine com samples, mixer, loop sincronizado, contagem, metrônomo, BPM sem mudar o tom (o andamento muda o agendamento, não a altura), II–V–I maior e menor nas 12 tonalidades, 3 estilos de acompanhamento. Em produção nas próximas fases: biblioteca de frases completa com tablatura, Jazz Blues de 12 compassos, Chord Lab, Rhythm/Improvisation Lab, vídeos do administrador e painel. Nada disso está fingido aqui.</p>
+</div>
+</section>
+
 <section id="view-biblioteca" class="hidden">
 <h2>Biblioteca de <span class="g">acordes</span></h2>
 <p class="lead">Toque num acorde para ouvir o arpejo real, nota a nota. Diagramas com cordas da 6ª (Mi grave) para a 1ª (Mi agudo); × = não tocar, ○ = solta.</p>
@@ -173,7 +224,7 @@ footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding:
 <div id="cert-area"></div>
 </section>
 
-<footer>Jazz Guitar Academy · Instituto Musical Elevart · Demonstrações em áudio sintetizado original, nota a nota — nenhuma execução simulada sem áudio correspondente. Progresso salvo neste aparelho.</footer>
+<footer>Jazz Guitar Academy · Instituto Musical Elevart · Laboratório com samples reais GeneralUser GS (S. Christian Collins, licença v2.0). Demonstrações das temporadas em áudio sintetizado original. Progresso salvo neste aparelho.</footer>
 </div>
 <script>
 "use strict";
@@ -278,7 +329,7 @@ function save(){try{localStorage.setItem("jazz-academy-v1",JSON.stringify(store)
 let curEp=0,curScene=0,seen={};
 const $=id=>document.getElementById(id);
 function showView(v){
-["inicio","temporadas","player","biblioteca","progresso"].forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
+["inicio","temporadas","player","laboratorio","biblioteca","progresso"].forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
 document.querySelectorAll("#mainnav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v||(v==="player"&&b.dataset.view==="temporadas")));
 window.scrollTo({top:0,behavior:"smooth"});
 if(v==="progresso")renderProgress();
@@ -460,6 +511,229 @@ $("cert-area").innerHTML='<div class="cert"><h3>CERTIFICADO</h3><p>Jazz Guitar A
 '<div class="row no-print"><button class="btn small" onclick="window.print()">Imprimir / salvar em PDF</button></div>';
 }
 renderHome();renderSeasons();renderChords();renderScaleControls();renderFretboard();renderEarScore();
+</script>
+<script>
+/* ===== JAZZ AUDIO ENGINE (Fase 2) — samples reais, mixer, playback II-V-I ===== */
+const Lab=(()=>{
+const CH=[
+ {id:"piano",name:"Piano acústico",vol:.8},
+ {id:"bass",name:"Contrabaixo acústico",vol:.95},
+ {id:"drums",name:"Bateria jazz",vol:.85},
+ {id:"jazzgtr",name:"Guitarra jazz",vol:.55},
+ {id:"bluesgtr",name:"Guitarra blues",vol:.5},
+ {id:"hammond",name:"Órgão Hammond",vol:.45}];
+let ctx=null,master=null,wet=null,buffers={},loaded=false,loading=false;
+let chans={};CH.forEach(c=>chans[c.id]={vol:c.vol,mute:false,solo:false,node:null,filter:null});
+let playing=false,paused=false,timer=null,nextStepTime=0,step=0,bar=0,countSteps=0;
+const $id=id=>document.getElementById(id);
+function status(t){$id("lab-status").textContent=t}
+function ensureCtx(){
+ if(ctx)return ctx;
+ ctx=new(window.AudioContext||window.webkitAudioContext)();
+ const comp=ctx.createDynamicsCompressor();
+ comp.threshold.value=-14;comp.ratio.value=4;comp.connect(ctx.destination);
+ master=ctx.createGain();master.gain.value=$id("lab-master").value/100*.9;master.connect(comp);
+ // reverb por convolucao: impulso gerado (ruido decaindo), sem arquivo externo
+ const conv=ctx.createConvolver(),len=ctx.sampleRate*1.8,imp=ctx.createBuffer(2,len,ctx.sampleRate);
+ for(let ch=0;ch<2;ch++){const d=imp.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+ conv.buffer=imp;wet=ctx.createGain();wet.gain.value=$id("lab-reverb").value/100;
+ master.connect(conv);conv.connect(wet);wet.connect(comp);
+ CH.forEach(c=>{
+  const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=c.id==="bass"?900:9000;
+  const g=ctx.createGain();f.connect(g);g.connect(master);
+  chans[c.id].node=g;chans[c.id].filter=f;applyGain(c.id);
+ });
+ return ctx;
+}
+function anySolo(){return CH.some(c=>chans[c.id].solo)}
+function applyGain(id){
+ const c=chans[id];if(!c.node)return;
+ const audible=!c.mute&&(!anySolo()||c.solo);
+ c.node.gain.setTargetAtTime(audible?c.vol:0,ctx.currentTime,.02);
+}
+function applyAll(){CH.forEach(c=>applyGain(c.id))}
+async function load(){
+ if(loaded){status("Samples carregados e prontos.");return true}
+ if(loading)return false;loading=true;ensureCtx();if(ctx.state==="suspended")await ctx.resume();
+ status("Carregando banco de samples (uma vez, fica em cache)…");
+ try{
+  if(!window.JAZZ_SAMPLES)await new Promise((res,rej)=>{
+   const s=document.createElement("script");s.src="jazz-samples.js";s.onload=res;s.onerror=()=>rej(new Error("jazz-samples.js nao carregou"));document.head.appendChild(s);});
+  let n=0,total=0;Object.values(window.JAZZ_SAMPLES).forEach(o=>total+=Object.keys(o).length);
+  for(const[inst,notes]of Object.entries(window.JAZZ_SAMPLES)){
+   buffers[inst]={};
+   for(const[midi,uri]of Object.entries(notes)){
+    const bin=atob(uri.split(",")[1]),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    buffers[inst][midi]=await ctx.decodeAudioData(bytes.buffer);n++;
+   }
+  }
+  loaded=true;status("Samples prontos: "+n+" notas/peças reais carregadas. Aperte Play.");
+  return true;
+ }catch(e){status("Falha ao carregar samples: "+e.message+" — confira a conexão e tente de novo.");return false}
+ finally{loading=false}
+}
+function nearest(inst,midi){
+ const keys=Object.keys(buffers[inst]||{}).map(Number);if(!keys.length)return null;
+ return keys.reduce((a,b)=>Math.abs(b-midi)<Math.abs(a-midi)?b:a);
+}
+function note(inst,midi,when,vel,dur){
+ if(!loaded)return;const srcMidi=nearest(inst,midi);if(srcMidi===null)return;
+ const s=ctx.createBufferSource();s.buffer=buffers[inst][srcMidi];
+ s.playbackRate.value=Math.pow(2,(midi-srcMidi)/12);
+ const g=ctx.createGain();const v=vel==null?.9:vel;
+ g.gain.setValueAtTime(v,when);
+ if(dur){g.gain.setValueAtTime(v,when+Math.max(0,dur-.07));g.gain.linearRampToValueAtTime(0,when+dur)}
+ s.connect(g);g.connect(chans[inst].filter);s.start(when);
+ if(dur)s.stop(when+dur+.05);
+}
+function chordNotes(rootPc,type,base){
+ const iv={maj7:[0,4,7,11],m7:[0,3,7,10],"7":[0,4,7,10],m7b5:[0,3,6,10],"7b9":[0,4,7,10,13]}[type];
+ return iv.map(i=>base+((rootPc+i)%12)+(rootPc+i>=12?12:0)- (rootPc>=12?12:0));
+}
+function shell(rootPc,type,base){ // 3a e 7a (notas-guia), registro medio
+ const third=(type==="m7"||type==="m7b5")?3:4;
+ return [base+((rootPc+third)%12),base+((rootPc+10)%12)+(type==="maj7"?1:0)];
+}
+function progression(){
+ const key=Number($id("lab-key").value),mode=$id("lab-mode").value;
+ if(mode==="maior")return[
+  {root:(key+2)%12,type:"m7",label:"II"},{root:(key+7)%12,type:"7",label:"V"},
+  {root:key,type:"maj7",label:"I"},{root:key,type:"maj7",label:"I"}];
+ return[
+  {root:(key+2)%12,type:"m7b5",label:"IIø"},{root:(key+7)%12,type:"7b9",label:"V"},
+  {root:key,type:"m7",label:"i"},{root:key,type:"m7",label:"i"}];
+}
+function chordName(c){return NOTE_NAMES[c.root]+(c.type==="maj7"?"maj7":c.type)}
+function renderProg(active){
+ const p=progression();
+ $id("lab-prog").innerHTML=p.map((c,i)=>'<span class="badge '+(i===active?"live":"soon")+'" style="font-size:15px;padding:6px 14px">'+c.label+" · "+chordName(c)+"</span>").join(" → ");
+ const key=NOTE_NAMES[Number($id("lab-key").value)];
+ $id("lab-explain").textContent=$id("lab-mode").value==="maior"
+  ?"Em "+key+" maior: o II prepara, o V tensiona (a terça e a sétima pedem resolução) e o I é casa. Toque mirando as terças de cada acorde no tempo 1."
+  :"Em "+key+" menor: II meio-diminuto prepara, V com nona bemol tensiona forte e o i menor repousa. Ouça a resolução da tensão no primeiro tempo do i.";
+}
+function scheduleBar(barIdx,t0,beat){
+ const style=$id("lab-style").value,prog=progression(),c=prog[barIdx%4],next=prog[(barIdx+1)%4];
+ const swing=style!=="bossa",sub=beat/3; // tercina: longo-curto
+ const at=(b,frac)=>t0+b*beat+(frac||0);
+ // baixo andando / bossa
+ const bassRoot=36+c.root+(c.root>7?-12:0),nextRoot=36+next.root+(next.root>7?-12:0);
+ const third=(c.type==="m7"||c.type==="m7b5")?3:4;
+ if(style==="bossa"){
+  note("bass",bassRoot,at(0),1,.9);note("bass",bassRoot+7,at(1,beat*.5),.8,.7);
+  note("bass",bassRoot,at(2),.95,.9);note("bass",bassRoot+7,at(3,beat*.5),.8,.7);
+ }else{
+  note("bass",bassRoot,at(0),1,beat*1.05);
+  note("bass",bassRoot+third,at(1),.85,beat*1.05);
+  note("bass",bassRoot+7,at(2),.9,beat*1.05);
+  note("bass",nextRoot-1,at(3),.8,beat*1.05); // aproximacao cromatica
+ }
+ // piano comping (shell voicings)
+ const sh=shell(c.root,c.type,53);
+ const hits=style==="bossa"?[[0,0],[1,.5],[2,0],[3,.5]]:[[0,0],[1,2/3],[3,0]];
+ hits.forEach(([b,f])=>sh.forEach(m=>note("piano",m,at(b,beat*f),.55,beat*.95)));
+ // hammond pad
+ shell(c.root,c.type,57).forEach(m=>note("hammond",m,at(0),.32,beat*4));
+ // guitarra jazz comping seco 2 e 4
+ [1,3].forEach(b=>shell(c.root,c.type,50).forEach(m=>note("jazzgtr",m,at(b),.4,beat*.45)));
+ // bateria
+ if(style==="bossa"){
+  for(let b=0;b<4;b++){note("drums",42,at(b),.5);note("drums",42,at(b,beat*.5),.35)}
+  [0,1.5,2,3.5].forEach(x=>note("drums",36,at(Math.floor(x),beat*(x%1)),.8));
+  [1,2.5].forEach(x=>note("drums",38,at(Math.floor(x),beat*(x%1)),.45));
+ }else{
+  for(let b=0;b<4;b++){
+   note("drums",51,at(b),.95); // ride no tempo
+   if(b===1||b===3){note("drums",51,at(b,sub*2),.6);note("drums",44,at(b),.8)} // ding-a + chimbal pe 2/4
+  }
+  note("drums",36,at(0),.45);note("drums",36,at(2),.4); // bumbo leve (feathering)
+  if(style==="blues"){note("drums",38,at(1),.9);note("drums",38,at(3),.9)}
+  else if(barIdx%2===1)note("drums",38,at(3,sub*2),.35); // caixa fantasma ocasional
+ }
+ if($id("lab-metro").checked)for(let b=0;b<4;b++)note("drums",44,at(b),b===0?1:.6);
+ const delay=Math.max(0,(t0-ctx.currentTime)*1000);
+ setTimeout(()=>{if(playing)renderProg(barIdx%4)},delay);
+}
+async function play(){
+ if(playing&&paused){await ctx.resume();paused=false;status("Tocando (loop).");return}
+ if(!await load())return;
+ if(ctx.state==="suspended")await ctx.resume();
+ stop(true);playing=true;paused=false;bar=0;step=0;
+ const beat=60/Number($id("lab-bpm").value);
+ nextStepTime=ctx.currentTime+.12;
+ countSteps=$id("lab-countin").checked?4:0;
+ if(countSteps)for(let i=0;i<4;i++)note("drums",44,nextStepTime+i*beat,i===0?1:.7);
+ nextStepTime+=countSteps*beat;
+ const tick=()=>{
+  if(!playing||paused)return;
+  const b=60/Number($id("lab-bpm").value);
+  while(nextStepTime<ctx.currentTime+.35){
+   scheduleBar(bar,nextStepTime,b);bar++;nextStepTime+=b*4;
+  }
+ };
+ tick();timer=setInterval(tick,90);
+ status("Tocando II–V–I em loop. Mude tonalidade, estilo ou BPM — vale no próximo compasso.");
+}
+async function pause(){
+ if(!playing)return;
+ if(paused){await ctx.resume();paused=false;status("Tocando (loop).")}
+ else{await ctx.suspend();paused=true;status("Pausado. Play continua de onde parou.")}
+}
+function stop(silent){
+ playing=false;paused=false;if(timer)clearInterval(timer);timer=null;
+ if(ctx&&ctx.state==="suspended")ctx.resume();
+ renderProg(-1);if(!silent)status("Parado.");
+}
+async function test(id){
+ if(!await load())return;if(ctx.state==="suspended")await ctx.resume();
+ const t=ctx.currentTime+.05,key=Number($id("lab-key").value);
+ if(id==="drums"){note("drums",51,t,1);note("drums",38,t+.35,1);note("drums",36,t+.7,1)}
+ else if(id==="bass")note("bass",36+key,t,1,1.4);
+ else[0,4,7,11].forEach((iv,i)=>note(id,53+((key+iv)%12)+(key+iv>=12?12:0),t+i*.16,.8,1.6));
+}
+async function phrase(inst){
+ if(!await load())return;if(ctx.state==="suspended")await ctx.resume();
+ const key=Number($id("lab-key").value),beat=60/Number($id("lab-bpm").value),t0=ctx.currentTime+.1;
+ // frase II-V-I mirando tercas: graus sobre a tonalidade (transposavel)
+ const rel=[[5,0],[7,.5],[9,1],[12,1.5],[11,2],[9,2.5],[7,3],[4,3.5],[0,4]];
+ const base=57+key-(key>6?12:0);
+ rel.forEach(([iv,b])=>note(inst,base+iv,t0+b*beat,.95,beat*1.4));
+ status("Frase II–V–I: ouça a terça de cada acorde caindo no tempo forte e a resolução final na tônica.");
+}
+function preset(name){
+ CH.forEach(c=>{chans[c.id].mute=false;chans[c.id].solo=false});
+ if(name==="ritmo")CH.forEach(c=>{if(!["bass","drums"].includes(c.id))chans[c.id].mute=true});
+ if(name==="harmonia")CH.forEach(c=>{if(!["piano","hammond"].includes(c.id))chans[c.id].mute=true});
+ if(name==="semguitarra"){chans.jazzgtr.mute=true;chans.bluesgtr.mute=true}
+ renderMixer();applyAll();
+}
+function renderMixer(){
+ $id("lab-mixer").innerHTML=CH.map(c=>{
+  const s=chans[c.id];
+  return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:10px">'+
+  '<b style="min-width:170px">'+c.name+'</b>'+
+  '<button class="btn ghost small" onclick="Lab.test(\''+c.id+'\')">▶ teste</button>'+
+  '<label>Vol <input type="range" min="0" max="100" value="'+Math.round(s.vol*100)+'" oninput="Lab.setVol(\''+c.id+'\',this.value)"></label>'+
+  '<button class="btn ghost small" style="'+(s.solo?"border-color:var(--pink);color:var(--pink)":"")+'" onclick="Lab.toggle(\''+c.id+'\',\'solo\')">Solo</button>'+
+  '<button class="btn ghost small" style="'+(s.mute?"border-color:#ff5252;color:#ff8a8a":"")+'" onclick="Lab.toggle(\''+c.id+'\',\'mute\')">Mute</button></div>';
+ }).join("");
+}
+function setVol(id,v){chans[id].vol=v/100;applyGain(id)}
+function toggle(id,what){chans[id][what]=!chans[id][what];renderMixer();applyAll()}
+/* init */
+$id("lab-key").innerHTML=NOTE_NAMES.map((n,i)=>'<option value="'+i+'">'+n+"</option>").join("");
+["lab-key","lab-mode"].forEach(id=>$id(id).onchange=()=>renderProg(-1));
+$id("lab-bpm").oninput=e=>$id("lab-bpmv").textContent=e.target.value;
+$id("lab-master").oninput=e=>{if(master)master.gain.value=e.target.value/100*.9};
+$id("lab-reverb").oninput=e=>{if(wet)wet.gain.value=e.target.value/100};
+const domKey="jazz-training-v1";
+try{const d=JSON.parse(localStorage.getItem(domKey)||"{}");$id("lab-dominated").checked=!!d["ii-v-i"]}catch(e){}
+$id("lab-dominated").onchange=e=>{try{localStorage.setItem(domKey,JSON.stringify({"ii-v-i":e.target.checked}))}catch(err){}};
+renderMixer();renderProg(-1);
+return{load,play,pause,stop,test,phrase,preset,setVol,toggle,
+ _state:()=>({loaded,playing,paused,buffers:Object.fromEntries(Object.entries(buffers).map(([k,v])=>[k,Object.keys(v).length]))})};
+})();
 </script>
 </body>
 </html>

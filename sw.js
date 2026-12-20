@@ -5,7 +5,7 @@
 // apaga caches com o prefixo "afinador-". Nunca apagar os caches dos outros
 // apps (ex.: "elevart-app-v5") — o activate antigo apagava TODOS os caches
 // exceto o dele e quebrava o offline do App Elevart.
-const CACHE = "afinador-elevart-v15";
+const CACHE = "afinador-elevart-v16";
 const FILES = ["afinador.html", "jazz-guitar-academy.html", "logo-elevart.png", "manifest-afinador.json", "images/icon-afinador.svg", "images/icon-afinador-192.png", "images/icon-afinador-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -23,6 +23,17 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
+    caches.match(e.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(e.request).then((resp) => {
+        // Banco de samples do Laboratorio Jazz (1,3 MB): guarda apos o 1o uso p/ offline,
+        // sem pesar a instalacao do afinador.
+        if (resp.ok && e.request.url.includes("jazz-samples.js")) {
+          const copy = resp.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+        }
+        return resp;
+      });
+    })
   );
 });
