@@ -1,0 +1,1 @@
+{"descricao":"Catalogo publicado dos videos do professor na Jazz Guitar Academy. Vazio de proposito: nenhum video generico. Quando o Renato gravar, os videos entram aqui (exportado do painel Admin videos) ou direto no Supabase (tabela jazz_videos), que tem prioridade sobre este arquivo.","videos":[]}

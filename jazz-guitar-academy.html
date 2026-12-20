@@ -85,6 +85,24 @@ label{color:var(--mut);font-size:14px}
 .cert .name{font-size:34px;font-weight:900;margin:14px 0 4px}
 footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding:22px 0;margin-top:50px}
 @media(max-width:560px){.stage{padding:18px;min-height:300px}nav.main{margin-left:0}}
+.vidgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.vidcard{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;color:var(--txt);width:100%;padding:0}
+.vidcard:hover{border-color:var(--pink)}
+.vidcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.vidcard .vthumb{width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:44px;background:radial-gradient(400px 180px at 80% 0,rgba(255,46,154,.3),transparent 60%),#101014;color:var(--pink)}
+.vidcard .vbody{padding:14px 16px}
+.vidcard h3{margin:4px 0 6px;font-size:17px}
+.vidcard p{color:var(--mut);margin:0;font-size:14px}
+.videowrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.videowrap iframe,.videowrap video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.emptybox{border:1.5px dashed var(--line);border-radius:16px;padding:26px 20px;text-align:center;color:var(--mut)}
+.emptybox b{color:var(--gold)}
+.slotrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 0;text-align:left}
+form.vform{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form.vform .full{grid-column:1/-1}
+form.vform label{display:block}
+form.vform input,form.vform select,form.vform textarea{width:100%;margin-top:5px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit}
+@media(max-width:560px){form.vform{grid-template-columns:1fr}}
 @media print{header.top,footer,.no-print{display:none!important}body{background:#fff;color:#000}.cert{border-color:#000;background:#fff}.cert h3{color:#000}}
 </style>
 </head>
@@ -95,6 +113,7 @@ footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding:
 <button data-view="inicio" class="on">Início</button>
 <button data-view="temporadas">Temporadas</button>
 <button data-view="laboratorio">Laboratório</button>
+<button data-view="videos">Vídeos</button>
 <button data-view="biblioteca">Biblioteca</button>
 <button data-view="progresso">Meu progresso</button>
 </nav>
@@ -130,6 +149,7 @@ footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding:
 <button class="btn ghost small no-print" onclick="showView('temporadas')">← Temporadas</button>
 <h2 id="ep-title"></h2>
 <p class="lead" id="ep-sub"></p>
+<div class="panel" id="ep-video"></div>
 <div class="bar"><i id="ep-bar"></i></div>
 <div class="stage" id="stage"></div>
 <div class="caption" id="caption"></div>
@@ -192,6 +212,71 @@ footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding:
 <div class="panel">
 <h3 style="margin-top:0">O que já é real aqui — e o que vem depois</h3>
 <p class="lead">Real nesta fase: engine com samples, mixer, loop sincronizado, contagem, metrônomo, BPM sem mudar o tom (o andamento muda o agendamento, não a altura), II–V–I maior e menor nas 12 tonalidades, 3 estilos de acompanhamento. Em produção nas próximas fases: biblioteca de frases completa com tablatura, Jazz Blues de 12 compassos, Chord Lab, Rhythm/Improvisation Lab, vídeos do administrador e painel. Nada disso está fingido aqui.</p>
+</div>
+</section>
+
+
+<section id="view-videos" class="hidden">
+<h2>Vídeos do <span class="g">professor</span></h2>
+<p class="lead">Video Lessons gravadas pelo professor Renato Lima, ligadas aos episódios. Sem vídeo genérico: episódio que ainda não foi gravado aparece como “gravação em breve”.</p>
+<div class="row">
+<label>Categoria <select id="vid-filter-cat"><option value="">Todas</option></select></label>
+<label>Nível <select id="vid-filter-level"><option value="">Todos</option></select></label>
+<button class="btn ghost small" onclick="showView('adminvideos')">🔐 Admin vídeos</button>
+</div>
+<div id="vid-list"></div>
+<div class="panel" id="vid-slots"></div>
+</section>
+
+<section id="view-adminvideos" class="hidden">
+<button class="btn ghost small" onclick="showView('videos')">← Vídeos</button>
+<h2>Admin <span class="g">vídeos</span></h2>
+<p class="lead">Cadastre o vídeo do episódio: título, descrição, categoria, nível, miniatura e ordem. Fonte: link do YouTube <b>não listado</b> (recomendado para vídeo longo) ou upload de arquivo (até 50 MB). Publicar para todos os alunos usa o mesmo login de admin da Gestão Elevart; sem login, dá para salvar rascunho neste aparelho e pré-visualizar.</p>
+<div class="panel">
+<h3 style="margin-top:0">Login do administrador</h3>
+<div class="row" id="jv-login-row">
+<label>E-mail <input type="text" id="jv-email" autocomplete="username" placeholder="e-mail de admin da Gestão"></label>
+<label>Senha <input type="password" id="jv-pass" autocomplete="current-password" style="background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit"></label>
+<button class="btn small" onclick="JV.login()">Entrar</button>
+</div>
+<div class="row hidden" id="jv-logged-row"><b id="jv-who"></b><button class="btn ghost small" onclick="JV.logout()">Sair</button></div>
+<p class="lead" id="jv-backend-status">Verificando o banco de vídeos…</p>
+</div>
+<div class="panel">
+<h3 style="margin-top:0" id="jv-form-title">Novo vídeo</h3>
+<form class="vform" id="jv-form" onsubmit="return false">
+<label>Episódio <select id="jv-episode"></select></label>
+<label>Ordem de exibição <input type="number" id="jv-position" min="1" value="1" style="background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;width:100%;margin-top:5px"></label>
+<label class="full">Título <input type="text" id="jv-title" placeholder="Ex.: Episódio 1 — o mapa do braço, com o professor"></label>
+<label class="full">Descrição <textarea id="jv-desc" rows="3" placeholder="O que o aluno vai aprender neste vídeo"></textarea></label>
+<label>Categoria <select id="jv-category">
+<option>Aula do professor</option><option>II–V–I</option><option>Jazz Blues</option><option>Bebop</option>
+<option>Harmonia</option><option>Fraseado</option><option>Comping e ritmo</option><option>Repertório</option></select></label>
+<label>Nível <select id="jv-level">
+<option>Todos os níveis</option><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select></label>
+<label>Fonte do vídeo <select id="jv-source" onchange="JV.sourceToggle()">
+<option value="youtube">YouTube não listado (link)</option><option value="upload">Upload de arquivo</option></select></label>
+<label id="jv-url-wrap">Link do YouTube <input type="text" id="jv-youtube" placeholder="https://youtu.be/... (não listado)"></label>
+<label id="jv-file-wrap" class="hidden">Arquivo de vídeo (MP4/WebM, até 50 MB) <input type="file" id="jv-file" accept="video/*"></label>
+<label>Miniatura — link da imagem (opcional) <input type="text" id="jv-thumb-url" placeholder="https://... (do YouTube entra sozinha)"></label>
+<label>Miniatura — ou arquivo de imagem <input type="file" id="jv-thumb-file" accept="image/*"></label>
+<label><input type="checkbox" id="jv-active" checked> Ativo (visível para os alunos)</label>
+</form>
+<div class="row" style="margin-top:16px">
+<button class="btn small" onclick="JV.publish()">🚀 Publicar para os alunos</button>
+<button class="btn ghost small" onclick="JV.saveDraft()">💾 Salvar rascunho neste aparelho</button>
+<button class="btn ghost small" onclick="JV.resetForm()">Limpar formulário</button>
+</div>
+<p class="feedback" id="jv-msg" aria-live="polite"></p>
+<div id="jv-preview"></div>
+</div>
+<div class="panel">
+<h3 style="margin-top:0">Vídeos cadastrados</h3>
+<div id="jv-manage"></div>
+<div class="row">
+<button class="btn ghost small" onclick="JV.exportCatalog()">⬇ Exportar catálogo (jazz-videos.json)</button>
+</div>
+<p class="lead">Exportar gera o catálogo de reserva: enviando o arquivo ao Ryuji, ele publica no site mesmo antes da tabela do Supabase existir.</p>
 </div>
 </section>
 
@@ -329,11 +414,13 @@ function save(){try{localStorage.setItem("jazz-academy-v1",JSON.stringify(store)
 let curEp=0,curScene=0,seen={};
 const $=id=>document.getElementById(id);
 function showView(v){
-["inicio","temporadas","player","laboratorio","biblioteca","progresso"].forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
+["inicio","temporadas","player","laboratorio","videos","adminvideos","biblioteca","progresso"].forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
 document.querySelectorAll("#mainnav button").forEach(b=>b.classList.toggle("on",b.dataset.view===v||(v==="player"&&b.dataset.view==="temporadas")));
 window.scrollTo({top:0,behavior:"smooth"});
 if(v==="progresso")renderProgress();
 if(v==="inicio")renderHome();
+if(v==="videos")JV.renderVideos();
+if(v==="adminvideos")JV.renderAdmin();
 }
 document.querySelectorAll("#mainnav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 /* áudio: síntese original nota a nota */
@@ -384,13 +471,14 @@ function openSeason(n){
 showView("temporadas");const s=SEASONS[n-1];
 $("season-detail").innerHTML='<div class="panel"><h3 style="margin-top:0">Temporada '+s.n+' — '+s.t+'</h3><p class="lead">'+s.d+'</p>'+
 s.eps.map((t,i)=>{
-if(s.live){const ep=EPISODES[i];return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px"><span><b>Episódio '+(i+1)+'</b> · '+t+(store.done[ep.id]?' <span class="badge done">✓ concluído</span>':"")+(store.quiz[ep.id]?' <span class="badge done">avaliação ✓</span>':"")+'</span><button class="btn small" onclick="openEpisode('+i+')">▶ Assistir</button></div>'}
+if(s.live){const ep=EPISODES[i];return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px"><span><b>Episódio '+(i+1)+'</b> · '+t+(store.done[ep.id]?' <span class="badge done">✓ concluído</span>':"")+(store.quiz[ep.id]?' <span class="badge done">avaliação ✓</span>':"")+' <span data-epvideo="'+ep.id+'"></span></span><button class="btn small" onclick="openEpisode('+i+')">▶ Assistir</button></div>'}
 return '<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px"><span><b>Episódio '+(i+1)+'</b> · '+t+'</span><span class="badge soon">EM BREVE</span></div>'}).join("")+
 (s.live?"":'<p class="lead" style="margin-top:14px">Esta temporada entra em produção após a anterior, com o mesmo modelo de 9 cenas por episódio. Nada aqui é apresentado como pronto antes de existir.</p>')+"</div>";
-$("season-detail").scrollIntoView({behavior:"smooth"});
+ JV.decorateSeason();
+ $("season-detail").scrollIntoView({behavior:"smooth"});
 }
 /* player */
-function openEpisode(i){curEp=i;curScene=0;seen={};showView("player");renderScene();renderExercise();renderQuiz()}
+function openEpisode(i){curEp=i;curScene=0;seen={};showView("player");renderScene();renderExercise();renderQuiz();JV.renderEpisodeVideo(EPISODES[i].id)}
 function renderScene(){
 const ep=EPISODES[curEp],sc=ep.scenes[curScene];
 seen[curScene]=true;
@@ -733,6 +821,293 @@ $id("lab-dominated").onchange=e=>{try{localStorage.setItem(domKey,JSON.stringify
 renderMixer();renderProg(-1);
 return{load,play,pause,stop,test,phrase,preset,setVol,toggle,
  _state:()=>({loaded,playing,paused,buffers:Object.fromEntries(Object.entries(buffers).map(([k,v])=>[k,Object.keys(v).length]))})};
+})();
+</script>
+<script>
+/* ===== VIDEO LESSONS — vídeos do professor por episódio =====
+   Fontes, em ordem de prioridade:
+   1. Supabase tabela jazz_videos (publicado p/ todos; admin escreve)
+   2. jazz-videos.json no site (catálogo de reserva)
+   3. Rascunhos salvos neste aparelho (só prévia local, marcados)
+   Sem vídeo genérico: episódio sem gravação = "gravação em breve". */
+const JV=(()=>{
+const SB_URL="https://qpbrzruafinsktztwiax.supabase.co";
+const SB_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwYnJ6cnVhZmluc2t0enR3aWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDY5NzUsImV4cCI6MjExMjAyMjk3NX0.9MMBoKPUdkMnkXjJE5joNbiIs-yE19s4OB5UP0ymmeA";
+const DRAFT_KEY="jazz-videos-drafts-v1";
+let published=[],catalog=[],drafts=[],backend="verificando",session=null,editingId=null,loaded=false;
+const $id=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ytId(url){const m=String(url||"").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/);return m?m[1]:null}
+function thumbOf(v){if(v.thumbnail_url)return v.thumbnail_url;const id=ytId(v.youtube_url);return id?"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg":""}
+function epLabel(id){const i=EPISODES.findIndex(e=>e.id===id);return i>=0?"Temporada 1 · Episódio "+(i+1):"Vídeo avulso"}
+function loadDrafts(){try{drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||"[]")}catch(e){drafts=[]}}
+function saveDrafts(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){msg("Rascunho grande demais para este aparelho (miniatura?). Use link de miniatura.",true)}}
+function all(){
+ const seen=new Set(),out=[];
+ [...published,...catalog,...drafts].forEach(v=>{
+  const k=(v.episode_id||"")+"|"+(v.title||"").toLowerCase();
+  if(seen.has(k))return;seen.add(k);out.push(v);});
+ return out.filter(v=>v.active!==false)
+  .sort((a,b)=>(a.position||1)-(b.position||1)||String(a.created_at||"").localeCompare(String(b.created_at||"")));
+}
+function forEpisode(epId){return all().filter(v=>v.episode_id===epId)}
+async function load(){
+ if(loaded)return;loaded=true;loadDrafts();
+ try{
+  const r=await fetch(SB_URL+"/rest/v1/jazz_videos?select=*&active=eq.true&order=position.asc,created_at.asc",
+   {headers:{apikey:SB_ANON,Authorization:"Bearer "+SB_ANON}});
+  if(r.ok){published=await r.json();backend="ok"}
+  else backend="sem-tabela";
+ }catch(e){backend="offline"}
+ try{
+  const r=await fetch("jazz-videos.json",{cache:"no-cache"});
+  if(r.ok){const j=await r.json();catalog=(j.videos||[]).map(v=>({...v,origem:"catalogo"}))}
+ }catch(e){}
+ decorateSeason();renderVideos();
+ if(EPISODES[curEp]&&!$("view-player").classList.contains("hidden"))renderEpisodeVideo(EPISODES[curEp].id);
+}
+function playerHTML(v){
+ const id=ytId(v.youtube_url);
+ if(v.source_type!=="upload"&&id)
+  return '<div class="videowrap"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="'+esc(v.title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
+ const src=v.file_url||v.local_url;
+ if(src)return '<div class="videowrap"><video controls playsinline preload="metadata" '+(thumbOf(v)?'poster="'+esc(thumbOf(v))+'"':"")+' src="'+esc(src)+'"></video></div>';
+ return '<div class="emptybox">Arquivo deste vídeo ainda não foi enviado.</div>';
+}
+function badges(v){
+ return '<span class="badge live">'+esc(v.category||"Aula do professor")+'</span> '+
+ '<span class="badge soon">'+esc(v.level||"Todos os níveis")+'</span> '+
+ '<span class="badge soon">'+esc(epLabel(v.episode_id))+'</span>'+
+ (v.origem==="rascunho"?' <span class="badge soon">rascunho neste aparelho</span>':"");
+}
+function cardHTML(v){
+ const t=thumbOf(v);
+ return '<div class="vidcard">'+(t?'<img src="'+esc(t)+'" alt="Miniatura: '+esc(v.title)+'" loading="lazy">':'<div class="vthumb">🎬</div>')+
+ '<div class="vbody"><div>'+badges(v)+'</div><h3>'+esc(v.title)+'</h3>'+
+ (v.description?'<p>'+esc(v.description)+'</p>':"")+
+ '<div style="margin-top:12px">'+playerHTML(v)+'</div></div></div>';
+}
+function renderVideos(){
+ if(!$id("vid-list"))return;
+ const vids=all();
+ const cats=[...new Set(vids.map(v=>v.category).filter(Boolean))];
+ const levels=[...new Set(vids.map(v=>v.level).filter(Boolean))];
+ const fc=$id("vid-filter-cat"),fl=$id("vid-filter-level");
+ const keepC=fc.value,keepL=fl.value;
+ fc.innerHTML='<option value="">Todas</option>'+cats.map(c=>'<option'+(c===keepC?" selected":"")+">"+esc(c)+"</option>").join("");
+ fl.innerHTML='<option value="">Todos</option>'+levels.map(c=>'<option'+(c===keepL?" selected":"")+">"+esc(c)+"</option>").join("");
+ fc.onchange=renderVideos;fl.onchange=renderVideos;
+ const shown=vids.filter(v=>(!fc.value||v.category===fc.value)&&(!fl.value||v.level===fl.value));
+ $id("vid-list").innerHTML=shown.length
+  ?'<div class="vidgrid">'+shown.map(cardHTML).join("")+"</div>"
+  :'<div class="emptybox"><div style="font-size:40px">🎬</div><b>Nenhum vídeo publicado ainda.</b><br>As gravações do professor começam em breve — cada episódio abaixo já tem o lugar reservado, na ordem. Nada de vídeo genérico aqui.</div>';
+ $id("vid-slots").innerHTML='<h3 style="margin-top:0">Temporada 1 — lugar de cada vídeo</h3>'+
+  EPISODES.map((e,i)=>{
+   const vs=forEpisode(e.id);
+   return '<div class="slotrow"><span><b>Episódio '+(i+1)+'</b> · '+esc(e.t)+'</span>'+
+   (vs.length?'<span class="badge done">🎬 '+vs.length+' vídeo(s) do professor</span>'
+             :'<span class="badge soon">gravação em breve</span>')+"</div>"}).join("");
+}
+function renderEpisodeVideo(epId){
+ const box=$id("ep-video");if(!box)return;
+ const vs=forEpisode(epId);
+ box.innerHTML='<h3 style="margin-top:0">🎬 Vídeo do professor</h3>'+(vs.length
+  ?vs.map(v=>'<p class="lead"><b style="color:var(--txt)">'+esc(v.title)+'</b>'+(v.description?" — "+esc(v.description):"")+'</p>'+playerHTML(v)).join("")
+  :'<div class="emptybox"><b>Gravação em breve.</b><br>Este episódio ainda não tem o vídeo do professor Renato. Enquanto isso, estude pelas cenas abaixo e pelo Laboratório — quando ele gravar, o vídeo aparece exatamente aqui.</div>');
+}
+function decorateSeason(){
+ document.querySelectorAll("[data-epvideo]").forEach(el=>{
+  const vs=forEpisode(el.dataset.epvideo);
+  el.innerHTML=vs.length?'<span class="badge done">🎬 vídeo do professor</span>'
+                        :'<span class="badge soon">🎬 gravação em breve</span>';
+ });
+}
+/* ---------- admin ---------- */
+function msg(t,err){const m=$id("jv-msg");if(m){m.textContent=t;m.style.color=err?"#ff8a8a":"var(--ok)"}}
+function backendText(){
+ return backend==="ok"?"Banco de vídeos ligado ✓ — publicar aqui aparece para todos os alunos na hora."
+  :backend==="sem-tabela"?"Banco de vídeos ainda não criado no Supabase (falta rodar o SQL uma vez — o Ryuji faz com você). Por enquanto: rascunho neste aparelho + exportar catálogo."
+  :backend==="offline"?"Sem conexão com o banco agora. Rascunho neste aparelho continua funcionando."
+  :"Verificando o banco de vídeos…";
+}
+function renderAdmin(){
+ const sel=$id("jv-episode");
+ if(sel&&!sel.options.length){
+  sel.innerHTML=EPISODES.map((e,i)=>'<option value="'+e.id+'">Temporada 1 · Episódio '+(i+1)+" — "+esc(e.t)+"</option>").join("")+
+   '<option value="">Vídeo avulso (sem episódio)</option>';
+  sel.onchange=()=>{
+   const e=EPISODES.find(x=>x.id===sel.value);
+   if(e&&!$id("jv-title").value)$id("jv-title").value=e.t+" — com o professor";
+  };
+  sel.dispatchEvent(new Event("change"));
+ }
+ $id("jv-backend-status").textContent=backendText();
+ renderManage();
+}
+function sourceToggle(){
+ const up=$id("jv-source").value==="upload";
+ $id("jv-file-wrap").classList.toggle("hidden",!up);
+ $id("jv-url-wrap").classList.toggle("hidden",up);
+}
+function readForm(){
+ return{
+  episode_id:$id("jv-episode").value||null,
+  title:$id("jv-title").value.trim(),
+  description:$id("jv-desc").value.trim()||null,
+  category:$id("jv-category").value,
+  level:$id("jv-level").value,
+  position:Math.max(1,Number($id("jv-position").value)||1),
+  source_type:$id("jv-source").value,
+  youtube_url:$id("jv-youtube").value.trim()||null,
+  thumbnail_url:$id("jv-thumb-url").value.trim()||null,
+  active:$id("jv-active").checked,
+ };
+}
+function validate(v){
+ if(!v.title)return "Escreva o título do vídeo.";
+ if(v.source_type==="youtube"&&!ytId(v.youtube_url))return "Cole um link válido do YouTube (não listado), ou troque a fonte para Upload.";
+ if(v.source_type==="upload"&&!$id("jv-file").files[0]&&!v.file_url)return "Escolha o arquivo de vídeo, ou troque a fonte para YouTube.";
+ const f=$id("jv-file").files[0];
+ if(f&&f.size>50*1024*1024)return "Arquivo acima de 50 MB (limite do plano grátis). Suba como YouTube não listado e cole o link.";
+ return null;
+}
+function thumbDataURL(){
+ const f=$id("jv-thumb-file").files[0];
+ if(!f)return Promise.resolve(null);
+ return new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(f)});
+}
+async function saveDraft(){
+ const v=readForm(),err=validate(v);
+ if(err)return msg(err,true);
+ const t=await thumbDataURL();if(t)v.thumbnail_url=t;
+ const f=$id("jv-file").files[0];
+ v.id=editingId&&String(editingId).startsWith("draft-")?editingId:"draft-"+Date.now();
+ v.origem="rascunho";v.created_at=new Date().toISOString();
+ if(f)v.local_url=URL.createObjectURL(f); // prévia nesta sessão; arquivo não fica guardado
+ drafts=drafts.filter(d=>d.id!==v.id);drafts.push(v);saveDrafts();
+ editingId=v.id;renderVideos();decorateSeason();renderManage();
+ $id("jv-preview").innerHTML='<h4>Prévia (como o aluno vai ver)</h4>'+cardHTML(v);
+ msg("Rascunho salvo neste aparelho ✓ Já aparece no episódio aqui. Para todos os alunos: entrar como admin e Publicar, ou Exportar catálogo e enviar ao Ryuji.");
+}
+async function login(){
+ const email=$id("jv-email").value.trim(),password=$id("jv-pass").value;
+ if(!email||!password)return msg("Preencha e-mail e senha de admin da Gestão.",true);
+ msg("Entrando…");
+ try{
+  const r=await fetch(SB_URL+"/auth/v1/token?grant_type=password",{method:"POST",
+   headers:{apikey:SB_ANON,"Content-Type":"application/json"},
+   body:JSON.stringify({email,password})});
+  const j=await r.json();
+  if(!r.ok||!j.access_token)return msg("Login não aceito: "+(j.error_description||j.msg||r.status)+". Confira e-mail/senha da Gestão.",true);
+  session={token:j.access_token,email};
+  $id("jv-pass").value="";
+  $id("jv-login-row").classList.add("hidden");
+  $id("jv-logged-row").classList.remove("hidden");
+  $id("jv-who").textContent="Administrador: "+email;
+  msg("Login feito ✓ Agora preencha o vídeo e toque em Publicar.");
+ }catch(e){msg("Falha de conexão no login. Tente de novo.",true)}
+}
+function logout(){
+ session=null;
+ $id("jv-login-row").classList.remove("hidden");
+ $id("jv-logged-row").classList.add("hidden");
+ msg("Sessão encerrada.");
+}
+async function uploadFile(file,folder){
+ const name=folder+"/"+Date.now()+"-"+file.name.replace(/[^\w.\-]+/g,"_");
+ const r=await fetch(SB_URL+"/storage/v1/object/jazz-videos/"+name,{method:"POST",
+  headers:{apikey:SB_ANON,Authorization:"Bearer "+session.token,"Content-Type":file.type||"application/octet-stream","x-upsert":"true"},
+  body:file});
+ if(!r.ok)throw new Error("upload falhou ("+r.status+")");
+ return SB_URL+"/storage/v1/object/public/jazz-videos/"+name;
+}
+async function publish(){
+ if(backend!=="ok")return msg("Banco de vídeos ainda não criado no Supabase — falta rodar o SQL uma vez (o Ryuji faz com você). Salve o rascunho e exporte o catálogo por enquanto.",true);
+ if(!session)return msg("Entre como administrador primeiro (mesmo login da Gestão), depois publique.",true);
+ const v=readForm(),err=validate(v);
+ if(err)return msg(err,true);
+ msg("Publicando…");
+ try{
+  const vf=$id("jv-file").files[0],tf=$id("jv-thumb-file").files[0];
+  if(v.source_type==="upload"&&vf)v.file_url=await uploadFile(vf,"videos");
+  if(tf)v.thumbnail_url=await uploadFile(tf,"miniaturas");
+  const isEdit=editingId&&!String(editingId).startsWith("draft-");
+  const r=await fetch(SB_URL+"/rest/v1/jazz_videos"+(isEdit?"?id=eq."+editingId:""),{
+   method:isEdit?"PATCH":"POST",
+   headers:{apikey:SB_ANON,Authorization:"Bearer "+session.token,"Content-Type":"application/json",Prefer:"return=representation"},
+   body:JSON.stringify({...v,updated_at:new Date().toISOString()})});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok)throw new Error((j&&(j.message||j.hint))||("erro "+r.status+" — sua conta precisa ser admin na Gestão"));
+  const saved=Array.isArray(j)?j[0]:j;
+  published=published.filter(x=>x.id!==saved.id);published.push(saved);
+  drafts=drafts.filter(d=>d.id!==editingId);saveDrafts();
+  editingId=saved.id;renderVideos();decorateSeason();renderManage();
+  $id("jv-preview").innerHTML='<h4>Publicado ✓ (como o aluno vê)</h4>'+cardHTML(saved);
+  msg("Publicado para todos os alunos ✓ Já está na aba Vídeos e dentro do episódio.");
+ }catch(e){msg("Não publicou: "+e.message,true)}
+}
+function renderManage(){
+ const box=$id("jv-manage");if(!box)return;
+ const rows=[...published.map(v=>({...v,origem:"publicado"})),...catalog,...drafts];
+ box.innerHTML=rows.length?rows.map(v=>
+  '<div class="slotrow"><span><b>'+esc(v.title)+'</b><br><small style="color:var(--mut)">'+esc(epLabel(v.episode_id))+" · ordem "+(v.position||1)+" · "+esc(v.category||"")+" · "+
+  (v.origem==="publicado"?"publicado ✓":v.origem==="catalogo"?"catálogo do site":"rascunho neste aparelho")+
+  (v.active===false?" · inativo":"")+'</small></span><span>'+
+  '<button class="btn ghost small" onclick="JV.edit(\''+v.id+'\')">Editar</button> '+
+  (v.origem!=="catalogo"?'<button class="btn ghost small" onclick="JV.remove(\''+v.id+'\')">Apagar</button>':"")+
+  "</span></div>").join("")
+  :'<p class="lead">Nenhum vídeo cadastrado ainda. O primeiro entra pelo formulário acima, quando o professor gravar.</p>';
+}
+function findAny(id){return [...published,...catalog,...drafts].find(v=>String(v.id)===String(id))}
+function edit(id){
+ const v=findAny(id);if(!v)return;
+ editingId=v.id;
+ $id("jv-form-title").textContent="Editar vídeo";
+ $id("jv-episode").value=v.episode_id||"";
+ $id("jv-title").value=v.title||"";$id("jv-desc").value=v.description||"";
+ $id("jv-category").value=v.category||"Aula do professor";
+ $id("jv-level").value=v.level||"Todos os níveis";
+ $id("jv-position").value=v.position||1;
+ $id("jv-source").value=v.source_type||"youtube";sourceToggle();
+ $id("jv-youtube").value=v.youtube_url||"";
+ $id("jv-thumb-url").value=(v.thumbnail_url&&!String(v.thumbnail_url).startsWith("data:"))?v.thumbnail_url:"";
+ $id("jv-active").checked=v.active!==false;
+ $id("jv-preview").innerHTML='<h4>Prévia atual</h4>'+cardHTML(v);
+ msg("Editando: "+v.title+". Ajuste e salve/publicar de novo.");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+async function remove(id){
+ const v=findAny(id);if(!v)return;
+ if(!confirm('Apagar o vídeo "'+v.title+'"?'))return;
+ if(String(id).startsWith("draft-")){
+  drafts=drafts.filter(d=>d.id!==id);saveDrafts();
+ }else{
+  if(!session)return msg("Entre como administrador para apagar vídeo publicado.",true);
+  const r=await fetch(SB_URL+"/rest/v1/jazz_videos?id=eq."+id,{method:"DELETE",
+   headers:{apikey:SB_ANON,Authorization:"Bearer "+session.token}});
+  if(!r.ok)return msg("Não apagou (erro "+r.status+"). Sua conta precisa ser admin.",true);
+  published=published.filter(x=>x.id!==id);
+ }
+ if(editingId===id)resetForm();
+ renderVideos();decorateSeason();renderManage();msg("Vídeo apagado.");
+}
+function resetForm(){
+ editingId=null;$id("jv-form").reset();$id("jv-position").value=1;$id("jv-active").checked=true;
+ $id("jv-form-title").textContent="Novo vídeo";$id("jv-preview").innerHTML="";sourceToggle();
+ const sel=$id("jv-episode");if(sel)sel.dispatchEvent(new Event("change"));
+}
+function exportCatalog(){
+ const videos=all().filter(v=>v.origem!=="publicado").map(v=>{
+  const{local_url,origem,...rest}=v;return rest;});
+ const blob=new Blob([JSON.stringify({videos},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="jazz-videos.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ msg(videos.length?"Catálogo exportado com "+videos.length+" vídeo(s). Envie o arquivo ao Ryuji para publicar no site."
+                  :"Catálogo exportado (ainda vazio — cadastre um vídeo primeiro).");
+}
+load();
+return{renderVideos,renderAdmin,renderEpisodeVideo,decorateSeason,sourceToggle,saveDraft,login,logout,publish,edit,remove,resetForm,exportCatalog,
+ _state:()=>({backend,published:published.length,catalog:catalog.length,drafts:drafts.length,total:all().length})};
 })();
 </script>
 </body>
