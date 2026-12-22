@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#08060D">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="description" content="Editor Elevart — edite vídeos no celular: corte, texto, figurinhas, filtros, música e modelos prontos. Tudo no seu aparelho.">
+<meta name="description" content="Elevart Video Studio — edite vídeos no celular: corte, texto, figurinhas, filtros, música e modelos prontos. Tudo no seu aparelho.">
 <link rel="manifest" href="manifest-editor.json">
 <link rel="icon" href="images/icon-elevart.svg" type="image/svg+xml">
-<title>Editor Elevart — Edite vídeos no celular</title>
+<title>Elevart Video Studio — Edite vídeos no celular</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
@@ -252,15 +252,120 @@
   .adj-row input[type="range"] { flex: 1; }
   .adj-row .adj-val { width: 42px; flex-shrink: 0; text-align: right; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 </style>
+
+<!-- Elevart Video Studio — Etapa 1 (2026-12-22): casca preto/rosa, ícones
+     vetoriais, cabeçalho completo e visualizador responsivo. Motor, painéis,
+     autosave e exportação preservados. -->
+<style id="video-studio-etapa1">
+  :root { --pink:#F00091; --pink2:#FF36B5; --gold:#FF36B5; --purple:#08060D;
+          --card:#14101C; --line:rgba(255,255,255,.10); --grafite:#1B1626; }
+  html, body { height:100dvh; }
+  body { background:#08060D; overflow:hidden; }
+  /* cabeçalho */
+  header { height:54px; padding:6px 10px; gap:6px; background:#0D0A14;
+           border-bottom:1px solid var(--line); }
+  header .logo-mini { height:26px; flex-shrink:0; } header .logo-mini img { height:26px; width:auto; max-width:96px; object-fit:contain; }
+  .icon-btn { flex-shrink:0; width:38px; height:38px; display:flex; align-items:center;
+    justify-content:center; background:rgba(255,255,255,.06); border:1px solid var(--line);
+    border-radius:12px; color:#fff; cursor:pointer; font-family:inherit; }
+  .icon-btn svg { width:20px; height:20px; }
+  .icon-btn:disabled { opacity:.3; }
+  .icon-btn:active { background:rgba(240,0,145,.25); }
+  #project-name { flex:1; min-width:0; width:auto; background:transparent; border:0;
+    color:#fff; font-size:15px; font-weight:800; padding:8px 4px; border-radius:10px;
+    text-overflow:ellipsis; }
+  #project-name:focus { background:rgba(255,255,255,.07); outline:1px solid var(--pink); }
+  #saved-ind { display:block; font-size:10px; color:#9B93AD; max-width:64px;
+    white-space:normal; line-height:1.2; text-align:right; }
+  #btn-export-top { flex-shrink:0; background:linear-gradient(135deg,#F00091,#FF36B5);
+    border:0; color:#fff; font-weight:900; font-size:13px; border-radius:999px;
+    padding:10px 14px; cursor:pointer; font-family:inherit;
+    box-shadow:0 6px 18px rgba(240,0,145,.4); }
+  /* visualizador: ocupa o espaço livre; tamanho exato via JS (fitStage) */
+  #stage-wrap { flex:1 1 auto; min-height:0; padding:10px; background:
+    radial-gradient(90% 70% at 50% 0%, rgba(240,0,145,.10), transparent 60%); }
+  #stage { border-radius:18px; border:1px solid var(--line); flex-shrink:0;
+    box-shadow:0 18px 50px rgba(0,0,0,.6), 0 0 40px rgba(240,0,145,.12); }
+  #stage-empty .big svg { width:56px; height:56px; color:var(--pink2);
+    filter:drop-shadow(0 0 16px rgba(240,0,145,.55)); }
+  /* transporte */
+  #transport { height:54px; padding:4px 12px; gap:10px; }
+  #btn-play { width:46px; height:46px; font-size:17px; flex-shrink:0;
+    background:linear-gradient(135deg,#F00091,#FF36B5);
+    box-shadow:0 8px 22px rgba(240,0,145,.45); }
+  #seek { accent-color:#F00091; }
+  .trans-btn { flex-shrink:0; height:38px; min-width:44px; padding:0 10px;
+    display:flex; align-items:center; justify-content:center; gap:4px;
+    background:rgba(255,255,255,.06); border:1px solid var(--line); border-radius:12px;
+    color:#fff; font-size:12px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .trans-btn svg { width:18px; height:18px; }
+  /* timeline atual (profissional é a Etapa 2) */
+  #timeline { min-height:70px; max-height:78px; padding:8px 12px; background:#0B0812;
+    border-top:1px solid var(--line); }
+  .clip-block { background:linear-gradient(180deg,#221A33,#14101C); }
+  .clip-block.sel { border-color:var(--pink); background:linear-gradient(180deg,#3A1030,#221A33); }
+  .clip-block .bar { background:linear-gradient(90deg,#F00091,#FF36B5); }
+  /* ferramentas */
+  #toolbar { position:static; margin:0; border-radius:0; border:0;
+    border-top:1px solid var(--line); background:#0D0A14; padding:6px 8px; gap:4px; }
+  .tool-btn { min-width:62px; padding:7px 8px; border-radius:14px; color:#B9B2C9; }
+  .tool-btn .ico { display:flex; }
+  .tool-btn .ico svg { width:23px; height:23px; }
+  .tool-btn.active { background:linear-gradient(135deg,#F00091,#C40078); color:#fff;
+    box-shadow:0 6px 18px rgba(240,0,145,.4); }
+  /* painel inferior rolável, sem página longa */
+  #panel { flex:0 1 31dvh; min-height:118px; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    background:#100C18; border-top:1px solid var(--line); border-radius:20px 20px 0 0;
+    padding:14px 16px 22px; }
+  .btn { background:linear-gradient(135deg,#F00091,#FF36B5); }
+  .chip.sel { border-color:var(--pink); }
+  .tpl-card.sel { border-color:var(--pink2); box-shadow:0 0 0 2px var(--pink2), 0 10px 26px rgba(0,0,0,.4); }
+  #progress-bar { background:linear-gradient(90deg,#F00091,#FF36B5); }
+  #download-area a { background:linear-gradient(135deg,#F00091,#FF36B5); }
+  #toast { bottom:190px; background:#171126; border-color:var(--pink); }
+  @media (max-width:520px) {
+    header .logo-mini { display:none; }
+    #saved-ind { max-width:46px; }
+    #btn-export-top { padding:9px 11px; }
+  }
+  /* paisagem / telas baixas: palco à esquerda, painel à direita — sem colapsar */
+  @media (orientation:landscape) and (max-height:560px) {
+    body { display:grid; grid-template-columns:minmax(0,1fr) 340px;
+      grid-template-rows:50px minmax(0,1fr) 50px 64px;
+      grid-template-areas:"head head" "stage panel" "trans panel" "time tools"; }
+    header { grid-area:head; height:50px; }
+    #stage-wrap { grid-area:stage; padding:6px; }
+    #transport { grid-area:trans; height:50px; }
+    #timeline { grid-area:time; min-height:0; max-height:none; }
+    #toolbar { grid-area:tools; border-top:1px solid var(--line); }
+    #panel { grid-area:panel; flex:none; min-height:0; height:100%;
+      border-radius:0; border-top:0; border-left:1px solid var(--line); }
+    #toast { bottom:84px; }
+  }
+  @media (min-width:900px) and (min-height:561px) {
+    body { display:grid; grid-template-columns:minmax(0,1fr) 400px;
+      grid-template-rows:56px minmax(0,1fr) 56px 84px;
+      grid-template-areas:"head head" "stage panel" "trans panel" "time tools"; }
+    header { grid-area:head; height:56px; }
+    #stage-wrap { grid-area:stage; }
+    #transport { grid-area:trans; height:56px; }
+    #timeline { grid-area:time; min-height:0; max-height:none; }
+    #toolbar { grid-area:tools; }
+    #panel { grid-area:panel; flex:none; min-height:0; height:100%;
+      border-radius:0; border-top:0; border-left:1px solid var(--line); }
+  }
+</style>
 </head>
 <body>
   <header>
+    <button class="icon-btn" id="btn-back" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="logo-mini"><img src="logo-elevart.png" alt="Elevart"></div>
-    <h1>Editor <span>Elevart</span><span class="v2-badge">v2</span></h1>
+    <input id="project-name" type="text" value="Meu vídeo" maxlength="60" aria-label="Nome do projeto" autocomplete="off">
     <span id="saved-ind" title="O projeto é salvo automaticamente neste aparelho"></span>
-    <button class="btn-topo icon" id="btn-undo" aria-label="Desfazer" disabled>↩</button>
-    <button class="btn-topo icon" id="btn-redo" aria-label="Refazer" disabled>↪</button>
-    <button class="btn-topo" id="btn-novo">＋ Novo</button>
+    <button class="icon-btn" id="btn-undo" aria-label="Desfazer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="icon-btn" id="btn-redo" aria-label="Refazer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button class="icon-btn" id="btn-novo" aria-label="Novo projeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="btn-export-top">Exportar</button>
   </header>
 
   <div id="stage-wrap">
@@ -269,8 +374,8 @@
       <canvas id="preview-canvas" width="540" height="960"></canvas>
       <div id="overlays"></div>
       <div id="stage-empty">
-        <div class="big">🎬</div>
-        <p><b style="color:#fff">Comece um vídeo</b><br>Toque em <b style="color:#e6007e">Vídeo</b> abaixo e escolha um vídeo da galeria.</p>
+        <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l2.2-5h15.6L18.6 9"/><path d="M8.5 4.6L6.8 9M13.5 4.6L11.8 9M18.5 4.6L16.8 9"/></svg></div>
+        <p><b style="color:#fff">Comece um vídeo</b><br>Toque em <b style="color:#FF36B5">Vídeo</b> abaixo e escolha um vídeo da galeria.</p>
       </div>
     </div>
   </div>
@@ -279,19 +384,21 @@
     <button id="btn-play" aria-label="Reproduzir ou pausar">▶</button>
     <span id="time-label">0:00 / 0:00</span>
     <input type="range" id="seek" min="0" max="0" step="0.01" value="0">
+    <button class="trans-btn" id="btn-ratio" aria-label="Proporção do vídeo">9:16</button>
+    <button class="trans-btn" id="btn-full" aria-label="Tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
 
   <div id="timeline"></div>
 
   <div id="toolbar">
-    <button class="tool-btn active" data-panel="video"><span class="ico">🎞️</span>Vídeo</button>
-    <button class="tool-btn" data-panel="texto"><span class="ico">🔤</span>Texto</button>
-    <button class="tool-btn" data-panel="figurinhas"><span class="ico">😀</span>Figurinhas</button>
-    <button class="tool-btn" data-panel="filtros"><span class="ico">🎨</span>Filtros</button>
-    <button class="tool-btn" data-panel="velocidade"><span class="ico">⏩</span>Velocidade</button>
-    <button class="tool-btn" data-panel="musica"><span class="ico">🎵</span>Música</button>
-    <button class="tool-btn" data-panel="modelos"><span class="ico">✨</span>Modelos</button>
-    <button class="tool-btn" data-panel="exportar"><span class="ico">⬇️</span>Exportar</button>
+    <button class="tool-btn active" data-panel="video"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></span>Vídeo</button>
+    <button class="tool-btn" data-panel="texto"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span>Texto</button>
+    <button class="tool-btn" data-panel="figurinhas"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg></span>Figurinhas</button>
+    <button class="tool-btn" data-panel="filtros"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span>Filtros</button>
+    <button class="tool-btn" data-panel="velocidade"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M2 18h20"/></svg></span>Velocidade</button>
+    <button class="tool-btn" data-panel="musica"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>Áudio</button>
+    <button class="tool-btn" data-panel="modelos"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>Modelos</button>
+    <button class="tool-btn" data-panel="exportar"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></span>Exportar</button>
   </div>
 
   <div id="panel"></div>
@@ -2315,6 +2422,85 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw-editor.js').catch(function () {});
   });
 }
+})();
+</script>
+
+<script>
+/* Elevart Video Studio — Etapa 1: casca (não altera o motor do editor). */
+(function () {
+  var stage = document.getElementById('stage');
+  var wrap = document.getElementById('stage-wrap');
+  var ratioBtn = document.getElementById('btn-ratio');
+  function ratio() {
+    if (stage.classList.contains('ratio-1-1')) return [1, 1, '1:1'];
+    if (stage.classList.contains('ratio-16-9')) return [16, 9, '16:9'];
+    return [9, 16, '9:16'];
+  }
+  function fitStage() {
+    var r = ratio();
+    if (ratioBtn) ratioBtn.textContent = r[2];
+    var W = wrap.clientWidth - 4, H = wrap.clientHeight - 4;
+    if (W < 40 || H < 40) return;
+    var w = Math.min(W, H * r[0] / r[1]);
+    var h = w * r[1] / r[0];
+    stage.style.width = Math.floor(w) + 'px';
+    stage.style.height = Math.floor(h) + 'px';
+    stage.style.maxWidth = 'none';
+    stage.style.maxHeight = 'none';
+  }
+  if (window.ResizeObserver) new ResizeObserver(fitStage).observe(wrap);
+  new MutationObserver(fitStage).observe(stage, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', function () { setTimeout(fitStage, 80); });
+  fitStage();
+
+  document.getElementById('btn-back').addEventListener('click', function () {
+    if (window.parent !== window) { /* dentro do app Elevart: volta pra navegação */ }
+    if (history.length > 1) history.back(); else location.href = 'apps.html';
+  });
+  document.getElementById('btn-export-top').addEventListener('click', function () {
+    document.querySelector('[data-panel="exportar"]').click();
+  });
+  ratioBtn.addEventListener('click', function () {
+    document.querySelector('[data-panel="video"]').click();
+  });
+  document.getElementById('btn-full').addEventListener('click', function () {
+    var el = document.fullscreenElement ? null : wrap;
+    if (el && el.requestFullscreen) el.requestFullscreen().catch(function () {});
+    else if (document.exitFullscreen) document.exitFullscreen();
+    setTimeout(fitStage, 120);
+  });
+  document.addEventListener('fullscreenchange', function () { setTimeout(fitStage, 60); });
+
+  var nameInput = document.getElementById('project-name');
+  try {
+    var savedName = localStorage.getItem('elevart-video-studio-project-name');
+    if (savedName) nameInput.value = savedName;
+    nameInput.addEventListener('input', function () {
+      localStorage.setItem('elevart-video-studio-project-name', nameInput.value);
+    });
+  } catch (e) { /* sem localStorage: nome vale só nesta sessão */ }
+
+  /* títulos de painel e indicador sem emoji (conteúdo/figurinhas intactos) */
+  var panel = document.getElementById('panel');
+  function limpaTitulos() {
+    panel.querySelectorAll('h2').forEach(function (h) {
+      var t = h.textContent.replace(/^[^\p{L}\p{N}]+/u, '');
+      if (t !== h.textContent) h.textContent = t;
+    });
+    var ind = document.getElementById('saved-ind');
+    if (ind && ind.textContent.indexOf('💾') !== -1) ind.textContent = ind.textContent.replace('💾 ', '');
+  }
+  new MutationObserver(limpaTitulos).observe(panel, { childList: true });
+  new MutationObserver(limpaTitulos).observe(document.getElementById('saved-ind'),
+    { childList: true, characterData: true, subtree: true });
+  limpaTitulos();
+
+  /* glifo de pausa sem emoji */
+  var play = document.getElementById('btn-play');
+  new MutationObserver(function () {
+    if (play.textContent.indexOf('⏸') !== -1) play.textContent = '❚❚';
+  }).observe(play, { childList: true, characterData: true, subtree: true });
 })();
 </script>
 </body>
