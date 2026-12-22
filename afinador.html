@@ -296,6 +296,32 @@
   .jazz-cta b{font-size:19px;display:block}.jazz-cta b .g{color:#d4af37}.jazz-cta span{color:#ddd;font-size:13px;line-height:1.5;display:block;margin-top:5px}
   .jazz-cta .go{color:var(--pink);font-weight:900;margin-top:10px}
   .jazz-frame{width:100%;height:calc(100dvh - 210px);min-height:480px;border:1px solid #2a2a2a;border-radius:18px;background:#070708}
+  /* ===== BATERIA ELEVART 2026-12-22 — pads com samples reais, rosa/preto ===== */
+  .bat-wrap{width:min(430px,100%)}
+  .bat-hero{background:linear-gradient(135deg,#2a0a1e,#111);border:1px solid var(--pink);border-radius:22px;padding:20px 18px;text-align:left;margin-bottom:14px}
+  .bat-hero h2{color:#fff;font-size:27px;letter-spacing:0;text-transform:none;margin:0 0 6px}
+  .bat-hero p{color:#ddd;font-size:14px;line-height:1.55}
+  .bat-kit{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+  .bat-pad{position:relative;aspect-ratio:1;border-radius:50%;border:3px solid #333;background:radial-gradient(circle at 50% 42%,#3a3a3a 0 26%,#1c1c1c 27% 58%,#2a0a1e 59% 78%,#111 79%);color:#fff;font-weight:900;font-size:13px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;padding:8px;line-height:1.25}
+  .bat-pad small{display:block;font-size:10px;color:#bbb;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+  .bat-pad.cym{background:radial-gradient(circle at 50% 42%,#fff 0 12%,#FF2E9A 13% 34%,#E6007E 35% 62%,#7a0045 63% 82%,#2a0a1e 83%);border-color:#FF2E9A;color:#fff;text-shadow:0 1px 3px #000}
+  .bat-pad.cym small{color:#ffe3f2}
+  .bat-pad.kick{border-color:var(--pink);background:radial-gradient(circle at 50% 46%,#000 0 30%,#2a0a1e 31% 66%,#E6007E 67% 84%,#111 85%)}
+  .bat-pad.hit{transform:scale(.94);box-shadow:0 0 0 4px #fff,0 0 26px var(--pink)}
+  .bat-pad:disabled{opacity:.45}
+  .bat-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .bat-btn{flex:1;min-width:96px;padding:14px 6px;border-radius:14px;border:2px solid #2a2a2a;background:#1a1a1a;color:#fff;font-size:14px;font-weight:900;cursor:pointer}
+  .bat-btn.on{border-color:var(--pink);color:var(--pink);background:#2a0a1e}
+  .bat-btn.rec-on{background:var(--pink);color:#fff;border-color:#fff}
+  .bat-btn:disabled{opacity:.4}
+  .bat-ctl{display:flex;align-items:center;gap:12px;margin-top:14px;text-align:left}
+  .bat-ctl label{font-size:13px;color:#bbb;font-weight:800;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+  .bat-ctl output{font-size:18px;font-weight:900;color:var(--pink);min-width:74px;text-align:right}
+  .bat-beats{display:flex;gap:10px;justify-content:center;margin:14px 0 2px}
+  .bat-beat{width:20px;height:20px;border-radius:50%;background:#2a2a2a}
+  .bat-beat.on{background:var(--pink);box-shadow:0 0 12px var(--pink)}
+  .bat-beat.on.first{background:#fff;box-shadow:0 0 12px #fff}
+  @media(min-width:900px){.bat-wrap{width:min(900px,100%)}.bat-kit{grid-template-columns:repeat(4,1fr)}}
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
 </style>
 </head>
@@ -311,7 +337,7 @@
       <button class="qbtn" data-go="estudio"><span class="ic">＋</span>Novo projeto<br><span class="badge premium">💎 PREMIUM</span></button>
     </div>
     <div class="sec-t">Central de ferramentas</div>
-    <div class="tools-grid"><button class="tool-card" data-go="afinar" data-name="Afinador"><span class="ic">♫</span>Afinador<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="metronomo" data-name="Metrônomo"><span class="ic">◉</span>Metrônomo<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Masterização"><span class="ic">✦</span>Masterização<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Separador de instrumentos"><span class="ic">≣</span>Separador de instrumentos<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM PREPARAÇÃO</span></button><button class="tool-card" data-go="player" data-name="AudioStretch"><span class="ic">⏭</span>AudioStretch<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="ferramentas" data-name="Paleta musical"><span class="ic">◐</span>Paleta musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="SongStarter"><span class="ic">✧</span>SongStarter<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card" data-go="estudio" data-name="Treinador vocal"><span class="ic">♩</span>Treinador vocal<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Vídeo Mix"><span class="ic">▣</span>Vídeo Mix<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Vídeo IA"><span class="ic">⬢</span>Vídeo IA<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM PREPARAÇÃO</span></button><button class="tool-card" data-go="treino" data-name="Quiz musical"><span class="ic">?</span>Quiz musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Identificador de acordes"><span class="ic">♬</span>Identificador de acordes<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Analisador de tonalidade"><span class="ic">◎</span>Analisador de tonalidade<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Gravador multipista"><span class="ic">☰</span>Gravador multipista<br><span class="badge premium">💎 PREMIUM</span></button></div>
+    <div class="tools-grid"><button class="tool-card" data-go="afinar" data-name="Afinador"><span class="ic">♫</span>Afinador<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="metronomo" data-name="Metrônomo"><span class="ic">◉</span>Metrônomo<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="bateria" data-name="Bateria Elevart"><span class="ic">🥁</span>Bateria Elevart<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Masterização"><span class="ic">✦</span>Masterização<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Separador de instrumentos"><span class="ic">≣</span>Separador de instrumentos<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM PREPARAÇÃO</span></button><button class="tool-card" data-go="player" data-name="AudioStretch"><span class="ic">⏭</span>AudioStretch<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="ferramentas" data-name="Paleta musical"><span class="ic">◐</span>Paleta musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="SongStarter"><span class="ic">✧</span>SongStarter<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card" data-go="estudio" data-name="Treinador vocal"><span class="ic">♩</span>Treinador vocal<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Vídeo Mix"><span class="ic">▣</span>Vídeo Mix<br><span class="badge premium">💎 PREMIUM</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Vídeo IA"><span class="ic">⬢</span>Vídeo IA<br><span class="badge premium">💎 PREMIUM</span><br><span class="badge dev">EM PREPARAÇÃO</span></button><button class="tool-card" data-go="treino" data-name="Quiz musical"><span class="ic">?</span>Quiz musical<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Identificador de acordes"><span class="ic">♬</span>Identificador de acordes<br><span class="badge free">GRÁTIS</span></button><button class="tool-card" data-go="player" data-name="Analisador de tonalidade"><span class="ic">◎</span>Analisador de tonalidade<br><span class="badge free">GRÁTIS</span></button><button class="tool-card premium-card" data-go="estudio" data-name="Gravador multipista"><span class="ic">☰</span>Gravador multipista<br><span class="badge premium">💎 PREMIUM</span></button></div>
     <div class="sec-t">Aprendizado</div>
     <button class="jazz-cta" data-go="jazz"><b>🎸 Jazz <span class="g">Guitar Academy</span></b><span>Temporada 1 completa + Laboratório de treinamento: playback II–V–I com samples reais e mixer por instrumento. Dentro do afinador.</span><span class="go">Abrir a Academy →</span></button>
     <div class="sec-t">Planos</div>
@@ -890,6 +916,52 @@
     <div class="pl-row"><a class="pl-chip" id="viaDownload" hidden download="video-ia-elevart.mp4" style="text-align:center;text-decoration:none">⬇ Baixar vídeo</a></div>
   </div>
   </section>
+  <section class="tab-panel bat-wrap" id="panel-bateria" data-tab="bateria" hidden>
+    <div class="bat-hero"><h2>🥁 Bateria Elevart</h2><p>Toque nos pads: são <b>samples reais</b> de bateria (o mesmo banco licenciado do Laboratório Jazz), não som sintetizado. Grave seu ritmo em loop, treine com o metrônomo ou use um loop pronto — e exporte em WAV.</p></div>
+    <div class="card" style="width:100%">
+      <div class="status" id="batStatus">Toque num pad para carregar a bateria (167 KB, só na primeira vez; depois fica offline).</div>
+      <div class="bat-beats" id="batBeats"><div class="bat-beat"></div><div class="bat-beat"></div><div class="bat-beat"></div><div class="bat-beat"></div></div>
+      <div class="bat-kit" id="batKit"></div>
+      <div class="bat-ctl"><label for="batBpm">BPM</label><input type="range" id="batBpm" min="40" max="220" step="1" value="100"><output id="batBpmOut">100 BPM</output></div>
+      <div class="bat-ctl"><label for="batVol">Volume</label><input type="range" id="batVol" min="10" max="100" step="5" value="90"><output id="batVolOut">90%</output></div>
+      <div class="bat-ctl"><label for="batRev">Reverb</label><input type="range" id="batRev" min="0" max="60" step="5" value="15"><output id="batRevOut">15%</output></div>
+      <div class="bat-row">
+        <button class="bat-btn" id="batMetro">◉ Metrônomo</button>
+        <button class="bat-btn" id="batStop">■ Parar tudo</button>
+      </div>
+    </div>
+    <div class="card" style="width:100%">
+      <h2>Loops prontos</h2>
+      <div class="bat-row" id="batLoops">
+        <button class="bat-btn" data-loop="rock">Rock</button>
+        <button class="bat-btn" data-loop="jazz">Jazz swing</button>
+        <button class="bat-btn" data-loop="bossa">Bossa nova</button>
+        <button class="bat-btn" data-loop="funk">Funk</button>
+      </div>
+      <p class="hint">O loop toca no BPM escolhido, repetindo sem parar. Toque de novo no mesmo loop para parar.</p>
+    </div>
+    <div class="card" style="width:100%">
+      <h2>Gravar meu ritmo</h2>
+      <div class="metro-grid">
+        <label class="mini-label">Tamanho do loop
+          <select id="batBars"><option value="1">1 compasso</option><option value="2" selected>2 compassos</option><option value="4">4 compassos</option></select>
+        </label>
+        <label class="mini-label">Ajuste no tempo
+          <select id="batQuant"><option value="1" selected>Corrigir (grade)</option><option value="0">Livre, como toquei</option></select>
+        </label>
+      </div>
+      <div class="bat-row">
+        <button class="bat-btn" id="batRec">● Gravar ritmo</button>
+        <button class="bat-btn" id="batPlay" disabled>▶ Tocar meu loop</button>
+        <button class="bat-btn" id="batClear" disabled>Limpar</button>
+      </div>
+      <div class="status" id="batRecStatus">Contagem de 4 tempos, você toca nos pads e o ritmo entra em loop sozinho. Fica salvo neste aparelho.</div>
+      <div class="bat-row"><button class="bat-btn" id="batExport" disabled>⬇ Exportar WAV (4 repetições)</button></div>
+      <div class="bat-row"><a class="bat-btn" id="batDownload" hidden download="bateria-elevart.wav" style="text-align:center;text-decoration:none">⬇ Baixar o WAV pronto</a></div>
+      <p class="hint">Dica: no computador, as teclas Q W E R / A S D F / Z X C V também tocam os pads.</p>
+    </div>
+    <button class="big-btn ghost" data-go="inicio">← Voltar ao início</button>
+  </section>
   <section class="tab-panel" id="panel-jazz" data-tab="jazz" hidden>
     <button class="big-btn ghost" data-go="treino" style="margin-bottom:12px">← Voltar ao Aprendizado</button>
     <iframe class="jazz-frame" id="jazzFrame" title="Jazz Guitar Academy" loading="lazy"></iframe>
@@ -898,7 +970,7 @@
   <section class="tab-panel plan-wrap" id="panel-planos" data-tab="planos" hidden>
     <div class="plan-hero"><span class="badge premium">💎 PREMIUM EM BREVE</span><h2>Planos do Afinador Elevart</h2><p>Preço <b>sugerido</b>, ainda <b>não estamos cobrando</b>. Masterização, multipista, SongStarter e Vídeo Mix já funcionam offline e estão liberados nesta fase; a cobrança só liga com pagamento e entrega testados.</p></div>
     <div class="plan-grid">
-      <div class="plan-card"><span class="badge free">GRÁTIS</span><h3 style="margin-top:10px">Essencial</h3><div class="plan-price">R$ 0</div><ul><li>Afinador e metrônomo</li><li>Importar música e player</li><li>AudioStretch e loop A–B</li><li>Quiz, paleta musical</li><li>Tonalidade e acordes</li><li>Gravar ideias</li><li>Treinador vocal</li></ul></div>
+      <div class="plan-card"><span class="badge free">GRÁTIS</span><h3 style="margin-top:10px">Essencial</h3><div class="plan-price">R$ 0</div><ul><li>Afinador e metrônomo</li><li>Bateria Elevart (samples reais, loop e WAV)</li><li>Importar música e player</li><li>AudioStretch e loop A–B</li><li>Quiz, paleta musical</li><li>Tonalidade e acordes</li><li>Gravar ideias</li><li>Treinador vocal</li></ul></div>
       <div class="plan-card hot"><span class="badge premium">💎 PREMIUM</span><h3 style="margin-top:10px">Mensal sugerido</h3><div class="plan-price">R$ 14,90<small>/mês</small></div><ul><li>Masterização básica offline ✓</li><li>Gravador multipista ✓</li><li>SongStarter local ✓</li><li>Vídeo Mix offline ✓</li><li>Separador (servidor/IA, em preparação)</li><li>Vídeo IA (servidor/IA, em preparação)</li></ul></div>
       <div class="plan-card"><span class="badge premium">💎 PREMIUM</span><h3 style="margin-top:10px">Anual sugerido</h3><div class="plan-price">R$ 99,90<small>/ano</small></div><ul><li>Tudo do mensal</li><li>Equivale a R$ 8,33/mês</li><li>Economia de R$ 78,90/ano</li></ul></div>
     </div>
@@ -3003,12 +3075,13 @@ function stopGen() {
 // ==================== ABAS (Fase 3B) ====================
 // Afinar · Metrônomo · Ferramentas · Treino — Afinar ativa por padrão.
 // A aba atual é salva no Store e restaurada na abertura.
-const TABS = ["inicio", "afinar", "metronomo", "ferramentas", "treino", "ideias", "player", "estudio", "planos", "jazz"];
+const TABS = ["inicio", "afinar", "metronomo", "bateria", "ferramentas", "treino", "ideias", "player", "estudio", "planos", "jazz"];
 function showTab(name) {
   if (!TABS.includes(name)) name = "inicio";
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".bn-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === name && !b.dataset.scroll));
   document.querySelectorAll(".tab-panel").forEach(p => { p.hidden = p.dataset.tab !== name; });
+  if (name === "bateria" && window.__batInit) window.__batInit();
   if (name === "jazz") { const f = document.getElementById("jazzFrame"); if (f && !f.src) f.src = "jazz-guitar-academy.html"; }
   Store.save({ tab: name });
 }
@@ -4422,6 +4495,469 @@ function vmPickMime(isSupported) {
       } finally { btn.disabled = false; }
     };
   }
+})();
+
+// ==================== BATERIA ELEVART (2026-12-22) ====================
+// Pads com samples REAIS (banco GeneralUser GS licenciado, o mesmo do
+// Laboratorio Jazz; so as 12 pecas de bateria em bateria-samples.js,
+// carregado preguiçoso ao abrir a aba e guardado offline pelo SW).
+// Nao copia o Simple Drums: identidade Elevart rosa/preto, pecas nomeadas
+// em portugues, gravacao de ritmo em loop, loops prontos, metronomo e
+// exportacao WAV renderizada no aparelho. Nada do afinador foi alterado.
+(function () {
+  var PADS = [
+    { note: 49, name: "Crash", sub: "prato", cls: "cym", key: "q" },
+    { note: 55, name: "Splash", sub: "prato", cls: "cym", key: "w" },
+    { note: 51, name: "Ride", sub: "prato", cls: "cym", key: "e" },
+    { note: 57, name: "Crash 2", sub: "prato", cls: "cym", key: "r" },
+    { note: 46, name: "Chimbal aberto", sub: "chimbal", cls: "cym", key: "a" },
+    { note: 42, name: "Chimbal fechado", sub: "chimbal", cls: "cym", key: "s" },
+    { note: 53, name: "Ride sino", sub: "cúpula", cls: "cym", key: "d" },
+    { note: 44, name: "Chimbal pedal", sub: "pé", cls: "cym", key: "f" },
+    { note: 38, name: "Caixa", sub: "snare", cls: "", key: "z" },
+    { note: 40, name: "Caixa elétrica", sub: "snare", cls: "", key: "x" },
+    { note: 35, name: "Bumbo acústico", sub: "kick", cls: "kick", key: "c" },
+    { note: 36, name: "Bumbo", sub: "kick", cls: "kick", key: "v" }
+  ];
+  // Loops prontos: eventos [tempo em batidas dentro do compasso, nota, forca]
+  var LOOPS = {
+    rock: { label: "Rock", bpm: 120, events: [
+      [0,49,.7],[0,36,1],[0,42,.8],[.5,42,.5],[1,42,.8],[1,38,1],[1.5,42,.5],
+      [2,42,.8],[2,36,1],[2.5,42,.5],[3,42,.8],[3,38,1],[3.5,46,.7]] },
+    jazz: { label: "Jazz swing", bpm: 140, events: [
+      [0,51,.95],[0,36,.4],[1,51,.8],[1,44,.9],[1.667,51,.6],[2,51,.95],[2,36,.4],
+      [3,51,.8],[3,44,.9],[3.667,51,.6],[3.667,38,.3]] },
+    bossa: { label: "Bossa nova", bpm: 130, events: [
+      [0,42,.6],[0,36,.9],[0,38,.45],[.5,42,.45],[.75,38,.4],[1,42,.6],[1.5,42,.45],
+      [1.5,36,.8],[1.5,38,.45],[2,42,.6],[2.5,42,.45],[2.5,38,.4],[3,42,.6],[3.5,42,.45],[3.5,36,.8],[3,38,.4]] },
+    funk: { label: "Funk", bpm: 100, events: [
+      [0,36,1],[0,42,.8],[.25,42,.35],[.5,42,.6],[.75,36,.8],[.75,42,.35],
+      [1,38,1],[1,42,.8],[1.25,42,.35],[1.5,42,.6],[1.75,38,.3],[1.75,42,.35],
+      [2,42,.8],[2.25,42,.35],[2.5,36,.9],[2.5,42,.6],[2.75,42,.35],
+      [3,38,1],[3,42,.8],[3.25,42,.35],[3.5,46,.65],[3.75,42,.35]] }
+  };
+  var S = {
+    ready: false, loading: null, buffers: {}, raw: {},
+    bpm: 100, metro: false,
+    playing: null,        // {kind:'loop'|'mine', name, events, totalBeats, nextStart, timer}
+    metroTimer: null, metroNext: 0, metroBeat: 0,
+    recording: null,      // {startAt, totalBeats, events}
+    mine: null,           // {events, bars, bpm}
+    beatTimer: null
+  };
+  function $(id) { return document.getElementById(id); }
+  function spb() { return 60 / S.bpm; }
+  function status(t) { var e = $("batStatus"); if (e) e.textContent = t; }
+  function recStatus(t) { var e = $("batRecStatus"); if (e) e.textContent = t; }
+
+  // ---------- audio: barramento proprio sobre o AudioContext do app ----------
+  var bus = null, dry = null, wet = null, verb = null;
+  function ensureBus() {
+    var ctx = AudioEngine.ctx();
+    if (bus) return bus;
+    bus = ctx.createGain();
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -6; comp.knee.value = 0; comp.ratio.value = 12;
+    comp.attack.value = 0.003; comp.release.value = 0.25;
+    bus.connect(comp); comp.connect(ctx.destination);
+    dry = ctx.createGain(); dry.connect(bus);
+    verb = ctx.createConvolver(); verb.buffer = impulse(ctx, 1.6, 2.8);
+    wet = ctx.createGain(); wet.gain.value = 0.15;
+    verb.connect(wet); wet.connect(bus);
+    applyVol(); applyRev();
+    return bus;
+  }
+  function impulse(ctx, dur, decay) {
+    var rate = ctx.sampleRate, len = Math.floor(rate * dur);
+    var buf = ctx.createBuffer(2, len, rate);
+    for (var ch = 0; ch < 2; ch++) {
+      var d = buf.getChannelData(ch);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+    return buf;
+  }
+  function applyVol() { if (bus) bus.gain.value = Number($("batVol").value) / 100; }
+  function applyRev() { if (wet) wet.gain.value = Number($("batRev").value) / 100; }
+
+  function loadSamples() {
+    if (S.ready) return Promise.resolve();
+    if (S.loading) return S.loading;
+    status("Carregando a bateria real…");
+    S.loading = new Promise(function (resolve, reject) {
+      function decode() {
+        var ctx = AudioEngine.ctx();
+        var notes = Object.keys(window.BATERIA_SAMPLES || {});
+        if (!notes.length) { reject(new Error("sem samples")); return; }
+        Promise.all(notes.map(function (n) {
+          var b64 = window.BATERIA_SAMPLES[n].split(",")[1];
+          var bin = atob(b64), bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          S.raw[n] = bytes.buffer.slice(0);
+          return ctx.decodeAudioData(bytes.buffer.slice(0)).then(function (buf) { S.buffers[n] = buf; });
+        })).then(function () {
+          S.ready = true;
+          status("Bateria pronta: 12 peças reais. Toque nos pads! 🥁");
+          resolve();
+        }, reject);
+      }
+      if (window.BATERIA_SAMPLES) { decode(); return; }
+      var sc = document.createElement("script");
+      sc.src = "bateria-samples.js";
+      sc.onload = decode;
+      sc.onerror = function () { S.loading = null; status("Não consegui carregar a bateria. Confira a internet na primeira vez e toque num pad de novo."); reject(new Error("load")); };
+      document.head.appendChild(sc);
+    });
+    return S.loading;
+  }
+
+  function playNote(note, when, vel) {
+    var ctx = AudioEngine.ctx(), buf = S.buffers[note];
+    if (!buf) return;
+    ensureBus();
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var g = ctx.createGain();
+    var v = Math.max(0.05, Math.min(1, vel == null ? 1 : vel));
+    // fade final curto: o sample tem 1,2 s e prato cortado seco faz clique
+    g.gain.setValueAtTime(v, when);
+    var end = when + Math.min(buf.duration, 1.2);
+    g.gain.setValueAtTime(v, Math.max(when, end - 0.12));
+    g.gain.linearRampToValueAtTime(0.0001, end);
+    src.connect(g); g.connect(dry); g.connect(verb);
+    src.start(when); src.stop(end + 0.05);
+    flashPad(note, when);
+  }
+  function click(when, accent) {
+    var ctx = AudioEngine.ctx(); ensureBus();
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = accent ? 1568 : 1046;
+    g.gain.setValueAtTime(accent ? 0.5 : 0.32, when);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + 0.07);
+    o.connect(g); g.connect(dry);
+    o.start(when); o.stop(when + 0.09);
+  }
+  var padEls = {};
+  function flashPad(note, when) {
+    var el = padEls[note]; if (!el) return;
+    var delay = Math.max(0, (when - AudioEngine.ctx().currentTime) * 1000);
+    setTimeout(function () {
+      el.classList.add("hit");
+      setTimeout(function () { el.classList.remove("hit"); }, 130);
+    }, delay);
+  }
+  function showBeat(beatIdx, when) {
+    var dots = document.querySelectorAll("#batBeats .bat-beat");
+    if (!dots.length) return;
+    var delay = Math.max(0, (when - AudioEngine.ctx().currentTime) * 1000);
+    setTimeout(function () {
+      dots.forEach(function (d, i) {
+        d.classList.toggle("on", i === beatIdx % 4);
+        d.classList.toggle("first", i === 0 && beatIdx % 4 === 0);
+      });
+    }, delay);
+  }
+
+  // ---------- tocar pad (e gravar, se estiver gravando) ----------
+  function hitPad(note, vel) {
+    AudioEngine.resume().then(loadSamples).then(function () {
+      var now = AudioEngine.ctx().currentTime;
+      playNote(note, now, vel);
+      if (S.recording && now >= S.recording.startAt) {
+        var beat = (now - S.recording.startAt) / spb();
+        if (beat < S.recording.totalBeats) {
+          if ($("batQuant").value === "1") beat = Math.round(beat * 4) / 4;
+          beat = beat % S.recording.totalBeats;
+          S.recording.events.push([Math.round(beat * 1000) / 1000, note, Math.round((vel || 1) * 100) / 100]);
+          recStatus("Gravando… " + S.recording.events.length + " batida(s). Continue tocando!");
+        }
+      }
+    }).catch(function () {});
+  }
+
+  // ---------- metrônomo ----------
+  function metroTick() {
+    var ctx = AudioEngine.ctx();
+    while (S.metroNext < ctx.currentTime + 0.18) {
+      click(S.metroNext, S.metroBeat % 4 === 0);
+      showBeat(S.metroBeat, S.metroNext);
+      S.metroBeat++; S.metroNext += spb();
+    }
+  }
+  function setMetro(on) {
+    S.metro = on;
+    $("batMetro").classList.toggle("on", on);
+    $("batMetro").textContent = on ? "■ Parar metrônomo" : "◉ Metrônomo";
+    clearInterval(S.metroTimer); S.metroTimer = null;
+    if (on) {
+      AudioEngine.resume().then(function () {
+        S.metroBeat = 0;
+        S.metroNext = AudioEngine.ctx().currentTime + 0.08;
+        metroTick();
+        S.metroTimer = setInterval(metroTick, 30);
+      });
+    }
+  }
+
+  // ---------- loops (prontos e gravado) ----------
+  function scheduleLoop() {
+    var p = S.playing; if (!p) return;
+    var ctx = AudioEngine.ctx();
+    while (p.nextStart < ctx.currentTime + 0.2) {
+      p.events.forEach(function (ev) {
+        playNote(ev[1], p.nextStart + ev[0] * spb(), ev[2]);
+      });
+      for (var b = 0; b < p.totalBeats; b++) showBeat(b, p.nextStart + b * spb());
+      p.nextStart += p.totalBeats * spb();
+    }
+  }
+  function stopPlaying() {
+    if (S.playing) { clearInterval(S.playing.timer); S.playing = null; }
+    document.querySelectorAll("#batLoops .bat-btn").forEach(function (b) { b.classList.remove("on"); });
+    var pb = $("batPlay"); if (pb && S.mine) pb.textContent = "▶ Tocar meu loop";
+  }
+  function startPlaying(kind, name, events, totalBeats, startAt) {
+    stopPlaying();
+    var ctx = AudioEngine.ctx();
+    S.playing = { kind: kind, name: name, events: events, totalBeats: totalBeats,
+                  nextStart: startAt || (ctx.currentTime + 0.08), timer: null };
+    scheduleLoop();
+    S.playing.timer = setInterval(scheduleLoop, 30);
+  }
+  function toggleLoop(name) {
+    if (S.playing && S.playing.kind === "loop" && S.playing.name === name) {
+      stopPlaying(); status("Loop parado."); return;
+    }
+    AudioEngine.resume().then(loadSamples).then(function () {
+      var L = LOOPS[name];
+      setBpm(L.bpm);
+      startPlaying("loop", name, L.events, 4);
+      document.querySelectorAll("#batLoops .bat-btn").forEach(function (b) {
+        b.classList.toggle("on", b.dataset.loop === name);
+      });
+      status("Loop " + L.label + " tocando a " + L.bpm + " BPM. Toque por cima nos pads!");
+      refreshExport();
+    }).catch(function () {});
+  }
+
+  // ---------- gravar ritmo ----------
+  function saveMine() {
+    try { localStorage.setItem("elevart.bateria.v1", JSON.stringify(S.mine)); } catch (e) {}
+  }
+  function restoreMine() {
+    try {
+      var d = JSON.parse(localStorage.getItem("elevart.bateria.v1") || "null");
+      if (d && Array.isArray(d.events) && d.events.length) {
+        S.mine = d;
+        recStatus("Seu loop salvo está aqui: " + d.events.length + " batidas em " + d.bars + " compasso(s), " + d.bpm + " BPM.");
+      }
+    } catch (e) {}
+    refreshMineButtons();
+  }
+  function refreshMineButtons() {
+    var has = !!(S.mine && S.mine.events.length);
+    $("batPlay").disabled = !has;
+    $("batClear").disabled = !has;
+    refreshExport();
+  }
+  function currentExportSource() {
+    if (S.mine && S.mine.events.length && (!S.playing || S.playing.kind === "mine"))
+      return { events: S.mine.events, totalBeats: S.mine.bars * 4, label: "meu loop" };
+    if (S.playing && S.playing.kind === "loop")
+      return { events: S.playing.events, totalBeats: 4, label: "loop " + LOOPS[S.playing.name].label };
+    if (S.mine && S.mine.events.length)
+      return { events: S.mine.events, totalBeats: S.mine.bars * 4, label: "meu loop" };
+    return null;
+  }
+  function refreshExport() { $("batExport").disabled = !currentExportSource(); }
+
+  function startRecording() {
+    if (S.recording) return;
+    AudioEngine.resume().then(loadSamples).then(function () {
+      stopPlaying(); setMetro(false);
+      var bars = Number($("batBars").value);
+      var ctx = AudioEngine.ctx();
+      var countStart = ctx.currentTime + 0.1;
+      for (var i = 0; i < 4; i++) { click(countStart + i * spb(), i === 0); showBeat(i, countStart + i * spb()); }
+      var startAt = countStart + 4 * spb();
+      var totalBeats = bars * 4;
+      S.recording = { startAt: startAt, totalBeats: totalBeats, events: [], bars: bars, bpm: S.bpm };
+      $("batRec").classList.add("rec-on");
+      $("batRec").textContent = "● Contagem… prepare!";
+      recStatus("Contagem de 4 tempos… depois toque nos pads por " + bars + " compasso(s).");
+      // metrônomo visual/sonoro durante a gravação
+      var beat = 0;
+      var iv = setInterval(function () {
+        if (!S.recording) { clearInterval(iv); return; }
+        var t = startAt + beat * spb();
+        if (t < ctx.currentTime + 0.2 && beat < totalBeats) {
+          click(Math.max(t, ctx.currentTime), beat % 4 === 0);
+          showBeat(beat, Math.max(t, ctx.currentTime));
+          beat++;
+          if (beat === 1) { $("batRec").textContent = "● Gravando… toque!"; recStatus("Gravando! Toque nos pads."); }
+        }
+      }, 30);
+      setTimeout(function () {
+        clearInterval(iv);
+        var rec = S.recording; S.recording = null;
+        $("batRec").classList.remove("rec-on");
+        $("batRec").textContent = "● Gravar ritmo";
+        if (!rec || !rec.events.length) {
+          recStatus("Nenhuma batida gravada. Tente de novo: contagem de 4, depois toque nos pads.");
+          return;
+        }
+        rec.events.sort(function (a, b) { return a[0] - b[0]; });
+        S.mine = { events: rec.events, bars: rec.bars, bpm: rec.bpm };
+        saveMine(); refreshMineButtons();
+        recStatus("Pronto! " + rec.events.length + " batidas gravadas e já tocando em loop. Salvo neste aparelho. ✓");
+        startPlaying("mine", "mine", S.mine.events, S.mine.bars * 4, startAt + totalBeats * spb());
+        $("batPlay").textContent = "■ Parar meu loop";
+      }, (4 + totalBeats) * spb() * 1000 + 120);
+    }).catch(function () {});
+  }
+
+  // ---------- exportar WAV ----------
+  function exportWav() {
+    var src = currentExportSource();
+    if (!src) return;
+    AudioEngine.resume().then(loadSamples).then(function () {
+      var reps = 4, dur = reps * src.totalBeats * spb() + 1.3;
+      var off = new OfflineAudioContext(2, Math.ceil(44100 * dur), 44100);
+      var master = off.createGain(); master.gain.value = Number($("batVol").value) / 100;
+      var comp = off.createDynamicsCompressor();
+      comp.threshold.value = -6; comp.ratio.value = 12;
+      master.connect(comp); comp.connect(off.destination);
+      var verb2 = off.createConvolver(); verb2.buffer = impulse(off, 1.6, 2.8);
+      var wet2 = off.createGain(); wet2.gain.value = Number($("batRev").value) / 100;
+      verb2.connect(wet2); wet2.connect(master);
+      var notes = {};
+      src.events.forEach(function (ev) { notes[ev[1]] = true; });
+      return Promise.all(Object.keys(notes).map(function (n) {
+        return off.decodeAudioData(S.raw[n].slice(0)).then(function (buf) { notes[n] = buf; });
+      })).then(function () {
+        for (var r = 0; r < reps; r++) {
+          src.events.forEach(function (ev) {
+            var when = 0.05 + (r * src.totalBeats + ev[0]) * spb();
+            var buf = notes[ev[1]];
+            var s = off.createBufferSource(); s.buffer = buf;
+            var g = off.createGain();
+            var v = Math.max(0.05, Math.min(1, ev[2] == null ? 1 : ev[2]));
+            var end = when + Math.min(buf.duration, 1.2);
+            g.gain.setValueAtTime(v, when);
+            g.gain.setValueAtTime(v, Math.max(when, end - 0.12));
+            g.gain.linearRampToValueAtTime(0.0001, end);
+            s.connect(g); g.connect(master); g.connect(verb2);
+            s.start(when); s.stop(end + 0.05);
+          });
+        }
+        return off.startRendering();
+      }).then(function (rendered) {
+        var blob = wavBlob(rendered);
+        var a = $("batDownload");
+        if (a.href && a.href.indexOf("blob:") === 0) URL.revokeObjectURL(a.href);
+        a.href = URL.createObjectURL(blob);
+        a.hidden = false;
+        a.textContent = "⬇ Baixar o WAV pronto (" + src.label + ", " + S.bpm + " BPM)";
+        recStatus("WAV pronto: 4 repetições do " + src.label + " a " + S.bpm + " BPM. Toque em baixar. ✓");
+      });
+    }).catch(function () { recStatus("Não consegui exportar agora. Tente de novo."); });
+  }
+  function wavBlob(buf) {
+    var nCh = 2, rate = buf.sampleRate, len = buf.length;
+    var bytes = 44 + len * nCh * 2;
+    var ab = new ArrayBuffer(bytes), v = new DataView(ab);
+    function ws(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+    ws(0, "RIFF"); v.setUint32(4, bytes - 8, true); ws(8, "WAVEfmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nCh, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * nCh * 2, true);
+    v.setUint16(32, nCh * 2, true); v.setUint16(34, 16, true);
+    ws(36, "data"); v.setUint32(40, len * nCh * 2, true);
+    var L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L;
+    var off = 44;
+    for (var i = 0; i < len; i++) {
+      var l = Math.max(-1, Math.min(1, L[i])), r = Math.max(-1, Math.min(1, R[i]));
+      v.setInt16(off, l < 0 ? l * 0x8000 : l * 0x7FFF, true);
+      v.setInt16(off + 2, r < 0 ? r * 0x8000 : r * 0x7FFF, true);
+      off += 4;
+    }
+    return new Blob([ab], { type: "audio/wav" });
+  }
+
+  // ---------- montar a tela ----------
+  function setBpm(b) {
+    S.bpm = Math.max(40, Math.min(220, Math.round(b)));
+    $("batBpm").value = S.bpm;
+    $("batBpmOut").textContent = S.bpm + " BPM";
+  }
+  var built = false;
+  function build() {
+    if (built) return; built = true;
+    var kit = $("batKit");
+    PADS.forEach(function (p) {
+      var b = document.createElement("button");
+      b.className = "bat-pad " + p.cls;
+      b.dataset.note = p.note;
+      b.innerHTML = p.name + "<small>" + p.sub + "</small>";
+      b.setAttribute("aria-label", p.name);
+      b.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        var r = b.getBoundingClientRect();
+        var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        var dist = Math.min(1, Math.sqrt(dx * dx + dy * dy));
+        hitPad(p.note, 1 - dist * 0.45); // centro = mais forte, borda = mais leve
+      });
+      kit.appendChild(b);
+      padEls[p.note] = b;
+    });
+    $("batBpm").addEventListener("input", function () { setBpm(Number(this.value)); });
+    $("batVol").addEventListener("input", function () {
+      $("batVolOut").textContent = this.value + "%"; ensureBus(); applyVol();
+    });
+    $("batRev").addEventListener("input", function () {
+      $("batRevOut").textContent = this.value + "%"; ensureBus(); applyRev();
+    });
+    $("batMetro").addEventListener("click", function () {
+      AudioEngine.resume().then(loadSamples).then(function () { setMetro(!S.metro); }).catch(function () {});
+    });
+    $("batStop").addEventListener("click", function () {
+      stopPlaying(); setMetro(false); status("Tudo parado. Toque nos pads quando quiser.");
+    });
+    document.querySelectorAll("#batLoops .bat-btn").forEach(function (b) {
+      b.addEventListener("click", function () { toggleLoop(b.dataset.loop); });
+    });
+    $("batRec").addEventListener("click", startRecording);
+    $("batPlay").addEventListener("click", function () {
+      if (S.playing && S.playing.kind === "mine") { stopPlaying(); return; }
+      if (!S.mine) return;
+      AudioEngine.resume().then(loadSamples).then(function () {
+        setBpm(S.mine.bpm || S.bpm);
+        startPlaying("mine", "mine", S.mine.events, S.mine.bars * 4);
+        $("batPlay").textContent = "■ Parar meu loop";
+        refreshExport();
+      }).catch(function () {});
+    });
+    $("batClear").addEventListener("click", function () {
+      stopPlaying(); S.mine = null;
+      try { localStorage.removeItem("elevart.bateria.v1"); } catch (e) {}
+      refreshMineButtons();
+      recStatus("Loop apagado. Grave outro quando quiser.");
+    });
+    $("batExport").addEventListener("click", exportWav);
+    document.addEventListener("keydown", function (e) {
+      var panel = $("panel-bateria");
+      if (!panel || panel.hidden || e.repeat) return;
+      var p = PADS.filter(function (x) { return x.key === e.key.toLowerCase(); })[0];
+      if (p) hitPad(p.note, 0.95);
+    });
+    setBpm(100);
+    restoreMine();
+  }
+  window.__batInit = function () { build(); };
+  // prova automatizada (testes): estado sem expor audio
+  window.__batState = function () {
+    return { ready: S.ready, pads: Object.keys(padEls).length, bpm: S.bpm,
+             playing: S.playing ? S.playing.kind + ":" + S.playing.name : null,
+             mine: S.mine ? S.mine.events.length : 0, metro: S.metro };
+  };
 })();
 
 buildInstrumentSelect();
