@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08060d">
+<title>Elevart Guitar FX — Prototype 0.1</title>
+<link rel="icon" href="logo-elevart.png">
+<style>
+  :root{--bg:#08060d;--panel:#14101d;--panel2:#1c1628;--pink:#f00091;--pink2:#ff36b5;--white:#fff;--gray:#a79fb5;--line:#2c2440;--ok:#2ee66b;--warn:#ffb020;--bad:#ff3b57}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#2a0a22 0,var(--bg) 55%);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh}
+  .wrap{max-width:760px;margin:0 auto;padding:14px 14px 34px}
+  header{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+  header img{width:52px;height:52px;border-radius:12px;object-fit:contain;background:#000;flex:none}
+  header h1{font-size:18px;margin:0;letter-spacing:.4px}
+  header h1 span{color:var(--pink2)}
+  .badge{font-size:11px;font-weight:700;letter-spacing:1px;color:#0b0612;background:linear-gradient(90deg,var(--pink),var(--pink2));padding:3px 8px;border-radius:99px;vertical-align:middle;margin-left:6px}
+  header p{margin:2px 0 0;color:var(--gray);font-size:13px}
+  .back{margin-left:auto;color:var(--white);text-decoration:none;border:1px solid var(--line);padding:9px 14px;border-radius:12px;font-size:14px;background:var(--panel)}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:13px;letter-spacing:1.6px;color:var(--gray);margin:0 0 12px;text-transform:uppercase}
+  label{display:block;font-size:13px;color:var(--gray);margin:10px 0 5px}
+  select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0d0a16;color:var(--white);font-size:15px}
+  select:disabled{opacity:.45}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .note{font-size:12.5px;color:var(--gray);line-height:1.45;margin-top:8px}
+  .power{width:100%;padding:17px;border:0;border-radius:16px;font-size:18px;font-weight:800;letter-spacing:.5px;color:#fff;background:linear-gradient(90deg,var(--pink),var(--pink2));cursor:pointer;box-shadow:0 8px 28px rgba(240,0,145,.35)}
+  .power.on{background:#241a38;box-shadow:none;border:1px solid var(--pink)}
+  .power:disabled{opacity:.5}
+  #status{margin-top:11px;font-size:14px;line-height:1.45}
+  #status .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#554b6e;margin-right:7px}
+  #status.live .dot{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  #error{display:none;margin-top:11px;background:rgba(255,59,87,.12);border:1px solid var(--bad);color:#ffd7dd;border-radius:12px;padding:12px;font-size:14px;line-height:1.5}
+  /* Pedal */
+  .pedal{position:relative;border-radius:24px;padding:22px 18px 18px;background:linear-gradient(160deg,#221631,#100a1c 60%);border:1px solid #3a2a55;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.5)}
+  .pedal::before,.pedal::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#cfc6dd,#5c5170);top:12px}
+  .pedal::before{left:12px}.pedal::after{right:12px}
+  .pedal .brand{text-align:center;font-weight:900;letter-spacing:3px;font-size:17px}
+  .pedal .brand span{color:var(--pink2)}
+  .pedal .sub{text-align:center;color:var(--gray);font-size:11.5px;letter-spacing:2px;margin:3px 0 18px}
+  .knobs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .knob{text-align:center}
+  .knob .val{font-size:22px;font-weight:800;color:var(--pink2);min-height:28px}
+  .knob .name{font-size:12px;letter-spacing:2px;color:var(--gray);margin-top:2px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--pink),#3a2a55)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9bedd 45%,#6d5f8c);border:2px solid var(--pink);box-shadow:0 4px 14px rgba(0,0,0,.6)}
+  input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:#3a2a55}
+  input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:#c9bedd;border:2px solid var(--pink)}
+  .ledrow{display:flex;align-items:center;justify-content:center;gap:9px;margin:14px 0 10px;font-size:12.5px;letter-spacing:1.5px;color:var(--gray)}
+  .led{width:14px;height:14px;border-radius:50%;background:#3d3355;border:1px solid #574a78}
+  .led.on{background:var(--pink2);box-shadow:0 0 16px var(--pink2)}
+  .foot{width:118px;height:118px;border-radius:50%;border:3px solid #574a78;margin:4px auto 6px;display:block;cursor:pointer;background:radial-gradient(circle at 38% 30%,#e8e2f2,#9a8bb8 55%,#55476f);box-shadow:0 10px 26px rgba(0,0,0,.65),inset 0 -8px 18px rgba(0,0,0,.35);font-weight:900;font-size:13px;letter-spacing:1px;color:#241631}
+  .foot:active{transform:translateY(3px)}
+  .foot.bypassed{background:radial-gradient(circle at 38% 30%,#8d81a8,#55476f 60%,#332847);color:#cfc6dd}
+  .meters{margin-top:16px}
+  .meter{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:12px;letter-spacing:1px;color:var(--gray)}
+  .meter .lab{width:52px}
+  .bar{flex:1;height:16px;border-radius:8px;background:#0d0a16;border:1px solid var(--line);overflow:hidden}
+  .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--ok) 55%,var(--warn) 80%,var(--bad));transition:width .07s linear}
+  .db{width:74px;text-align:right;color:var(--white);font-variant-numeric:tabular-nums}
+  #clipLed{width:12px;height:12px;border-radius:50%;background:#3d3355;display:inline-block;vertical-align:-1px;margin-right:5px}
+  #clipLed.on{background:var(--bad);box-shadow:0 0 12px var(--bad)}
+  ol.steps{margin:0;padding-left:20px;line-height:1.65;font-size:14.5px}
+  ol.steps b{color:var(--pink2)}
+  .warnbox{border:1px solid var(--warn);background:rgba(255,176,32,.09);border-radius:12px;padding:12px;font-size:14px;line-height:1.55}
+  #testResults{display:none;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:13px;line-height:1.6}
+  footer{color:var(--gray);font-size:12.5px;line-height:1.55;text-align:center;padding:4px 8px}
+  @media (max-width:430px){.knob .val{font-size:19px}header h1{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo-elevart.png" alt="Elevart">
+    <div>
+      <h1>ELEVART <span>GUITAR FX</span><span class="badge">PROTOTYPE 0.1</span></h1>
+      <p>Overdrive em tempo real no navegador — som primeiro.</p>
+    </div>
+    <a class="back" href="apps.html">Voltar</a>
+  </header>
+
+  <section class="card">
+    <h2>1 · Interface de áudio</h2>
+    <label for="inSel">Entrada (guitarra)</label>
+    <select id="inSel"><option value="">Padrão do sistema</option></select>
+    <div class="row">
+      <div>
+        <label for="chanSel">Canal da interface</label>
+        <select id="chanSel">
+          <option value="0">Entrada 1</option>
+          <option value="1">Entrada 2</option>
+          <option value="2">1 + 2 (mix)</option>
+        </select>
+      </div>
+      <div>
+        <label for="outSel">Saída (fone / monitor)</label>
+        <select id="outSel"><option value="">Padrão do sistema</option></select>
+      </div>
+    </div>
+    <p class="note" id="devNote">Os nomes dos aparelhos aparecem depois que você permitir o microfone na primeira vez que ligar. Na Behringer UMC202HD, escolha ela na entrada e na saída.</p>
+    <div style="height:12px"></div>
+    <button class="power" id="powerBtn">LIGAR E TOCAR</button>
+    <div id="status"><span class="dot"></span><span id="statusTxt">Desligado. Conecte a guitarra na interface e toque em LIGAR.</span></div>
+    <div id="error" role="alert"></div>
+  </section>
+
+  <section class="card" style="padding:0;background:none;border:0">
+    <div class="pedal">
+      <div class="brand">ELEVART <span>OVERDRIVE</span></div>
+      <div class="sub">ANALOG TONE ENGINE · 0.1</div>
+      <div class="knobs">
+        <div class="knob"><div class="val" id="driveVal">35%</div>
+          <input type="range" id="drive" min="0" max="100" value="35" aria-label="Drive">
+          <div class="name">DRIVE</div></div>
+        <div class="knob"><div class="val" id="toneVal">60%</div>
+          <input type="range" id="tone" min="0" max="100" value="60" aria-label="Tone">
+          <div class="name">TONE</div></div>
+        <div class="knob"><div class="val" id="outputVal">70%</div>
+          <input type="range" id="output" min="0" max="100" value="70" aria-label="Output">
+          <div class="name">OUTPUT</div></div>
+      </div>
+      <div class="ledrow"><span class="led" id="fxLed"></span><span id="fxState">EFEITO ARMADO</span></div>
+      <button class="foot" id="bypassBtn" aria-pressed="false">BYPASS</button>
+      <div class="meters">
+        <div class="meter"><span class="lab">ENTRADA</span><div class="bar"><div class="fill" id="inFill"></div></div><span class="db" id="inDb">— dB</span></div>
+        <div class="meter"><span class="lab">SAÍDA</span><div class="bar"><div class="fill" id="outFill"></div></div><span class="db" id="outDb">— dB</span></div>
+        <p class="note"><span id="clipLed"></span>Limitador de teto ativo: segura o pico antes de clipar. Se acender muito, baixe o Output ou o ganho da interface.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Como ligar na UMC202HD</h2>
+    <ol class="steps">
+      <li>Guitarra no <b>INPUT 1</b> da interface, chave <b>INST</b> ligada nesse canal.</li>
+      <li>Ganho da interface: toque forte e suba até o LED de sinal acender sem clipar.</li>
+      <li><b>Direct Monitor desligado</b> — senão você ouve a guitarra limpa junto com o efeito.</li>
+      <li>Fone de ouvido na interface. <b>Não use a caixa do celular/notebook</b> com a guitarra ligada: dá microfonia.</li>
+      <li>Aqui em cima: entrada = UMC202HD, canal = Entrada 1, saída = UMC202HD. Toque em <b>LIGAR E TOCAR</b>.</li>
+    </ol>
+    <div style="height:12px"></div>
+    <div class="warnbox"><b>Honestidade 0.1:</b> é um protótipo de overdrive digital, ainda sem simulação de amplificador/caixa e sem prometer qualidade profissional. A latência depende do aparelho e do navegador — o valor medido aparece aqui depois de ligar. <span id="latInfo"></span></div>
+  </section>
+
+  <section class="card" id="testCard" style="display:none">
+    <h2>Teste sintético automático</h2>
+    <div id="testResults"></div>
+  </section>
+
+  <footer>Elevart Guitar FX · Prototype 0.1 · O áudio é processado só no seu aparelho (AudioWorklet), nada é enviado para servidor.</footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("guitarfx." + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem("guitarfx." + k, JSON.stringify(v)); } catch(e){} }
+};
+
+let ctx = null, stream = null, source = null, fxNode = null, running = false, bypass = false;
+let clipTimer = 0;
+
+const knobs = ["drive", "tone", "output"];
+knobs.forEach(name => {
+  const el = $(name);
+  el.value = store.get(name, Number(el.value));
+  $(name + "Val").textContent = el.value + "%";
+  el.addEventListener("input", () => {
+    $(name + "Val").textContent = el.value + "%";
+    store.set(name, Number(el.value));
+    if (fxNode) fxNode.parameters.get(name).setTargetAtTime(el.value / 100, ctx.currentTime, 0.02);
+  });
+});
+$("chanSel").value = String(store.get("channel", 0));
+$("chanSel").addEventListener("change", () => {
+  store.set("channel", Number($("chanSel").value));
+  if (fxNode) fxNode.parameters.get("channel").value = Number($("chanSel").value);
+});
+
+function setStatus(txt, live){
+  $("statusTxt").textContent = txt;
+  $("status").classList.toggle("live", !!live);
+}
+function showError(txt){
+  const e = $("error");
+  if (!txt) { e.style.display = "none"; e.textContent = ""; return; }
+  e.style.display = "block"; e.textContent = txt;
+}
+function updateFxLed(){
+  const active = running && !bypass;
+  $("fxLed").classList.toggle("on", active);
+  $("fxState").textContent = !running ? (bypass ? "BYPASS (DESLIGADO)" : "EFEITO ARMADO")
+    : (bypass ? "BYPASS — SOM LIMPO" : "EFEITO LIGADO");
+  $("bypassBtn").classList.toggle("bypassed", bypass);
+  $("bypassBtn").setAttribute("aria-pressed", String(bypass));
+}
+$("bypassBtn").addEventListener("click", () => {
+  bypass = !bypass;
+  if (fxNode) fxNode.parameters.get("bypass").setTargetAtTime(bypass ? 1 : 0, ctx.currentTime, 0.01);
+  updateFxLed();
+});
+
+function dbText(peak){
+  if (peak <= 0.0001) return "— dB";
+  return (20 * Math.log10(peak)).toFixed(1) + " dB";
+}
+function onMeters(m){
+  const pin = Math.min(1, m.peakIn), pout = Math.min(1, m.peakOut);
+  $("inFill").style.width = (pin * 100).toFixed(1) + "%";
+  $("outFill").style.width = (pout * 100).toFixed(1) + "%";
+  $("inDb").textContent = dbText(m.peakIn);
+  $("outDb").textContent = dbText(m.peakOut);
+  if (m.clips > 0) {
+    $("clipLed").classList.add("on");
+    clearTimeout(clipTimer);
+    clipTimer = setTimeout(() => $("clipLed").classList.remove("on"), 350);
+  }
+}
+
+async function refreshDevices(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    const fill = (sel, kind) => {
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">Padrão do sistema</option>';
+      devs.filter(d => d.kind === kind).forEach((d, i) => {
+        const o = document.createElement("option");
+        o.value = d.deviceId;
+        o.textContent = d.label || (kind === "audioinput" ? "Entrada " + (i + 1) : "Saída " + (i + 1));
+        sel.appendChild(o);
+      });
+      if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+    };
+    fill($("inSel"), "audioinput");
+    fill($("outSel"), "audiooutput");
+    const named = devs.some(d => d.label);
+    $("devNote").textContent = named
+      ? "Na Behringer UMC202HD, escolha ela na entrada e na saída. Trocar de aparelho com o som ligado: pare e ligue de novo."
+      : "Os nomes dos aparelhos aparecem depois que você permitir o microfone na primeira vez que ligar.";
+    if (ctx && typeof ctx.setSinkId !== "function") {
+      $("outSel").disabled = true;
+      $("devNote").textContent += " Este navegador não permite escolher a saída — ela segue a padrão do sistema.";
+    }
+  } catch(e) { /* enumeração é opcional; o padrão do sistema continua valendo */ }
+}
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+  navigator.mediaDevices.addEventListener("devicechange", refreshDevices);
+}
+
+function friendlyError(err){
+  const n = err && err.name;
+  if (n === "NotAllowedError" || n === "SecurityError")
+    return "Permissão negada. Toque no cadeado da barra do navegador, permita o microfone para este site e ligue de novo. Sem permissão a guitarra não entra.";
+  if (n === "NotFoundError" || n === "OverconstrainedError")
+    return "Não achei esse aparelho de entrada. Confira o cabo USB da interface, escolha outra entrada na lista e ligue de novo.";
+  if (n === "NotReadableError" || n === "AbortError")
+    return "A interface está ocupada ou não respondeu. Feche outros programas que usam áudio (DAW, chamada), reconecte o USB e ligue de novo.";
+  return "Não consegui ligar o áudio (" + (n || err) + "). Confira a interface, o cabo USB e tente de novo.";
+}
+
+async function start(){
+  showError("");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showError("Este navegador não permite capturar áudio. Use o Chrome atualizado no computador ou no Android.");
+    return;
+  }
+  $("powerBtn").disabled = true;
+  setStatus("Pedindo permissão e ligando o motor de áudio…", false);
+  try {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+      await ctx.audioWorklet.addModule("guitar-fx-worklet.js");
+    }
+    await ctx.resume();
+
+    const deviceId = $("inSel").value;
+    const audio = {
+      echoCancellation: false, noiseSuppression: false, autoGainControl: false,
+      channelCount: { ideal: 2 }, sampleRate: { ideal: 48000 }
+    };
+    if (deviceId) audio.deviceId = { exact: deviceId };
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio });
+    } catch (e) {
+      if (deviceId && (e.name === "OverconstrainedError" || e.name === "NotFoundError")) {
+        delete audio.deviceId; // aparelho sumiu da lista: cai para o padrão, avisando
+        stream = await navigator.mediaDevices.getUserMedia({ audio });
+        showError("A entrada escolhida não foi encontrada; liguei na entrada padrão do sistema. Confira a lista de entradas.");
+      } else throw e;
+    }
+
+    source = ctx.createMediaStreamSource(stream);
+    fxNode = new AudioWorkletNode(ctx, "elevart-overdrive", {
+      numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2]
+    });
+    knobs.forEach(name => { fxNode.parameters.get(name).value = $(name).value / 100; });
+    fxNode.parameters.get("channel").value = Number($("chanSel").value);
+    fxNode.parameters.get("bypass").value = bypass ? 1 : 0;
+    fxNode.port.onmessage = e => onMeters(e.data);
+    source.connect(fxNode);
+    fxNode.connect(ctx.destination);
+
+    const outId = $("outSel").value;
+    if (outId && typeof ctx.setSinkId === "function") {
+      try { await ctx.setSinkId(outId); }
+      catch(e){ showError("Não consegui trocar a saída; o som segue na saída padrão do sistema."); }
+    }
+
+    const track = stream.getAudioTracks()[0];
+    if (track) {
+      track.addEventListener("ended", () => {
+        if (running) { stop(); showError("A interface foi desconectada. Reconecte o USB e toque em LIGAR E TOCAR."); }
+      });
+    }
+
+    running = true;
+    $("powerBtn").textContent = "PARAR";
+    $("powerBtn").classList.add("on");
+    const label = track && track.label ? track.label : "entrada padrão";
+    setStatus("Tocando por: " + label + " · " + ctx.sampleRate + " Hz. Toque a guitarra e ajuste Drive/Tone/Output.", true);
+    const lat = ((ctx.outputLatency || ctx.baseLatency || 0) * 1000).toFixed(1);
+    $("latInfo").textContent = "Latência de saída informada pelo navegador agora: ~" + lat + " ms (a total, com a interface, é maior).";
+    updateFxLed();
+    refreshDevices();
+  } catch (err) {
+    stop(true);
+    setStatus("Desligado.", false);
+    showError(friendlyError(err));
+  } finally {
+    $("powerBtn").disabled = false;
+  }
+}
+
+function stop(silent){
+  running = false;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  if (source) { try { source.disconnect(); } catch(e){} source = null; }
+  if (fxNode) { try { fxNode.disconnect(); } catch(e){} fxNode = null; }
+  $("powerBtn").textContent = "LIGAR E TOCAR";
+  $("powerBtn").classList.remove("on");
+  $("inFill").style.width = "0%"; $("outFill").style.width = "0%";
+  $("inDb").textContent = "— dB"; $("outDb").textContent = "— dB";
+  if (!silent) setStatus("Desligado. Conecte a guitarra na interface e toque em LIGAR.", false);
+  updateFxLed();
+}
+$("powerBtn").addEventListener("click", () => running ? stop() : start());
+updateFxLed();
+refreshDevices();
+
+/* ---- Teste sintético (?teste=1): oscilador -> mesmo worklet -> medidor.
+        Não usa microfone nem alto-falante; prova o DSP, não a interface. ---- */
+if (new URLSearchParams(location.search).has("teste")) {
+  $("testCard").style.display = "block";
+  const out = $("testResults"); out.style.display = "block";
+  const lines = [];
+  const log = (ok, txt) => { lines.push((ok ? "PASS " : "FAIL ") + txt); out.textContent = lines.join("\n"); };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  (async () => {
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      await ac.audioWorklet.addModule("guitar-fx-worklet.js");
+      await ac.resume();
+      log(ac.state === "running", "AudioContext rodando (" + ac.sampleRate + " Hz)");
+      const osc = ac.createOscillator(); osc.frequency.value = 220;
+      const inGain = ac.createGain(); inGain.gain.value = 0.3;
+      const fx = new AudioWorkletNode(ac, "elevart-overdrive", { outputChannelCount: [2] });
+      const an = ac.createAnalyser(); an.fftSize = 2048;
+      const mute = ac.createGain(); mute.gain.value = 0;
+      osc.connect(inGain); inGain.connect(fx); fx.connect(an); an.connect(mute); mute.connect(ac.destination);
+      osc.start();
+      const buf = new Float32Array(an.fftSize);
+      const measure = async () => {
+        await wait(420);
+        an.getFloatTimeDomainData(buf);
+        let sum = 0, peak = 0;
+        for (const v of buf) { sum += v * v; peak = Math.max(peak, Math.abs(v)); }
+        return { rms: Math.sqrt(sum / buf.length), peak };
+      };
+      const set = (n, v) => fx.parameters.get(n).setTargetAtTime(v, ac.currentTime, 0.01);
+
+      set("drive", 0); set("tone", 1); set("output", 0.7); set("bypass", 0);
+      const clean = await measure();
+      log(clean.rms > 0.05, "sinal passa pelo worklet (RMS limpo " + clean.rms.toFixed(3) + ")");
+
+      set("drive", 1);
+      const driven = await measure();
+      log(Math.abs(driven.rms - clean.rms) > 0.02, "Drive muda o sinal (RMS " + clean.rms.toFixed(3) + " -> " + driven.rms.toFixed(3) + ")");
+
+      set("bypass", 1);
+      const byp = await measure();
+      log(Math.abs(byp.rms - 0.3 / Math.SQRT2) < 0.03, "Bypass devolve o sinal limpo (RMS " + byp.rms.toFixed(3) + ")");
+      set("bypass", 0);
+
+      osc.frequency.value = 6000; set("drive", 0.3); set("tone", 1);
+      const bright = await measure();
+      set("tone", 0);
+      const dark = await measure();
+      log(dark.rms < bright.rms * 0.6, "Tone fecha o brilho em 6 kHz (RMS " + bright.rms.toFixed(3) + " -> " + dark.rms.toFixed(3) + ")");
+
+      osc.frequency.value = 220; inGain.gain.value = 2.5; set("drive", 1); set("tone", 1); set("output", 1);
+      const hot = await measure();
+      log(hot.peak <= 0.96, "Limitador segura o teto com entrada quente (pico " + hot.peak.toFixed(3) + " <= 0.95)");
+
+      const fails = lines.filter(l => l.startsWith("FAIL")).length;
+      lines.push(fails === 0 ? "RESULTADO: TODOS PASSARAM" : "RESULTADO: " + fails + " FALHA(S)");
+      out.textContent = lines.join("\n");
+      document.title = fails === 0 ? "TESTE OK" : "TESTE FALHOU";
+      osc.stop(); await ac.close();
+    } catch (e) {
+      log(false, "exceção: " + (e && e.message || e));
+      document.title = "TESTE FALHOU";
+    }
+  })();
+}
+</script>
+</body>
+</html>
