@@ -321,6 +321,26 @@
   .bat-beat{width:20px;height:20px;border-radius:50%;background:#2a2a2a}
   .bat-beat.on{background:var(--pink);box-shadow:0 0 12px var(--pink)}
   .bat-beat.on.first{background:#fff;box-shadow:0 0 12px #fff}
+  .bat-view{display:flex;gap:8px;margin-top:12px}
+  .bat-view .bat-btn.on{border-color:var(--pink);color:#fff;background:linear-gradient(135deg,#E6007E,#7a0045)}
+  .bat-stage{position:relative;width:100%;aspect-ratio:1/1.02;margin-top:12px;border-radius:20px;overflow:hidden;border:1px solid #3a1030;background:radial-gradient(ellipse 90% 55% at 50% 108%,#4a0f36 0%,#1c0716 45%,#08060d 78%),linear-gradient(180deg,#14101c,#08060d);box-shadow:inset 0 -30px 50px rgba(230,0,126,.14),inset 0 18px 34px rgba(255,255,255,.05);touch-action:none}
+  .bat-stage::after{content:"ELEVART";position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:11px;font-weight:900;letter-spacing:6px;color:rgba(255,46,154,.35);pointer-events:none}
+  .bat-piece{position:absolute;transform:translate(-50%,-50%);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 10px 12px rgba(0,0,0,.65))}
+  .bat-piece svg{display:block;width:100%;height:auto;pointer-events:none}
+  .bat-piece .bat-plabel{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:rgba(8,6,13,.72);padding:1px 5px;border-radius:99px;text-shadow:0 1px 3px #000;z-index:99;white-space:nowrap;pointer-events:none}
+  .bat-piece.hit{filter:drop-shadow(0 0 16px var(--pink)) brightness(1.35)}
+  .bat-piece.hit svg{animation:batHit .16s ease-out}
+  @keyframes batHit{0%{transform:scale(.93) rotate(-1.2deg)}100%{transform:scale(1) rotate(0)}}
+  .bat-stage.editing{outline:2px dashed var(--pink);outline-offset:-6px}
+  .bat-stage.editing .bat-piece{cursor:move}
+  .bat-piece.sel{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 14px var(--pink))}
+  .bat-piece.sel::before{content:"";position:absolute;inset:-7px;border:2px dashed #fff;border-radius:50%;pointer-events:none}
+  .bat-edit{margin-top:12px;border:1px solid #3a1030;border-radius:16px;padding:12px;background:#120a16;text-align:left}
+  .bat-edit h3{margin:0 0 4px;color:#fff;font-size:16px}
+  .bat-edit .hint{margin:4px 0 0}
+  .bat-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .bat-add .bat-btn{flex:0 1 auto;min-width:0;padding:10px 12px;font-size:13px}
+  @media(min-width:700px){.bat-stage{aspect-ratio:16/10}}
   @media(min-width:900px){.bat-wrap{width:min(900px,100%)}.bat-kit{grid-template-columns:repeat(4,1fr)}}
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
 </style>
@@ -917,11 +937,30 @@
   </div>
   </section>
   <section class="tab-panel bat-wrap" id="panel-bateria" data-tab="bateria" hidden>
-    <div class="bat-hero"><h2>🥁 Bateria Elevart</h2><p>Toque nos pads: são <b>samples reais</b> de bateria (o mesmo banco licenciado do Laboratório Jazz), não som sintetizado. Grave seu ritmo em loop, treine com o metrônomo ou use um loop pronto — e exporte em WAV.</p></div>
+    <div class="bat-hero"><h2>🥁 Bateria Elevart</h2><p>Toque nas peças do kit: são <b>samples reais</b> de bateria (o mesmo banco licenciado do Laboratório Jazz), não som sintetizado. Grave seu ritmo em loop, treine com o metrônomo ou use um loop pronto — e exporte em WAV.</p></div>
     <div class="card" style="width:100%">
-      <div class="status" id="batStatus">Toque num pad para carregar a bateria (167 KB, só na primeira vez; depois fica offline).</div>
+      <div class="status" id="batStatus">Toque numa peça para carregar a bateria (167 KB, só na primeira vez; depois fica offline).</div>
       <div class="bat-beats" id="batBeats"><div class="bat-beat"></div><div class="bat-beat"></div><div class="bat-beat"></div><div class="bat-beat"></div></div>
-      <div class="bat-kit" id="batKit"></div>
+      <div class="bat-view" role="group" aria-label="Modo da bateria">
+        <button class="bat-btn on" id="batViewKit">🥁 Kit visual</button>
+        <button class="bat-btn" id="batViewPads">◎ Pads</button>
+        <button class="bat-btn" id="batEditBtn">✎ Editar kit</button>
+      </div>
+      <div class="bat-stage" id="batStage" aria-label="Kit de bateria visual. Toque nas peças para tocar."></div>
+      <div class="bat-edit" id="batEditPanel" hidden>
+        <h3>Editar meu kit</h3>
+        <p class="hint">Arraste a peça para mover. Toque numa peça para selecionar, ajuste o tamanho ou remova. Fica salvo neste aparelho.</p>
+        <div class="bat-ctl"><label for="batPieceSize">Tamanho</label><input type="range" id="batPieceSize" min="55" max="175" step="5" value="100"><output id="batPieceSizeOut">—</output></div>
+        <div class="bat-row">
+          <button class="bat-btn" id="batPieceRemove">Remover peça</button>
+          <button class="bat-btn" id="batKitRestore">Restaurar padrão</button>
+          <button class="bat-btn" id="batEditDone">Pronto</button>
+        </div>
+        <p class="hint" id="batAddHint" hidden>Peças fora do kit — toque para colocar de volta:</p>
+        <div class="bat-add" id="batAddList"></div>
+      </div>
+      <p class="hint">Sem tons nesta etapa: o banco licenciado atual não tem tom 1, tom 2 e surdo — não fingimos com outro som. Kit completo é a próxima etapa.</p>
+      <div class="bat-kit" id="batKit" hidden></div>
       <div class="bat-ctl"><label for="batBpm">BPM</label><input type="range" id="batBpm" min="40" max="220" step="1" value="100"><output id="batBpmOut">100 BPM</output></div>
       <div class="bat-ctl"><label for="batVol">Volume</label><input type="range" id="batVol" min="10" max="100" step="5" value="90"><output id="batVolOut">90%</output></div>
       <div class="bat-ctl"><label for="batRev">Reverb</label><input type="range" id="batRev" min="0" max="60" step="5" value="15"><output id="batRevOut">15%</output></div>
@@ -4635,13 +4674,207 @@ function vmPickMime(isSupported) {
     o.connect(g); g.connect(dry);
     o.start(when); o.stop(when + 0.09);
   }
+
+  // ---------- Etapa 2: kit visual realista editavel (2026-12-23) ----------
+  // Pecas desenhadas em SVG proprio Elevart (nao copia Simple Drums):
+  // pratos dourados com sulcos, chimbal duplo, caixa pele branca/casco rosa,
+  // bumbo preto com aro rosa. Posicoes/tamanhos em % do palco, salvos no
+  // aparelho. Sem tons: sem sample licenciado, sem peca falsa.
+  var KIT_KIND = {49:"cym",55:"cym",51:"cym",57:"cym",46:"hihat",42:"hihat",53:"bell",44:"pedal",38:"snare",40:"esnare",35:"kick",36:"kick"};
+  var KIT_PADRAO = [
+    {note:49,x:18,y:16,s:28},{note:55,x:40,y:11,s:20},{note:51,x:84,y:20,s:31},
+    {note:57,x:63,y:13,s:25},{note:46,x:15,y:43,s:26},{note:42,x:30,y:36,s:24},
+    {note:53,x:71,y:38,s:20},{note:44,x:13,y:84,s:16},{note:38,x:32,y:59,s:28},
+    {note:40,x:66,y:58,s:26},{note:35,x:82,y:77,s:27},{note:36,x:52,y:78,s:35}
+  ];
+  var kit = null, pieceEls = {}, editing = false, selNote = null;
+  function kitPadrao() { return KIT_PADRAO.map(function (p) { return {note:p.note,x:p.x,y:p.y,s:p.s}; }); }
+  function loadKit() {
+    try {
+      var d = JSON.parse(localStorage.getItem("elevart.bateria.kit.v2") || "null");
+      if (Array.isArray(d) && d.length) {
+        var valid = d.filter(function (p) { return KIT_KIND[p.note] && isFinite(p.x) && isFinite(p.y) && isFinite(p.s); });
+        if (valid.length) return valid;
+      }
+    } catch (e) {}
+    return kitPadrao();
+  }
+  function saveKit() { try { localStorage.setItem("elevart.bateria.kit.v2", JSON.stringify(kit)); } catch (e) {} }
+  function padName(note) { var p = PADS.filter(function (x) { return x.note === note; })[0]; return p ? p.name : ""; }
+  function pieceSvg(note) {
+    var kind = KIT_KIND[note], g = "bg" + note;
+    if (kind === "cym" || kind === "bell") {
+      var dome = kind === "bell" ? 20 : 13;
+      return '<svg viewBox="0 0 100 100"><defs><radialGradient id="' + g + '" cx="42%" cy="38%"><stop offset="0%" stop-color="#fff3c4"/><stop offset="35%" stop-color="#f2c14e"/><stop offset="72%" stop-color="#c98a1b"/><stop offset="100%" stop-color="#7c4d08"/></radialGradient></defs>'
+        + '<circle cx="50" cy="52" r="47" fill="url(#' + g + ')" stroke="#5e3a05" stroke-width="1.5"/>'
+        + '<circle cx="50" cy="52" r="39" fill="none" stroke="rgba(90,55,5,.45)" stroke-width="1.4"/><circle cx="50" cy="52" r="31" fill="none" stroke="rgba(90,55,5,.4)" stroke-width="1.2"/><circle cx="50" cy="52" r="24" fill="none" stroke="rgba(90,55,5,.35)"/>'
+        + '<ellipse cx="38" cy="34" rx="26" ry="12" fill="rgba(255,255,255,.35)" transform="rotate(-24 38 34)"/>'
+        + '<circle cx="50" cy="52" r="' + dome + '" fill="url(#' + g + ')" stroke="rgba(90,55,5,.6)"/><circle cx="50" cy="52" r="3.2" fill="#3a3a3a"/></svg>';
+    }
+    if (kind === "hihat") {
+      return '<svg viewBox="0 0 100 100"><defs><radialGradient id="' + g + '" cx="42%" cy="36%"><stop offset="0%" stop-color="#fff3c4"/><stop offset="40%" stop-color="#eab54a"/><stop offset="100%" stop-color="#7c4d08"/></radialGradient></defs>'
+        + '<ellipse cx="50" cy="60" rx="47" ry="17" fill="#8a5a10"/><ellipse cx="50" cy="55" rx="47" ry="17" fill="url(#' + g + ')" stroke="#5e3a05"/>'
+        + '<ellipse cx="50" cy="44" rx="45" ry="16" fill="url(#' + g + ')" stroke="#5e3a05"/><ellipse cx="36" cy="38" rx="22" ry="6" fill="rgba(255,255,255,.4)" transform="rotate(-8 36 38)"/>'
+        + '<rect x="48.4" y="18" width="3.2" height="30" rx="1.6" fill="#cfcfcf"/><circle cx="50" cy="17" r="4" fill="#9a9a9a"/></svg>';
+    }
+    if (kind === "pedal") {
+      return '<svg viewBox="0 0 100 100"><defs><radialGradient id="' + g + '" cx="42%" cy="36%"><stop offset="0%" stop-color="#ffe9a8"/><stop offset="100%" stop-color="#8a5a10"/></radialGradient></defs>'
+        + '<ellipse cx="50" cy="42" rx="44" ry="15" fill="url(#' + g + ')" stroke="#5e3a05"/><ellipse cx="50" cy="52" rx="44" ry="15" fill="#6e460a"/>'
+        + '<rect x="46" y="58" width="8" height="26" rx="3" fill="#555"/><rect x="34" y="82" width="32" height="8" rx="4" fill="#2a2a2a" stroke="#FF2E9A"/></svg>';
+    }
+    if (kind === "snare" || kind === "esnare") {
+      var shell = kind === "snare" ? "#E6007E" : "#23232b", head = kind === "snare" ? "#f7f3ea" : "#3c3c46";
+      var lugs = ""; for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; lugs += '<circle cx="' + (50 + 43 * Math.cos(a)).toFixed(1) + '" cy="' + (50 + 43 * Math.sin(a)).toFixed(1) + '" r="2.6" fill="#d9d9d9" stroke="#666"/>'; }
+      return '<svg viewBox="0 0 100 100"><circle cx="50" cy="53" r="47" fill="' + shell + '"/><circle cx="50" cy="50" r="47" fill="none" stroke="#cfcfcf" stroke-width="4"/>'
+        + '<circle cx="50" cy="50" r="41" fill="' + head + '"/><circle cx="50" cy="50" r="41" fill="none" stroke="rgba(0,0,0,.18)"/>'
+        + '<ellipse cx="36" cy="34" rx="20" ry="10" fill="rgba(255,255,255,.5)" transform="rotate(-22 36 34)"/>' + lugs
+        + '<circle cx="50" cy="50" r="4" fill="rgba(230,0,126,.55)"/></svg>';
+    }
+    // bumbo
+    return '<svg viewBox="0 0 100 100"><defs><radialGradient id="' + g + '" cx="44%" cy="40%"><stop offset="0%" stop-color="#2c2c34"/><stop offset="70%" stop-color="#101014"/><stop offset="100%" stop-color="#000"/></radialGradient></defs>'
+      + '<circle cx="50" cy="50" r="48" fill="#E6007E"/><circle cx="50" cy="50" r="44" fill="url(#' + g + ')" stroke="#FF2E9A" stroke-width="1.6"/>'
+      + '<ellipse cx="35" cy="30" rx="22" ry="11" fill="rgba(255,255,255,.14)" transform="rotate(-24 35 30)"/>'
+      + '<text x="50" y="44" text-anchor="middle" font-size="10.5" font-weight="900" letter-spacing="2.5" fill="#FF2E9A">ELEVART</text>'
+      + '<circle cx="66" cy="66" r="9" fill="#000" stroke="#444" stroke-width="2"/></svg>';
+  }
+  function renderKit() {
+    var stage = $("batStage"); if (!stage) return;
+    stage.innerHTML = ""; pieceEls = {};
+    kit.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (p) {
+      var el = document.createElement("div");
+      el.className = "bat-piece" + (editing && selNote === p.note ? " sel" : "");
+      el.dataset.note = p.note;
+      el.style.left = p.x + "%"; el.style.top = p.y + "%"; el.style.width = p.s + "%";
+      el.style.zIndex = Math.round(p.y);
+      el.setAttribute("role", "button"); el.setAttribute("aria-label", padName(p.note));
+      el.innerHTML = pieceSvg(p.note) + '<span class="bat-plabel">' + padName(p.note) + "</span>";
+      el.addEventListener("pointerdown", function (e) { pieceDown(e, p, el); });
+      stage.appendChild(el);
+      pieceEls[p.note] = el;
+    });
+    renderAddList();
+  }
+  function renderAddList() {
+    var list = $("batAddList"), hint = $("batAddHint"); if (!list) return;
+    list.innerHTML = "";
+    var fora = PADS.filter(function (pd) { return !kit.some(function (p) { return p.note === pd.note; }); });
+    if (hint) hint.hidden = !fora.length;
+    fora.forEach(function (pd) {
+      var b = document.createElement("button");
+      b.className = "bat-btn"; b.textContent = "+ " + pd.name;
+      b.addEventListener("click", function () {
+        var base = KIT_PADRAO.filter(function (x) { return x.note === pd.note; })[0];
+        kit.push({ note: pd.note, x: 50, y: 45, s: base ? base.s : 24 });
+        selNote = pd.note; saveKit(); renderKit(); syncEditPanel();
+        status(pd.name + " de volta ao kit. Arraste para o lugar dela.");
+      });
+      list.appendChild(b);
+    });
+  }
+  function pieceDown(e, p, el) {
+    e.preventDefault();
+    if (!editing) {
+      var r = el.getBoundingClientRect();
+      var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      var dist = Math.min(1, Math.sqrt(dx * dx + dy * dy));
+      hitPad(p.note, 1 - dist * 0.45);
+      return;
+    }
+    selNote = p.note; renderKit(); syncEditPanel();
+    var stage = $("batStage"), sr = stage.getBoundingClientRect();
+    var startX = e.clientX, startY = e.clientY, ox = p.x, oy = p.y, moved = false;
+    function mv(ev) {
+      var nx = ox + (ev.clientX - startX) / sr.width * 100;
+      var ny = oy + (ev.clientY - startY) / sr.height * 100;
+      p.x = Math.max(6, Math.min(94, nx)); p.y = Math.max(7, Math.min(93, ny));
+      moved = true;
+      var cur = pieceEls[p.note];
+      if (cur) { cur.style.left = p.x + "%"; cur.style.top = p.y + "%"; cur.style.zIndex = Math.round(p.y); }
+    }
+    function up() {
+      document.removeEventListener("pointermove", mv);
+      document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointercancel", up);
+      if (moved) { saveKit(); status(padName(p.note) + " movida e salva neste aparelho."); }
+    }
+    document.addEventListener("pointermove", mv);
+    document.addEventListener("pointerup", up);
+    document.addEventListener("pointercancel", up);
+  }
+  function syncEditPanel() {
+    var p = kit.filter(function (x) { return x.note === selNote; })[0];
+    var slider = $("batPieceSize"), out = $("batPieceSizeOut");
+    if (!slider) return;
+    if (p) {
+      var base = KIT_PADRAO.filter(function (x) { return x.note === p.note; })[0];
+      var pct = Math.round(p.s / (base ? base.s : p.s) * 100);
+      slider.value = Math.max(55, Math.min(175, pct));
+      out.textContent = padName(p.note);
+      slider.disabled = false; $("batPieceRemove").disabled = false;
+    } else {
+      out.textContent = "—"; slider.disabled = true; $("batPieceRemove").disabled = true;
+    }
+  }
+  function setEditing(on) {
+    editing = on;
+    $("batStage").classList.toggle("editing", on);
+    $("batEditPanel").hidden = !on;
+    $("batEditBtn").classList.toggle("on", on);
+    $("batEditBtn").textContent = on ? "✎ Editando…" : "✎ Editar kit";
+    if (on && !selNote && kit.length) selNote = kit[0].note;
+    renderKit(); syncEditPanel();
+    status(on ? "Modo editar: arraste as peças, ajuste o tamanho, remova ou coloque de volta." : "Kit salvo neste aparelho. Toque nas peças para tocar! 🥁");
+  }
+  function buildKit() {
+    kit = loadKit();
+    renderKit();
+    $("batViewKit").addEventListener("click", function () {
+      $("batStage").hidden = false; $("batKit").hidden = true;
+      this.classList.add("on"); $("batViewPads").classList.remove("on");
+    });
+    $("batViewPads").addEventListener("click", function () {
+      $("batStage").hidden = true; $("batKit").hidden = false;
+      this.classList.add("on"); $("batViewKit").classList.remove("on");
+      if (editing) setEditing(false);
+    });
+    $("batEditBtn").addEventListener("click", function () {
+      $("batStage").hidden = false; $("batKit").hidden = true;
+      $("batViewKit").classList.add("on"); $("batViewPads").classList.remove("on");
+      setEditing(!editing);
+    });
+    $("batEditDone").addEventListener("click", function () { setEditing(false); });
+    $("batPieceSize").addEventListener("input", function () {
+      var p = kit.filter(function (x) { return x.note === selNote; })[0]; if (!p) return;
+      var base = KIT_PADRAO.filter(function (x) { return x.note === p.note; })[0];
+      p.s = Math.round((base ? base.s : 24) * Number(this.value) / 100 * 10) / 10;
+      var el = pieceEls[p.note]; if (el) el.style.width = p.s + "%";
+      saveKit();
+    });
+    $("batPieceRemove").addEventListener("click", function () {
+      if (selNote == null) return;
+      var name = padName(selNote);
+      kit = kit.filter(function (x) { return x.note !== selNote; });
+      selNote = kit.length ? kit[0].note : null;
+      saveKit(); renderKit(); syncEditPanel();
+      status(name + " fora do kit. Para voltar, toque em + " + name + " no modo editar.");
+    });
+    $("batKitRestore").addEventListener("click", function () {
+      kit = kitPadrao(); selNote = kit[0].note;
+      try { localStorage.removeItem("elevart.bateria.kit.v2"); } catch (e) {}
+      renderKit(); syncEditPanel();
+      status("Kit padrão restaurado: as 12 peças nos lugares originais.");
+    });
+  }
   var padEls = {};
   function flashPad(note, when) {
-    var el = padEls[note]; if (!el) return;
     var delay = Math.max(0, (when - AudioEngine.ctx().currentTime) * 1000);
     setTimeout(function () {
-      el.classList.add("hit");
-      setTimeout(function () { el.classList.remove("hit"); }, 130);
+      [padEls[note], pieceEls[note]].forEach(function (el) {
+        if (!el) return;
+        el.classList.add("hit");
+        setTimeout(function () { el.classList.remove("hit"); }, 150);
+      });
     }, delay);
   }
   function showBeat(beatIdx, when) {
@@ -4908,6 +5141,7 @@ function vmPickMime(isSupported) {
       kit.appendChild(b);
       padEls[p.note] = b;
     });
+    buildKit();
     $("batBpm").addEventListener("input", function () { setBpm(Number(this.value)); });
     $("batVol").addEventListener("input", function () {
       $("batVolOut").textContent = this.value + "%"; ensureBus(); applyVol();
@@ -4956,7 +5190,7 @@ function vmPickMime(isSupported) {
   window.__batState = function () {
     return { ready: S.ready, pads: Object.keys(padEls).length, bpm: S.bpm,
              playing: S.playing ? S.playing.kind + ":" + S.playing.name : null,
-             mine: S.mine ? S.mine.events.length : 0, metro: S.metro };
+             mine: S.mine ? S.mine.events.length : 0, metro: S.metro, pieces: kit ? kit.length : 0, editing: editing };
   };
 })();
 
