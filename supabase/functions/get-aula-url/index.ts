@@ -17,6 +17,12 @@
 // Universidade (aula-*) só assina para quem tem linha em
 // curso_acessos (curso='universidade') ou é admin. Matemática
 // (matematica-*) e Inglês (ingles-up-*) seguem só com login.
+//
+// DONO (2026-12-26, pedido de Renato "libera as outras aulas"):
+// o e-mail do dono, conferido no JWT pelo auth.getUser(), também
+// libera — mesmo se o perfil dele não estiver com role='admin'
+// (cadastro novo nasce aluno). Aluno sem pago segue 403 e sem
+// login segue 401.
 // ============================================================================
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -69,12 +75,14 @@ Deno.serve(async (req: Request) => {
 
     // Trava de compra da Universidade: aula-* exige acesso pago.
     if (file.startsWith("aula-")) {
+      const DONO_EMAIL = "renatolimaray@gmail.com";
+      const ehDono = (userData.user.email ?? "").toLowerCase() === DONO_EMAIL;
       const { data: perfil } = await admin
         .from("profiles")
         .select("role")
         .eq("id", userData.user.id)
         .maybeSingle();
-      if (perfil?.role !== "admin") {
+      if (!ehDono && perfil?.role !== "admin") {
         const { data: acesso } = await admin
           .from("curso_acessos")
           .select("curso")
