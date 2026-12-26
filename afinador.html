@@ -340,6 +340,17 @@
   .bat-edit .hint{margin:4px 0 0}
   .bat-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .bat-add .bat-btn{flex:0 1 auto;min-width:0;padding:10px 12px;font-size:13px}
+  .worship{margin-top:16px;border:1px solid #4a1038;border-radius:20px;padding:16px 12px;background:radial-gradient(ellipse 100% 60% at 50% 0%,#3d0a2e 0%,#160812 55%,#0a060e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .worship h3{margin:0;color:#fff;font-size:21px;letter-spacing:.2px}
+  .worship .wsub{color:#f3c6de;font-size:13px;line-height:1.5;margin:6px 0 0}
+  .worship-mode{display:flex;gap:8px;margin-top:12px}
+  .worship-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .worship-pad{position:relative;aspect-ratio:1.08;border-radius:18px;border:2px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;padding:8px 4px;font-weight:900;font-size:24px;line-height:1.05;text-shadow:0 2px 6px rgba(0,0,0,.65);box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .15s,box-shadow .15s,border-color .15s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .worship-pad small{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;color:#ffe9f5;margin-top:4px}
+  .worship-pad:active{transform:scale(.96)}
+  .worship-pad.on{border-color:#fff;transform:scale(1.03);box-shadow:0 0 0 3px #fff,0 0 30px rgba(255,46,154,.95),0 10px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+  .worship-pad.on::after{content:"TOCANDO";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:8px;letter-spacing:1.5px;background:#fff;color:#a3005c;border-radius:99px;padding:2px 7px;text-shadow:none}
+  .worship-status{margin-top:12px;color:#ffd7ec;font-size:13px;font-weight:700;text-align:center;min-height:18px}
   @media(min-width:700px){.bat-stage{aspect-ratio:16/10}}
   @media(min-width:900px){.bat-wrap{width:min(900px,100%)}.bat-kit{grid-template-columns:repeat(4,1fr)}}
   footer { margin-top: 8px; font-size: 12px; color: #666; letter-spacing: 1px; text-transform: uppercase; }
@@ -941,9 +952,7 @@
     <div class="card" style="width:100%">
       <div class="status" id="batStatus">Toque numa peça para carregar a bateria (167 KB, só na primeira vez; depois fica offline).</div>
       <div class="bat-beats" id="batBeats"><div class="bat-beat"></div><div class="bat-beat"></div><div class="bat-beat"></div><div class="bat-beat"></div></div>
-      <div class="bat-view" role="group" aria-label="Modo da bateria">
-        <button class="bat-btn on" id="batViewKit">🥁 Kit visual</button>
-        <button class="bat-btn" id="batViewPads">◎ Pads</button>
+      <div class="bat-view" role="group" aria-label="Editar kit">
         <button class="bat-btn" id="batEditBtn">✎ Editar kit</button>
       </div>
       <div class="bat-stage" id="batStage" aria-label="Kit de bateria visual. Toque nas peças para tocar."></div>
@@ -959,8 +968,18 @@
         <p class="hint" id="batAddHint" hidden>Peças fora do kit — toque para colocar de volta:</p>
         <div class="bat-add" id="batAddList"></div>
       </div>
-      <p class="hint">Sem tons nesta etapa: o banco licenciado atual não tem tom 1, tom 2 e surdo — não fingimos com outro som. Kit completo é a próxima etapa.</p>
-      <div class="bat-kit" id="batKit" hidden></div>
+      <div class="worship" id="worshipBox">
+        <h3>🙏 Worship Pads — ao vivo</h3>
+        <p class="wsub">Base sustentada para tocar por cima na igreja ou no palco. Toque numa tonalidade para ligar, toque de novo para desligar; trocar de tonalidade faz a passagem suave, sem corte. Som <b>sintetizado de verdade</b> no aparelho (camadas + reverb), não é sample.</p>
+        <div class="worship-mode" role="group" aria-label="Maior ou menor">
+          <button class="bat-btn on" id="worshipMaior">Maior</button>
+          <button class="bat-btn" id="worshipMenor">Menor</button>
+        </div>
+        <div class="worship-grid" id="worshipGrid" aria-label="Worship Pads nas 12 tonalidades"></div>
+        <div class="bat-ctl"><label for="worshipVol">Volume pad</label><input type="range" id="worshipVol" min="0" max="100" step="5" value="70"><output id="worshipVolOut">70%</output></div>
+        <div class="bat-row"><button class="bat-btn" id="worshipStop">■ Parar pad</button></div>
+        <div class="worship-status" id="worshipStatus">Nenhum pad tocando. Escolha a tonalidade da música.</div>
+      </div>
       <div class="bat-ctl"><label for="batBpm">BPM</label><input type="range" id="batBpm" min="40" max="220" step="1" value="100"><output id="batBpmOut">100 BPM</output></div>
       <div class="bat-ctl"><label for="batVol">Volume</label><input type="range" id="batVol" min="10" max="100" step="5" value="90"><output id="batVolOut">90%</output></div>
       <div class="bat-ctl"><label for="batRev">Reverb</label><input type="range" id="batRev" min="0" max="60" step="5" value="15"><output id="batRevOut">15%</output></div>
@@ -994,10 +1013,10 @@
         <button class="bat-btn" id="batPlay" disabled>▶ Tocar meu loop</button>
         <button class="bat-btn" id="batClear" disabled>Limpar</button>
       </div>
-      <div class="status" id="batRecStatus">Contagem de 4 tempos, você toca nos pads e o ritmo entra em loop sozinho. Fica salvo neste aparelho.</div>
+      <div class="status" id="batRecStatus">Contagem de 4 tempos, você toca no kit e o ritmo entra em loop sozinho. Fica salvo neste aparelho.</div>
       <div class="bat-row"><button class="bat-btn" id="batExport" disabled>⬇ Exportar WAV (4 repetições)</button></div>
       <div class="bat-row"><a class="bat-btn" id="batDownload" hidden download="bateria-elevart.wav" style="text-align:center;text-decoration:none">⬇ Baixar o WAV pronto</a></div>
-      <p class="hint">Dica: no computador, as teclas Q W E R / A S D F / Z X C V também tocam os pads.</p>
+      <p class="hint">Dica: no computador, as teclas Q W E R / A S D F / Z X C V também tocam as peças.</p>
     </div>
     <button class="big-btn ghost" data-go="inicio">← Voltar ao início</button>
   </section>
@@ -4635,7 +4654,7 @@ function vmPickMime(isSupported) {
           return ctx.decodeAudioData(bytes.buffer.slice(0)).then(function (buf) { S.buffers[n] = buf; });
         })).then(function () {
           S.ready = true;
-          status("Bateria pronta: 12 peças reais. Toque nos pads! 🥁");
+          status("Bateria pronta: 12 peças reais. Toque nas peças! 🥁");
           resolve();
         }, reject);
       }
@@ -4643,7 +4662,7 @@ function vmPickMime(isSupported) {
       var sc = document.createElement("script");
       sc.src = "bateria-samples.js";
       sc.onload = decode;
-      sc.onerror = function () { S.loading = null; status("Não consegui carregar a bateria. Confira a internet na primeira vez e toque num pad de novo."); reject(new Error("load")); };
+      sc.onerror = function () { S.loading = null; status("Não consegui carregar a bateria. Confira a internet na primeira vez e toque numa peça de novo."); reject(new Error("load")); };
       document.head.appendChild(sc);
     });
     return S.loading;
@@ -4829,20 +4848,7 @@ function vmPickMime(isSupported) {
   function buildKit() {
     kit = loadKit();
     renderKit();
-    $("batViewKit").addEventListener("click", function () {
-      $("batStage").hidden = false; $("batKit").hidden = true;
-      this.classList.add("on"); $("batViewPads").classList.remove("on");
-    });
-    $("batViewPads").addEventListener("click", function () {
-      $("batStage").hidden = true; $("batKit").hidden = false;
-      this.classList.add("on"); $("batViewKit").classList.remove("on");
-      if (editing) setEditing(false);
-    });
-    $("batEditBtn").addEventListener("click", function () {
-      $("batStage").hidden = false; $("batKit").hidden = true;
-      $("batViewKit").classList.add("on"); $("batViewPads").classList.remove("on");
-      setEditing(!editing);
-    });
+    $("batEditBtn").addEventListener("click", function () { setEditing(!editing); });
     $("batEditDone").addEventListener("click", function () { setEditing(false); });
     $("batPieceSize").addEventListener("input", function () {
       var p = kit.filter(function (x) { return x.note === selNote; })[0]; if (!p) return;
@@ -4866,15 +4872,13 @@ function vmPickMime(isSupported) {
       status("Kit padrão restaurado: as 12 peças nos lugares originais.");
     });
   }
-  var padEls = {};
   function flashPad(note, when) {
     var delay = Math.max(0, (when - AudioEngine.ctx().currentTime) * 1000);
     setTimeout(function () {
-      [padEls[note], pieceEls[note]].forEach(function (el) {
-        if (!el) return;
-        el.classList.add("hit");
-        setTimeout(function () { el.classList.remove("hit"); }, 150);
-      });
+      var el = pieceEls[note];
+      if (!el) return;
+      el.classList.add("hit");
+      setTimeout(function () { el.classList.remove("hit"); }, 150);
     }, delay);
   }
   function showBeat(beatIdx, when) {
@@ -5114,6 +5118,133 @@ function vmPickMime(isSupported) {
     return new Blob([ab], { type: "audio/wav" });
   }
 
+
+  // ---------- Worship Pads ao vivo (2026-12-26, pedido de Renato) ----------
+  // Substitui a antiga grade de pads da bateria (replicava o kit acima).
+  // Som sintetizado real em WebAudio: acorde sustentado em camadas
+  // (fundamental, quinta, terca, oitava e nona), osciladores desafinados,
+  // filtro passa-baixas respirando (LFO), ataque/release suaves e reverb
+  // do barramento da bateria. Troca de tonalidade = crossfade, sem clique.
+  var W_KEYS = [
+    { semi:0,  cifra:"C",  nome:"Dó",        grad:"linear-gradient(145deg,#ff5db1,#E6007E 55%,#6e0040)" },
+    { semi:1,  cifra:"C♯", nome:"Dó♯ · Ré♭", grad:"linear-gradient(145deg,#ff8ac2,#d63384 55%,#4a0f36)" },
+    { semi:2,  cifra:"D",  nome:"Ré",        grad:"linear-gradient(145deg,#ffb3d9,#FF2E9A 55%,#7a0045)" },
+    { semi:3,  cifra:"E♭", nome:"Mi♭ · Ré♯", grad:"linear-gradient(145deg,#e879c6,#b5179e 55%,#3d0a2e)" },
+    { semi:4,  cifra:"E",  nome:"Mi",        grad:"linear-gradient(145deg,#fff0f7,#ff5db1 45%,#a3005c)" },
+    { semi:5,  cifra:"F",  nome:"Fá",        grad:"linear-gradient(145deg,#ff2e9a,#c2187a 55%,#2a0a1e)" },
+    { semi:6,  cifra:"F♯", nome:"Fá♯ · Sol♭",grad:"linear-gradient(145deg,#d8b4fe,#a21caf 55%,#2e1065)" },
+    { semi:7,  cifra:"G",  nome:"Sol",       grad:"linear-gradient(145deg,#ffd7ec,#E6007E 50%,#590034)" },
+    { semi:8,  cifra:"A♭", nome:"Lá♭ · Sol♯",grad:"linear-gradient(145deg,#f9a8d4,#db2777 55%,#500724)" },
+    { semi:9,  cifra:"A",  nome:"Lá",        grad:"linear-gradient(145deg,#ff7eb6,#be185d 55%,#3b0a24)" },
+    { semi:10, cifra:"B♭", nome:"Si♭ · Lá♯", grad:"linear-gradient(145deg,#e9d5ff,#c026d3 55%,#3b0764)" },
+    { semi:11, cifra:"B",  nome:"Si",        grad:"linear-gradient(145deg,#ffffff,#ff2e9a 48%,#7a0045)" }
+  ];
+  var W = { menor:false, atual:null, voz:null, vol:0.7 };
+  function worshipStatus(t) { var e = $("worshipStatus"); if (e) e.textContent = t; }
+  function freqSemi(semi) { return 130.81 * Math.pow(2, semi / 12); } // Do3 = base
+  function novaVoz(key) {
+    var ctx = AudioEngine.ctx(); ensureBus();
+    var t = ctx.currentTime;
+    var out = ctx.createGain(); out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(Math.max(0.0002, W.vol * 0.5), t + 2.6);
+    var filtro = ctx.createBiquadFilter();
+    filtro.type = "lowpass"; filtro.frequency.value = 900; filtro.Q.value = 0.6;
+    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
+    var lfoG = ctx.createGain(); lfoG.gain.value = 320;
+    lfo.connect(lfoG); lfoG.connect(filtro.frequency); lfo.start(t);
+    filtro.connect(out); out.connect(dry); out.connect(verb);
+    var terca = W.menor ? 3 : 4;
+    var notas = [ {s:0,g:.30}, {s:7,g:.20}, {s:terca+12,g:.16}, {s:12,g:.18}, {s:14,g:.08}, {s:19,g:.07} ];
+    var oscs = [];
+    notas.forEach(function (n, i) {
+      [-6, 0, 6].forEach(function (det, j) {
+        var o = ctx.createOscillator();
+        o.type = j === 1 ? "triangle" : "sawtooth";
+        o.frequency.value = freqSemi(key.semi + n.s);
+        o.detune.value = det;
+        var g = ctx.createGain(); g.gain.value = n.g / 3;
+        var destino = filtro;
+        if (ctx.createStereoPanner) {
+          var pan = ctx.createStereoPanner();
+          pan.pan.value = (j - 1) * 0.45;
+          g.connect(pan); destino = pan;
+        }
+        o.connect(g); destino.connect(filtro);
+        o.start(t); oscs.push(o);
+      });
+    });
+    return { out:out, oscs:oscs, lfo:lfo, key:key, menor:W.menor };
+  }
+  function encerraVoz(voz, fade) {
+    if (!voz) return;
+    var ctx = AudioEngine.ctx(), t = ctx.currentTime;
+    try {
+      voz.out.gain.cancelScheduledValues(t);
+      voz.out.gain.setValueAtTime(Math.max(0.0002, voz.out.gain.value), t);
+      voz.out.gain.exponentialRampToValueAtTime(0.0001, t + fade);
+    } catch (e) {}
+    voz.oscs.forEach(function (o) { try { o.stop(t + fade + 0.1); } catch (e) {} });
+    try { voz.lfo.stop(t + fade + 0.1); } catch (e) {}
+    setTimeout(function () { try { voz.out.disconnect(); } catch (e) {} }, (fade + 0.3) * 1000);
+  }
+  function marcaWorship() {
+    document.querySelectorAll(".worship-pad").forEach(function (b) {
+      var on = W.atual && Number(b.dataset.semi) === W.atual.semi;
+      b.classList.toggle("on", !!on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  function tocaWorship(key) {
+    AudioEngine.resume().then(function () {
+      if (W.atual && W.atual.semi === key.semi && W.voz && W.voz.menor === W.menor) { stopWorship(); return; }
+      var antiga = W.voz;
+      W.atual = key;
+      W.voz = novaVoz(key);
+      encerraVoz(antiga, 3.0); // crossfade com a tonalidade anterior
+      marcaWorship();
+      worshipStatus("Tocando pad em " + key.nome + (W.menor ? " menor" : " maior") + " (" + key.cifra + (W.menor ? "m" : "") + "). Toque de novo para desligar.");
+    }).catch(function () { worshipStatus("Não consegui ligar o áudio. Toque de novo."); });
+  }
+  function stopWorship(silencioso) {
+    encerraVoz(W.voz, 2.4);
+    W.voz = null; W.atual = null;
+    marcaWorship();
+    if (!silencioso) worshipStatus("Pad parado. Escolha a tonalidade da música.");
+  }
+  function buildWorship() {
+    var grid = $("worshipGrid");
+    W_KEYS.forEach(function (key) {
+      var b = document.createElement("button");
+      b.className = "worship-pad";
+      b.dataset.semi = key.semi;
+      b.style.background = key.grad;
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", "Worship pad em " + key.nome);
+      b.innerHTML = key.cifra + "<small>" + key.nome + "</small>";
+      b.addEventListener("click", function () { tocaWorship(key); });
+      grid.appendChild(b);
+    });
+    function setModo(menor) {
+      if (W.menor === menor) return;
+      W.menor = menor;
+      $("worshipMaior").classList.toggle("on", !menor);
+      $("worshipMenor").classList.toggle("on", menor);
+      if (W.atual) tocaWorship(W.atual); // refaz o acorde no novo modo, com crossfade
+    }
+    $("worshipMaior").addEventListener("click", function () { setModo(false); });
+    $("worshipMenor").addEventListener("click", function () { setModo(true); });
+    $("worshipVol").addEventListener("input", function () {
+      W.vol = Number(this.value) / 100;
+      $("worshipVolOut").textContent = this.value + "%";
+      if (W.voz) {
+        var ctx = AudioEngine.ctx(), t = ctx.currentTime;
+        W.voz.out.gain.cancelScheduledValues(t);
+        W.voz.out.gain.setTargetAtTime(Math.max(0.0002, W.vol * 0.5), t, 0.25);
+      }
+    });
+    $("worshipStop").addEventListener("click", function () { stopWorship(); });
+  }
+
   // ---------- montar a tela ----------
   function setBpm(b) {
     S.bpm = Math.max(40, Math.min(220, Math.round(b)));
@@ -5123,24 +5254,7 @@ function vmPickMime(isSupported) {
   var built = false;
   function build() {
     if (built) return; built = true;
-    var kit = $("batKit");
-    PADS.forEach(function (p) {
-      var b = document.createElement("button");
-      b.className = "bat-pad " + p.cls;
-      b.dataset.note = p.note;
-      b.innerHTML = p.name + "<small>" + p.sub + "</small>";
-      b.setAttribute("aria-label", p.name);
-      b.addEventListener("pointerdown", function (e) {
-        e.preventDefault();
-        var r = b.getBoundingClientRect();
-        var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-        var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-        var dist = Math.min(1, Math.sqrt(dx * dx + dy * dy));
-        hitPad(p.note, 1 - dist * 0.45); // centro = mais forte, borda = mais leve
-      });
-      kit.appendChild(b);
-      padEls[p.note] = b;
-    });
+    buildWorship();
     buildKit();
     $("batBpm").addEventListener("input", function () { setBpm(Number(this.value)); });
     $("batVol").addEventListener("input", function () {
@@ -5153,7 +5267,7 @@ function vmPickMime(isSupported) {
       AudioEngine.resume().then(loadSamples).then(function () { setMetro(!S.metro); }).catch(function () {});
     });
     $("batStop").addEventListener("click", function () {
-      stopPlaying(); setMetro(false); status("Tudo parado. Toque nos pads quando quiser.");
+      stopPlaying(); setMetro(false); stopWorship(true); status("Tudo parado. Toque nas peças quando quiser.");
     });
     document.querySelectorAll("#batLoops .bat-btn").forEach(function (b) {
       b.addEventListener("click", function () { toggleLoop(b.dataset.loop); });
@@ -5188,7 +5302,7 @@ function vmPickMime(isSupported) {
   window.__batInit = function () { build(); };
   // prova automatizada (testes): estado sem expor audio
   window.__batState = function () {
-    return { ready: S.ready, pads: Object.keys(padEls).length, bpm: S.bpm,
+    return { ready: S.ready, worship: W.atual ? W.atual.nome + (W.menor ? " menor" : " maior") : null, worshipKeys: document.querySelectorAll(".worship-pad").length, bpm: S.bpm,
              playing: S.playing ? S.playing.kind + ":" + S.playing.name : null,
              mine: S.mine ? S.mine.events.length : 0, metro: S.metro, pieces: kit ? kit.length : 0, editing: editing };
   };
