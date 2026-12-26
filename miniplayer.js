@@ -91,16 +91,30 @@
     a.erro = e || new Error("erro");
     a.carregando = false;
     if (!a.msg) return;
-    var semLogin = a.erro && a.erro.codigo === "sem-login";
-    var semAcesso = a.erro && a.erro.codigo === "sem-acesso";
+    var codigo = a.erro && a.erro.codigo;
+    var semLogin = codigo === "sem-login";
+    var semAcesso = codigo === "sem-acesso";
     a.msg.innerHTML = "";
     var p = document.createElement("div");
     p.textContent = semLogin
-      ? "🔒 Entre na sua conta para assistir a esta aula."
+      ? "🔒 Sua sessão venceu ou você ainda não entrou. Entre na sua conta para assistir a esta aula."
       : semAcesso
         ? "🎓 Esta aula faz parte do acesso pago da Universidade Digital (R$ 49,90, pagamento único)."
-        : "⚠️ Não foi possível abrir o vídeo agora. Confira a internet e tente de novo.";
+        : codigo === "arquivo"
+          ? "⚠️ O arquivo desta aula não foi encontrado no cofre. Avise o suporte com o nome da aula."
+          : codigo === "rede"
+            ? "⚠️ Sem conexão com o servidor das aulas agora. Confira a internet e tente de novo."
+            : codigo === "midia"
+              ? "⚠️ O vídeo foi liberado, mas o aparelho não conseguiu carregá-lo. Toque em Tentar de novo para gerar um link novo."
+              : "⚠️ O servidor das aulas respondeu com erro. Toque em Tentar de novo.";
     a.msg.appendChild(p);
+    if (codigo && !semLogin && !semAcesso) {
+      var detalhe = document.createElement("small");
+      detalhe.textContent = "Código: " + codigo +
+        (a.erro.status ? "-" + a.erro.status : "");
+      detalhe.style.opacity = ".75";
+      a.msg.appendChild(detalhe);
+    }
     if (semLogin || semAcesso) {
       var link = document.createElement("a");
       link.href = semAcesso
@@ -123,20 +137,56 @@
     atualizarOverlay(a);
   }
   // Resolve a URL assinada (se houver data-aula-url) e toca.
-  function resolver(a) {
+  function aguardarMidia(v) {
+    if (v.readyState >= 1) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { limpar(); resolve(); }, 15000);
+      function limpar() {
+        clearTimeout(timer);
+        v.removeEventListener("loadedmetadata", ok);
+        v.removeEventListener("canplay", ok);
+        v.removeEventListener("error", falhou, true);
+      }
+      function ok() { limpar(); resolve(); }
+      function falhou() {
+        limpar();
+        var e = new Error("O aparelho não conseguiu carregar o vídeo.");
+        e.codigo = "midia";
+        reject(e);
+      }
+      v.addEventListener("loadedmetadata", ok);
+      v.addEventListener("canplay", ok);
+      v.addEventListener("error", falhou, true);
+    });
+  }
+  function resolver(a, forcar) {
     var v = a.media;
     if (!ehVideo(v)) return Promise.resolve();
     v.controls = true;
-    if (v.currentSrc || v.src) { limparErro(a); return Promise.resolve(); }
     var url = v.getAttribute("data-aula-url");
     if (!url) return Promise.resolve();
+    if (!forcar && (v.currentSrc || v.src) && !a.erro) {
+      limparErro(a); return Promise.resolve();
+    }
     if (a.resolvendo) return a.resolvendo;
+    if (forcar) {
+      if (window.elevartVideoUrlEsquecer) {
+        window.elevartVideoUrlEsquecer(url);
+      }
+      v.pause();
+      v.removeAttribute("src");
+      try { v.load(); } catch (e) {}
+    }
     a.carregando = true; limparErro(a); atualizarOverlay(a);
     var p = window.elevartVideoUrl
-      ? window.elevartVideoUrl(url) : Promise.resolve(url);
+      ? window.elevartVideoUrl(url, !!forcar) : Promise.resolve(url);
     a.resolvendo = p.then(function (u) {
+      v.src = u;
+      try { v.load(); } catch (e) {}
+      return aguardarMidia(v);
+    }).then(function () {
       a.carregando = false; a.resolvendo = null;
-      v.src = u; limparErro(a); atualizarOverlay(a);
+      limparErro(a); atualizarOverlay(a);
     }).catch(function (e) {
       a.carregando = false; a.resolvendo = null;
       mostrarErro(a, e);
@@ -145,8 +195,9 @@
     return a.resolvendo;
   }
   function tentarTocar(a) {
+    var forcar = !!(a.erro || a.media.error);
     limparErro(a);
-    return resolver(a).then(function () {
+    return resolver(a, forcar).then(function () {
       var p = a.media.play();
       if (p && p.catch) p.catch(function () { atualizarOverlay(a); });
       atualizarOverlay(a);
@@ -418,7 +469,11 @@
         media.addEventListener(ev, function () { atualizarOverlay(a); });
       });
       media.addEventListener("error", function () {
-        if (media.currentSrc) mostrarErro(a, new Error("erro"));
+        if (media.currentSrc && !a.resolvendo) {
+          var e = new Error("O aparelho não conseguiu carregar o vídeo.");
+          e.codigo = "midia";
+          mostrarErro(a, e);
+        }
       }, true);
       atualizarOverlay(a);
       gestoTelaCheia(a);
@@ -454,8 +509,8 @@
   window.ElevartMiniplayer = {
     // Resolve a URL assinada de um <video data-aula-url> e
     // mostra mensagem clara se falhar (sem apagar o player).
-    resolver: function (video) {
-      return resolver(preparar(video));
+    resolver: function (video, forcar) {
+      return resolver(preparar(video), !!forcar);
     },
     tentarTocar: function (video) {
       return tentarTocar(preparar(video));

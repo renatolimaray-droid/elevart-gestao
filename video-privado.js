@@ -29,11 +29,13 @@
   }
   // Token válido; se venceu, renova com o refresh_token (páginas
   // sem cliente Supabase, como a Universidade, não renovam sozinhas).
-  function tokenValido() {
+  function tokenValido(forcarRenovar) {
     var s = sessao();
     if (!s || !s.access_token) return Promise.resolve(null);
     var exp = s.expires_at ? s.expires_at * 1000 : 0;
-    if (!exp || exp > Date.now() + 60000) return Promise.resolve(s.access_token);
+    if (!forcarRenovar && (!exp || exp > Date.now() + 60000)) {
+      return Promise.resolve(s.access_token);
+    }
     if (!s.refresh_token) return Promise.resolve(null);
     return fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
       method: "POST",
@@ -53,19 +55,13 @@
   // Resolve a URL tocável de uma aula. URLs que não são do bucket
   // (Instagram/YouTube) passam direto. Rejeita {codigo:"sem-login"}
   // quando não há sessão e o backend privado já responde.
-  window.elevartVideoUrl = function (urlOriginal) {
-    var arquivo = arquivoDe(urlOriginal);
-    if (!arquivo) return Promise.resolve(urlOriginal);
-    var agora = Date.now();
-    if (cache[arquivo] && cache[arquivo].ate > agora) {
-      return Promise.resolve(cache[arquivo].url);
-    }
-    return tokenValido().then(function (token) {
-    if (!token) {
-      var e = new Error("Entre na sua conta para assistir.");
-      e.codigo = "sem-login";
-      throw e;
-    }
+  function erroComCodigo(mensagem, codigo, status) {
+    var e = new Error(mensagem);
+    e.codigo = codigo;
+    if (status) e.status = status;
+    return e;
+  }
+  function pedirUrl(arquivo, token) {
     return fetch(SUPABASE_URL + "/functions/v1/get-aula-url", {
       method: "POST",
       headers: {
@@ -74,27 +70,58 @@
         "Content-Type": "application/json"
       },
       body: JSON.stringify({ file: arquivo })
+    }).catch(function () {
+      throw erroComCodigo("Sem conexão com o servidor das aulas.", "rede");
     }).then(function (r) {
-      if (r.status === 401) {
-        var e = new Error("Entre na sua conta para assistir.");
-        e.codigo = "sem-login";
-        throw e;
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.ok && d.url) return d;
+        if (r.status === 401) {
+          throw erroComCodigo("Entre na sua conta para assistir.", "sem-login", 401);
+        }
+        if (r.status === 403) {
+          throw erroComCodigo("Aula do acesso pago da Universidade Digital.", "sem-acesso", 403);
+        }
+        if (r.status === 404) {
+          throw erroComCodigo("Arquivo desta aula não encontrado no cofre.", "arquivo", 404);
+        }
+        throw erroComCodigo("Servidor das aulas respondeu com erro.", "servidor", r.status);
+      });
+    });
+  }
+
+  // forcar=true ignora a URL assinada guardada (usado no
+  // "Tentar de novo" depois de erro do player).
+  window.elevartVideoUrl = function (urlOriginal, forcar) {
+    var arquivo = arquivoDe(urlOriginal);
+    if (!arquivo) return Promise.resolve(urlOriginal);
+    var agora = Date.now();
+    if (forcar) delete cache[arquivo];
+    if (cache[arquivo] && cache[arquivo].ate > agora) {
+      return Promise.resolve(cache[arquivo].url);
+    }
+    return tokenValido(false).then(function (token) {
+      if (!token) {
+        throw erroComCodigo("Entre na sua conta para assistir.", "sem-login");
       }
-      if (r.status === 403) {
-        var e3 = new Error("Aula do acesso pago da Universidade Digital.");
-        e3.codigo = "sem-acesso";
-        throw e3;
-      }
-      if (!r.ok) {
-        var e2 = new Error("Não foi possível abrir a aula agora.");
-        e2.codigo = "erro";
-        throw e2;
-      }
-      return r.json();
+      return pedirUrl(arquivo, token).catch(function (e) {
+        // Sessão pode ter vencido sem o relógio local perceber:
+        // renova uma vez e tenta de novo antes de pedir login.
+        if (!e || e.codigo !== "sem-login") throw e;
+        return tokenValido(true).then(function (novoToken) {
+          if (!novoToken || novoToken === token) throw e;
+          return pedirUrl(arquivo, novoToken);
+        });
+      });
     }).then(function (d) {
-      cache[arquivo] = { url: d.url, ate: agora + (d.expiresIn - 300) * 1000 };
+      cache[arquivo] = {
+        url: d.url,
+        ate: Date.now() + Math.max(60, (d.expiresIn || 7200) - 300) * 1000
+      };
       return d.url;
     });
-    });
+  };
+  window.elevartVideoUrlEsquecer = function (urlOriginal) {
+    var arquivo = arquivoDe(urlOriginal);
+    if (arquivo) delete cache[arquivo];
   };
 })();
