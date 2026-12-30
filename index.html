@@ -72,7 +72,7 @@
 <div class="grid2"><div class="panel"><div class="row"><h2>Últimos alunos cadastrados</h2><button class="btn" data-admin-only onclick="showPage('students');openStudentForm()">+ Matricular</button></div><div class="tablewrap"><table><thead><tr><th>Aluno</th><th>Curso</th><th>Situação</th></tr></thead><tbody id="recentStudents"></tbody></table></div></div>
 <div class="panel"><h2>Acompanhamento financeiro</h2><p class="muted">Resumo dos lançamentos registrados no sistema.</p><div class="row"><span>Pagamentos confirmados</span><b id="paidCount">0</b></div><hr style="border-color:var(--line)"><div class="row"><span>Mensalidades pendentes</span><b id="pendingCount">0</b></div><div class="notice">Os dados ficam guardados no banco de dados, com login. Só o admin vê todos os alunos; cada aluno vê só os próprios dados.</div></div></div>
 </section>
-<section id="students" class="hidden"><div class="panel"><div class="row"><h2>Alunos e matrículas</h2><button class="btn" onclick="openStudentForm()">+ Nova matrícula</button></div><div id="studentForm" class="hidden"><div class="formgrid">
+<section id="students" class="hidden"><div class="panel" data-admin-only style="margin-bottom:14px"><div class="row"><h2>Pré-matrículas 2027 pendentes</h2><button class="btn secondary" onclick="loadPreMatriculas()">Atualizar</button></div><p class="muted">Pedidos enviados pelo link público. Nada entra como matrícula antes da sua aprovação.</p><div id="preMatriculasList"><p class="empty">Carregando pedidos…</p></div></div><div class="panel"><div class="row"><h2>Alunos e matrículas</h2><button class="btn" onclick="openStudentForm()">+ Nova matrícula</button></div><div id="studentForm" class="hidden"><div class="formgrid">
 <div class="field"><label>Nome completo *</label><input id="sName" placeholder="Nome do aluno"></div><div class="field"><label>Responsável (se menor)</label><input id="sGuardian" placeholder="Nome do responsável"></div>
 <div class="field"><label>Telefone</label><input id="sPhone" placeholder="(92) 99999-9999"></div><div class="field"><label>E-mail</label><input id="sEmail" type="email" placeholder="aluno@email.com"></div>
 <div class="field"><label>Curso *</label><select id="sCourse"></select></div><div class="field"><label>Mensalidade (R$) *</label><input id="sFee" type="number" min="0" step=".01" placeholder="150"></div>
@@ -166,7 +166,7 @@ let isAdmin = false;
 // Dados vindos do Supabase, no mesmo formato que o painel já usava.
 let data = { students: [], payments: [], courses: [], enrollments: [], attendance: [],
   onlineCourses: [], lessons: [], courseAccess: [], lessonProgress: [], profiles: [], vaMissing: false,
-  products: [], storeOrders: [], lojaMissing: false };
+  products: [], storeOrders: [], lojaMissing: false, preMatriculas: [], preMatriculaMissing: false };
 let vaCurrentCourse = null;   // id do curso online aberto em Videoaulas
 let vaPlayingLesson = null;   // id da aula com o vídeo aberto
 let pixCurrent = null;        // último PIX gerado { pix_payment_id, qr_code, qr_code_base64, expires_at, ... }
@@ -312,6 +312,7 @@ async function loadAll() {
   }));
   await loadVideoaulas();
   await loadStore();
+  await loadPreMatriculas();
   render();
 }
 
@@ -399,6 +400,52 @@ document.querySelectorAll('.nav button').forEach(b => b.onclick = () => showPage
 function toggleMenu() {
   const s = document.querySelector('.side');
   s.style.display = s.style.display === 'flex' ? 'none' : 'flex';
+}
+
+async function loadPreMatriculas() {
+  data.preMatriculas = []; data.preMatriculaMissing = false;
+  if (!isAdmin) { renderPreMatriculas(); return; }
+  const { data: rows, error } = await sb.from('pre_matriculas_2027')
+    .select('*').eq('status', 'pendente').order('created_at', { ascending: true });
+  if (error) {
+    if (error.code === '42P01' || /schema cache|does not exist/i.test(error.message)) data.preMatriculaMissing = true;
+    else alert('Erro ao carregar pré-matrículas: ' + error.message);
+  } else data.preMatriculas = rows || [];
+  renderPreMatriculas();
+}
+function renderPreMatriculas() {
+  const box = $('preMatriculasList'); if (!box) return;
+  if (!isAdmin) { box.innerHTML = ''; return; }
+  if (data.preMatriculaMissing) {
+    box.innerHTML = '<div class="notice">Pré-matrícula ainda não ativada no banco. Rode <b>supabase/schema-pre-matricula-2027.sql</b> no SQL Editor do Supabase.</div>'; return;
+  }
+  if (!data.preMatriculas.length) { box.innerHTML = '<p class="empty">Nenhum pedido pendente.</p>'; return; }
+  box.innerHTML = data.preMatriculas.map(r => `<div style="padding:13px 0;border-bottom:1px solid var(--line)">
+    <div class="row"><span><b>${esc(r.student_name)}</b> — ${esc(r.course_name)}</span><span class="tag">Pendente</span></div>
+    <p class="muted" style="margin:7px 0">${r.guardian_name ? 'Responsável: ' + esc(r.guardian_name) + '<br>' : ''}WhatsApp: ${esc(r.phone)}<br>E-mail do login: ${esc(r.email)}${r.notes ? '<br>Obs.: ' + esc(r.notes) : ''}</p>
+    <div class="actions"><button class="btn" onclick="approvePreMatricula('${r.id}')">Aprovar e matricular</button><button class="btn secondary" onclick="rejectPreMatricula('${r.id}')">Recusar</button></div></div>`).join('');
+}
+async function approvePreMatricula(id) {
+  const feeText = prompt('Mensalidade do aluno em 2027 (R$):', '150');
+  if (feeText === null) return;
+  const fee = Number(String(feeText).replace(',', '.'));
+  const dueText = prompt('Dia do vencimento mensal (1 a 28):', '10');
+  if (dueText === null) return;
+  const due = Number(dueText);
+  if (!(fee >= 0) || !(due >= 1 && due <= 28)) { alert('Confira mensalidade e vencimento.'); return; }
+  if (!confirm('Aprovar este pedido e criar/atualizar aluno e matrícula ativa?')) return;
+  const { error } = await sb.rpc('aprovar_pre_matricula_2027', {
+    p_request_id: id, p_monthly_fee: fee, p_due_day: due, p_start_date: '2027-01-01'
+  });
+  if (error) { alert('Não consegui aprovar: ' + error.message); return; }
+  alert('Pré-matrícula aprovada e aluno matriculado.');
+  await loadAll();
+}
+async function rejectPreMatricula(id) {
+  if (!confirm('Recusar este pedido? O aluno não será matriculado.')) return;
+  const { error } = await sb.rpc('recusar_pre_matricula_2027', { p_request_id: id });
+  if (error) { alert('Não consegui recusar: ' + error.message); return; }
+  await loadPreMatriculas();
 }
 
 function openStudentForm() {

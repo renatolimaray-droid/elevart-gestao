@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pré-matrícula 2027 — Instituto Musical Elevart</title>
+<meta name="description" content="Pedido de retorno dos alunos do Instituto Musical Elevart para 2027.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08060d;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.wrap{width:min(100%,560px);margin:auto;padding:18px 16px 36px}.brand{text-align:center;padding:8px 0 16px}
+.brand img{width:min(280px,82vw);max-height:150px;object-fit:contain}.eyebrow{color:#ff2e9a;font-weight:800;letter-spacing:.14em;font-size:12px}
+h1{font-size:32px;line-height:1.05;margin:8px 0}.sub{color:#d8d2df;line-height:1.5;margin:0 0 18px}
+.card{background:#15101f;border:1px solid #3a244d;border-radius:22px;padding:18px;box-shadow:0 18px 50px #0008}
+label{display:block;font-weight:700;margin:15px 0 7px}input,select,textarea{width:100%;border:1px solid #57406e;background:#0d0915;color:#fff;border-radius:13px;padding:14px;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:2px solid #ff2e9a;border-color:transparent}textarea{min-height:82px;resize:vertical}
+.check{display:flex;gap:11px;align-items:flex-start;background:#0d0915;border:1px solid #3a244d;border-radius:14px;padding:13px;margin-top:16px;line-height:1.45}
+.check input{width:22px;height:22px;flex:0 0 auto;accent-color:#e6007e}.check label{margin:0;font-weight:600}
+button{width:100%;border:0;border-radius:15px;padding:16px;margin-top:18px;background:linear-gradient(135deg,#e6007e,#ff2e9a);color:#fff;font-size:17px;font-weight:900}
+button:disabled{opacity:.55}.msg{display:none;border-radius:14px;padding:14px;line-height:1.5;margin-top:16px}.ok{display:block;background:#123524;border:1px solid #2f9e68}.err{display:block;background:#421525;border:1px solid #e6007e}
+.small{color:#bdb4ca;font-size:13px;line-height:1.5}.hp{position:absolute;left:-9999px;opacity:0;height:1px;overflow:hidden}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.step{background:#15101f;border:1px solid #3a244d;border-radius:15px;padding:11px;text-align:center;font-size:13px}.step b{display:block;color:#ff2e9a;font-size:20px}
+</style></head><body><main class="wrap">
+<div class="brand"><img src="logo-elevart.png" alt="Instituto Musical Elevart"><div class="eyebrow">RETORNO 2027</div>
+<h1>Pré-matrícula dos alunos Elevart</h1><p class="sub">Você já é aluno da escola e vai voltar em 2027? Envie o pedido. A escola confere e confirma com você pelo WhatsApp.</p></div>
+<div class="steps"><div class="step"><b>1</b>Preencha</div><div class="step"><b>2</b>Escola confere</div><div class="step"><b>3</b>Confirmação</div></div>
+<form class="card" id="form" novalidate>
+<label for="student">Nome completo do aluno *</label><input id="student" autocomplete="name" maxlength="120" required>
+<div class="check"><input id="minor" type="checkbox"><label for="minor">O aluno é menor de idade</label></div>
+<div id="guardianWrap" hidden><label for="guardian">Nome do responsável *</label><input id="guardian" maxlength="120"></div>
+<label for="course">Curso para 2027 *</label><select id="course" required><option value="">Escolha o curso</option><option>Guitarra</option><option>Violão</option><option>Teclado</option><option>Bateria</option><option>Técnica vocal</option></select>
+<label for="phone">Telefone / WhatsApp *</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(92) 99999-9999" maxlength="20" required>
+<label for="email">E-mail que será usado no login *</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="aluno@email.com" maxlength="160" required>
+<p class="small">Use o mesmo e-mail do cadastro/login do aluno. Não envie senha neste formulário.</p>
+<label for="notes">Observação curta (opcional)</label><textarea id="notes" maxlength="500" placeholder="Ex.: prefiro aula no sábado de manhã"></textarea>
+<div class="hp" aria-hidden="true"><label>Não preencha<input id="website" tabindex="-1" autocomplete="off"></label></div>
+<div class="check"><input id="consent" type="checkbox" required><label for="consent">Autorizo o Instituto Musical Elevart a usar estes dados somente para analisar e confirmar a pré-matrícula 2027, conforme a LGPD. *</label></div>
+<button id="send" type="submit">Enviar pedido de pré-matrícula</button>
+<div id="msg" class="msg" role="status"></div>
+<p class="small">Este envio não cria login, matrícula nem cobrança automaticamente. A vaga só é confirmada após a aprovação da escola.</p>
+</form></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://qpbrzruafinsktztwiax.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwYnJ6cnVhZmluc2t0enR3aWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDY5NzUsImV4cCI6MjExMjAyMjk3NX0.9MMBoKPUdkMnkXjJE5joNbiIs-yE19s4OB5UP0ymmeA';
+const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const $=id=>document.getElementById(id), started=Date.now();
+$('minor').addEventListener('change',()=>{$('guardianWrap').hidden=!$('minor').checked});
+function show(text,ok){const m=$('msg');m.textContent=text;m.className='msg '+(ok?'ok':'err');m.scrollIntoView({behavior:'smooth',block:'center'})}
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if($('website').value){show('Pedido recebido para conferência.',true);return}
+ if(Date.now()-started<3000){show('Confira os dados e toque em enviar novamente.',false);return}
+ const last=Number(localStorage.getItem('elevart-prematricula-last')||0);
+ if(Date.now()-last<10*60*1000){show('Você já enviou um pedido há pouco. Aguarde a conferência da escola.',false);return}
+ const student=$('student').value.trim(),guardian=$('guardian').value.trim(),course=$('course').value,
+ phone=$('phone').value.trim(),email=$('email').value.trim().toLowerCase(),notes=$('notes').value.trim();
+ if(student.length<3)return show('Informe o nome completo do aluno.',false);
+ if($('minor').checked&&guardian.length<3)return show('Informe o nome do responsável.',false);
+ if(!course)return show('Escolha o curso.',false);
+ if(phone.replace(/\D/g,'').length<10)return show('Informe um WhatsApp válido com DDD.',false);
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return show('Informe um e-mail válido.',false);
+ if(!$('consent').checked)return show('Marque a autorização de uso dos dados.',false);
+ if(!sb)return show('Não consegui carregar o envio. Verifique a internet e recarregue a página.',false);
+ $('send').disabled=true;$('send').textContent='Enviando…';
+ const {error}=await sb.from('pre_matriculas_2027').insert({
+   student_name:student,guardian_name:$('minor').checked?guardian:null,is_minor:$('minor').checked,
+   course_name:course,phone,email,notes:notes||null,consent_lgpd:true,status:'pendente'
+ });
+ $('send').disabled=false;$('send').textContent='Enviar pedido de pré-matrícula';
+ if(error){
+   if(/duplicate|unique/i.test(error.message))return show('Já existe um pedido pendente para este aluno, e-mail e curso. Aguarde a escola conferir.',false);
+   if(/pre_matriculas_2027|schema cache|does not exist/i.test(error.message))return show('A pré-matrícula está sendo ativada pela escola. Tente novamente mais tarde.',false);
+   return show('Não consegui enviar agora. Confira os dados e tente novamente.',false);
+ }
+ localStorage.setItem('elevart-prematricula-last',String(Date.now()));
+ $('form').reset();$('guardianWrap').hidden=true;
+ show('Pedido enviado com sucesso! Ele ficou pendente para conferência. A escola confirmará pelo WhatsApp. Nenhuma cobrança foi gerada.',true);
+});
+</script></body></html>
